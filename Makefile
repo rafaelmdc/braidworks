@@ -44,14 +44,14 @@ verify-weaver:  ## Verify a weaver: make verify-weaver SPEC=path PACKAGE=foo_wea
 index:  ## Build the cross-weaver index -> docs/reference/weavers-index.tsv + docs/reference/keys-index.md
 	uv run weaverkit index --root . --out docs/reference/weavers-index.tsv --keys-out docs/reference/keys-index.md
 
-# Where `make view` writes the interactive network view; override with VIEW_OUT=path.html.
+# Where `make view` writes the offline Sources page; override with VIEW_OUT=path.html.
 VIEW_OUT ?= docs/network/braidworks-network.html
-# The hero braid embedded in the view by default: a gene name -> what it does
-# (Reactome pathways + GO biological processes). Two wants, both human-readable
-# descriptors — not a raw id dump. Override with FROM=.. TO=...
-VIEW_FROM ?= protein.query
-VIEW_TO ?= pathway.reactome.names go.biological_process
-view:  ## Render the weaver-network view -> $(VIEW_OUT) (VIEW_OUT=.. to override; FROM=.. TO=.. swaps the braid path)
+# The route the page opens threaded on: a microbe's name -> the diseases it is linked to,
+# across three sources. Both ends must be shared keys (columns of the grid).
+# Override with FROM=.. TO=...
+VIEW_FROM ?= organism.name
+VIEW_TO ?= disease.mondo.id
+view:  ## Write the offline Sources page -> $(VIEW_OUT) (VIEW_OUT=.. to override; FROM=.. TO=.. sets the route)
 	uv run weaverkit view --out $(VIEW_OUT) \
 		$(foreach k,$(or $(FROM),$(VIEW_FROM)),--from $(k)) \
 		$(foreach k,$(or $(TO),$(VIEW_TO)),--to $(k))

@@ -2,7 +2,7 @@
 
 When you ask the browser, the command line or Python for fields, Braidworks first
 works out which sources to call and in what order. This page explains how that route
-is found, what the **Explore sources** graph shows, and why some fields are out of
+is found, what the **Sources** view shows, and why some fields are out of
 reach. For the general architecture see [how Braidworks fits together](architecture.md);
 for a hands-on start, [your first query in the browser](../tutorials/first-query-in-the-browser.md).
 
@@ -30,9 +30,11 @@ flowchart LR
     R --> W([pathway.reactome.names])
 ```
 
-**Explore sources** draws exactly this: shared keys as nodes, each source capability as
-an operation between them, and fields that only one capability returns on that
-capability's card. It is built from the declarations alone, without calling any source.
+The browser's **Sources** view draws exactly this as a grid: shared keys as columns,
+each source capability as a row, a ring where a capability needs a key and a square
+where it returns one. **Thread a route** shows how many steps each key is from a start
+key, and draws the cheapest route to the key you pick. The grid is built from the
+declarations alone, without calling any source.
 
 ## Finding the cheapest route
 
@@ -60,7 +62,7 @@ step by step, with how many rows each step found, did not match, skipped or fail
 ## What the backend setting changes
 
 Many capabilities can answer from a local database, a web API, or both. The *backend
-policy* (Advanced settings in the browser, `--policy` on the command line) works in two
+policy* (**Settings** in the browser, `--policy` on the command line) works in two
 places. First it removes capabilities that offer none of the allowed backends, so
 "local data only" can make a field unreachable that an API would reach. Then, within
 each chosen capability, it sets which backend to try first and which to fall back to.
@@ -102,6 +104,6 @@ as separate child rows instead. A list you ask for directly always comes back wh
 one row.
 
 Following a relationship that returns the same kind of entity, such as every ortholog of
-a gene, is not something the planner infers: you name it as a pass-through step in
-**Explore sources** or with `--for-each` on the command line, and the route is planned
+a gene, is not something the planner infers: you name it as a pass-through step, with
+**for each** in the browser or `--for-each` on the command line, and the route is planned
 from each result.

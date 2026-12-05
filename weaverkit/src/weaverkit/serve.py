@@ -55,11 +55,9 @@ from braidworks.core.traverse import resolve_traversal, traversal_route_capabili
 from weaverkit.codegen import cli_artifact, path_artifact, python_artifact
 from weaverkit.streaming import sse_events
 from weaverkit.view import (
-    build_data,
     build_run_views,
     discover_registry,
     parse_policy,
-    render_html,
     render_path,
 )
 
@@ -791,16 +789,6 @@ def confine_persistence(value, root: str):
 # --- FastAPI adapter (optional; lazy import) ---------------------------------
 
 
-def _notice_html(notice: str) -> str:
-    import html
-
-    return (
-        '<div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:50;'
-        "font:600 13px system-ui,sans-serif;padding:8px 12px;background:#8a5a00;"
-        f'color:#fff;text-align:center">{html.escape(notice)}</div>'
-    )
-
-
 def create_app(
     data_dir: str | os.PathLike | None = None,
     *,
@@ -866,27 +854,21 @@ def create_app(
 
     app = FastAPI(title="weaverkit serve", docs_url=None, redoc_url=None)
 
-    # "/" is the form-first lookup page; the network graph (with the builder slotted in,
-    # interactive=True) is the optional Explore view at "/explore".
+    # One app page serves every view; it switches Look up / Sources / Saved client-side.
+    # "/explore" (the old network graph's address) now opens the Sources view.
     from weaverkit._lookup_ui import render_lookup_page
 
-    _landing = render_lookup_page(_registry(), examples=examples, notice=notice)
-    _explore = render_html(build_data(registry=registry), interactive=True).replace(
-        "<body>",
-        '<body><a href="/" style="position:fixed;top:8px;right:12px;z-index:50;'
-        "font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:6px;"
-        'background:#0b6870;color:#fff;text-decoration:none">\u2190 Look up</a>'
-        + (_notice_html(notice) if notice else ""),
-        1,
-    )
+    _page = render_lookup_page(_registry(), examples=examples, notice=notice)
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
-        return _landing
+        return _page
 
+    @app.get("/sources", response_class=HTMLResponse)
+    @app.get("/saved", response_class=HTMLResponse)
     @app.get("/explore", response_class=HTMLResponse)
-    def explore() -> str:
-        return _explore
+    def view_page() -> str:
+        return _page
 
     @app.post("/api/plan")
     def api_plan(req: PlanRequest):

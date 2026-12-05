@@ -51,9 +51,9 @@ def test_injected_json_cannot_close_the_script(monkeypatch, recording_registry):
 def test_landing_page_is_the_form_not_the_graph_or_open_advanced_settings(recording_registry):
     registry, _ = recording_registry
     page = render_lookup_page(registry)
-    for element in ('id="ids"', 'id="types"', 'id="q"', 'id="run"', 'href="/explore"'):
+    for element in ('id="ids"', 'id="types"', 'id="q"', 'id="run"', 'href="/sources"'):
         assert element in page, element
-    assert 'id="builder"' not in page  # the graph builder lives at /explore
+    assert 'id="builder"' not in page  # the old graph builder is gone; Sources replaced it
     # Policy, review, confidence, expansion, cache and lease controls exist only inside
     # the collapsed Advanced section (3.6), never in the default view.
     markup = page[: page.index("<script>")]
@@ -74,14 +74,18 @@ def test_landing_page_is_the_form_not_the_graph_or_open_advanced_settings(record
         assert adv_start < at < adv_end, control
 
 
-def test_app_serves_the_form_at_root_and_the_graph_at_explore(
+def test_app_serves_one_page_at_every_view_and_keeps_explore(
     monkeypatch, recording_registry, tmp_path
 ):
+    # One page holds Look up, Sources and Saved; "/explore", the old graph's address,
+    # still works and opens Sources.
     registry, _ = recording_registry
     client = client_for(monkeypatch, registry, data_dir=tmp_path)
-    assert 'id="ids"' in client.get("/").text
-    explore = client.get("/explore")
-    assert explore.status_code == 200 and 'id="builder"' in explore.text
+    root = client.get("/").text
+    assert 'id="ids"' in root and 'id="view-sources"' in root and 'id="view-saved"' in root
+    for path in ("/sources", "/saved", "/explore"):
+        page = client.get(path)
+        assert page.status_code == 200 and page.text == root, path
 
 
 # --- the table the page renders is Python's Result -----------------------------------

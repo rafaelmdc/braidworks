@@ -43,13 +43,11 @@ def test_built_in_examples_name_real_fields():
         assert set(example) == {"name", "have", "ids", "want", "params"}
 
 
-def test_page_shares_recipes_with_the_explore_builder(recording_registry):
+def test_page_keeps_saved_queries_under_the_existing_storage_key(recording_registry):
+    # Queries saved by earlier versions (same browser storage key) still load.
     registry, _ = recording_registry
     page = render_lookup_page(registry)
     assert 'const RECIPES_KEY = "braidworks.recipes"' in page
-    from weaverkit._serve_ui import SERVE_JS
-
-    assert 'const RECIPES_KEY = "braidworks.recipes"' in SERVE_JS
 
 
 def test_advanced_settings_reach_the_run(monkeypatch, recording_registry, tmp_path):

@@ -66,11 +66,11 @@ def test_traversal_payload_names_its_steps(recording_registry):
     assert "list_children" in payload["step_outcomes"]
 
 
-def test_page_has_the_route_panel_and_links_the_graph(recording_registry):
+def test_page_has_the_route_panel_and_links_the_sources(recording_registry):
     registry, _ = recording_registry
     page = render_lookup_page(registry)
     assert 'id="routecard"' in page and "How this was answered" in page
-    assert page.count('href="/explore"') >= 2  # nav + "see these sources on the network"
+    assert page.count('href="/sources"') >= 2  # nav + "See these sources in Sources"
 
 
 def test_explore_links_back_to_the_form(monkeypatch, recording_registry, tmp_path):
