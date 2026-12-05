@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Unify the explorer palette and clarify README examples
 - Showcase Braidworks with a Python-first README and woven explorer
 
 ## 0.17.4 (2026-11-09)
