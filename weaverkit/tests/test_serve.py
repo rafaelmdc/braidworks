@@ -176,46 +176,19 @@ def test_run_response_requires_have_and_want(run_registry):
     assert run_response(run_registry, {"protein.query": "TP53"}, [])["ok"] is False
 
 
-# --- template split: interactive UI is served-only ---------------------------
+# --- one page: the served app and its static copy ------------------------------
 
 
-def test_static_render_omits_serve_ui():
-    """A static `view` export carries none of the builder/run/results JS."""
-    from weaverkit.view import build_data, render_html
+def test_served_page_is_the_app_and_the_static_copy_is_sources_only():
+    from weaverkit._lookup_ui import render_lookup_page
+    from weaverkit.view import discover_registry, render_html
 
-    html = render_html(build_data())  # interactive defaults to False
-    for token in (
-        'id="builder"',
-        "buildResultHTML",
-        "exportRows",
-        "function setupBuilder",
-        'id="sheet"',
-    ):
-        assert token not in html, token
-    # ...but the render-side light-up hook stays in the base template.
-    assert "function runStatusOf" in html
-
-
-def test_interactive_render_injects_serve_ui():
-    from weaverkit.view import build_data, render_html
-
-    html = render_html(build_data(), interactive=True)
-    for token in (
-        'id="builder"',
-        "buildResultHTML",
-        "exportRows",
-        "function setupBuilder",
-        'id="sheet"',
-        "function showResults",
-        "function showCite",  # modal pages
-        'id="b-search"',
-        "function applySearch",  # graph search
-        'id="b-recipes"',
-        "function saveRecipe",
-    ):  # save/load recipes
-        assert token in html, token
-    # no emoji in the served UI
-    assert "\U0001f50d" not in html and "▶" not in html
+    registry = discover_registry().registry
+    served, static = render_lookup_page(registry), render_html(registry)
+    assert "const STATIC = false;" in served and "const STATIC = true;" in static
+    for page in (served, static):
+        assert 'id="view-lookup"' in page and 'id="view-sources"' in page
+        assert "\U0001f50d" not in page and "▶" not in page  # no emoji in the UI
 
 
 # --- FastAPI smoke test (optional extra) -------------------------------------

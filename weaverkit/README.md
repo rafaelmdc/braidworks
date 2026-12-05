@@ -13,10 +13,10 @@ Follow [the browser guide](../docs/how-to/use-the-browser.md) to build a route, 
 export results or continue saved work. The optional server uses FastAPI and uvicorn;
 the base toolkit depends on core and its networkx/platformdirs dependencies.
 
-For an offline network view, use `weaverkit view --out network.html`. It writes a
-self-contained HTML file without CDN dependencies. Add `--from`/`--to` for a planned
-route, or `--run result.json` for the lineage of a serialized `ExecutionResult`.
-Set-valued keys are marked as fan dimensions. See `weaverkit view --help`.
+For an offline copy of the browser's Sources grid, use
+`weaverkit view --out network.html`. It writes one self-contained HTML file with no
+external assets. Add `--from KEY --to KEY` to open it with that route threaded.
+List-returning capabilities are marked. See `weaverkit view --help`.
 
 ## Build or extend an adapter
 

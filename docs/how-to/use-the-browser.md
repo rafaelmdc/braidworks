@@ -15,29 +15,55 @@ another port: `uv run braidworks serve --port 8766`.
 
 ## Run a query
 
-1. Paste your IDs into **Your IDs**, one per line. Commas and semicolons also separate
-   IDs; spaces do not, so names such as `Escherichia coli` stay one ID.
-2. Under **What are they?**, choose the input type. The most widely accepted one is
-   preselected; **Another input type** lists the rest.
-3. Under **What do you want?**, search for fields in plain words and tick them. Fields
-   no route reaches from your input are greyed out with "no route from …".
-4. Fill in any **Options for this route**, such as UniProt's `organism` for gene
-   symbols.
-5. Click **Get fields**.
+The browser has three views, listed at the top: **Look up**, **Sources** and **Saved**.
+On **Look up**, the query reads as a sentence: "Look up *your IDs* as *their type* and
+return *fields*". Click each part to fill it in.
+
+1. Click the IDs button (it reads **0 IDs** at first) and paste your IDs, one per line.
+   Commas and semicolons also separate IDs; spaces do not, so names such as
+   `Escherichia coli` stay one ID. Click **Done**.
+2. Click the type button and choose the input type. The most widely accepted one is
+   preselected; search the list to see every type.
+3. Click **+ Add field**, search for fields in plain words and tick them. Results are
+   grouped by source, nearest first, and each field says how many steps it takes. Fields
+   no route reaches from your type are greyed out with "no route from …".
+4. Under **Route**, check the steps the query will take. If the route has options, such
+   as UniProt's `organism` for gene symbols, open **Options for this route** and set
+   them.
+5. Click **Get fields** (it reads, for example, **Get 3 fields for 3 IDs**).
 
 Each row of the table is one ID, labelled by what you pasted, with its status, each
 value (lists show their size, such as "321 in total" or "25 of 312"), and the fields
 still **Missing**. Read [what a lookup result establishes](../explanation/result-meaning.md)
 before drawing conclusions from an `unresolved` row.
 
+## Look up fields for every member of a list
+
+Some sources return a list for one ID, such as every ortholog of a gene, every child
+taxon or every AlphaFold model of a protein. To get your fields for each member:
+
+1. Click **+ Follow a list** on the "for each" line. The card lists the lists the
+   installed sources can return, nearest first; ones your input type cannot reach are
+   greyed out.
+2. Tick one (you can follow more than one, in order), then click **Done**.
+3. Add fields as usual. They are searched from the list's members, so the field card
+   shows what each member can give.
+4. Click **Get fields**. Each member becomes its own row, and the **From** column shows
+   the ID it came from.
+
+Following a list fetches every member unless **Settings** → **When a step returns a
+list** is set to **Follow the first few**. It is the same as `--for-each` on the
+[command line](follow-related-entities.md). On **Sources**, a capability that returns a
+list has a **Follow each … in Look up** button that sets this up for you.
+
 ## Process a batch from a file
 
-Click **Upload a list or table…**:
+Open the IDs card and click **Upload a list or a table**:
 
-- A `.txt` file with one ID per line fills **Your IDs**.
-- A `.csv` or `.tsv` file whose header row names each column's field is used as a table:
-  rows can start from different fields, empty cells are absent inputs, and **What are
-  they?** is skipped. Click **Use pasted IDs instead** to go back.
+- A `.txt` file with one ID per line fills the box.
+- A `.csv` or `.tsv` file whose header row names each column's type is used as a table:
+  rows can start from different types, empty cells are absent inputs, and the type
+  button reads **the table header**. Click **Use pasted IDs instead** to go back.
 
 Duplicate rows stay separate rows. Batches follow the same rules as the
 [command line](process-a-batch.md).
@@ -68,47 +94,62 @@ run the query again, or save a resumable run (below) to keep paused rows on disk
   each step found, did not match, skipped or failed. [How routes are planned](../explanation/how-routes-are-planned.md)
   explains it.
 
-## Change advanced settings
+## Change settings
 
-Open **Advanced settings** (collapsed by default) to:
+Click **Settings** at the top right. When a setting differs from its default, the button
+shows how many have changed. Use it to:
 
 | To | Set |
 |---|---|
-| Use only local databases, or only web APIs | **Local data or web APIs** |
-| Take the best candidate instead of pausing | **Ambiguous matches** → Take the best candidate (the row stays flagged) |
+| Use only local databases, or only web APIs | **Where to look** |
+| Take the best candidate instead of pausing | **Ambiguous matches** → Take the best match (the row stays marked) |
 | Pause low-scoring matches for review | **Minimum confidence** |
 | Get a row for every member of a list a later step needs | **When a step returns a list** → Follow every member (or the first few, with **How many to follow**) |
 | Cap a large expansion | **Most rows in one run** |
 
 ## Cache lookups and keep resumable runs
 
-Under **Advanced settings**, set **Lookup cache file** (for example
-`data/lookups.sqlite`) to reuse earlier answers, and **Save a resumable run in** (for
-example `data/runs.sqlite`, optionally with a **Run name**) to keep the run on disk. A
-saved run's paused rows resume from that file when you click **Resume**.
+Under **Settings**, set **Lookup cache file** (for example `data/lookups.sqlite`) to
+reuse earlier answers, and **Saved runs file** (for example `data/runs.sqlite`,
+optionally with a **Run name**) to keep each run on disk. A saved run's paused rows
+resume from that file when you click **Resume**.
 
 Paths are on the server's disk and must stay inside its data directory: the folder
 `braidworks serve` was started in, or the one given with `--data-dir`. Paths outside it
-are refused. To list saved runs and continue one with its original settings, use
-**Saved runs** in **Explore sources** or the [command line](cache-and-resume.md). For
-cache lifetimes, leases and retention, see the [storage reference](../reference/persistence.md).
+are refused. Saved runs are listed under **Saved**; click **Review**, **Open results** or
+**Continue** on one to load it into **Look up**. You can also use the
+[command line](cache-and-resume.md). For cache lifetimes, leases and retention, see the
+[storage reference](../reference/persistence.md).
 
-## Save and reuse examples
+## Save and reuse queries
 
-1. Set up a query, then click **Save as example** and type a name.
-2. It appears under **Start from an example** in this browser, with its IDs, fields,
-   options and advanced settings. Click it to load it; × deletes it.
+1. Set up a query, click **Save query** and type a name.
+2. It appears under **Saved** → **Your queries** in this browser, with its IDs, fields,
+   options and settings. Click **Open** to load it; × deletes it.
 
-Built-in examples appear only when the installed sources can answer them. Recipes saved
-in the **Explore sources** builder appear here too, except those that pass through
-relationships, which open in Explore.
+**Saved** also lists the built-in examples (only those the installed sources can
+answer) under **Examples**; click **Try it** to load one. Each card shows a small woven
+picture of its route: each row is a step, each column a type it carries.
 
-## Explore the sources and follow relationships
+## Find a route between two keys
 
-Click **Explore sources** (`/explore`) to see the network of installed sources, preview
-a route on the graph, or build a query that passes through a relationship (for example
-every ortholog of a gene). The builder there can also copy the equivalent command line
-and Python script; see the [endpoint reference](../reference/browser.md) for what they
-contain. **← Look up** returns to the form.
+**Sources** shows every installed source as a grid. Columns are shared keys; rows are
+what each source can do. A ring means the row needs that key; a filled square means it
+returns it (a square with an outline returns a list).
+
+In **Thread a route** (the default):
+
+1. Click the name of the key you have at the top of the grid. It is marked **A**.
+   Every key you can reach from it shows how many steps away it is, rows you cannot
+   reach fade, and the panel on the right lists every reachable key, nearest first.
+2. Hover over a key to preview its route, or click it (in the grid or in the list) to
+   choose it. It is marked **B**, and the route is drawn as one thick thread through
+   the grid.
+3. Click **Use in Look up** to start a query from that key.
+
+**Explore** shows what connects to a key or a capability instead: click one to see what
+returns it and what needs it. Use the filter box and the domain buttons to narrow the
+grid, **By source** to show one row per source, and **Clear** to reset. The old address
+`/explore` opens this view.
 
 For integrations that call the server over HTTP, use [the endpoint reference](../reference/browser.md).

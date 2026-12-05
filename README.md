@@ -98,11 +98,11 @@ uv run braidworks get --in-file taxa.txt --in-type organism.name \
 
 ## Explore the network
 
-The network connects 16 source adapters across 57 capabilities. Zoom in to see how shared identifiers connect protein structures and pathways, genome taxonomy, microbial traits, and disease associations.
+Every installed source is one grid. Columns are the shared identifiers that join sources; rows are what each source can do: a ring where it needs an identifier, a square where it returns one. 16 sources and 57 capabilities connect through 36 shared identifiers, from genome taxonomy and microbial traits to disease associations, proteins and structures.
 
-[![Zoomed-in Braidworks network connecting multiple source adapters and their shared identifiers, with overall network counts at right](docs/assets/readme-network-explorer.png)](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html)
+[![The Braidworks source grid, threading a route from an organism name to a MONDO disease id through NCBI, GMrepo and MONDO](docs/assets/readme-network-explorer.png)](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html)
 
-[Open the interactive network](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html) to follow the threads or inspect a source.
+[Open the source grid](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html) and click the identifier you have: every identifier you can reach from it is numbered by how many steps away it is, and clicking a second one draws the route as a single thread. The same view, with lookups, saved queries and runs, is in the local browser: `uv run braidworks serve`.
 
 ## What you can do next
 

@@ -16,7 +16,6 @@ with no external dependencies, so it opens offline.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,11 +28,8 @@ from braidworks.core.planner import Braider
 from braidworks.core.references import references_for
 from braidworks.core.registry import BraidRegistry
 
-from weaverkit._view_template import HTML_TEMPLATE
 from weaverkit.index import ENTRY_DESCRIPTION, ENTRY_KEYS
 from weaverkit.keys import OUTPUT_KEYS, SHARED_KEYS
-
-_DATA_PLACEHOLDER = "__BRAIDWORKS_DATA__"
 
 
 @dataclass
@@ -535,25 +531,21 @@ def build_data(
     return data
 
 
-def render_html(data: dict, *, interactive: bool = False) -> str:
-    """Inject the data payload into the self-contained HTML template.
+def render_html(
+    registry: BraidRegistry,
+    *,
+    start: str | None = None,
+    end: str | None = None,
+    notice: str | None = None,
+) -> str:
+    """The offline Sources page for ``registry``: the source grid, with no server needed.
 
-    With ``interactive=True`` (``weaverkit serve``), also inject the builder/run/results UI
-    (from ``weaverkit._serve_ui``) into the page's ``__SERVE_*__`` slots. The default static
-    export leaves those slots empty, so a ``weaverkit view`` file carries none of that JS.
+    ``start``/``end`` open it with that route already threaded (both must be shared
+    keys). Look up and Saved need ``braidworks serve`` and are left out.
     """
-    html = HTML_TEMPLATE.replace(_DATA_PLACEHOLDER, json.dumps(data))
-    if interactive:
-        from weaverkit._serve_ui import SERVE_CSS, SERVE_HTML, SERVE_JS
+    from weaverkit._lookup_ui import render_lookup_page
 
-        css, body, js = SERVE_CSS, SERVE_HTML, SERVE_JS
-    else:
-        css = body = js = ""
-    return (
-        html.replace("/* __SERVE_CSS__ */", css)
-        .replace("<!-- __SERVE_HTML__ -->", body)
-        .replace("/* __SERVE_JS__ */", js)
-    )
+    return render_lookup_page(registry, notice=notice, static=True, route=(start, end))
 
 
 def write_view(
@@ -562,9 +554,21 @@ def write_view(
     from_types: frozenset[str] | None = None,
     to_types: frozenset[str] | None = None,
     policy: BackendPolicy = BackendPolicy.LOCAL_FIRST,
-    run: dict | None = None,
 ) -> dict:
-    """Build the payload, render it, and write the HTML file. Returns the payload."""
-    data = build_data(from_types=from_types, to_types=to_types, policy=policy, run=run)
-    Path(out_path).write_text(render_html(data), encoding="utf-8")
+    """Discover the installed sources, write the offline Sources page, return the payload.
+
+    The page opens threaded from the first ``from_types`` key to the first ``to_types``
+    key that are shared keys; the payload still carries the planned path and any
+    discovery problems.
+    """
+    discovery = discover_registry()
+    data = build_data(
+        from_types=from_types, to_types=to_types, policy=policy, registry=discovery.registry
+    )
+    data["meta"]["problems"] = [*discovery.problems, *data["meta"]["problems"]]
+    keys = {node["key"] for node in data["network"]["nodes"] if node["kind"] == "type"}
+    start = next((k for k in sorted(from_types or ()) if k in keys), None)
+    end = next((k for k in sorted(to_types or ()) if k in keys), None)
+    html = render_html(discovery.registry, start=start, end=end)
+    Path(out_path).write_text(html, encoding="utf-8")
     return data

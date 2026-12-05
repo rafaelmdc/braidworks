@@ -28,9 +28,9 @@ browser. Leave the terminal running; press Ctrl-C there when you finish the less
 
 ## Paste your IDs
 
-The page opens on **Look up what you need for a list of IDs**. In **1 Your IDs**
-(the grey `P04637` / `BRCA1` is only a placeholder; the count reads **0 IDs**), paste
-three lines:
+The page opens on **Look up**. The query reads as a sentence: "Look up **0 IDs** as
+`protein.query` and return **+ Add field**". Click **0 IDs**. A card opens with a box
+(the grey `P04637` / `BRCA1` is only a placeholder); paste three lines:
 
 ```text
 TP53
@@ -38,20 +38,21 @@ BRCA1
 NOTAGENE
 ```
 
-The third line is deliberately not a gene, so you can see how a miss looks. Under the
-box, the page counts **3 IDs**.
+The third line is deliberately not a gene, so you can see how a miss looks. Click
+**Done**. The sentence now reads **3 IDs** with your IDs beside it.
 
 ## Say what they are
 
-**2 What are they?** offers the input types the installed sources accept. Braidworks
-does not guess what your IDs are, because the type decides which sources can start
-from them. `protein.query` is already selected: "the text you start from — a gene
-symbol, protein name, or accession". Leave it selected.
+The button after "as" holds the input type. Click it to see the types the installed
+sources accept. Braidworks does not guess what your IDs are, because the type decides
+which sources can start from them. `protein.query` is already selected: "the text you
+start from — a gene symbol, protein name, or accession". Leave it selected.
 
 ## Choose the fields
 
-In **3 What do you want?**, type `protein name` into the search box. The best match is
-`protein.name`, "this protein's recommended name", provided by UniProt. Tick it.
+Click **+ Add field** and type `protein name` into the search box. Results are grouped
+by source, nearest first. Under **uniprot**, `protein.name`, "this protein's
+recommended name", takes 1 step. Tick it.
 
 Search again for `pdb structures` and tick `structure.pdb.ids`, "experimental PDB
 structures of this protein". Then search for `pathway names`. Two close matches appear:
@@ -59,21 +60,25 @@ structures of this protein". Then search for `pathway names`. Two close matches 
 lists "the Reactome pathways this protein takes part in". Read the descriptions and
 tick `pathway.reactome.names`.
 
-The three fields now sit as chips above the search results. Some results are greyed
+The three fields now sit in the sentence after "and return". Some results are greyed
 out with "no route from protein.query": the installed sources cannot reach those
-fields from a gene symbol.
+fields from a gene symbol. Click **Done**.
+
+Under the sentence, **Route** draws the steps the query will take as a small grid: one
+row per step, one column per type it carries, a ring where a step needs a type and a
+square where it returns one.
 
 ## Set the species
 
-Once you have chosen fields, **Options for this route** shows what the route accepts.
+Under the route, open **Options for this route** to see what the route accepts.
 UniProt's `organism` option explains that a bare gene symbol otherwise resolves to
 whichever species ranks first. Type `9606`, the NCBI taxon ID for human, so that TP53
 means the human gene.
 
 ## Run it
 
-The button now reads **Get 3 fields for 3 IDs**. Click it. Progress appears beside the
-button, then a summary:
+The button now reads **Get 3 fields for 3 IDs**. Click it. Progress appears under the
+route, then a summary:
 
 ```text
 3 inputs · 2 resolved · 1 unresolved · 0 need review · 0 errors
@@ -97,7 +102,7 @@ again to show every row.
 
 ## See how it was answered
 
-Beside the table, **How this was answered** lists the steps that ran:
+Under the table, **How this was answered** lists the steps that ran:
 
 1. **uniprot** `resolve_protein`, protein.query → protein.name and
    protein.uniprot.accession, via api, 2 found, 1 no match, options organism = 9606.
@@ -137,10 +142,9 @@ the table as a spreadsheet.
 
 Next:
 
-- Save this query with **Save as example** so you can rerun it from **Start from an
-  example**.
+- Save this query with **Save query** so you can rerun it from **Saved**.
 - [Use the browser](../how-to/use-the-browser.md) for batches from a file, reviewing
   ambiguous matches, advanced settings and saved runs.
 - [How routes are planned](../explanation/how-routes-are-planned.md) explains what
-  **Explore sources** shows and why some fields are out of reach.
+  **Sources** shows and why some fields are out of reach.
 - The same lookup in Python: [your first analysis in Python](first-analysis-in-python.md).

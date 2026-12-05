@@ -43,7 +43,7 @@ uv run braidworks demo --serve
 ```
 
 This opens the [browser interface](use-the-browser.md) on the same samples. A banner on
-every page says it is demo mode, and **Start from an example** offers the demo queries.
+every page says it is demo mode, and **Saved** → **Examples** offers the demo queries.
 Paste other IDs as usual; the samples answer only the IDs they contain, so others come
 back `unresolved`. `--port` and `--no-open` work as for `braidworks serve`.
 
