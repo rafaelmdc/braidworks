@@ -16,15 +16,20 @@ HTML_TEMPLATE = r"""<!doctype html>
 <title>Braidworks · weaver network</title>
 <style>
   :root {
-    --bg0: #060810;
-    --ink: #e7ecf6;
-    --ink-dim: #8893ad;
-    --panel: rgba(15, 20, 33, 0.78);
-    --panel-edge: rgba(120, 145, 200, 0.16);
-    --type-in: #6f8bb8;     /* input endpoint — muted cool */
-    --type-out: #5aa6a0;    /* output endpoint — muted teal */
-    --type-mix: #9488bd;    /* both consumed & produced — muted violet */
-    --accent: #5ad0e0;
+    --bg0: #f7efe0;
+    --ink: #261e19;
+    --ink-dim: #604e3f;
+    --panel: #fffaf0;
+    --panel-edge: #d3c4ab;
+    --type-in: #735841;     /* input endpoint — muted cool */
+    --type-out: #355f53;    /* output endpoint — muted teal */
+    --type-mix: #514484;    /* both consumed & produced — muted violet */
+    --accent: #355f53;
+    --accent-wash: #e8ede1;
+    --accent-edge: #82968b;
+    --surface-muted: #f2e8d8;
+    --error: #813626;
+    --warning: #7d531e;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -33,7 +38,10 @@ HTML_TEMPLATE = r"""<!doctype html>
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  #stage { position: fixed; inset: 0; }
+  #stage {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0 5px, #b4916412 5px 6px), var(--bg0);
+  }
   canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   canvas.dragging { cursor: grabbing; }
 
@@ -41,43 +49,45 @@ HTML_TEMPLATE = r"""<!doctype html>
     position: fixed; top: 0; left: 0; right: 0; z-index: 10;
     display: flex; align-items: center; gap: 24px;
     padding: 16px 22px;
-    background: linear-gradient(180deg, rgba(6,8,16,0.94) 0%, rgba(6,8,16,0) 100%);
+    background: var(--panel); border-bottom: 1px solid var(--panel-edge);
     pointer-events: none;
   }
-  .brand { pointer-events: auto; }
+  .brand { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+  .brand svg { width: 32px; height: 24px; flex: none; }
   .brand h1 {
-    margin: 0; font-size: 15px; letter-spacing: 6px; font-weight: 700; color: var(--ink);
+    margin: 0; font-size: 17px; letter-spacing: 2px; font-weight: 700; color: var(--ink);
   }
   .brand p {
     margin: 3px 0 0; font-size: 11px; color: var(--ink-dim); letter-spacing: 1.2px;
-    max-width: 460px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: min(36vw, 460px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
+  #overview-toggle { pointer-events: auto; }
   .nav { display: flex; align-items: center; gap: 10px; pointer-events: auto; position: relative; }
   .pill {
     font: inherit; font-size: 12px; letter-spacing: 0.4px;
-    color: var(--ink-dim); background: rgba(255,255,255,0.03);
+    color: var(--ink-dim); background: #f2e8d8;
     border: 1px solid var(--panel-edge); border-radius: 8px;
     padding: 8px 14px; cursor: pointer; transition: all .16s ease; white-space: nowrap;
   }
-  .pill:hover { color: var(--ink); border-color: rgba(120,150,220,0.34); }
+  .pill:hover { color: var(--ink); border-color: #a39277; }
   .pill.active {
-    color: var(--ink); background: rgba(90,208,224,0.10);
-    border-color: rgba(90,208,224,0.55);
+    color: var(--ink); background: #e8ede1;
+    border-color: #82968b;
   }
   .pill .caret { opacity: 0.6; margin-left: 6px; font-size: 10px; }
   .menu {
     position: absolute; top: 44px; left: 0; min-width: 240px; z-index: 20;
     background: var(--panel); backdrop-filter: blur(14px);
     border: 1px solid var(--panel-edge); border-radius: 12px; padding: 6px;
-    box-shadow: 0 22px 50px rgba(0,0,0,0.5); display: none;
+    box-shadow: 0 22px 50px rgba(72,49,26,0.13); display: none;
   }
   .menu.open { display: block; }
   .menu-item {
     padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
     color: var(--ink-dim); display: flex; align-items: center; gap: 9px;
   }
-  .menu-item:hover { background: rgba(255,255,255,0.05); color: var(--ink); }
+  .menu-item:hover { background: #f2e8d8; color: var(--ink); }
   .menu-item.sel { color: var(--ink); }
   .menu-item .tick { width: 12px; flex: none; color: var(--accent); }
   .menu-item .mlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -89,7 +99,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     background: var(--panel); backdrop-filter: blur(14px);
     border: 1px solid var(--panel-edge); border-radius: 14px;
     padding: 16px 16px 18px; font-size: 12.5px;
-    box-shadow: 0 22px 54px rgba(0,0,0,0.42);
+    box-shadow: 0 22px 54px rgba(72,49,26,0.10);
   }
   .panel h2 {
     margin: 0 0 10px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
@@ -97,7 +107,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   }
   .panel section { margin-bottom: 18px; }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stat { background: rgba(255,255,255,0.03); border-radius: 9px; padding: 9px 11px; }
+  .stat { background: #f2e8d8; border-radius: 9px; padding: 9px 11px; }
   .stat b { display: block; font-size: 19px; font-weight: 700; line-height: 1; }
   .stat span { font-size: 10px; color: var(--ink-dim); letter-spacing: 0.4px; }
   .legend-row, .weaver-row { display: flex; align-items: center; gap: 9px; margin: 6px 0; }
@@ -109,15 +119,15 @@ HTML_TEMPLATE = r"""<!doctype html>
   /* Weaver list scrolls within a viewport-relative cap so it never balloons. */
   #weavers { max-height: clamp(110px, 30vh, 380px); overflow-y: auto; margin: -2px -4px 0; padding: 2px 4px; }
   .weaver-row { cursor: pointer; border-radius: 7px; padding: 3px 5px; margin: 2px -5px; }
-  .weaver-row:hover { background: rgba(255,255,255,0.05); }
-  .weaver-row.sel { background: rgba(255,255,255,0.08); }
+  .weaver-row:hover { background: #f2e8d8; }
+  .weaver-row.sel { background: #e9e9d8; }
 
   /* Anchored popover card — opens by the clicked node, never a permanent panel. */
   .card {
     position: fixed; z-index: 30; width: 290px; max-height: 52vh; overflow-y: auto;
     background: var(--panel); backdrop-filter: blur(16px);
     border: 1px solid var(--panel-edge); border-radius: 13px; padding: 13px 14px 14px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.5); font-size: 12.5px;
+    box-shadow: 0 24px 60px rgba(72,49,26,0.13); font-size: 12.5px;
   }
   .card-head { display: flex; align-items: flex-start; gap: 8px; cursor: move; user-select: none; }
   .card-accent { width: 4px; align-self: stretch; border-radius: 3px; flex: none; }
@@ -125,12 +135,12 @@ HTML_TEMPLATE = r"""<!doctype html>
   .card-title { color: var(--ink-dim); font-size: 11px; line-height: 1.35; margin-top: 1px; }
   .card-x { margin-left: auto; cursor: pointer; color: var(--ink-dim); font-size: 16px; line-height: 1; padding: 0 2px; }
   .card-x:hover { color: var(--ink); }
-  .card a { color: #8fb4ff; text-decoration: none; }
+  .card a { color: #514484; text-decoration: none; }
   .card a:hover { text-decoration: underline; }
   .detail-key { font-size: 14px; font-weight: 600; word-break: break-all; }
   .chip {
     display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 6px;
-    margin: 3px 4px 0 0; background: rgba(255,255,255,0.05); border: 1px solid var(--panel-edge);
+    margin: 3px 4px 0 0; background: #f2e8d8; border: 1px solid var(--panel-edge);
     word-break: break-all;
   }
   .kv { margin: 7px 0 0; color: var(--ink-dim); }
@@ -150,8 +160,8 @@ HTML_TEMPLATE = r"""<!doctype html>
   .hint b { color: var(--ink); }
   .banner {
     position: fixed; bottom: 14px; right: 18px; z-index: 10; max-width: 320px;
-    font-size: 11px; color: #ffd7a8;
-    background: rgba(50,28,10,0.7); border: 1px solid rgba(230,165,90,0.28);
+    font-size: 11px; color: #613d25;
+    background: #f4e3cb; border: 1px solid #d7bc94;
     border-radius: 10px; padding: 9px 13px; backdrop-filter: blur(8px);
   }
   /* __SERVE_CSS__ */
@@ -162,13 +172,20 @@ HTML_TEMPLATE = r"""<!doctype html>
 
 <div class="topbar">
   <div class="brand">
-    <h1>BRAIDWORKS</h1>
-    <p id="subtitle">weaver network</p>
+    <svg viewBox="-3 -2 52 39" aria-hidden="true" fill="none"
+      stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+      <path d="M16 4 33 33h3l9-31"/>
+      <path d="M19.45 22 26.48 10" stroke="var(--panel)" stroke-width="9"/>
+      <path d="M1 2 10 33h3L30 4"/>
+      <path d="M19.45 22 26.48 10" stroke="#a04734"/>
+    </svg>
+    <div><h1>BRAIDWORKS</h1><p id="subtitle">weaver network</p></div>
   </div>
   <div class="nav" id="nav"></div>
+  <button type="button" class="pill" id="overview-toggle" aria-controls="overview-panel" aria-expanded="true">Overview</button>
 </div>
 
-<div class="panel">
+<aside class="panel" id="overview-panel" aria-label="Network overview">
   <section>
     <h2>Overview</h2>
     <div class="stat-grid" id="stats"></div>
@@ -183,7 +200,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     <div id="weavers"></div>
     <div class="note">Click a weaver (or a node) for its card.</div>
   </section>
-</div>
+</aside>
 
 <!-- __SERVE_HTML__ -->
 
@@ -196,8 +213,16 @@ HTML_TEMPLATE = r"""<!doctype html>
 const DATA = __BRAIDWORKS_DATA__;
 
 // ---- palette ---------------------------------------------------------------
-const TYPE_IN = "#6f8bb8", TYPE_OUT = "#5aa6a0", TYPE_MIX = "#9488bd";
-const TYPE_COLOR = { in: TYPE_IN, out: TYPE_OUT, mixed: TYPE_MIX };
+const theme = getComputedStyle(document.documentElement);
+const color = name => theme.getPropertyValue(name).trim();
+const PAPER = color("--bg0"), PANEL = color("--panel"), WARP = color("--panel-edge");
+const INK = color("--ink"), INK_DIM = color("--ink-dim");
+const TYPE_IN = color("--type-in");
+const TYPE_COLOR = { in: TYPE_IN, out: color("--type-out"), mixed: color("--type-mix") };
+const SOURCE_COLORS = new Map([
+  ["bacdive", "#355f53"], ["faprotax", "#626d29"], ["gtdb", "#a04734"],
+  ["pdbe", "#a04734"], ["quickgo", "#514484"], ["reactome", "#355f53"],
+]);
 const TYPE_LABEL = {
   in: "Input endpoint", out: "Output endpoint", mixed: "Mixed (in & out)",
 };
@@ -207,8 +232,8 @@ function weaverHue(id) {
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
   return h;
 }
-function weaverColor(id, l = 64, s = 52) {
-  return `hsl(${weaverHue(id)}, ${s}%, ${l}%)`;
+function weaverColor(id) {
+  return SOURCE_COLORS.get(id) || `hsl(${weaverHue(id)}, 31%, 39%)`;
 }
 
 // ---- views -----------------------------------------------------------------
@@ -318,7 +343,8 @@ function computeLayout(graph) {
       minY = Math.min(minY, n.y - n.h); maxY = Math.max(maxY, n.y + n.h);
     });
   }
-  return { nodes, edges: graph.edges, bbox: { minX, maxX, minY, maxY } };
+  return { nodes, edges: graph.edges, columns: levels.map(level => level * COL_GAP),
+    bbox: { minX, maxX, minY, maxY } };
 }
 
 const layouts = VIEWS.map((v) => computeLayout(v.graph));
@@ -328,6 +354,7 @@ const particles = layouts.map((L) =>
 
 // ---- canvas + camera -------------------------------------------------------
 const canvas = document.getElementById("c");
+const overview = document.getElementById("overview-panel");
 const ctx = canvas.getContext("2d");
 let DPR = Math.min(window.devicePixelRatio || 1, 2);
 const cam = { x: 0, y: 0, scale: 1 };
@@ -349,12 +376,14 @@ function resize() {
 function fitView() {
   const b = layouts[current].bbox;
   if (!isFinite(b.minX)) { cam.x = innerWidth / 2; cam.y = innerHeight / 2; cam.scale = 1; return; }
-  const pad = 130;
+  const contentWidth = innerWidth - (overview.hidden ? 0 : overview.offsetWidth + 34);
+  const top = document.querySelector(".topbar").offsetHeight;
+  const bottom = innerHeight - 37;
   const gw = (b.maxX - b.minX) || 1, gh = (b.maxY - b.minY) || 1;
-  cam.scale = Math.min((innerWidth - 360 - pad) / gw, (innerHeight - 170 - pad) / gh, 1.35);
+  cam.scale = Math.min((contentWidth - 72) / gw, (bottom - top - 48) / gh, 1.35);
   cam.scale = Math.max(cam.scale, 0.12);
-  cam.x = (innerWidth - 300) / 2 - ((b.minX + b.maxX) / 2) * cam.scale;
-  cam.y = innerHeight / 2 - ((b.minY + b.maxY) / 2) * cam.scale;
+  cam.x = contentWidth / 2 - ((b.minX + b.maxX) / 2) * cam.scale;
+  cam.y = (top + bottom) / 2 - ((b.minY + b.maxY) / 2) * cam.scale;
 }
 const toScreen = (x, y) => [x * cam.scale + cam.x, y * cam.scale + cam.y];
 const toWorld = (sx, sy) => [(sx - cam.x) / cam.scale, (sy - cam.y) / cam.scale];
@@ -377,60 +406,38 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-// A contained, top-down "spider": the node body wears 8 short two-jointed legs
-// (4 per side), splayed off-center so the edge still exits cleanly from the middle.
-// Reach is small (~15px world) so legs never touch neighbouring nodes.
-const LEG_YS = [-0.42, -0.18, 0.18, 0.42];   // 4 attach points per side, off-center
-function drawLegs(sx, sy, w, h, color, sc, lit) {
-  ctx.strokeStyle = color; ctx.lineWidth = 1 * Math.max(sc, 0.5);
-  ctx.globalAlpha = lit ? 0.26 : 0.10; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  for (const side of [-1, 1]) {              // left / right body edge
-    const bx = sx + side * (w / 2);
-    for (const ry of LEG_YS) {
-      const by = sy + ry * h;
-      const splay = ry < 0 ? -1 : 1;         // upper legs angle up, lower legs down
-      const kx = bx + side * 9 * sc, ky = by + splay * 6 * sc;     // knee
-      const fx = kx + side * 7 * sc, fy = ky + splay * 9 * sc;     // foot
-      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+// Warp threads follow the graph columns and move with the loom as it pans and zooms.
+function drawWarp(layout) {
+  const [, top] = toScreen(0, layout.bbox.minY);
+  const [, bottom] = toScreen(0, layout.bbox.maxY);
+  if (!Number.isFinite(top) || !Number.isFinite(bottom)) return;
+  const spacing = Math.max(2, 5 * cam.scale);
+  ctx.beginPath();
+  for (const column of layout.columns) {
+    const [center] = toScreen(column, 0);
+    for (const offset of [-2, -1, 0, 1, 2]) {
+      const x = center + offset * spacing;
+      ctx.moveTo(x, top); ctx.lineTo(x, bottom);
     }
   }
-  ctx.globalAlpha = 1;
+  ctx.strokeStyle = WARP; ctx.lineWidth = 0.8; ctx.globalAlpha = 0.56;
+  ctx.stroke(); ctx.globalAlpha = 1;
 }
 
-// A tiny "face" under the spider's body: a very squashed ellipse (mouth) with two
-// downward triangle fangs near its centre. Drawn in the weaver colour, just below the
-// body's bottom edge. Hidden when zoomed out so it never turns to noise.
-function drawFace(sx, sy, w, h, color, sc, lit) {
-  if (sc < 0.34) return;
-  const rx = 11 * sc, ry = 3.2 * sc;
-  // Mouth centre is tucked slightly up into the body so it reads as attached; the part
-  // that lands inside the body is CLIPPED away (below the bottom edge only), so no
-  // ellipse arc ever shows through the node — just a mouth emerging from underneath.
-  const cx = sx, cy = sy + h / 2 + ry * 0.4, edge = sy + h / 2;
+// A stitched seam identifies source operations; shared identifiers use rounded nodes.
+function drawStitches(x, y, w, h, color, scale) {
+  const step = 9 * scale;
+  if (step < 4) return;
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, edge, innerWidth, innerHeight); ctx.clip();
-  ctx.strokeStyle = color; ctx.fillStyle = color;
-  ctx.lineWidth = 1 * Math.max(sc, 0.5); ctx.lineJoin = "round"; ctx.lineCap = "round";
-  ctx.globalAlpha = lit ? 0.26 : 0.10;   // match the legs — subtle, not invasive
+  ctx.strokeStyle = color; ctx.lineWidth = 1;
+  ctx.globalAlpha *= 0.5;
+  ctx.setLineDash([Math.max(1, step / 3), step * 2 / 3]);
   ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);   // squashed mouth (top arc clipped)
-  ctx.stroke();
-  // Two fangs rooted on the mouth's lower arc, tilted outward so they align to it.
-  const L = 5.5 * sc, hw = 1.5 * sc, phi = 0.34;
-  const fang = (ox, s) => {
-    const ax = cx + ox;
-    const ay = cy + ry * Math.sqrt(Math.max(0, 1 - (ox / rx) ** 2));  // on the lower arc
-    const dx = s * Math.sin(phi), dy = Math.cos(phi);                 // down + outward
-    const px = dy, py = -dx;                                          // base along the curve
-    ctx.beginPath();
-    ctx.moveTo(ax + hw * px, ay + hw * py);
-    ctx.lineTo(ax - hw * px, ay - hw * py);
-    ctx.lineTo(ax + L * dx, ay + L * dy);
-    ctx.closePath(); ctx.fill();
-  };
-  fang(-3.5 * sc, -1); fang(3.5 * sc, 1);
-  ctx.restore();
-  ctx.globalAlpha = 1;
+  for (const side of [-1, 1]) {
+    const seam = y + side * (h / 2 - 4);
+    ctx.moveTo(x - w / 2 + 5, seam); ctx.lineTo(x + w / 2 - 5, seam);
+  }
+  ctx.stroke(); ctx.restore();
 }
 
 let lastT = performance.now();
@@ -443,6 +450,7 @@ function frame(now) {
   // A hovered/pinned node wins; otherwise a build-mode route preview dims to its path.
   const useRoute = !focus && routeFocus && current === 0;
   const active = !!focus || useRoute;
+  const isRouteView = current !== 0;
   if (focus) {
     focusNodes.add(focus);
     L.edges.forEach((e, i) => {
@@ -458,10 +466,8 @@ function frame(now) {
   }
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const g = ctx.createRadialGradient(innerWidth*0.6, innerHeight*0.42, 60,
-    innerWidth*0.6, innerHeight*0.42, Math.max(innerWidth, innerHeight));
-  g.addColorStop(0, "#0a0f1f"); g.addColorStop(1, "#060810");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, innerWidth, innerHeight);
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  drawWarp(L);
 
   // edges
   ctx.lineCap = "round";
@@ -474,39 +480,41 @@ function frame(now) {
     ctx.moveTo(...toScreen(a[0], a[1]));
     const c1 = toScreen(a[2], a[3]), c2 = toScreen(a[4], a[5]), p3 = toScreen(a[6], a[7]);
     ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p3[0], p3[1]);
-    ctx.strokeStyle = weaverColor(e.weaver || "core", lit ? 58 : 40, lit ? 46 : 22);
-    ctx.globalAlpha = lit ? 0.42 : 0.08;
-    ctx.lineWidth = Math.max(0.9, 1.3 * cam.scale);
+    const thread = weaverColor(e.weaver || "core");
+    const emphasis = lit && (active || isRouteView);
+    const width = emphasis ? Math.max(2, 3.2 * cam.scale) : Math.max(0.8, 1.3 * cam.scale);
+    if (emphasis) {
+      ctx.strokeStyle = PAPER; ctx.lineWidth = width + 3;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = thread; ctx.lineWidth = width;
+    ctx.globalAlpha = emphasis ? 0.92 : lit ? 0.43 : 0.08;
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // flowing particles
-    ctx.globalCompositeOperation = "lighter";
-    const speed = (active && !focusEdges.has(i)) ? 0 : (lit ? 0.30 : 0.14);
-    parts[i].forEach((ph, k) => {
-      ph = (ph + speed * dt) % 1; parts[i][k] = ph;
-      const [wx, wy] = bezier(a, ph);
-      const [px, py] = toScreen(wx, wy);
-      const r = (lit ? 2.4 : 1.6) * Math.max(cam.scale, 0.5);
-      const rg = ctx.createRadialGradient(px, py, 0, px, py, r * 3);
-      rg.addColorStop(0, weaverColor(e.weaver || "core", 78, 60));
-      rg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = rg; ctx.globalAlpha = lit ? 0.85 : 0.25;
-      ctx.beginPath(); ctx.arc(px, py, r * 3, 0, 7); ctx.fill();
-    });
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    // A small running stitch indicates the direction of each visible thread.
+    if (emphasis) {
+      ctx.fillStyle = PANEL;
+      ctx.globalAlpha = 0.82;
+      parts[i].forEach((ph, k) => {
+        ph = (ph + 0.24 * dt) % 1; parts[i][k] = ph;
+        const [px, py] = toScreen(...bezier(a, ph));
+        ctx.beginPath(); ctx.arc(px, py, Math.max(0.6, width * 0.23), 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
 
     // one→many fan dimension: badge the producer→key edge so set-valued outputs read
     // as "this link fans out" without opening the card.
-    if (e.fan) {
+    if (e.fan && (emphasis || cam.scale >= 0.5)) {
       const [mx, my] = toScreen(...bezier(a, 0.5));
       const label = "⤜ fan";
       ctx.font = `${Math.max(9, 9.5 * cam.scale)}px Inter, sans-serif`;
       const tw = ctx.measureText(label).width;
       ctx.globalAlpha = lit ? 0.96 : 0.3;
-      ctx.fillStyle = "rgba(8,12,26,0.88)";
+      ctx.fillStyle = PANEL;
       roundRect(mx - tw / 2 - 5, my - 8, tw + 10, 16, 5); ctx.fill();
-      ctx.fillStyle = weaverColor(e.weaver || "core", 82, 68);
+      ctx.fillStyle = thread;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(label, mx, my);
       ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
@@ -521,38 +529,28 @@ function frame(now) {
     let lit = !active || focusNodes.has(n.id);
     if (searchHits && !searchHits.has(n.id)) lit = false;  // search filter dims non-matches
     const isOp = n.kind === "op";
-    let base = isOp ? weaverColor(n.weaver, 60) : (TYPE_COLOR[n.io] || TYPE_IN);
-    // Run light-up: op nodes reveal wave-by-wave — green when the step ran, red on error.
+    let base = isOp ? weaverColor(n.weaver) : (TYPE_COLOR[n.io] || TYPE_IN);
+    // Run status changes the capability outline as each execution wave is revealed.
     const rs = isOp ? runStatusOf(n.id, now) : null;
-    let glow = 0;
     if (rs === "pending") { lit = false; }
-    else if (rs === "ok") { base = "#5fd0a0"; glow = 16; }
-    else if (rs === "error") { base = "#e0706e"; glow = 20; }
+    else if (rs === "ok") { base = TYPE_COLOR.out; }
+    else if (rs === "error") { base = color("--error"); }
     ctx.globalAlpha = lit ? 1 : 0.26;
-
+    roundRect(sx - w/2, sy - h/2, w, h, isOp ? Math.min(h / 4, 5) : h / 2);
+    ctx.fillStyle = PANEL; ctx.fill();
+    ctx.lineWidth = n.id === focus ? 2 : isRouteView ? 1.55 : 1.25;
+    ctx.strokeStyle = base; ctx.stroke();
     if (isOp) {
-      drawLegs(sx, sy, w, h, base, cam.scale, lit);
-      ctx.shadowColor = base;
-      ctx.shadowBlur = ((n.id === focus ? 16 : 8) + glow) * Math.max(cam.scale, 0.4);
-      roundRect(sx - w/2, sy - h/2, w, h, 10);
-      ctx.fillStyle = "rgba(13,18,32,0.97)"; ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = (n.id === focus ? 2 : 1.4); ctx.strokeStyle = base; ctx.stroke();
-      drawFace(sx, sy, w, h, base, cam.scale, lit);
+      drawStitches(sx, sy, w, h, base, cam.scale);
     } else {
-      ctx.shadowBlur = 0;
-      roundRect(sx - w/2, sy - h/2, w, h, h/2);
-      ctx.fillStyle = "rgba(11,15,26,0.95)"; ctx.fill();
-      ctx.lineWidth = (n.id === focus ? 1.8 : 1.2); ctx.strokeStyle = base;
-      ctx.globalAlpha = (lit ? 1 : 0.26) * 0.8; ctx.stroke(); ctx.globalAlpha = lit ? 1 : 0.26;
       ctx.beginPath(); ctx.arc(sx - w/2 + 11*cam.scale, sy, 3*Math.max(cam.scale,0.5), 0, 7);
       ctx.fillStyle = base; ctx.fill();
     }
 
-    // Build-mode selection ring: have (green) / through (amber) / want (blue).
+    // The selection outline distinguishes inputs, intermediate keys and outputs.
     if (buildSel && buildSel[n.id]) {
       const role = buildSel[n.id];
-      const rc = role === "have" ? "#5fd0a0" : role === "through" ? "#e8c069" : "#6f9bff";
+      const rc = role === "have" ? TYPE_COLOR.out : role === "through" ? color("--warning") : TYPE_COLOR.mixed;
       ctx.save();
       ctx.globalAlpha = 1; ctx.shadowColor = rc;
       ctx.shadowBlur = 20 * Math.max(cam.scale, 0.5);
@@ -568,14 +566,13 @@ function frame(now) {
       const fs = (isOp ? 13 : 12) * Math.min(cam.scale, 1.2);
       lines.forEach((ln, li) => {
         ctx.font = (isOp && li === 0 ? "700 " : isOp ? "500 " : "500 ") + fs + "px Inter, sans-serif";
-        ctx.fillStyle = isOp ? (li === 0 ? "#eef2fb" : "#9aa8ca") : "#c6d1ec";
+        ctx.fillStyle = isOp && li > 0 ? INK_DIM : INK;
         ctx.fillText(ln, sx + (isOp ? 0 : 6*cam.scale),
           sy + (lines.length > 1 ? (li - 0.5) * fs * 1.3 : 0));
       });
     }
     ctx.globalAlpha = 1;
   });
-  ctx.shadowBlur = 0;
   requestAnimationFrame(frame);
 }
 
@@ -622,6 +619,11 @@ canvas.addEventListener("wheel", (e) => {
   cam.x = e.clientX - wx * cam.scale; cam.y = e.clientY - wy * cam.scale;
 }, { passive: false });
 addEventListener("resize", resize);
+document.getElementById("overview-toggle").addEventListener("click", event => {
+  overview.hidden = !overview.hidden;
+  event.currentTarget.setAttribute("aria-expanded", String(!overview.hidden));
+  fitView();
+});
 
 // ---- nav (Network pill + Paths dropdown) -----------------------------------
 function el(tag, cls, html) {
@@ -665,8 +667,11 @@ addEventListener("click", closeMenu);
 // ---- panels ----------------------------------------------------------------
 function renderPanels() {
   const v = VIEWS[current];
-  document.getElementById("subtitle").textContent =
-    v.path ? v.path.title + "  ·  " + v.path.policy : "weaver network";
+  const subtitle = document.getElementById("subtitle");
+  subtitle.title = v.path ? `${v.path.title} · ${v.path.policy}` : "";
+  subtitle.textContent = v.path
+    ? `${v.path.from_types.join(", ")} → ${v.path.to_types.length} ${v.path.to_types.length === 1 ? "output" : "outputs"}`
+    : "weaver network";
 
   const stats = document.getElementById("stats"); stats.innerHTML = "";
   let entries;
@@ -716,7 +721,7 @@ const chips = (arr) => (arr || []).map((t) => `<span class="chip">${esc(t)}</spa
 
 function opCardHTML(n) {
   const w = WEAVERS[n.weaver] || {};
-  const accent = weaverColor(n.weaver, 60);
+  const accent = weaverColor(n.weaver);
   let h = `<div class="card-head"><div class="card-accent" style="background:${accent}"></div>` +
     `<div><div class="card-id">${esc(n.weaver)}</div>` +
     (w.title ? `<div class="card-title">${esc(w.title)}</div>` : "") + `</div>` +

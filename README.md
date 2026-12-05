@@ -1,96 +1,69 @@
-# Braidworks
+# ![Braidworks. Route from the human TP53 gene symbol through UniProt accession P04637 to PDBe structures, QuickGO terms, and Reactome pathways.](docs/assets/readme-route.svg)
 
-Braidworks retrieves and connects biological data across databases. Give it the
-identifiers or names you have and the fields you want; it finds a route through
-installed data sources and runs the lookups for your inputs.
+Give Braidworks the identifiers you have and the fields you need. It finds a route through your installed sources and records where the results came from.
 
-For example, a protein query can resolve through UniProt to an accession, then use
-that accession to retrieve experimental structures from PDBe or pathways from
-Reactome. You can work from the command line, Python, or a local browser interface.
-Results retain source provenance, citations, missing fields, and review outcomes.
+[Quickstart](#quickstart) · [Explore the source network](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html) · [Documentation](https://rafaelmdc.github.io/braidworks/)
 
-## How it fits together
+## One Python query across three databases
 
-A **weaver** is an adapter for one source, such as UniProt or NCBI. It declares which
-inputs it accepts and which outputs it can provide. A **braid** is a plan that
-connects those lookups. Shared identifiers let the output of one weaver become the
-input to another.
+Given two human gene symbols, collect their experimental structures, Gene Ontology terms, and pathways in one table. UniProt supplies the accession that connects each symbol to the three sources.
 
-You choose the data you need; Braidworks handles the connections. Available routes
-depend on your installed weavers and configured backends. Public APIs need network
-access; some sources require a separately prepared local database. See the
-[source catalogue](docs/reference/sources.md) to choose sources for your work.
+```python
+import braidworks as bw
 
-## Try one query
+result = bw.get(
+    ["TP53", "BRCA1"],
+    have="protein.query",
+    want=[
+        "structure.pdb.ids",
+        "go.term",
+        "pathway.reactome.names",
+    ],
+    organism="9606",
+)
+result.to_pandas()
+```
 
-You need Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-From a terminal, install Braidworks with every source and the browser interface:
+![Live Python output. TP53 returned 321 structures, 131 Gene Ontology terms, and 46 pathways. BRCA1 returned 33 structures, 78 terms, and 28 pathways.](docs/assets/readme-python-result.png)
+
+Each row keeps its input and status. Inspect `result.route` for the lookups that ran, `result.references` for source citations, and `result.missing` for requested fields that came back empty. See [your first analysis in Python](docs/tutorials/first-analysis-in-python.md) for a walkthrough.
+
+## Quickstart
+
+With Python 3.12+ and [uv installed](https://docs.astral.sh/uv/getting-started/installation/), set up the checkout and open a Python prompt:
 
 ```bash
-git clone https://github.com/rafaelmdc/braidworks
+git clone https://github.com/rafaelmdc/braidworks.git
 cd braidworks
 uv sync --all-extras
-uv run braidworks doctor
-uv run braidworks get P04637 --have protein.query \
-    --want protein.name,structure.pdb.ids
+uv run python
 ```
 
-This asks for the name and experimental structure IDs associated with human p53's
-UniProt accession, `P04637`. It uses live APIs, so the returned structure inventory
-can change. The install creates a local `.venv`; it does not download biological
-databases. `braidworks doctor` checks the installation and tells you what to fix.
+Paste the example at the prompt. It uses public APIs and needs an internet connection. The checkout install includes pandas and the browser interface. Some other sources need local data or configuration. See the [installation guide](docs/how-to/install.md) and [source catalogue](docs/reference/sources.md).
 
-For gene symbols, constrain the species, for example `braidworks get TP53
---have protein.query --param organism=9606 …` for human. UniProt search returns one representative, which
-is not an inventory of every matching protein or isoform.
+## Explore the network
 
-## Choose your interface
+The network connects 16 source adapters across 57 capabilities. Zoom in to see how shared identifiers connect protein structures and pathways, genome taxonomy, microbial traits, and disease associations.
 
-New to Braidworks? Start with one of the two first lessons (about ten minutes each):
+[![Zoomed-in Braidworks network connecting multiple source adapters and their shared identifiers, with overall network counts at right](docs/assets/readme-network-explorer.png)](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html)
 
-- [Your first query in the browser](docs/tutorials/first-query-in-the-browser.md), no code needed.
-- [Your first analysis in Python](docs/tutorials/first-analysis-in-python.md), in a notebook or script.
+[Open the interactive network](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html) to follow the threads or inspect a source.
 
-Then try a researcher walkthrough:
+## What you can do next
 
-- [Find experimental structures for a protein list](docs/tutorials/protein-structures.md): connect sources, inspect structures and export a batch.
-- [Trace a microbial functional annotation](docs/tutorials/microbial-functions.md): follow a taxonomy-based affiliation back to its rule evidence.
-- [Inspect disease–microbe associations](docs/tutorials/disease-associations.md): retain provider identity, study context and publication evidence.
+| Task | Where to start |
+| --- | --- |
+| Find available fields and routes | Search by meaning with `bw.find("pdb structures")` or inspect a route before fetching with `bw.path(...)`. [Find a field](docs/how-to/find-a-field.md) |
+| Follow every related record | Expand the PDB IDs from one protein into separate rows and continue to each structure’s details. [Follow related entities](docs/how-to/follow-related-entities.md) |
+| Review ambiguous matches | Inspect `result.review`, record decisions, then resume the affected rows. [Work in Python](docs/how-to/work-in-python.md#resolve-ambiguous-matches) |
+| Work with files or the browser | Run a batch from the [CLI](docs/how-to/process-a-batch.md) or build and inspect a query in the [local browser interface](docs/tutorials/first-query-in-the-browser.md). |
 
-| You want to… | Start here |
-|---|---|
-| Run a query from the shell | [Run a query](docs/how-to/run-queries.md) |
-| Export a batch to a spreadsheet | [Process a batch](docs/how-to/process-a-batch.md) |
-| Retrieve values in a script or notebook | [Python tutorial](docs/tutorials/first-analysis-in-python.md), then [Work in Python](docs/how-to/work-in-python.md) |
-| Build and run a query visually | [Browser tutorial](docs/tutorials/first-query-in-the-browser.md), then [Use the browser](docs/how-to/use-the-browser.md) |
-| Find available fields and source requirements | [Find a field](docs/how-to/find-a-field.md), the [source catalogue](docs/reference/sources.md) and [key index](docs/reference/keys-index.md) |
-| Check missing data, ambiguity, and failures | [Reading results](docs/how-to/check-results.md) |
-| Reuse lookups or continue a saved run | [Cache and saved runs](docs/how-to/cache-and-resume.md) |
+## How sources connect
 
-A result marked resolved may still have missing fields. Keep coverage and review
-information alongside your data; an empty source lookup does not establish
-biological absence. The [documentation index](docs/index.md) links to the full guides.
+Each source adapter, called a **weaver**, declares the fields it accepts and produces. Braidworks connects adapters through shared identifiers. In the example, the UniProt accession is an output from UniProt and an input to all three downstream sources. The planner builds a route from the adapters and backends available in your environment. [How routes are planned](docs/explanation/how-routes-are-planned.md)
 
-## Contribute
+## Project links
 
-Braidworks is a `uv` workspace with a domain-neutral core, source-specific weavers,
-and `weaverkit` for creating and verifying adapters. Start with
-[CONTRIBUTING.md](CONTRIBUTING.md) for setup and [AGENTS.md](AGENTS.md) for repository
-contracts. The [architecture](docs/explanation/architecture.md) explains the boundaries.
+[Python API reference](docs/reference/python-api.md) · [CLI reference](docs/reference/cli/index.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-```bash
-make sync
-make lint
-make test
-```
-
-New weavers follow the spec → scaffold → implement → verify loop described in
-[weaverkit](weaverkit/README.md). Each package versions independently; installation
-currently uses the checkout or built wheels. See [installation](docs/how-to/install.md)
-for other setups and [release rehearsal](docs/how-to/release.md) for maintainers.
-
-## License and attribution
-
-The software is [MIT licensed](LICENSE). Biological data retain their providers'
-licenses and attribution requirements. Run `uv run braidworks references`
-to inspect references from your installed sources.
+Source data retain their providers’ licenses and attribution requirements. Use `result.cite()` to see what to cite for a query.
