@@ -28,7 +28,7 @@ SERVE_CSS = """
     background: var(--panel); backdrop-filter: blur(14px);
     border: 1px solid var(--panel-edge); border-radius: 14px;
     padding: 16px; font-size: 12.5px;
-    box-shadow: 0 22px 54px rgba(72,49,26,0.10);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.18);
   }
   .builder h2 {
     font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
@@ -49,7 +49,7 @@ SERVE_CSS = """
     white-space: nowrap; }
   .btn:hover { border-color: var(--accent-edge); }
   .btn.primary { background: var(--accent-wash); border-color: var(--accent-edge); }
-  .btn.primary:hover { background: #dce4d8; }
+  .btn.primary:hover { background: #444d43; }
   .btn.ghost { color: var(--ink-dim); padding: 6px 11px; font-size: 11px; }
   .btn.ghost:hover { color: var(--ink); }
   .btn:disabled { opacity: 0.5; cursor: default; }
@@ -69,7 +69,7 @@ SERVE_CSS = """
   .sheet-backdrop[hidden] { display: none; }
   .sheet { width: min(92vw, 980px); max-height: 85vh; display: flex; flex-direction: column;
     background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 16px;
-    box-shadow: 0 30px 80px rgba(72,49,26,0.16); }
+    box-shadow: 0 30px 80px rgba(0,0,0,0.26); }
   .sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px;
     border-bottom: 1px solid var(--panel-edge); }
   .sheet-head h3 { margin: 0; flex: 1; font-size: 12px; letter-spacing: 0.1em;
@@ -106,14 +106,14 @@ SERVE_CSS = """
   .chip-sel { display: inline-flex; align-items: center; gap: 6px; font-size: 11px;
     border-radius: 7px; padding: 3px 8px; border: 1px solid var(--panel-edge); color: var(--ink); }
   .chip-have { background: var(--accent-wash); border-color: var(--accent-edge); }
-  .chip-through { background: #f6e8cd; border-color: #c9a977; }
-  .chip-want { background: #eee8f5; border-color: #b29fc8; }
+  .chip-through { background: #483929; border-color: #8c6e4b; }
+  .chip-want { background: #43394b; border-color: #82708e; }
   .chip-sel .x { cursor: pointer; color: var(--ink-dim); font-size: 12px; }
   .chip-sel .x:hover { color: var(--ink); }
   .bg-empty { color: var(--ink-dim); font-size: 10.5px; }
   .picker { position: fixed; z-index: 40; background: var(--panel); backdrop-filter: blur(14px);
     border: 1px solid var(--panel-edge); border-radius: 11px; padding: 6px; min-width: 210px;
-    max-width: 320px; max-height: 56vh; overflow-y: auto; box-shadow: 0 22px 54px rgba(72,49,26,0.13); }
+    max-width: 320px; max-height: 56vh; overflow-y: auto; box-shadow: 0 22px 54px rgba(0,0,0,0.22); }
   .picker .pkhead { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em;
     color: var(--ink-dim); padding: 5px 9px 6px; }
   .picker .pk { display: block; width: 100%; box-sizing: border-box; text-align: left;
@@ -125,9 +125,9 @@ SERVE_CSS = """
   /* --- Floating per-weaver param cards (anchored to the node on the graph) --- */
   #paramcards { position: fixed; inset: 0; z-index: 13; pointer-events: none; }
   .paramcard { position: absolute; pointer-events: auto; width: 208px;
-    background: var(--panel); backdrop-filter: blur(14px); border: 1px solid #c9a977;
+    background: var(--panel); backdrop-filter: blur(14px); border: 1px solid #8c6e4b;
     border-radius: 11px; padding: 9px 11px; font-size: 12px;
-    box-shadow: 0 16px 42px rgba(72,49,26,0.13); }
+    box-shadow: 0 16px 42px rgba(0,0,0,0.22); }
   .paramcard .pc-h { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
     color: var(--warning); margin-bottom: 7px; }
   .paramcard .rf-row { margin-bottom: 8px; }
@@ -136,7 +136,7 @@ SERVE_CSS = """
   .paramcard input, .paramcard select { width: 100%; box-sizing: border-box;
     background: var(--surface-muted); color: var(--ink); border: 1px solid var(--panel-edge);
     border-radius: 7px; padding: 6px 8px; font-size: 12px; }
-  .paramcard input:focus, .paramcard select:focus { outline: none; border-color: #b19158; }
+  .paramcard input:focus, .paramcard select:focus { outline: none; border-color: #ad8d5f; }
   .paramcard .rf-desc { font-size: 9.5px; color: var(--ink-dim); margin-top: 3px; line-height: 1.32; }
 """
 

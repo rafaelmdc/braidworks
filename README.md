@@ -1,12 +1,12 @@
 # ![Braidworks. Connect biological databases.](docs/assets/readme-banner.svg)
 
-Give Braidworks the identifiers you have and the fields you need. It finds a route through your installed sources and records where the results came from.
+Give Braidworks the identifiers you have and the fields you need. It finds a route through your installed sources and records where the results came from. The same query interface works with web APIs and supported local database snapshots, so large batches can run against data on disk.
 
 [Quickstart](#quickstart) · [Explore the source network](https://rafaelmdc.github.io/braidworks/network/braidworks-network.html) · [Documentation](https://rafaelmdc.github.io/braidworks/)
 
 ## One Python query across three databases
 
-Given two human gene symbols, collect their experimental structures, Gene Ontology terms, and pathways in one table. UniProt supplies the accession that connects each symbol to the three sources.
+Pass two human gene symbols and ask for experimental structures, Gene Ontology terms, and pathways.
 
 ```python
 import braidworks as bw
@@ -26,14 +26,14 @@ result.to_pandas()
 
 ![Route from the human TP53 gene symbol through UniProt accession P04637 to PDBe structures, QuickGO terms, and Reactome pathways.](docs/assets/readme-route.svg)
 
+`result.to_pandas()` returns one row per gene, with a list in each requested field. Both genes resolved in this run on 5 December 2026. The table shows a sample from each list alongside its size.
+
 | Gene | PDBe structures | QuickGO terms | Reactome pathways |
 | --- | --- | --- | --- |
-| TP53 | **321** · `9r2q`, `9u4d`, … | **131** · `GO:0000122`, `GO:0000785`, … | **46** · Activation of NOXA and translocation to mitochondria, … |
-| BRCA1 | **33** · `8rs8`, `4igk`, … | **78** · `GO:0000151`, `GO:0000152`, … | **28** · Meiotic synapsis, … |
+| TP53 | `9r2q`<br>321 structures | `GO:0000122`<br>131 terms | Oxidative Stress Induced Senescence<br>46 pathways |
+| BRCA1 | `8rs8`<br>33 structures | `GO:0000151`<br>78 terms | Meiotic synapsis<br>28 pathways |
 
-*Query run on 5 December 2026.*
-
-Each row keeps its input and status. Inspect `result.route` for the lookups that ran, `result.references` for source citations, and `result.missing` for requested fields that came back empty. See [your first analysis in Python](docs/tutorials/first-analysis-in-python.md) for a walkthrough.
+Inspect `result.route` for the lookups that ran, `result.references` for source citations, and `result.missing` for requested fields that came back empty. [Python walkthrough](docs/tutorials/first-analysis-in-python.md)
 
 ## Quickstart
 
@@ -81,6 +81,20 @@ uv run braidworks path --from organism.name \
 ```
 
 </details>
+
+## Run large batches against local data
+
+Where a weaver has both backends, you can switch between a web API and a prepared local dump with the same input fields, output fields, and result format. For large batches, local lookups avoid the network round trips and API rate limits that can dominate runtime. Backend coverage depends on the source and the fields you request.
+
+For example, build a SQLite database from the NCBI taxonomy dump, then resolve a file of organism names against it:
+
+```bash
+uv run ncbi-weaver ensure
+uv run braidworks get --in-file taxa.txt --in-type organism.name \
+  --want ncbi.taxon.id --policy local_only --format tsv > taxonomy.tsv
+```
+
+`taxa.txt` contains one name per line. `local_only` requires a local route. The default, `local_first`, prefers local steps when available and can use APIs for the rest. [NCBI dump setup](docs/how-to/set-up-ncbi-database.md) · [Local backend availability](docs/reference/sources.md#backends)
 
 ## Explore the network
 

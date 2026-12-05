@@ -16,20 +16,21 @@ HTML_TEMPLATE = r"""<!doctype html>
 <title>Braidworks · weaver network</title>
 <style>
   :root {
-    --bg0: #f7efe0;
-    --ink: #261e19;
-    --ink-dim: #604e3f;
-    --panel: #fffaf0;
-    --panel-edge: #d3c4ab;
-    --type-in: #735841;     /* input endpoint — muted cool */
-    --type-out: #355f53;    /* output endpoint — muted teal */
-    --type-mix: #514484;    /* both consumed & produced — muted violet */
-    --accent: #355f53;
-    --accent-wash: #e8ede1;
-    --accent-edge: #82968b;
-    --surface-muted: #f2e8d8;
-    --error: #813626;
-    --warning: #7d531e;
+    color-scheme: dark;
+    --bg0: #23211e;
+    --ink: #f5ead6;
+    --ink-dim: #cbb89c;
+    --panel: #2d2924;
+    --panel-edge: #615547;
+    --type-in: #bca27d;     /* input endpoint — muted cool */
+    --type-out: #92b8a9;    /* output endpoint — muted teal */
+    --type-mix: #b6a7ca;    /* both consumed & produced — muted violet */
+    --accent: #92b8a9;
+    --accent-wash: #3a4038;
+    --accent-edge: #738b7c;
+    --surface-muted: #37312b;
+    --error: #e5a292;
+    --warning: #d6b17e;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -40,7 +41,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   }
   #stage {
     position: fixed; inset: 0;
-    background: repeating-linear-gradient(0deg, transparent 0 5px, #b4916412 5px 6px), var(--bg0);
+    background: repeating-linear-gradient(0deg, transparent 0 5px, #c8a77210 5px 6px), var(--bg0);
   }
   canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   canvas.dragging { cursor: grabbing; }
@@ -66,28 +67,28 @@ HTML_TEMPLATE = r"""<!doctype html>
   .nav { display: flex; align-items: center; gap: 10px; pointer-events: auto; position: relative; }
   .pill {
     font: inherit; font-size: 12px; letter-spacing: 0.4px;
-    color: var(--ink-dim); background: #f2e8d8;
+    color: var(--ink-dim); background: var(--surface-muted);
     border: 1px solid var(--panel-edge); border-radius: 8px;
     padding: 8px 14px; cursor: pointer; transition: all .16s ease; white-space: nowrap;
   }
-  .pill:hover { color: var(--ink); border-color: #a39277; }
+  .pill:hover { color: var(--ink); border-color: #91795e; }
   .pill.active {
-    color: var(--ink); background: #e8ede1;
-    border-color: #82968b;
+    color: var(--ink); background: var(--accent-wash);
+    border-color: var(--accent-edge);
   }
   .pill .caret { opacity: 0.6; margin-left: 6px; font-size: 10px; }
   .menu {
     position: absolute; top: 44px; left: 0; min-width: 240px; z-index: 20;
     background: var(--panel); backdrop-filter: blur(14px);
     border: 1px solid var(--panel-edge); border-radius: 12px; padding: 6px;
-    box-shadow: 0 22px 50px rgba(72,49,26,0.13); display: none;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.22); display: none;
   }
   .menu.open { display: block; }
   .menu-item {
     padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
     color: var(--ink-dim); display: flex; align-items: center; gap: 9px;
   }
-  .menu-item:hover { background: #f2e8d8; color: var(--ink); }
+  .menu-item:hover { background: var(--surface-muted); color: var(--ink); }
   .menu-item.sel { color: var(--ink); }
   .menu-item .tick { width: 12px; flex: none; color: var(--accent); }
   .menu-item .mlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -99,7 +100,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     background: var(--panel); backdrop-filter: blur(14px);
     border: 1px solid var(--panel-edge); border-radius: 14px;
     padding: 16px 16px 18px; font-size: 12.5px;
-    box-shadow: 0 22px 54px rgba(72,49,26,0.10);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.18);
   }
   .panel h2 {
     margin: 0 0 10px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
@@ -107,7 +108,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   }
   .panel section { margin-bottom: 18px; }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stat { background: #f2e8d8; border-radius: 9px; padding: 9px 11px; }
+  .stat { background: var(--surface-muted); border-radius: 9px; padding: 9px 11px; }
   .stat b { display: block; font-size: 19px; font-weight: 700; line-height: 1; }
   .stat span { font-size: 10px; color: var(--ink-dim); letter-spacing: 0.4px; }
   .legend-row, .weaver-row { display: flex; align-items: center; gap: 9px; margin: 6px 0; }
@@ -119,15 +120,15 @@ HTML_TEMPLATE = r"""<!doctype html>
   /* Weaver list scrolls within a viewport-relative cap so it never balloons. */
   #weavers { max-height: clamp(110px, 30vh, 380px); overflow-y: auto; margin: -2px -4px 0; padding: 2px 4px; }
   .weaver-row { cursor: pointer; border-radius: 7px; padding: 3px 5px; margin: 2px -5px; }
-  .weaver-row:hover { background: #f2e8d8; }
-  .weaver-row.sel { background: #e9e9d8; }
+  .weaver-row:hover { background: var(--surface-muted); }
+  .weaver-row.sel { background: #3b3a31; }
 
   /* Anchored popover card — opens by the clicked node, never a permanent panel. */
   .card {
     position: fixed; z-index: 30; width: 290px; max-height: 52vh; overflow-y: auto;
     background: var(--panel); backdrop-filter: blur(16px);
     border: 1px solid var(--panel-edge); border-radius: 13px; padding: 13px 14px 14px;
-    box-shadow: 0 24px 60px rgba(72,49,26,0.13); font-size: 12.5px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.22); font-size: 12.5px;
   }
   .card-head { display: flex; align-items: flex-start; gap: 8px; cursor: move; user-select: none; }
   .card-accent { width: 4px; align-self: stretch; border-radius: 3px; flex: none; }
@@ -135,12 +136,12 @@ HTML_TEMPLATE = r"""<!doctype html>
   .card-title { color: var(--ink-dim); font-size: 11px; line-height: 1.35; margin-top: 1px; }
   .card-x { margin-left: auto; cursor: pointer; color: var(--ink-dim); font-size: 16px; line-height: 1; padding: 0 2px; }
   .card-x:hover { color: var(--ink); }
-  .card a { color: #514484; text-decoration: none; }
+  .card a { color: #b6a7ca; text-decoration: none; }
   .card a:hover { text-decoration: underline; }
   .detail-key { font-size: 14px; font-weight: 600; word-break: break-all; }
   .chip {
     display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 6px;
-    margin: 3px 4px 0 0; background: #f2e8d8; border: 1px solid var(--panel-edge);
+    margin: 3px 4px 0 0; background: var(--surface-muted); border: 1px solid var(--panel-edge);
     word-break: break-all;
   }
   .kv { margin: 7px 0 0; color: var(--ink-dim); }
@@ -160,8 +161,8 @@ HTML_TEMPLATE = r"""<!doctype html>
   .hint b { color: var(--ink); }
   .banner {
     position: fixed; bottom: 14px; right: 18px; z-index: 10; max-width: 320px;
-    font-size: 11px; color: #613d25;
-    background: #f4e3cb; border: 1px solid #d7bc94;
+    font-size: 11px; color: #e5c597;
+    background: #3d3126; border: 1px solid #795f46;
     border-radius: 10px; padding: 9px 13px; backdrop-filter: blur(8px);
   }
   /* __SERVE_CSS__ */
@@ -177,7 +178,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       <path d="M16 4 33 33h3l9-31"/>
       <path d="M19.45 22 26.48 10" stroke="var(--panel)" stroke-width="9"/>
       <path d="M1 2 10 33h3L30 4"/>
-      <path d="M19.45 22 26.48 10" stroke="#a04734"/>
+      <path d="M19.45 22 26.48 10" stroke="#d69272"/>
     </svg>
     <div><h1>BRAIDWORKS</h1><p id="subtitle">weaver network</p></div>
   </div>
@@ -220,8 +221,8 @@ const INK = color("--ink"), INK_DIM = color("--ink-dim");
 const TYPE_IN = color("--type-in");
 const TYPE_COLOR = { in: TYPE_IN, out: color("--type-out"), mixed: color("--type-mix") };
 const SOURCE_COLORS = new Map([
-  ["bacdive", "#355f53"], ["faprotax", "#626d29"], ["gtdb", "#a04734"],
-  ["pdbe", "#a04734"], ["quickgo", "#514484"], ["reactome", "#355f53"],
+  ["bacdive", "#92b8a9"], ["faprotax", "#afb27f"], ["gtdb", "#d69272"],
+  ["pdbe", "#d69272"], ["quickgo", "#b6a7ca"], ["reactome", "#92b8a9"],
 ]);
 const TYPE_LABEL = {
   in: "Input endpoint", out: "Output endpoint", mixed: "Mixed (in & out)",
@@ -233,7 +234,7 @@ function weaverHue(id) {
   return h;
 }
 function weaverColor(id) {
-  return SOURCE_COLORS.get(id) || `hsl(${weaverHue(id)}, 31%, 39%)`;
+  return SOURCE_COLORS.get(id) || `hsl(${weaverHue(id)}, 27%, 68%)`;
 }
 
 // ---- views -----------------------------------------------------------------

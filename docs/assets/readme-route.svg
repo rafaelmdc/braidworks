@@ -3,8 +3,8 @@
   <desc id="description">Three woven strands trace the human gene symbol TP53 through UniProt accession P04637, then separate to PDBe for experimental structures, QuickGO for Gene Ontology terms, and Reactome for pathways.</desc>
   <defs>
     <pattern id="warp" width="10" height="12" patternUnits="userSpaceOnUse">
-      <path d="M2 0v12m5-12v12" stroke="#98774f" stroke-width="1" opacity=".33"/>
-      <path d="M0 3h10M0 9h10" stroke="#b69b76" stroke-width=".8" opacity=".56"/>
+      <path d="M2 0v12m5-12v12" stroke="#8f7455" stroke-width="1" opacity=".33"/>
+      <path d="M0 3h10M0 9h10" stroke="#715c44" stroke-width=".8" opacity=".56"/>
     </pattern>
     <path id="structures" d="M153 167c50 0 54 29 89 29s41-29 70-29h91c69 0 61-61 130-61h28"/>
     <path id="terms" d="M153 183c43 0 54-22 88-22s41 22 71 22h249"/>
@@ -18,57 +18,57 @@
   </defs>
 
   <g clip-path="url(#banner-frame)">
-    <rect width="840" height="308" fill="#faf3e6"/>
+    <rect width="840" height="308" fill="#23211e"/>
   </g>
 
   <g>
-    <g fill="#604e3f" font-family="ui-monospace, 'Liberation Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.1">
-      <text x="33" y="48">GENE SYMBOL</text>
-      <text x="358" y="48" text-anchor="middle">SHARED ACCESSION</text>
-      <text x="591" y="48">DATA SOURCES</text>
+    <g fill="#cbb89c" font-family="ui-monospace, 'Liberation Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.1">
+      <text x="33" y="48">START WITH A GENE</text>
+      <text x="358" y="48" text-anchor="middle">FIND THE PATH</text>
+      <text x="591" y="48">RETRIEVE DATA</text>
     </g>
 
-    <rect x="288" y="153" width="140" height="60" rx="4" fill="#efe4ce"/>
+    <rect x="288" y="153" width="140" height="60" rx="4" fill="#383129"/>
     <rect x="288" y="153" width="140" height="60" rx="4" fill="url(#warp)"/>
 
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g stroke="#faf3e6" stroke-width="9">
+      <g stroke="#23211e" stroke-width="9">
         <use href="#structures"/>
         <use href="#terms"/>
         <use href="#pathways"/>
       </g>
-      <use href="#structures" stroke="#a04734" stroke-width="5.5"/>
-      <use href="#pathways" stroke="#355f53" stroke-width="5.5"/>
-      <use href="#terms" stroke="#faf3e6" stroke-width="9"/>
-      <use href="#terms" stroke="#514484" stroke-width="5.5"/>
+      <use href="#structures" stroke="#d69272" stroke-width="5.5"/>
+      <use href="#pathways" stroke="#92b8a9" stroke-width="5.5"/>
+      <use href="#terms" stroke="#23211e" stroke-width="9"/>
+      <use href="#terms" stroke="#b6a7ca" stroke-width="5.5"/>
       <!-- An alternating overpass makes the incoming strands read as a braid. -->
       <g clip-path="url(#overpass)">
-        <use href="#structures" stroke="#faf3e6" stroke-width="9"/>
-        <use href="#structures" stroke="#a04734" stroke-width="5.5"/>
+        <use href="#structures" stroke="#23211e" stroke-width="9"/>
+        <use href="#structures" stroke="#d69272" stroke-width="5.5"/>
       </g>
-      <path d="M306 158v17m0 15v15m17-50v8m0 14v12m17-31v17m0 15v14m18-47v8m0 13v13m18-33v17m0 15v14m18-47v8m0 13v13m18-16v15" stroke="#f1e0c3" stroke-width="2"/>
+      <path d="M306 158v17m0 15v15m17-50v8m0 14v12m17-31v17m0 15v14m18-47v8m0 13v13m18-33v17m0 15v14m18-47v8m0 13v13m18-16v15" stroke="#b19069" opacity=".55" stroke-width="2"/>
     </g>
 
-    <g fill="#261e19">
+    <g fill="#f5ead6">
       <text x="29" y="190" font-family="ui-monospace, 'Liberation Mono', monospace" font-size="43" font-weight="700" letter-spacing="-2">TP53</text>
-      <text x="34" y="221" font-family="system-ui, sans-serif" font-size="20" fill="#604e3f">Human gene</text>
+      <text x="34" y="221" font-family="system-ui, sans-serif" font-size="20" fill="#cbb89c">Human gene</text>
       <text x="358" y="131" text-anchor="middle" font-family="ui-monospace, 'Liberation Mono', monospace" font-size="36" font-weight="700">P04637</text>
       <text x="358" y="253" text-anchor="middle" font-family="system-ui, sans-serif" font-size="27" font-weight="700">UniProt</text>
     </g>
 
-    <circle cx="566" cy="106" r="5" fill="#a04734"/>
-    <circle cx="566" cy="183" r="5" fill="#514484"/>
-    <circle cx="566" cy="260" r="5" fill="#355f53"/>
-    <g fill="#261e19" font-family="system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="-.6">
+    <circle cx="566" cy="106" r="5" fill="#d69272"/>
+    <circle cx="566" cy="183" r="5" fill="#b6a7ca"/>
+    <circle cx="566" cy="260" r="5" fill="#92b8a9"/>
+    <g fill="#f5ead6" font-family="system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="-.6">
       <text x="591" y="105">PDBe</text>
       <text x="591" y="182">QuickGO</text>
       <text x="591" y="259">Reactome</text>
     </g>
     <g font-family="system-ui, sans-serif" font-size="19" font-weight="600">
-      <text x="591" y="130" fill="#813626">PDB structures</text>
-      <text x="591" y="207" fill="#514484">Gene Ontology terms</text>
-      <text x="591" y="284" fill="#355f53">Pathways</text>
+      <text x="591" y="130" fill="#d69272">PDB structures</text>
+      <text x="591" y="207" fill="#b6a7ca">Gene Ontology terms</text>
+      <text x="591" y="284" fill="#92b8a9">Pathways</text>
     </g>
   </g>
-  <rect x=".5" y=".5" width="839" height="307" rx="8" fill="none" stroke="#cbba9e"/>
+  <rect x=".5" y=".5" width="839" height="307" rx="8" fill="none" stroke="#6c6152"/>
 </svg>
