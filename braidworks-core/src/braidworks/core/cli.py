@@ -15,6 +15,7 @@ Subcommands
   keys    list the strand types that flow between weavers (who produces / consumes)
   path    show the route from one type to another without running it
   find    search the installed fields by meaning (``braidworks find pdb structures``)
+  table   extract a field as one row per returned value from saved or piped results
   serve   open the browser interface (needs ``weaverkit[serve]``)
   demo    example queries offline, on bundled sample data
   references  print source citations for the installed weavers
@@ -955,6 +956,79 @@ def _positive_int(value: str) -> int:
     return number
 
 
+def _cmd_table(args: argparse.Namespace) -> int:
+    """Project one requested field from a JSON result without running any lookups."""
+    from braidworks._result import _cell, record_row
+
+    try:
+        if args.result == "-":
+            document = json.load(sys.stdin)
+        else:
+            with open(args.result, encoding="utf-8") as handle:
+                document = json.load(handle)
+        if not isinstance(document, dict) or not isinstance(document.get("want"), list):
+            raise TypeError("expected a Braidworks result from `get --format json`")
+        if args.field not in document["want"]:
+            raise ValueError(f"field {args.field!r} was not requested in this result")
+        raw = ExecutionResult.from_json(document["result"])
+        records = _result_records(raw, [args.field])
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
+        _err(f"error: cannot read result {args.result}: {exc}")
+        return 1
+
+    rows = []
+    for record in records:
+        row = record_row(record, [args.field])
+        value = row[args.field]
+        items = value if isinstance(value, list) else [value]
+        strand = record["strands"].get(args.field, {})
+        total = strand.get("total")
+        complete = strand.get("complete", True) if isinstance(value, list) else None
+        if total is None and complete:
+            total = len(items)
+        missing = str(args.field in row["missing"]).lower()
+        for item in items or [None]:
+            rows.append(
+                (
+                    row["input"],
+                    row["row"],
+                    row["status"],
+                    item,
+                    missing,
+                    row.get("parent"),
+                    total,
+                    str(complete).lower() if complete is not None else None,
+                )
+            )
+
+    try:
+        if args.format == "lines":
+            values = [row[3] for row in rows if row[3] is not None and row[3] != ""]
+            if any(
+                not isinstance(value, (str, int, float, bool))
+                or any(char in _cell(value) for char in "\r\n\t")
+                for value in values
+            ):
+                _err("error: --format lines requires single-line scalar values; use tsv or csv")
+                return 1
+            for value in values:
+                print(_cell(value))
+        else:
+            delimiter = "\t" if args.format == "tsv" else ","
+            writer = csv.writer(sys.stdout, delimiter=delimiter, lineterminator="\n")
+            writer.writerow(
+                ["input", "row", "status", args.field, "missing", "parent", "total", "complete"]
+            )
+            writer.writerows([_cell(value) for value in row] for row in rows)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # Consumers such as head may close early. Redirect before interpreter shutdown
+        # so a buffered write cannot trigger another broken-pipe diagnostic.
+        with open(os.devnull, "w") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+    return 0
+
+
 def _cmd_find(args: argparse.Namespace) -> int:
     """Rank installed fields against plain words — the same ranking as ``bw.find``."""
     with _session(args, _load_registry(args.only)) as session:
@@ -1437,6 +1511,32 @@ def build_parser() -> argparse.ArgumentParser:
     fd.add_argument("--format", choices=["human", "json", "tsv"], default="human")
     _add_only_flag(fd)
     fd.set_defaults(func=_cmd_find)
+
+    # table
+    table = _subparser(
+        sub,
+        "table",
+        help="extract one row per value of a requested field from a JSON result.",
+        examples=(
+            "braidworks table structure.pdb.ids proteins.json",
+            "braidworks table structure.pdb.ids --format lines < proteins.json",
+        ),
+    )
+    table.add_argument("field", metavar="FIELD", help="a field requested in the input result.")
+    table.add_argument(
+        "result",
+        nargs="?",
+        default="-",
+        metavar="RESULT",
+        help="JSON from `get --format json`, or - for stdin (default).",
+    )
+    table.add_argument(
+        "--format",
+        choices=["tsv", "csv", "lines"],
+        default="tsv",
+        help="tsv or csv keeps input and status; lines emits values only (default: tsv).",
+    )
+    table.set_defaults(func=_cmd_table)
 
     # serve
     sv = _subparser(

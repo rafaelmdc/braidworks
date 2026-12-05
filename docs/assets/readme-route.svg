@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="378" viewBox="0 0 840 378" role="img" aria-labelledby="title description">
-  <title id="title">Braidworks</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="308" viewBox="0 0 840 308" role="img" aria-labelledby="title description">
+  <title id="title">How the TP53 query reaches three data sources</title>
   <desc id="description">Three woven strands trace the human gene symbol TP53 through UniProt accession P04637, then separate to PDBe for experimental structures, QuickGO for Gene Ontology terms, and Reactome for pathways.</desc>
   <defs>
     <pattern id="warp" width="10" height="12" patternUnits="userSpaceOnUse">
@@ -13,38 +13,15 @@
       <rect x="248" y="169" width="32" height="35"/>
     </clipPath>
     <clipPath id="banner-frame">
-      <rect x=".5" y=".5" width="839" height="377" rx="8"/>
+      <rect x=".5" y=".5" width="839" height="307" rx="8"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#banner-frame)">
-    <rect width="840" height="378" fill="#faf3e6"/>
-    <path d="M32 79h776" stroke="#cabb9e"/>
+    <rect width="840" height="308" fill="#faf3e6"/>
   </g>
 
-  <!-- The wordmark is drawn as paths so it renders consistently without a font download. -->
-  <g aria-hidden="true" transform="translate(32 27) scale(.86)" fill="none" stroke="#261e19" stroke-width="5" stroke-linecap="square" stroke-linejoin="round">
-    <path d="M2 34V2h14c7 0 11 3 11 8s-4 8-11 8H2m14 0c8 0 13 3 13 8s-5 8-13 8H2"/>
-    <path transform="translate(40 0)" d="M2 34V2h14c8 0 13 4 13 9s-5 10-13 10H2m14 0 14 13"/>
-    <path transform="translate(81 0)" d="M1 34 15 2h3l14 32M6 24h21"/>
-    <path transform="translate(123 0)" d="M2 2h14M9 2v32M2 34h14"/>
-    <path transform="translate(151 0)" d="M2 34V2h12c11 0 17 6 17 16s-6 16-17 16H2"/>
-    <!-- The rust section marks the W’s single over-under crossing. -->
-    <g transform="translate(191 0)" stroke-linecap="butt">
-      <path d="M16 4 33 33h3l9-31"/>
-      <path d="M19.45 22 26.48 10" stroke="#faf3e6" stroke-width="9"/>
-      <path d="M1 2 10 33h3L30 4"/>
-      <path d="M19.45 22 26.48 10" stroke="#a04734"/>
-    </g>
-    <path transform="translate(246 0)" d="M33 18c0 10-6 17-16 17S1 28 1 18 7 1 17 1s16 7 16 17Z"/>
-    <path transform="translate(288 0)" d="M2 34V2h14c8 0 13 4 13 9s-5 10-13 10H2m14 0 14 13"/>
-    <path transform="translate(328 0)" d="M2 2v32M28 2 2 24m11-9 16 19"/>
-    <path transform="translate(367 0)" d="M28 6c-4-3-8-5-14-5C6 1 2 5 2 10c0 12 27 3 27 15 0 6-5 10-14 10-6 0-11-2-15-6"/>
-  </g>
-
-  <text x="808" y="50" text-anchor="end" fill="#604e3f" font-family="system-ui, sans-serif" font-size="18">Connect biological databases from Python</text>
-
-  <g transform="translate(0 64)">
+  <g>
     <g fill="#604e3f" font-family="ui-monospace, 'Liberation Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.1">
       <text x="33" y="48">GENE SYMBOL</text>
       <text x="358" y="48" text-anchor="middle">SHARED ACCESSION</text>
@@ -93,5 +70,5 @@
       <text x="591" y="284" fill="#355f53">Pathways</text>
     </g>
   </g>
-  <rect x=".5" y=".5" width="839" height="377" rx="8" fill="none" stroke="#cbba9e"/>
+  <rect x=".5" y=".5" width="839" height="307" rx="8" fill="none" stroke="#cbba9e"/>
 </svg>

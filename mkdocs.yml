@@ -94,6 +94,7 @@ nav:
           - reference/cli/index.md
           - reference/cli/get.md
           - reference/cli/find.md
+          - reference/cli/table.md
           - reference/cli/run.md
           - reference/cli/serve.md
           - reference/cli/demo.md

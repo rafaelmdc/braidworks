@@ -76,3 +76,31 @@ Data go to stdout; progress, the summary line and diagnostics go to stderr. Ever
 format keeps unresolved, review and error rows. Before using the table, check each
 row's `status` and `missing` columns as described in [reading results](check-results.md);
 add `--strict` to make the run fail when any row is unresolved or needs review.
+
+## Make one table per field
+
+Save a query as JSON if you want to extract several tables from the same lookup:
+
+```bash
+uv run braidworks get TP53 BRCA1 --have protein.query --param organism=9606 \
+    --want structure.pdb.ids,go.term,pathway.reactome.names --format json > proteins.json
+uv run braidworks table structure.pdb.ids proteins.json > structures.tsv
+uv run braidworks table go.term proteins.json > go-terms.tsv
+uv run braidworks table pathway.reactome.names proteins.json > pathways.tsv
+```
+
+`table` emits one row per returned value. It preserves the input position and
+status, as well as `parent` for expanded rows. A missing field has an empty value
+and `missing=true`. An empty list also has an empty value, with `missing=false`.
+For list fields, `total` and `complete` describe coverage. A blank total means
+the source could not determine the size. Use `--format csv` to change the
+delimiter. [Command reference](../reference/cli/table.md)
+
+Omit the filename to read the result from stdin. Use `--format lines` for just
+the nonempty scalar values, one per line, with no header. For example, to feed
+returned PDB IDs into a second lookup:
+
+```bash
+uv run braidworks table structure.pdb.ids --format lines < proteins.json \
+    | uv run braidworks get --in-file - --in-type pdb.id --want structure.pdb.title --format tsv
+```

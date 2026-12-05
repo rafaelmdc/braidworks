@@ -11,7 +11,7 @@ from check_quickstart import ROOT, offline_variant, quickstart_commands
 
 README = """# X
 
-## Try one query
+## Quickstart
 
 ```bash
 git clone https://example.test/repo

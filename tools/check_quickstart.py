@@ -1,6 +1,6 @@
 """Run the README quickstart exactly as a newcomer would copy it.
 
-The commands come from the first ```bash block under "## Try one query" in README.md,
+The commands come from the first ```bash block under "## Quickstart" in README.md,
 so the check and the documentation cannot drift apart. ``git clone`` and ``cd`` lines
 are skipped (CI is already inside a checkout).
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTION = "## Try one query"
+SECTION = "## Quickstart"
 SKIP_PREFIXES = ("git clone", "cd ")
 
 

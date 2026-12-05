@@ -159,7 +159,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "braidworks-meta" }
 dependencies = [
     { name = "agora-weaver" },
@@ -243,7 +243,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.38.0"
+version = "0.39.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
