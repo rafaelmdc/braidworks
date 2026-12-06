@@ -122,13 +122,39 @@ Before enabling publication, the account owner needs to:
 
 1. Confirm the distribution channel and ownership/availability of each PyPI project
    name. Configure only the packages intended for the initial release.
-2. Create the repository's `pypi` GitHub environment with required reviewers and
-   deployment restrictions appropriate to the account's release process.
+2. The repository's `pypi` GitHub environment exists (set up 2026-12-06): the owner
+   must approve each publish job, and it deploys only from `main` or a `*-v*` tag.
 3. Configure a PyPI trusted publisher (or a pending publisher for a new project):
    owner `rafaelmdc`, repository `braidworks`, workflow filename `publish.yml`,
    environment `pypi`. No long-lived upload token is needed.
 4. Rehearse the default build-only dispatch. Review the uploaded distributions and
    release notes before a publishing dispatch from the exact package tag.
+
+### Publish everything in one run
+
+Choose `all` as the package to publish every package except the teaching example
+(`example_weaver`) in one run. Run it from `main` with `publish=true`. Before
+anything is uploaded, the staging step checks that every package has its
+`<name>-v<version>` tag and that its code (`src/` and `pyproject.toml`) has not
+changed since that tag. Changelogs, READMEs and tests may differ. It lists every
+problem at once. It then installs all staged wheels together and runs
+`braidworks demo`.
+
+The upload skips files that are already on PyPI, so a rerun after a partial upload
+finishes the rest. After the upload, a separate job installs `braidworks` from PyPI on
+a clean runner (retrying while the index catches up) and runs the offline demo.
+
+Every project still needs its own trusted publisher on PyPI. For a first release,
+add a pending publisher for each of these 20 names with the same values (owner
+`rafaelmdc`, repository `braidworks`, workflow `publish.yml`, environment `pypi`):
+
+    braidworks  braidworks-core  weaverkit  braidworks-arq
+    agora_weaver  alphafold_weaver  bacdive_weaver  disbiome_weaver
+    faprotax_weaver  gmrepo_weaver  gtdb_weaver  mondo_weaver  ncbi_weaver
+    pdbe_weaver  quickgo_weaver  reactome_weaver  string_weaver
+    uniprot_weaver  wikidata_weaver  wikipedia_weaver
+
+### Publish one package
 
 Publish core first. For a dependent package, the publishing preparation installs its
 selected wheel against the package index without workspace overrides. An unpublished

@@ -4,10 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: Workspace package to prepare
+        description: Workspace package to prepare ('all' = every package except example_weaver)
         type: choice
         required: true
         options:
+          - all
           - braidworks-core
           - weaverkit
           - braidworks-arq
@@ -48,6 +49,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # 'all' checks each package against its own version tag.
+          fetch-depth: 0
+          fetch-tags: true
       - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
         with:
           python-version: "3.12"
@@ -65,7 +69,14 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           PUBLISH: ${{ inputs.publish }}
         run: |
-          if [ "$PUBLISH" = "true" ]; then
+          if [ "$PUBLISH" = "true" ] && [ "$PACKAGE" = "all" ]; then
+            # Every package is staged, so the meta-package resolves our packages from the
+            # staged wheels and only third-party dependencies from the index.
+            uv run --no-project --python 3.12 python tools/stage_release.py all "$RUNNER_TEMP/workspace-dist" "$RUNNER_TEMP/release-dist" --require-ref "$GITHUB_REF"
+            uv venv --python 3.12 "$RUNNER_TEMP/staged-install"
+            uv pip install --python "$RUNNER_TEMP/staged-install/bin/python" --find-links "$RUNNER_TEMP/release-dist" "$RUNNER_TEMP/release-dist/"*.whl
+            "$RUNNER_TEMP/staged-install/bin/braidworks" demo > /dev/null
+          elif [ "$PUBLISH" = "true" ]; then
             uv run --no-project --python 3.12 python tools/stage_release.py "$PACKAGE" "$RUNNER_TEMP/workspace-dist" "$RUNNER_TEMP/release-dist" --require-ref "$GITHUB_REF"
             uv venv --python 3.12 "$RUNNER_TEMP/index-install"
             uv pip install --python "$RUNNER_TEMP/index-install/bin/python" "$RUNNER_TEMP/release-dist/"*.whl
@@ -94,5 +105,29 @@ jobs:
         with:
           name: release-dist
           path: dist
-      - name: Publish the validated pair with trusted publishing
+      - name: Publish the validated distributions with trusted publishing
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
+        with:
+          # A rerun after a partial upload continues instead of failing on what is already there.
+          skip-existing: true
+
+  check-install:
+    # The real user path: install from PyPI on a clean machine and run the offline demo.
+    if: inputs.publish && (inputs.package == 'all' || inputs.package == 'braidworks')
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
+        with:
+          python-version: "3.12"
+      - name: pip install braidworks from PyPI
+        run: |
+          # New uploads can take a few minutes to show up in the index.
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            uv venv --clear --python 3.12 "$RUNNER_TEMP/pypi" && \
+              uv pip install --python "$RUNNER_TEMP/pypi/bin/python" --no-cache --refresh braidworks && break
+            echo "not on the index yet; waiting (attempt $attempt)"
+            sleep 60
+          done
+          "$RUNNER_TEMP/pypi/bin/braidworks" --help > /dev/null
+          "$RUNNER_TEMP/pypi/bin/braidworks" demo
