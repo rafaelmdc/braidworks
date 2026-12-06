@@ -532,7 +532,7 @@ def _contributing_md_source(spec: WeaverSpec) -> str:
 
 _PYPROJECT = """\
 [project]
-name = "{{DBWEAVER}}"
+name = "{{DISTRIBUTION}}"
 version = {{VERSION_TOML}}
 description = {{DESCRIPTION_TOML}}
 readme = "README.md"
@@ -1317,6 +1317,7 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
 
     tokens = {
         "DBWEAVER": pkg,
+        "DISTRIBUTION": spec.distribution,
         "CAPABILITY_INVENTORY": START + "\n" + render_capabilities(spec) + "\n" + END,
         "CLASS": cls,
         "WEAVER_ID": spec.resolved_weaver_id,

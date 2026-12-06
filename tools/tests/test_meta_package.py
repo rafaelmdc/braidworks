@@ -39,7 +39,7 @@ class MetaPackageTests(unittest.TestCase):
         }
 
     def test_every_public_source_and_the_browser_are_included(self):
-        expected = set(self.packages) - {"example_weaver"}  # teaching reference only
+        expected = set(self.packages) - {"braidworks-example"}  # teaching reference only
         self.assertEqual(set(self.floors), expected)
         self.assertEqual(self.floors["weaverkit"][0], "[serve]")
 

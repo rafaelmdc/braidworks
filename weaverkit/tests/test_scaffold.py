@@ -11,6 +11,7 @@ import asyncio
 import importlib
 import runpy
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -96,6 +97,22 @@ def test_generated_pyproject_has_entry_point(tmp_path):
     text = (dest / "pyproject.toml").read_text()
     assert '[project.entry-points."braidworks.weavers"]' in text
     assert f'{spec.resolved_weaver_id} = "{spec.package}.factory:build_{spec.package}"' in text
+
+
+def test_generated_pyproject_is_named_for_braidworks(tmp_path):
+    """The distribution is ``braidworks-<db>`` on PyPI; the import name stays ``<db>_weaver``."""
+    spec, dest, _ = _generate(tmp_path)
+    project = tomllib.loads((dest / "pyproject.toml").read_text())["project"]
+    assert spec.distribution == "braidworks-madin"
+    assert project["name"] == "braidworks-madin"
+    assert (dest / "src" / spec.package).is_dir()
+
+
+def test_distribution_name_uses_hyphens(tmp_path):
+    from dataclasses import replace
+
+    spec, _, _ = _generate(tmp_path)
+    assert replace(spec, db_name="gut_atlas").distribution == "braidworks-gut-atlas"
 
 
 def test_generated_manifest_carries_provenance(tmp_path):

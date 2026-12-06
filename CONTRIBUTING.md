@@ -102,13 +102,15 @@ dispatch" and "Weaver assembly: the two-layer factory") for the rationale.
 ## Versioning & backwards compatibility
 
 Each package versions and releases **independently** (`braidworks-core`,
-`weaverkit`, and every `weavers/*`). They are tagged per package, not as one repo
-version:
+`weaverkit`, and every `weavers/*`). A weaver in `weavers/<db>_weaver` imports as
+`<db>_weaver` and is published on PyPI as `braidworks-<db>` (tags made before the
+rename use the folder name, e.g. `ncbi_weaver-v0.3.0`). They are tagged per package,
+not as one repo version:
 
 ```
 braidworks-core-v0.1.1
-ncbi_weaver-v0.1.1
-bacdive_weaver-v0.1.1
+braidworks-ncbi-v0.3.1
+braidworks-bacdive-v0.2.1
 ```
 
 Weavers (and `weaverkit`) depend on the core with a **floor, not a ceiling** —

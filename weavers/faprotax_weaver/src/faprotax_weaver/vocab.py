@@ -15,7 +15,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "faprotax"
-WEAVER_VERSION = "0.1.6"
+WEAVER_VERSION = "0.1.7"
 WEAVER_TITLE = "FAPROTAX ecological function (organism lineage -> functional groups)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

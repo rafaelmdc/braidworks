@@ -95,6 +95,22 @@ class ChangelogTests(unittest.TestCase):
         self.assertTrue(text.startswith("- Release 0.2 (#4)"))
         self.assertIn("compare/braidworks-core-v0.1.0...braidworks-core-v0.2.0", text)
 
+    def test_a_renamed_weaver_keeps_its_history(self):
+        self.project("weavers/a_weaver", "braidworks-a", "1.0.1")
+        self.commit("weavers/a_weaver/y.py", "Merge pull request #5 from me/rename\n\nRename it")
+        changelog.write(self.root, today=TODAY)
+        text = self.read("weavers/a_weaver/CHANGELOG.md")
+        self.assertIn("# Changelog: braidworks-a", text)
+        self.assertIn(f"## 1.0.1 ({TODAY})\n\n- Rename it (#5)", text)
+        self.assertIn("## 1.0.0 (", text)
+        self.assertIn("- feat: the weaver (#2)", text)
+        self.assertEqual(text.count("feat: the weaver"), 1)
+
+        self.git("tag", "braidworks-a-v1.0.1")
+        notes = changelog.notes(self.root, "braidworks-a-v1.0.1")
+        self.assertTrue(notes.startswith("- Rename it (#5)"))
+        self.assertIn("compare/a_weaver-v1.0.0...braidworks-a-v1.0.1", notes)
+
 
 if __name__ == "__main__":
     unittest.main()

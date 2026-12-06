@@ -13,7 +13,7 @@ import tomllib
 from pathlib import Path
 
 ALL = "all"
-NOT_PUBLISHED = frozenset({"example_weaver"})
+NOT_PUBLISHED = frozenset({"braidworks-example"})
 
 
 def _projects(root: Path) -> list[tuple[Path, dict]]:

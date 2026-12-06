@@ -12,80 +12,28 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "agora-weaver",
-    "alphafold-weaver",
-    "bacdive-weaver",
     "braidworks",
+    "braidworks-agora",
+    "braidworks-alphafold",
     "braidworks-arq",
+    "braidworks-bacdive",
     "braidworks-core",
-    "disbiome-weaver",
-    "example-weaver",
-    "faprotax-weaver",
-    "gmrepo-weaver",
-    "gtdb-weaver",
-    "mondo-weaver",
-    "ncbi-weaver",
-    "pdbe-weaver",
-    "quickgo-weaver",
-    "reactome-weaver",
-    "string-weaver",
-    "uniprot-weaver",
+    "braidworks-disbiome",
+    "braidworks-example",
+    "braidworks-faprotax",
+    "braidworks-gmrepo",
+    "braidworks-gtdb",
+    "braidworks-mondo",
+    "braidworks-ncbi",
+    "braidworks-pdbe",
+    "braidworks-quickgo",
+    "braidworks-reactome",
+    "braidworks-string",
+    "braidworks-uniprot",
+    "braidworks-wikidata",
+    "braidworks-wikipedia",
     "weaverkit",
-    "wikidata-weaver",
-    "wikipedia-weaver",
 ]
-
-[[package]]
-name = "agora-weaver"
-version = "0.3.0"
-source = { editable = "weavers/agora_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "zipfile-deflate64" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-    { name = "zipfile-deflate64", specifier = ">=0.2" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "alphafold-weaver"
-version = "0.2.0"
-source = { editable = "weavers/alphafold_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
 
 [[package]]
 name = "annotated-doc"
@@ -132,9 +80,89 @@ wheels = [
 ]
 
 [[package]]
-name = "bacdive-weaver"
-version = "0.2.0"
-source = { editable = "weavers/bacdive_weaver" }
+name = "braidworks"
+version = "0.1.3"
+source = { editable = "braidworks-meta" }
+dependencies = [
+    { name = "braidworks-agora" },
+    { name = "braidworks-alphafold" },
+    { name = "braidworks-bacdive" },
+    { name = "braidworks-core" },
+    { name = "braidworks-disbiome" },
+    { name = "braidworks-faprotax" },
+    { name = "braidworks-gmrepo" },
+    { name = "braidworks-gtdb" },
+    { name = "braidworks-mondo" },
+    { name = "braidworks-ncbi" },
+    { name = "braidworks-pdbe" },
+    { name = "braidworks-quickgo" },
+    { name = "braidworks-reactome" },
+    { name = "braidworks-string" },
+    { name = "braidworks-uniprot" },
+    { name = "braidworks-wikidata" },
+    { name = "braidworks-wikipedia" },
+    { name = "weaverkit", extra = ["serve"] },
+]
+
+[package.optional-dependencies]
+pandas = [
+    { name = "braidworks-core", extra = ["pandas"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-agora", editable = "weavers/agora_weaver" },
+    { name = "braidworks-alphafold", editable = "weavers/alphafold_weaver" },
+    { name = "braidworks-bacdive", editable = "weavers/bacdive_weaver" },
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "braidworks-core", extras = ["pandas"], marker = "extra == 'pandas'", editable = "braidworks-core" },
+    { name = "braidworks-disbiome", editable = "weavers/disbiome_weaver" },
+    { name = "braidworks-faprotax", editable = "weavers/faprotax_weaver" },
+    { name = "braidworks-gmrepo", editable = "weavers/gmrepo_weaver" },
+    { name = "braidworks-gtdb", editable = "weavers/gtdb_weaver" },
+    { name = "braidworks-mondo", editable = "weavers/mondo_weaver" },
+    { name = "braidworks-ncbi", editable = "weavers/ncbi_weaver" },
+    { name = "braidworks-pdbe", editable = "weavers/pdbe_weaver" },
+    { name = "braidworks-quickgo", editable = "weavers/quickgo_weaver" },
+    { name = "braidworks-reactome", editable = "weavers/reactome_weaver" },
+    { name = "braidworks-string", editable = "weavers/string_weaver" },
+    { name = "braidworks-uniprot", editable = "weavers/uniprot_weaver" },
+    { name = "braidworks-wikidata", editable = "weavers/wikidata_weaver" },
+    { name = "braidworks-wikipedia", editable = "weavers/wikipedia_weaver" },
+    { name = "weaverkit", extras = ["serve"], editable = "weaverkit" },
+]
+provides-extras = ["pandas"]
+
+[[package]]
+name = "braidworks-agora"
+version = "0.3.1"
+source = { editable = "weavers/agora_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "zipfile-deflate64" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+    { name = "zipfile-deflate64", specifier = ">=0.2" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-alphafold"
+version = "0.2.1"
+source = { editable = "weavers/alphafold_weaver" }
 dependencies = [
     { name = "braidworks-core" },
     { name = "httpx" },
@@ -156,60 +184,6 @@ requires-dist = [
     { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
 ]
 provides-extras = ["test"]
-
-[[package]]
-name = "braidworks"
-version = "0.1.2"
-source = { editable = "braidworks-meta" }
-dependencies = [
-    { name = "agora-weaver" },
-    { name = "alphafold-weaver" },
-    { name = "bacdive-weaver" },
-    { name = "braidworks-core" },
-    { name = "disbiome-weaver" },
-    { name = "faprotax-weaver" },
-    { name = "gmrepo-weaver" },
-    { name = "gtdb-weaver" },
-    { name = "mondo-weaver" },
-    { name = "ncbi-weaver" },
-    { name = "pdbe-weaver" },
-    { name = "quickgo-weaver" },
-    { name = "reactome-weaver" },
-    { name = "string-weaver" },
-    { name = "uniprot-weaver" },
-    { name = "weaverkit", extra = ["serve"] },
-    { name = "wikidata-weaver" },
-    { name = "wikipedia-weaver" },
-]
-
-[package.optional-dependencies]
-pandas = [
-    { name = "braidworks-core", extra = ["pandas"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "agora-weaver", editable = "weavers/agora_weaver" },
-    { name = "alphafold-weaver", editable = "weavers/alphafold_weaver" },
-    { name = "bacdive-weaver", editable = "weavers/bacdive_weaver" },
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "braidworks-core", extras = ["pandas"], marker = "extra == 'pandas'", editable = "braidworks-core" },
-    { name = "disbiome-weaver", editable = "weavers/disbiome_weaver" },
-    { name = "faprotax-weaver", editable = "weavers/faprotax_weaver" },
-    { name = "gmrepo-weaver", editable = "weavers/gmrepo_weaver" },
-    { name = "gtdb-weaver", editable = "weavers/gtdb_weaver" },
-    { name = "mondo-weaver", editable = "weavers/mondo_weaver" },
-    { name = "ncbi-weaver", editable = "weavers/ncbi_weaver" },
-    { name = "pdbe-weaver", editable = "weavers/pdbe_weaver" },
-    { name = "quickgo-weaver", editable = "weavers/quickgo_weaver" },
-    { name = "reactome-weaver", editable = "weavers/reactome_weaver" },
-    { name = "string-weaver", editable = "weavers/string_weaver" },
-    { name = "uniprot-weaver", editable = "weavers/uniprot_weaver" },
-    { name = "weaverkit", extras = ["serve"], editable = "weaverkit" },
-    { name = "wikidata-weaver", editable = "weavers/wikidata_weaver" },
-    { name = "wikipedia-weaver", editable = "weavers/wikipedia_weaver" },
-]
-provides-extras = ["pandas"]
 
 [[package]]
 name = "braidworks-arq"
@@ -238,6 +212,32 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
     { name = "redis", specifier = ">=5.0" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-bacdive"
+version = "0.2.1"
+source = { editable = "weavers/bacdive_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
 ]
 provides-extras = ["test"]
 
@@ -276,6 +276,362 @@ requires-dist = [
 provides-extras = ["pandas", "test"]
 
 [[package]]
+name = "braidworks-disbiome"
+version = "0.4.2"
+source = { editable = "weavers/disbiome_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-example"
+version = "1.0.8"
+source = { editable = "weavers/example_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-faprotax"
+version = "0.1.7"
+source = { editable = "weavers/faprotax_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-gmrepo"
+version = "0.3.2"
+source = { editable = "weavers/gmrepo_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-gtdb"
+version = "0.2.13"
+source = { editable = "weavers/gtdb_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-mondo"
+version = "0.2.11"
+source = { editable = "weavers/mondo_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-ncbi"
+version = "0.3.1"
+source = { editable = "weavers/ncbi_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+    { name = "platformdirs" },
+    { name = "rapidfuzz" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "platformdirs", specifier = ">=4.0" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "rapidfuzz", specifier = ">=3.0,<4.0" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-pdbe"
+version = "0.2.1"
+source = { editable = "weavers/pdbe_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-quickgo"
+version = "0.3.1"
+source = { editable = "weavers/quickgo_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-reactome"
+version = "0.2.1"
+source = { editable = "weavers/reactome_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-string"
+version = "0.3.1"
+source = { editable = "weavers/string_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-uniprot"
+version = "0.2.14"
+source = { editable = "weavers/uniprot_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-wikidata"
+version = "0.1.11"
+source = { editable = "weavers/wikidata_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "braidworks-wikipedia"
+version = "0.1.10"
+source = { editable = "weavers/wikipedia_weaver" }
+dependencies = [
+    { name = "braidworks-core" },
+    { name = "httpx" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "weaverkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
+]
+provides-extras = ["test"]
+
+[[package]]
 name = "certifi"
 version = "2026.5.20"
 source = { registry = "https://pypi.org/simple" }
@@ -306,54 +662,6 @@ wheels = [
 ]
 
 [[package]]
-name = "disbiome-weaver"
-version = "0.4.1"
-source = { editable = "weavers/disbiome_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "example-weaver"
-version = "1.0.7"
-source = { editable = "weavers/example_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "fakeredis"
 version = "2.39.0"
 source = { registry = "https://pypi.org/simple" }
@@ -372,30 +680,6 @@ lua = [
 ]
 
 [[package]]
-name = "faprotax-weaver"
-version = "0.1.6"
-source = { editable = "weavers/faprotax_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "fastapi"
 version = "0.137.1"
 source = { registry = "https://pypi.org/simple" }
@@ -410,56 +694,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/d5/b1/e5b92c59d2c37817e
 wheels = [
     { url = "https://files.pythonhosted.org/packages/da/35/380b9a5922f4340e51c309cde09e5bd32e62f02302971bee30dc15aa0624/fastapi-0.137.1-py3-none-any.whl", hash = "sha256:64f6983c59e45c4b9fdc44e57cb8035c2451ee91ea8e8ec042aca37de7cf6b69", size = 121877, upload-time = "2026-06-15T11:28:19.523Z" },
 ]
-
-[[package]]
-name = "gmrepo-weaver"
-version = "0.3.1"
-source = { editable = "weavers/gmrepo_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "gtdb-weaver"
-version = "0.2.12"
-source = { editable = "weavers/gtdb_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
 
 [[package]]
 name = "h11"
@@ -633,58 +867,6 @@ wheels = [
 ]
 
 [[package]]
-name = "mondo-weaver"
-version = "0.2.10"
-source = { editable = "weavers/mondo_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "ncbi-weaver"
-version = "0.3.0"
-source = { editable = "weavers/ncbi_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-    { name = "platformdirs" },
-    { name = "rapidfuzz" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "platformdirs", specifier = ">=4.0" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "rapidfuzz", specifier = ">=3.0,<4.0" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "networkx"
 version = "3.6.1"
 source = { registry = "https://pypi.org/simple" }
@@ -836,32 +1018,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/e6/f9/4a6965677477dbbb19f8881befb01b67eb6009809db73f7f1b7a0132faf1/pandas-3.1.0-cp315-cp315t-win_amd64.whl", hash = "sha256:3fe234bfb9999552dc54c45851752e56e163218d7663897dca950b4a7c32af39", size = 11267097, upload-time = "2026-10-22T11:56:58.479Z" },
     { url = "https://files.pythonhosted.org/packages/99/35/e60fd8228db4eb848802988dbc6e3a0f1a81c57f06ad95ebe4cd534fa655/pandas-3.1.0-cp315-cp315t-win_arm64.whl", hash = "sha256:f1a93c24175129bfc9922ef748ddae1d8137c743ed835e2615be329f606fed4d", size = 10597861, upload-time = "2026-10-22T11:57:00.776Z" },
 ]
-
-[[package]]
-name = "pdbe-weaver"
-version = "0.2.0"
-source = { editable = "weavers/pdbe_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
 
 [[package]]
 name = "platformdirs"
@@ -1031,32 +1187,6 @@ wheels = [
 ]
 
 [[package]]
-name = "quickgo-weaver"
-version = "0.3.0"
-source = { editable = "weavers/quickgo_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "rapidfuzz"
 version = "3.14.5"
 source = { registry = "https://pypi.org/simple" }
@@ -1120,32 +1250,6 @@ wheels = [
 ]
 
 [[package]]
-name = "reactome-weaver"
-version = "0.2.0"
-source = { editable = "weavers/reactome_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "redis"
 version = "5.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1185,32 +1289,6 @@ wheels = [
 ]
 
 [[package]]
-name = "string-weaver"
-version = "0.3.0"
-source = { editable = "weavers/string_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "typing-extensions"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1241,32 +1319,6 @@ wheels = [
 ]
 
 [[package]]
-name = "uniprot-weaver"
-version = "0.2.13"
-source = { editable = "weavers/uniprot_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
 name = "uvicorn"
 version = "0.49.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1281,7 +1333,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.18.0"
+version = "0.19.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },
@@ -1308,58 +1360,6 @@ requires-dist = [
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.27" },
 ]
 provides-extras = ["test", "serve"]
-
-[[package]]
-name = "wikidata-weaver"
-version = "0.1.10"
-source = { editable = "weavers/wikidata_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "wikipedia-weaver"
-version = "0.1.9"
-source = { editable = "weavers/wikipedia_weaver" }
-dependencies = [
-    { name = "braidworks-core" },
-    { name = "httpx" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "weaverkit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "braidworks-core", editable = "braidworks-core" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "weaverkit", marker = "extra == 'test'", editable = "weaverkit" },
-]
-provides-extras = ["test"]
 
 [[package]]
 name = "zipfile-deflate64"

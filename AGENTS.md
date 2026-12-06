@@ -184,6 +184,8 @@ description = "Assembly completeness filter"
 
 ## Versioning, tags & releasing
 
+- **Naming.** A weaver lives in `weavers/<db>_weaver`, imports as `<db>_weaver`, and
+  is published on PyPI as `braidworks-<db>` (the scaffold sets this from `db_name`).
 - **Each package versions independently** (`braidworks-core`, `weaverkit`, every
   `weavers/*`); dependents pin core with a **floor, no ceiling**
   (`braidworks-core>=X.Y.Z`). Keep backwards compatibility by default.

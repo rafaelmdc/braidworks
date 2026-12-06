@@ -1,6 +1,6 @@
 [project]
-name = "disbiome_weaver"
-version = "0.4.1"
+name = "braidworks-disbiome"
+version = "0.4.2"
 description = "Disbiome microbe–disease associations (taxid -> diseases + direction) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
