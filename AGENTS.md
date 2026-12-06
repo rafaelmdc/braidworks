@@ -207,6 +207,11 @@ description = "Assembly completeness filter"
 
 ## Boundaries (do not cross these)
 
+- **Stay inside the publication plan.** Until submission, work only on the issue
+  tree under #384, in phase order (see `docs/internal/NEXT.md`). Never build a
+  weaver, spec or dataset for an ablation candidate source (#392) outside the
+  experiment: it contaminates the ablation. If a task would add a new source, check
+  #392 first.
 - **Never weaken or delete the conformance / contract tests** (`WeaverConformanceTests`,
   the `weaverkit` suite, `braidworks.testing.contract`). They are the contract. If
   one fails, fix the code, not the test. Changing a check requires a deliberate,
