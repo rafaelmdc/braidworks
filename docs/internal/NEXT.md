@@ -1,11 +1,30 @@
 # Current project decisions and backlog
 
+## Scope until submission
+
+Updated 2026-12-06 ([#386](https://github.com/rafaelmdc/braidworks/issues/386)).
+
+- The work is the issue tree under the
+  [publication plan (#384)](https://github.com/rafaelmdc/braidworks/issues/384),
+  done in phase order: P0, P1, P2, then P3. Everything in the tree happens before
+  submission; submission is the last step. P4 is only responding to reviewers.
+- Work outside the tree waits. Open issues outside it carry the `backlog` label.
+- **Hard limit:** do not write code, specs or data for the ablation candidate sources
+  ([#392](https://github.com/rafaelmdc/braidworks/issues/392)) outside the experiment.
+  Building them early contaminates the ablation. Sources that competitors cover and
+  Braidworks lacks ([#480](https://github.com/rafaelmdc/braidworks/issues/480)) are
+  added through the experiment, not before it.
+
+The sections below are older notes, kept for history.
+
+## Earlier notes
+
 Updated 2026-10-15. Completed readiness/refactoring and approved weaver work have
 been pushed to the review branch; they have not been merged or published. Historical
 plans remain in [design history](history.md). This page summarizes the open queue,
 not the instructions for using Braidworks.
 
-## Decisions deliberately left open
+### Decisions deliberately left open
 
 | Work | Status |
 |---|---|
@@ -17,7 +36,7 @@ The [GTDB parent (#165)](https://github.com/rafaelmdc/braidworks/issues/165) and
 [weaver programme (#147)](https://github.com/rafaelmdc/braidworks/issues/147) remain
 open for the deferred GTDB finding.
 
-## Platform cleanup loop
+### Platform cleanup loop
 
 The eight-issue loop is resolved. Work is on pushed branches, without merge or
 publication. Each later branch includes the preceding changes.
@@ -38,7 +57,7 @@ See the [final acceptance record](audits/platform-loop-acceptance.md) for comple
 No runtime decorator or key-database feature was added for the two rejected ideas.
 They can be reopened with a concrete workflow that changes the assessment.
 
-## Documentation review
+### Documentation review
 
 [First-pass readability work (#299)](https://github.com/rafaelmdc/braidworks/issues/299)
 reorganizes onboarding and current guides. The [accuracy follow-up (#300)](https://github.com/rafaelmdc/braidworks/issues/300)
