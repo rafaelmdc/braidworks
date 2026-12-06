@@ -1,6 +1,6 @@
 [project]
-name = "example_weaver"
-version = "1.0.7"
+name = "braidworks-example"
+version = "1.0.8"
 description = "Example reference weaver (taxid -> traits, from a tiny CSV) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"

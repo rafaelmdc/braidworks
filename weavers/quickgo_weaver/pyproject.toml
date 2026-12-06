@@ -1,6 +1,6 @@
 [project]
-name = "quickgo_weaver"
-version = "0.3.0"
+name = "braidworks-quickgo"
+version = "0.3.1"
 description = "Gene Ontology annotations (accession -> GO terms by aspect) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"

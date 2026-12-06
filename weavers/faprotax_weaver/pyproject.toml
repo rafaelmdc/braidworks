@@ -1,6 +1,6 @@
 [project]
-name = "faprotax_weaver"
-version = "0.1.6"
+name = "braidworks-faprotax"
+version = "0.1.7"
 description = "FAPROTAX ecological function (organism lineage -> functional groups) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"

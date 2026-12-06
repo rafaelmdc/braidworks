@@ -1,32 +1,32 @@
 [project]
 name = "braidworks"
-version = "0.1.2"
+version = "0.1.3"
 description = "Braidworks with every public source and the browser: pip install braidworks."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 # Installs no code of its own: core, the toolkit with the browser server, and every
-# source package except the teaching example (example_weaver).
+# source package except the teaching example (braidworks-example).
 dependencies = [
     "braidworks-core>=0.39.0",
     "weaverkit[serve]>=0.17.4",
-    "agora_weaver>=0.3.0",
-    "alphafold_weaver>=0.2.0",
-    "bacdive_weaver>=0.2.0",
-    "disbiome_weaver>=0.4.1",
-    "faprotax_weaver>=0.1.6",
-    "gmrepo_weaver>=0.3.1",
-    "gtdb_weaver>=0.2.12",
-    "mondo_weaver>=0.2.10",
-    "ncbi_weaver>=0.3.0",
-    "pdbe_weaver>=0.2.0",
-    "quickgo_weaver>=0.3.0",
-    "reactome_weaver>=0.2.0",
-    "string_weaver>=0.3.0",
-    "uniprot_weaver>=0.2.13",
-    "wikidata_weaver>=0.1.10",
-    "wikipedia_weaver>=0.1.9",
+    "braidworks-agora>=0.3.1",
+    "braidworks-alphafold>=0.2.1",
+    "braidworks-bacdive>=0.2.1",
+    "braidworks-disbiome>=0.4.2",
+    "braidworks-faprotax>=0.1.7",
+    "braidworks-gmrepo>=0.3.2",
+    "braidworks-gtdb>=0.2.13",
+    "braidworks-mondo>=0.2.11",
+    "braidworks-ncbi>=0.3.1",
+    "braidworks-pdbe>=0.2.1",
+    "braidworks-quickgo>=0.3.1",
+    "braidworks-reactome>=0.2.1",
+    "braidworks-string>=0.3.1",
+    "braidworks-uniprot>=0.2.14",
+    "braidworks-wikidata>=0.1.11",
+    "braidworks-wikipedia>=0.1.10",
 ]
 
 [project.optional-dependencies]
@@ -51,19 +51,19 @@ bypass-selection = true
 [tool.uv.sources]
 braidworks-core = { workspace = true }
 weaverkit = { workspace = true }
-agora_weaver = { workspace = true }
-alphafold_weaver = { workspace = true }
-bacdive_weaver = { workspace = true }
-disbiome_weaver = { workspace = true }
-faprotax_weaver = { workspace = true }
-gmrepo_weaver = { workspace = true }
-gtdb_weaver = { workspace = true }
-mondo_weaver = { workspace = true }
-ncbi_weaver = { workspace = true }
-pdbe_weaver = { workspace = true }
-quickgo_weaver = { workspace = true }
-reactome_weaver = { workspace = true }
-string_weaver = { workspace = true }
-uniprot_weaver = { workspace = true }
-wikidata_weaver = { workspace = true }
-wikipedia_weaver = { workspace = true }
+braidworks-agora = { workspace = true }
+braidworks-alphafold = { workspace = true }
+braidworks-bacdive = { workspace = true }
+braidworks-disbiome = { workspace = true }
+braidworks-faprotax = { workspace = true }
+braidworks-gmrepo = { workspace = true }
+braidworks-gtdb = { workspace = true }
+braidworks-mondo = { workspace = true }
+braidworks-ncbi = { workspace = true }
+braidworks-pdbe = { workspace = true }
+braidworks-quickgo = { workspace = true }
+braidworks-reactome = { workspace = true }
+braidworks-string = { workspace = true }
+braidworks-uniprot = { workspace = true }
+braidworks-wikidata = { workspace = true }
+braidworks-wikipedia = { workspace = true }

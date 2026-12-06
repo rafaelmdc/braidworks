@@ -1,6 +1,6 @@
 [project]
-name = "ncbi_weaver"
-version = "0.3.0"
+name = "braidworks-ncbi"
+version = "0.3.1"
 description = "NCBI weaver for Braidworks (taxonomy, via local SQLite + Datasets v2 API backends)."
 readme = "README.md"
 license = "MIT"

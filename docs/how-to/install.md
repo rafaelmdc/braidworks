@@ -84,8 +84,8 @@ versioned wheel filenames produced above:
 uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python \
     /tmp/braidworks-artifacts/braidworks_core-*.whl \
-    /tmp/braidworks-artifacts/uniprot_weaver-*.whl \
-    /tmp/braidworks-artifacts/pdbe_weaver-*.whl
+    /tmp/braidworks-artifacts/braidworks_uniprot-*.whl \
+    /tmp/braidworks-artifacts/braidworks_pdbe-*.whl
 .venv/bin/braidworks get P04637 --have protein.query \
     --want protein.name,structure.pdb.ids
 ```

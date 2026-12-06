@@ -133,7 +133,7 @@ Before enabling publication, the account owner needs to:
 ### Publish everything in one run
 
 Choose `all` as the package to publish every package except the teaching example
-(`example_weaver`) in one run. Run it from `main` with `publish=true`. Before
+(`braidworks-example`) in one run. Run it from `main` with `publish=true`. Before
 anything is uploaded, the staging step checks that every package has its
 `<name>-v<version>` tag and that its code (`src/` and `pyproject.toml`) has not
 changed since that tag. Changelogs, READMEs and tests may differ. It lists every
@@ -149,10 +149,10 @@ add a pending publisher for each of these 20 names with the same values (owner
 `rafaelmdc`, repository `braidworks`, workflow `publish.yml`, environment `pypi`):
 
     braidworks  braidworks-core  weaverkit  braidworks-arq
-    agora_weaver  alphafold_weaver  bacdive_weaver  disbiome_weaver
-    faprotax_weaver  gmrepo_weaver  gtdb_weaver  mondo_weaver  ncbi_weaver
-    pdbe_weaver  quickgo_weaver  reactome_weaver  string_weaver
-    uniprot_weaver  wikidata_weaver  wikipedia_weaver
+    braidworks-agora  braidworks-alphafold  braidworks-bacdive  braidworks-disbiome
+    braidworks-faprotax  braidworks-gmrepo  braidworks-gtdb  braidworks-mondo
+    braidworks-ncbi  braidworks-pdbe  braidworks-quickgo  braidworks-reactome
+    braidworks-string  braidworks-uniprot  braidworks-wikidata  braidworks-wikipedia
 
 ### Publish one package
 

@@ -229,6 +229,11 @@ class WeaverSpec:
         return f"{self.db_name}_weaver"
 
     @property
+    def distribution(self) -> str:
+        """The name on PyPI, e.g. ``braidworks-madin``. The import name stays ``package``."""
+        return "braidworks-" + self.db_name.replace("_", "-")
+
+    @property
     def resolved_weaver_id(self) -> str:
         """Manifest ``weaver_id`` — explicit if set, else the db name."""
         return self.weaver_id or self.db_name

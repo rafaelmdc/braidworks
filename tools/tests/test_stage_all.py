@@ -15,8 +15,8 @@ PACKAGES = (
     ("braidworks-core", "braidworks-core"),
     ("weaverkit", "weaverkit"),
     ("braidworks-meta", "braidworks"),
-    ("weavers/ncbi_weaver", "ncbi_weaver"),
-    ("weavers/example_weaver", "example_weaver"),
+    ("weavers/ncbi_weaver", "braidworks-ncbi"),
+    ("weavers/example_weaver", "braidworks-example"),
 )
 
 
@@ -55,7 +55,7 @@ class StageAllTests(unittest.TestCase):
     def test_stages_every_package_except_the_teaching_example(self):
         files = stage_all(self.root, self.artifacts, self.destination, ref="refs/heads/main")
         self.assertEqual(len(files), 8)
-        self.assertNotIn("example_weaver-1.2.3.tar.gz", self.staged_names())
+        self.assertNotIn("braidworks_example-1.2.3.tar.gz", self.staged_names())
         self.assertIn("braidworks-1.2.3-py3-none-any.whl", self.staged_names())
 
     def test_rehearsal_skips_the_tag_checks(self):
@@ -91,7 +91,7 @@ class StageAllTests(unittest.TestCase):
         git(self.root, "add", ".")
         git(self.root, "commit", "-q", "-m", "change without a version bump")
         with self.assertRaisesRegex(
-            ValueError, "ncbi_weaver code changed since ncbi_weaver-v1.2.3"
+            ValueError, "braidworks-ncbi code changed since braidworks-ncbi-v1.2.3"
         ):
             stage_all(self.root, self.artifacts, self.destination, ref="refs/heads/main")
         self.assertFalse(self.destination.exists())

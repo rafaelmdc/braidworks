@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: Workspace package to prepare ('all' = every package except example_weaver)
+        description: Workspace package to prepare ('all' = every package except braidworks-example)
         type: choice
         required: true
         options:
@@ -13,23 +13,23 @@ on:
           - weaverkit
           - braidworks-arq
           - braidworks
-          - agora_weaver
-          - alphafold_weaver
-          - bacdive_weaver
-          - disbiome_weaver
-          - example_weaver
-          - faprotax_weaver
-          - gmrepo_weaver
-          - gtdb_weaver
-          - mondo_weaver
-          - ncbi_weaver
-          - pdbe_weaver
-          - quickgo_weaver
-          - reactome_weaver
-          - string_weaver
-          - uniprot_weaver
-          - wikidata_weaver
-          - wikipedia_weaver
+          - braidworks-agora
+          - braidworks-alphafold
+          - braidworks-bacdive
+          - braidworks-disbiome
+          - braidworks-example
+          - braidworks-faprotax
+          - braidworks-gmrepo
+          - braidworks-gtdb
+          - braidworks-mondo
+          - braidworks-ncbi
+          - braidworks-pdbe
+          - braidworks-quickgo
+          - braidworks-reactome
+          - braidworks-string
+          - braidworks-uniprot
+          - braidworks-wikidata
+          - braidworks-wikipedia
       publish:
         description: Publish the selected package (requires its exact version tag and PyPI setup)
         type: boolean

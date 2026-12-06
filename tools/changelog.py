@@ -36,6 +36,12 @@ class Package:
     name: str
     version: str
     folder: str  # relative to the repository root
+    former_name: str = ""  # the name its older tags use, when it was renamed
+
+    @property
+    def tag_prefixes(self) -> tuple[str, ...]:
+        names = (self.name, self.former_name) if self.former_name else (self.name,)
+        return tuple(f"{name}-v" for name in names)
 
 
 @dataclass(frozen=True)
@@ -65,8 +71,17 @@ def packages(root: Path = ROOT) -> list[Package]:
         config = path / "pyproject.toml"
         if config.is_file():
             project = tomllib.loads(config.read_text())["project"]
+            folder = path.relative_to(root).as_posix()
+            # Weavers were published as their folder name (ncbi_weaver) until they were
+            # renamed braidworks-<source>; their older tags keep the folder name.
+            former = path.name if folder.startswith("weavers/") else ""
             out.append(
-                Package(project["name"], project["version"], path.relative_to(root).as_posix())
+                Package(
+                    project["name"],
+                    project["version"],
+                    folder,
+                    former if former and former != project["name"] else "",
+                )
             )
     return out
 
@@ -75,10 +90,19 @@ def _version_key(version: str) -> tuple:
     return tuple(int(part) if part.isdigit() else part for part in re.split(r"[.]", version))
 
 
+def _tag_version(package: Package, tag: str) -> str:
+    for prefix in package.tag_prefixes:
+        if tag.startswith(prefix):
+            return tag[len(prefix) :]
+    raise ValueError(f"{tag} is not a {package.name} tag")
+
+
 def _tags(root: Path, package: Package) -> list[str]:
-    prefix = f"{package.name}-v"
-    names = [t for t in _git(root, "tag", "-l", f"{prefix}*").split() if t.startswith(prefix)]
-    return sorted(names, key=lambda tag: _version_key(tag[len(prefix) :]))
+    """The package's tags under its current and former names, oldest version first."""
+    names = []
+    for prefix in package.tag_prefixes:
+        names += [t for t in _git(root, "tag", "-l", f"{prefix}*").split() if t.startswith(prefix)]
+    return sorted(names, key=lambda tag: _version_key(_tag_version(package, tag)))
 
 
 def _entry(subject: str, body: str) -> str | None:
@@ -118,17 +142,15 @@ def sections(root: Path, package: Package, *, today: str | None = None) -> list[
     """Newest first. The head section is the current version when it is not tagged yet
     (CI tags it right after writing the changelog), otherwise ``Unreleased``."""
     tags = _tags(root, package)
-    prefix = f"{package.name}-v"
     out: list[Section] = []
     previous = None
     for tag in tags:
         date = _git(root, "log", "-1", "--format=%cs", tag).strip()
-        out.append(
-            Section(tag[len(prefix) :], date, tag, previous, _entries(root, package, previous, tag))
-        )
+        entries = _entries(root, package, previous, tag)
+        out.append(Section(_tag_version(package, tag), date, tag, previous, entries))
         previous = tag
     head_entries = _entries(root, package, previous, "HEAD")
-    current_tag = f"{prefix}{package.version}"
+    current_tag = f"{package.name}-v{package.version}"
     if current_tag not in tags:
         date = today or datetime.datetime.now(datetime.UTC).date().isoformat()
         out.append(Section(package.version, date, current_tag, previous, head_entries))

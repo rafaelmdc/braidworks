@@ -1,6 +1,6 @@
 [project]
-name = "string_weaver"
-version = "0.3.0"
+name = "braidworks-string"
+version = "0.3.1"
 description = "STRING protein-protein interactions (accession -> partners + scores) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
