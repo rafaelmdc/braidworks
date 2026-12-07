@@ -105,7 +105,21 @@ jobs:
         with:
           name: release-dist
           path: dist
+      - name: Put core and the toolkit first
+        # PyPI limits how many new projects an account creates per day; everything else
+        # depends on these two, so they go in the first upload.
+        run: |
+          mkdir -p first
+          mv dist/braidworks_core-* dist/weaverkit-* first/ 2>/dev/null || true
+      - name: Publish core and the toolkit
+        if: hashFiles('first/*') != ''
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
+        with:
+          packages-dir: first/
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
       - name: Publish the validated distributions with trusted publishing
+        if: hashFiles('dist/*') != ''
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
         with:
           # One account-scoped API token in the pypi environment can create all the projects
