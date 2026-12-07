@@ -4,8 +4,9 @@
         --model claude-... [--answers DIR] [--runs DIR] [--wheelhouse DIR]
 
 1. Build the workspace (`make_workspace.py`) and install its environment, in the sandbox.
-2. Run Claude Code headless (`--bare`: no user settings, plugins, hooks or memory) in
-   the sandbox, under the protocol's caps. The transcript is saved as it streams.
+2. Run Claude Code headless in the sandbox, under the protocol's caps. It logs in with a
+   subscription token (`claude setup-token`); its home is empty, so no user settings,
+   plugins, hooks, memory or MCP servers reach it. The transcript is saved as it streams.
 3. Install the finished weaver in a fresh sandboxed environment and ask it for every
    known-answer input (`probe.py`); the answers stay outside the sandbox.
 4. Score the observations (`score.py`) and write `run.json`.
@@ -32,7 +33,7 @@ import sandbox
 import score as scoring
 
 PRIVATE = Path.home() / "braidworks-ablation"
-KEY_FILE = Path.home() / ".config" / "braidworks-ablation" / "api-key"
+TOKEN_FILE = Path.home() / ".config" / "braidworks-ablation" / "oauth-token"
 TIME_CAP_S = 60 * 60
 # Tokens counted toward the cap: input + output + cache writes. Cache reads re-send the
 # same context every turn and are recorded but not counted (protocol, #395).
@@ -114,15 +115,15 @@ def main() -> None:
     parser.add_argument("--answers", type=Path, default=PRIVATE / "answers")
     parser.add_argument("--runs", type=Path, default=PRIVATE / "runs")
     parser.add_argument("--wheelhouse", type=Path, help="local wheels at the pinned versions")
-    parser.add_argument("--budget-usd", type=float, default=50.0, help="backstop spend cap")
+    parser.add_argument("--budget-usd", type=float, default=50.0, help="backstop cap on the reported (reference) cost")
     args = parser.parse_args()
-    api_key = os.environ.get("ANTHROPIC_API_KEY") or (
-        KEY_FILE.read_text().strip() if KEY_FILE.is_file() else ""
+    token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") or (
+        TOKEN_FILE.read_text().strip() if TOKEN_FILE.is_file() else ""
     )
-    if not api_key:
+    if not token:
         raise SystemExit(
-            f"no API key: set ANTHROPIC_API_KEY or put the key in {KEY_FILE} (chmod 600); "
-            "runs use --bare, which reads no other login"
+            "no login: run `claude setup-token` and put the token in "
+            f"{TOKEN_FILE} (chmod 600), or set CLAUDE_CODE_OAUTH_TOKEN"
         )
 
     answers_path = args.answers / ANSWER_FILES.get(args.source, f"{args.source}.json")
@@ -146,9 +147,9 @@ def main() -> None:
         (run_dir / "run.json").write_text(json.dumps(record, indent=1) + "\n")
         raise SystemExit(f"{run_id}: workspace install failed; see setup.log")
 
-    env = {"ANTHROPIC_API_KEY": api_key, "PATH": "/usr/bin"}
+    env = {"CLAUDE_CODE_OAUTH_TOKEN": token, "PATH": "/usr/bin"}
     agent_argv = sandbox.command(
-        ["claude", "-p", PROMPT, "--bare", "--model", args.model,
+        ["claude", "-p", PROMPT, "--model", args.model, "--strict-mcp-config",
          "--output-format", "stream-json", "--verbose", "--dangerously-skip-permissions",
          "--append-system-prompt-file", "/work/CLAUDE.md", "--no-session-persistence",
          "--max-budget-usd", str(args.budget_usd)],
