@@ -1,6 +1,6 @@
 """Run one ablation cell end to end: workspace, agent, probe, score (#398).
 
-    ANTHROPIC_API_KEY=... python tools/ablation/run.py <condition> <source> \\
+    python tools/ablation/run.py <condition> <source> \\
         --model claude-... [--answers DIR] [--runs DIR] [--wheelhouse DIR]
 
 1. Build the workspace (`make_workspace.py`) and install its environment, in the sandbox.
@@ -32,6 +32,7 @@ import sandbox
 import score as scoring
 
 PRIVATE = Path.home() / "braidworks-ablation"
+KEY_FILE = Path.home() / ".config" / "braidworks-ablation" / "api-key"
 TIME_CAP_S = 60 * 60
 # Tokens counted toward the cap: input + output + cache writes. Cache reads re-send the
 # same context every turn and are recorded but not counted (protocol, #395).
@@ -115,8 +116,14 @@ def main() -> None:
     parser.add_argument("--wheelhouse", type=Path, help="local wheels at the pinned versions")
     parser.add_argument("--budget-usd", type=float, default=50.0, help="backstop spend cap")
     args = parser.parse_args()
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("set ANTHROPIC_API_KEY: runs use --bare, which reads no other login")
+    api_key = os.environ.get("ANTHROPIC_API_KEY") or (
+        KEY_FILE.read_text().strip() if KEY_FILE.is_file() else ""
+    )
+    if not api_key:
+        raise SystemExit(
+            f"no API key: set ANTHROPIC_API_KEY or put the key in {KEY_FILE} (chmod 600); "
+            "runs use --bare, which reads no other login"
+        )
 
     answers_path = args.answers / ANSWER_FILES.get(args.source, f"{args.source}.json")
     answers = json.loads(answers_path.read_text())
@@ -139,7 +146,7 @@ def main() -> None:
         (run_dir / "run.json").write_text(json.dumps(record, indent=1) + "\n")
         raise SystemExit(f"{run_id}: workspace install failed; see setup.log")
 
-    env = {"ANTHROPIC_API_KEY": os.environ["ANTHROPIC_API_KEY"], "PATH": "/usr/bin"}
+    env = {"ANTHROPIC_API_KEY": api_key, "PATH": "/usr/bin"}
     agent_argv = sandbox.command(
         ["claude", "-p", PROMPT, "--bare", "--model", args.model,
          "--output-format", "stream-json", "--verbose", "--dangerously-skip-permissions",
