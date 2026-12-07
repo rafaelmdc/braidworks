@@ -1333,7 +1333,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.19.0"
+version = "0.20.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

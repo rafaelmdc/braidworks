@@ -226,7 +226,8 @@ description = "Assembly completeness filter"
 - **`consumes` must be a registered shared key.** Don't invent a private input
   type. Adding a genuinely new bridge key is a deliberate edit to
   `weaverkit/src/weaverkit/keys.py` *in the same PR*, with a one-line description of
-  what produces it. (A registered key keeps the weaver *connectable*; whether a
+  what produces it. A weaver that lives outside this repository declares its new key in
+  its spec's `[keys]` table instead (see `weaverkit/docs/spec-reference.md`). (A registered key keeps the weaver *connectable*; whether a
   producer exists *yet* is a softer matter — see "Connectivity" below.)
 - **Never return `"unknown"` (or empty) from a fingerprint.** It silently disables
   cache invalidation. Use a release tag, dump date, or checksum.

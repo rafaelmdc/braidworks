@@ -22,6 +22,7 @@ from typing import Any
 from weaverkit.keys import OUTPUT_KEYS, SHARED_KEYS, is_shared_key
 
 _DB_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+_KEY_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 
 
 class SpecError(Exception):
@@ -222,6 +223,10 @@ class WeaverSpec:
     # Optional ``[types]`` table: per-weaver descriptions that override the key
     # registry for types this weaver consumes or produces.
     type_overrides: dict[str, str] = field(default_factory=dict)
+    # Optional ``[keys]`` table: new shared keys this weaver introduces, with their
+    # descriptions. A consumed key must be registered in ``weaverkit.keys`` or declared
+    # here, so a weaver built outside this repository can bring its own join keys.
+    new_keys: dict[str, str] = field(default_factory=dict)
 
     @property
     def package(self) -> str:
@@ -269,6 +274,7 @@ class WeaverSpec:
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
                 type_overrides={str(k): str(v) for k, v in data.get("types", {}).items()},
+                new_keys={str(k): str(v) for k, v in data.get("keys", {}).items()},
             )
         except KeyError as exc:
             raise SpecError(f"spec missing required key: {exc}") from None
@@ -291,7 +297,8 @@ def type_descriptions(spec: WeaverSpec) -> dict[str, str]:
     described = {}
     for type_id in sorted(_spec_types(spec)):
         override = spec.type_overrides.get(type_id, "").strip()
-        text = override or SHARED_KEYS.get(type_id) or OUTPUT_KEYS.get(type_id) or ""
+        declared = spec.new_keys.get(type_id, "").strip()
+        text = override or declared or SHARED_KEYS.get(type_id) or OUTPUT_KEYS.get(type_id) or ""
         if text.strip():
             described[type_id] = text.strip()
     return described
@@ -390,11 +397,11 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
         if not cap.consumes:
             problems.append(f"{where}: consumes must be non-empty")
         for key in cap.consumes:
-            if not is_shared_key(key):
+            if not is_shared_key(key) and key not in spec.new_keys:
                 problems.append(
                     f"{where}: consumes {key!r}, which is not a registered shared key. "
                     "Use a key from weaverkit.keys.SHARED_KEYS (so the weaver is reachable), "
-                    "or add the new bridge key to keys.py in this PR."
+                    "or declare it as a new key with a description in the spec's [keys] table."
                 )
 
         for b in cap.backends:
@@ -539,6 +546,20 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
                     f"{label}: expect key {k!r} is not in capability {cap.id!r} produces "
                     f"{sorted(produces)}"
                 )
+
+    # --- [keys] new shared keys ----------------------------------------------
+    used = _spec_types(spec)
+    for key, text in sorted(spec.new_keys.items()):
+        if not _KEY_NAME_RE.match(key):
+            problems.append(
+                f"[keys] {key!r}: a key name is lowercase, dotted words, e.g. 'drug.name'"
+            )
+        if is_shared_key(key):
+            problems.append(f"[keys] {key!r} is already a registered shared key; use it as is")
+        if key not in used:
+            problems.append(f"[keys] declares {key!r}, which no capability consumes or produces")
+        if not text.strip():
+            problems.append(f"[keys] {key!r} needs a description")
 
     # --- [types] descriptions -------------------------------------------------
     used = _spec_types(spec)
