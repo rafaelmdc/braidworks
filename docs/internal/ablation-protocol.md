@@ -118,11 +118,14 @@ and conformance imports; each one is reported as leakage.
 writes everything under `~/braidworks-ablation/runs/<run id>/`:
 
 1. Builds the workspace and installs its environment (`uv sync`).
-2. Runs Claude Code headless with `--bare`, so no user settings, plugins, hooks, memory
-   or `CLAUDE.md` discovery reach the run. The condition's instructions are passed with
-   `--append-system-prompt-file`. `--bare` reads only `ANTHROPIC_API_KEY`, so runs are
-   billed to an API key and their cost is recorded in dollars. The transcript is saved
-   as it streams (`transcript.jsonl`).
+2. Runs Claude Code headless on a Claude subscription, logged in with a long-lived
+   token from `claude setup-token` (no API billing). The run's home directory is empty
+   inside the sandbox, so no user settings, plugins, hooks, memory or MCP servers reach
+   it (`--strict-mcp-config` as well). The condition's instructions are passed with
+   `--append-system-prompt-file`. Cost is recorded as tokens and wall time; the dollar
+   figure Claude Code reports is kept only as a reference price. Runs share the
+   subscription's usage limits, so a run that hits one is an environment failure and is
+   rerun, not scored. The transcript is saved as it streams (`transcript.jsonl`).
 3. Installs the finished weaver in a fresh environment and asks it for every
    known-answer input (`probe.py`). The probe receives inputs and output names only.
 4. Scores the observations (`score.py`) and writes `run.json`.
