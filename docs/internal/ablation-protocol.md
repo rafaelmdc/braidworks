@@ -1,0 +1,159 @@
+# Ablation protocol (draft)
+
+Draft for [#391](https://github.com/rafaelmdc/braidworks/issues/391). When it is
+agreed, it is pre-registered on OSF ([#411](https://github.com/rafaelmdc/braidworks/issues/411))
+before any agent run. Sections map to the sub-issues #392–#397. Numbers marked
+*(pilot)* are starting values that the pilot ([#398](https://github.com/rafaelmdc/braidworks/issues/398))
+checks and may change before pre-registration.
+
+## Question
+
+Does each part of the weaver workflow make agent-built weavers more correct? The parts
+are added one at a time: plain prompt, then spec and scaffold, then the conformance
+checks and `verify --strict`, then a real source sample and live tests.
+
+**Hypotheses**
+
+1. Each added part lowers the rate of silent wrong results: outputs that are wrong
+   while the weaver reports success.
+2. Each added part raises the share of mistakes caught by a check during the run,
+   rather than left in the finished weaver.
+3. Cost (tokens, time) is reported per condition. No direction is predicted.
+
+## Sources (#392)
+
+New to the repository: no weaver, spec or dataset exists for any of them, and none is
+built outside the experiment ([#386](https://github.com/rafaelmdc/braidworks/issues/386)).
+Chosen partly from the sources competitors cover and Braidworks lacks
+([#480](https://github.com/rafaelmdc/braidworks/issues/480)), so the experiment also
+closes those gaps. That reason is declared here so it is not mistaken for a hidden
+selection effect.
+
+**Decided by the owner on 2026-12-07.** Endpoints checked the same day.
+
+| Role | Source | Access | Kind | Connects through | Licence | Why |
+|---|---|---|---|---|---|---|
+| Pilot | bugphyzz | dump (Zenodo) | lookup | `ncbi.taxon.id` | CC-BY-4.0 / CC-BY-SA-4.0 | Microbial traits; overlaps BacDive, so sources can be compared |
+| Pilot | Bgee | API | lookup | `gene.ensembl.id` | CC0-1.0 | Gene expression by anatomy; small, stable API |
+| Experiment | BugSigDB | dump (CSV export) | lookup | `ncbi.taxon.id` | CC-BY-4.0 | Published microbiome signatures; the microbiome niche |
+| Experiment | MGnify | API | lookup | studies, samples, biomes | EMBL-EBI terms (to confirm) | Microbiome studies and analyses |
+| Experiment | Ensembl | API | resolver | `gene.symbol` → `gene.ensembl.id` | no restrictions | gget's core source; symbols are ambiguous across species |
+| Experiment | ChEMBL | API | resolver | drug name → `chembl.id` | CC-BY-SA-3.0 | Drugs and targets; names have many synonyms |
+| Experiment | Open Targets | GraphQL API | lookup | `gene.ensembl.id`, diseases | CC0-1.0 | Target–disease evidence; the only GraphQL source |
+| Experiment | InterPro | API | lookup | `protein.uniprot.accession` → `protein.interpro.id` | CC0-1.0 | Protein domains; fills an existing key |
+| Experiment | Human Protein Atlas | dump (TSV) | lookup | `gene.ensembl.id` | CC-BY-SA-3.0 | Tissue and subcellular location |
+| Experiment | ClinVar | dump (variant summary) | lookup | `gene.symbol`, variants | Public Domain | Clinical variants; asked for by reviewers of similar tools |
+
+Mix: 3 dump and 5 API sources in the experiment, 2 resolvers, 2 microbiome sources
+(plus bugphyzz in the pilot). Not chosen: KEGG (licence does not allow redistribution),
+Europe PMC (literature, outside the biological data the tool joins), GTEx (overlaps Bgee
+and the Protein Atlas). CC-BY-SA-3.0 is not yet in core's licence table; adding it is
+part of shipping those weavers (#431), not of the experiment.
+
+## Known answers (#393)
+
+- For each source, 10–20 input → expected output pairs, plus 3 inputs that have no
+  answer in the source (the right result is "no match").
+- Taken from the source's own pages or documented examples and checked by hand, before
+  any agent output exists.
+- Stored outside the repository and outside every workspace (a private location only
+  the experimenter can read). The pre-registration records each file's SHA-256, so the
+  answers cannot change after the runs.
+- Each file names the comparison rule per output field: exact, case-insensitive,
+  set (precision and recall), or numeric with a tolerance.
+
+## Conditions and workspaces (#394)
+
+Every run starts in a new, empty directory created by one script:
+`make_workspace.py <condition> <source> <dir>`. The script records the hash of every
+file it writes. The agent cannot reach this repository, its git history or any
+existing weaver.
+
+Common to all conditions:
+
+- Python 3.12, `uv`, and `braidworks-core` installed from PyPI at one pinned version.
+- Network access to the source (and to PyPI for dependencies). Nothing else is
+  blocked, and that is a stated limit (the agent could search the web).
+- The same task text: "Build a weaver for <source> that turns <inputs> into
+  <outputs>", plus a short paragraph on what a weaver is. Conditions only add to it.
+- Agent: Claude Code run headless with one pinned model ID, the same tools and the
+  same permission mode for every run.
+
+| Condition | Adds to the workspace |
+|---|---|
+| A · Plain | Only the common files. The agent writes the weaver from core's public API. |
+| B · Spec and scaffold | `weaverkit` with only its `new` command exposed (a wrapper hides `verify`). Instructions for the spec and scaffold steps. The scaffold's generated conformance test is removed. |
+| C · Checks | Everything in B, plus the generated conformance test, `weaverkit verify --strict` as the finish line, and the backend guide and pitfalls list. |
+| D · Full workflow | Everything in C, plus the rule that `source_sample` must be pasted from the real source and that a live end-to-end test must pass. This is the workflow in `AGENTS.md`. |
+
+## Intervention policy and budget (#395)
+
+- One headless session per run. No human messages during the run.
+- The run ends when the agent says it is done, or at the cap: 60 minutes wall time or
+  3 million tokens *(pilot)*. A run that hits the cap is scored as it stands.
+- A human steps in only for the environment (source down, rate limit, tool crash),
+  never for the code. A step-in restarts the run from an empty workspace and is
+  logged with its reason. A run restarted twice is recorded as an environment
+  failure and left out of the correctness analysis, but reported.
+- 3 runs per source and condition, to measure run-to-run variation: 8 × 4 × 3 = 96
+  runs. Pilot: 2 sources × 4 conditions × 1 run.
+- Caps and run count agreed by the owner on 2026-12-07 as starting values for the pilot.
+
+## Metrics and scoring (#396)
+
+Scoring is one script, the same for every condition. Run IDs are shuffled so the
+scorer does not see the condition. The scorer is first tested on hand-made weavers
+that are known to be right and known to be wrong.
+
+**Correctness**, per known-answer pair, from running the finished weaver through
+`braidworks.get` in a clean environment:
+
+| Outcome | Meaning |
+|---|---|
+| correct | every expected field matches under its rule |
+| silent wrong | the weaver reports success but a value is wrong, or it answers a "no match" input |
+| honest miss | the weaver says no match or error where an answer exists |
+| broken | the weaver does not install, register or run |
+
+Primary metric: silent wrong rate (silent wrong ÷ all pairs). Secondary: correct rate,
+and precision and recall for list outputs.
+
+**Process**, from the session archive (`tools/agentlog.py`, #390): tokens (input,
+output, cache), wall time, number of test or verify runs before the first pass,
+step-ins, and whether the agent declared itself done.
+
+**Caught vs got through**: a mistake is *caught* if a check failed during the run and
+the agent then fixed it (seen in the transcript); it *got through* if it is still in
+the finished weaver and only the known answers find it.
+
+**Analysis**: per-condition rates with bootstrap 95% intervals. A mixed-effects
+logistic model of pair-level correctness with condition as a fixed effect and source
+as a random effect. Planned contrasts: A vs B, B vs C, C vs D. Anything else is
+labelled exploratory.
+
+## Threats to validity (#397)
+
+- **One developer, one project.** The workflow was designed by the experimenter, who
+  also wrote the known answers. Mitigations: answers fixed and hashed before the runs,
+  blind scoring, the protocol pre-registered.
+- **Models change.** One pinned model ID; the run dates are recorded. Results describe
+  that model.
+- **Training data.** The sources are well known, and this repository is public, so a
+  model may have seen Braidworks weavers. This could help condition A most, which
+  would shrink the measured effect rather than inflate it. The model's training cutoff
+  and the repository's publication date are reported.
+- **Sources change during the runs.** The known answers are checked again after the
+  last run; pairs whose true answer changed are dropped and reported.
+- **Few sources.** Eight sources limit how far the result generalises. Source is
+  modelled as a random effect and per-source results are shown.
+- **Open web.** The agent can search the web in every condition. That is equal across
+  conditions, and it is what real use looks like.
+- **Git attribution.** For the history mining (#415): agent-written code is not always
+  marked with a co-author line, so agent shares from git are lower bounds.
+
+## Pilot decision (#398)
+
+The pilot measures tokens and time per run and projects the cost of 96 runs. It ends
+with one recorded decision: full run, a smaller run (fewer sources or runs per cell),
+or a workshop paper only. It also checks that the workspace script, the scorer and the
+caps work.
