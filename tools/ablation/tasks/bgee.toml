@@ -1,0 +1,15 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "Bgee"
+role = "pilot"
+kind = "lookup"
+access = "api"
+documentation = "https://www.bgee.org/support/tutorial-query-bgee-api"
+
+[inputs]
+"gene.ensembl.id" = "A gene id as Bgee uses it (Ensembl or FlyBase), any species Bgee covers."
+
+[outputs]
+"gene.symbol" = "The gene's name in Bgee."
+"gene.organism" = "The species, as 'Genus species'."
+"expression.anatomy.ids" = "Every anatomical entity or cell type id where Bgee calls the gene expressed (UBERON or CL ids)."
+"expression.anatomy.top5" = "The 5 of those with the highest Bgee expression score."

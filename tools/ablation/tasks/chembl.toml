@@ -1,0 +1,20 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "ChEMBL"
+role = "experiment"
+kind = "resolver"
+access = "api"
+documentation = "https://www.ebi.ac.uk/chembl/api/data/docs"
+
+[inputs]
+"drug.name" = "A drug's name as a person writes it: preferred name, brand or synonym."
+
+[outputs]
+"chembl.id" = "The ChEMBL molecule id."
+"drug.preferred_name" = "ChEMBL's preferred name."
+"drug.max_phase" = "The highest clinical trial phase reached."
+"drug.molecule_type" = "The molecule type."
+"drug.first_approval" = "The year of first approval, when known."
+
+# Input keys no existing weaver registers; declare them in the spec's [keys] table.
+[new_keys]
+"drug.name" = "A drug's name as a person writes it: preferred name, brand or synonym."

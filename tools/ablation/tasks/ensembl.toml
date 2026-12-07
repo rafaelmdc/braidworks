@@ -1,0 +1,16 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "Ensembl"
+role = "experiment"
+kind = "resolver"
+access = "api"
+documentation = "https://rest.ensembl.org/"
+
+[inputs]
+"gene.name" = "A gene symbol or synonym as a person writes it."
+"gene.organism" = "The species, as 'Genus species'."
+
+[outputs]
+"gene.ensembl.id" = "The Ensembl gene id."
+"gene.symbol" = "The gene's current symbol."
+"gene.biotype" = "The gene's biotype."
+"gene.chromosome" = "The chromosome or sequence region."

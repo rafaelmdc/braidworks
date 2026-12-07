@@ -65,9 +65,13 @@ part of shipping those weavers (#431), not of the experiment.
 ## Conditions and workspaces (#394)
 
 Every run starts in a new, empty directory created by one script:
-`make_workspace.py <condition> <source> <dir>`. The script records the hash of every
-file it writes. The agent cannot reach this repository, its git history or any
-existing weaver.
+`tools/ablation/make_workspace.py <condition> <source> <dir>`. It writes `CLAUDE.md`
+(the condition's instructions, from `tools/ablation/conditions/`), `TASK.md` (from
+`tools/ablation/tasks/<source>.toml`: inputs, outputs and any new keys, never answers),
+a `pyproject.toml` pinning `braidworks-core` (and `weaverkit` from B on), and
+`MANIFEST.json` with the SHA-256 of every file. The agent cannot reach this repository,
+its git history or any existing weaver. `tools/tests/test_make_workspace.py` checks
+each condition's file set.
 
 Common to all conditions:
 
@@ -82,9 +86,18 @@ Common to all conditions:
 | Condition | Adds to the workspace |
 |---|---|
 | A · Plain | Only the common files. The agent writes the weaver from core's public API. |
-| B · Spec and scaffold | `weaverkit` with only its `new` command exposed (a wrapper hides `verify`). Instructions for the spec and scaffold steps. The scaffold's generated conformance test is removed. |
+| B · Spec and scaffold | `weaverkit` reached through `bin/weaverkit` (`tools/ablation/shim.py`), which runs only `new` and then removes the generated tests, the Makefile `verify` target, the worklist and the contributing guide. Instructions for the spec and scaffold steps. |
 | C · Checks | Everything in B, plus the generated conformance test, `weaverkit verify --strict` as the finish line, and the backend guide and pitfalls list. |
 | D · Full workflow | Everything in C, plus the rule that `source_sample` must be pasted from the real source and that a live end-to-end test must pass. This is the workflow in `AGENTS.md`. |
+
+Input keys that no weaver registers yet (`drug.name`, `variant.clinvar.id`,
+`mgnify.study.id`) are listed in `TASK.md` under "New keys". From B on, the agent
+declares them in the spec's `[keys]` table (weaverkit 0.20.0, #491), as any weaver built
+outside this repository would. Condition A has no spec, so the question does not arise.
+
+In B, `weaverkit` is still installed, so an agent could call its checks directly, and
+comments in generated code mention `verify`. B transcripts are scanned for verify calls
+and conformance imports; each one is reported as leakage.
 
 ## Intervention policy and budget (#395)
 

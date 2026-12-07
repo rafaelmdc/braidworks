@@ -1,0 +1,16 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "Human Protein Atlas"
+role = "experiment"
+kind = "lookup"
+access = "dump"
+documentation = "https://www.proteinatlas.org/about/download"
+
+[inputs]
+"gene.ensembl.id" = "A human Ensembl gene id."
+
+[outputs]
+"gene.symbol" = "The gene name in the atlas."
+"expression.tissue.specificity" = "The RNA tissue specificity category."
+"expression.tissue.enriched" = "The tissues listed for the gene's tissue-specific RNA expression."
+"protein.subcellular.locations" = "Every subcellular location."
+"protein.subcellular.main" = "The main subcellular location(s)."

@@ -1,0 +1,14 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "BugSigDB"
+role = "experiment"
+kind = "lookup"
+access = "dump"
+documentation = "https://github.com/waldronlab/BugSigDBExports"
+
+[inputs]
+"ncbi.taxon.id" = "An NCBI Taxonomy id of a microbe."
+
+[outputs]
+"microbe.signature.increased" = "Ids of every signature where the taxon is reported increased."
+"microbe.signature.decreased" = "Ids of every signature where the taxon is reported decreased."
+"microbe.signature.condition_ids" = "The condition (EFO) ids of those signatures."

@@ -1,0 +1,20 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "MGnify"
+role = "experiment"
+kind = "lookup"
+access = "api"
+documentation = "https://www.ebi.ac.uk/metagenomics/api/v1/"
+
+[inputs]
+"mgnify.study.id" = "An MGnify study accession (MGYS...)."
+
+[outputs]
+"mgnify.study.name" = "The study's name."
+"ena.bioproject.id" = "The study's BioProject accession (PRJ...)."
+"ena.study.id" = "The study's ENA secondary accession (ERP/SRP/DRP...)."
+"mgnify.study.samples_count" = "How many samples the study has."
+"mgnify.study.biomes" = "The study's biome lineages (root:...)."
+
+# Input keys no existing weaver registers; declare them in the spec's [keys] table.
+[new_keys]
+"mgnify.study.id" = "An MGnify study accession, e.g. MGYS00001234."
