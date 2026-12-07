@@ -65,6 +65,15 @@ weaverkit installed. `verify` rejects entries for types the weaver does not use 
 warns about types with no description anywhere, or a `vocab.py` generated before
 descriptions existed.
 
+**`[keys]`** (optional) — `"key.name" = "one-line meaning"` for new shared keys this
+weaver introduces. A capability's `consumes` must be a registered key
+(`weaverkit.keys.SHARED_KEYS`) or one declared here, so a weaver built outside this
+repository can bring its own join key without editing weaverkit. A declared key must be
+lowercase dotted words (`drug.name`), must not already be registered, must be consumed or
+produced by a capability, and needs a description. Its description is used like a
+registry entry: it goes into `vocab.py` and the key index (`make index`). When a key is
+meant for many weavers, register it in `keys.py` instead.
+
 **`[[golden]]`** (optional for `verify`; `--strict` requires ≥1) — `capability`,
 `input` (keys ⊆ that capability's consumes), `expect` (keys ⊆ its produces). Under
 `--strict` each runs against a fixture (`build_<package>_fixture()`) or an

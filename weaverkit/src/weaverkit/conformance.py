@@ -92,11 +92,11 @@ def check_manifest(manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
             )
         # Reachability re-check on the *built* manifest, independent of the spec.
         for key in man_cap.consumes:
-            if not is_shared_key(key):
+            if not is_shared_key(key) and key not in spec.new_keys:
                 problems.append(
                     f"capability {cap_id!r}: manifest consumes {key!r}, not a registered "
                     "shared key — the weaver would be unreachable. fix: use a key from "
-                    "weaverkit.keys.SHARED_KEYS, or add the new bridge key there in this PR"
+                    "weaverkit.keys.SHARED_KEYS, or declare it in the spec's [keys] table"
                 )
 
         if set(man_cap.produces) != set(spec_cap.produces):

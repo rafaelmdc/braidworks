@@ -187,28 +187,37 @@ class KeyRow:
     consumed_by: str  # ";"-joined "weaver:capability"
 
 
-def _key_role(key: str) -> str:
+def declared_keys(specs: list[WeaverSpec]) -> dict[str, str]:
+    """New shared keys the specs declare in their ``[keys]`` tables (first one wins)."""
+    found: dict[str, str] = {}
+    for spec in specs:
+        for key, text in sorted(spec.new_keys.items()):
+            found.setdefault(key, text.strip())
+    return found
+
+
+def _key_role(key: str, declared: dict[str, str] | None = None) -> str:
     if key in ENTRY_KEYS:
         return "entry"
-    if key in SHARED_KEYS:
+    if key in SHARED_KEYS or key in (declared or {}):
         return "shared"
     if key in OUTPUT_KEYS:
         return "leaf"
     return "uncatalogued"
 
 
-def _key_description(key: str, role: str) -> str:
+def _key_description(key: str, role: str, declared: dict[str, str] | None = None) -> str:
     if role == "entry":
         # The key's own description when it has one (as field search shows it).
         return SHARED_KEYS.get(key) or OUTPUT_KEYS.get(key) or ENTRY_DESCRIPTION
     if role == "shared":
-        return SHARED_KEYS[key]
+        return SHARED_KEYS.get(key) or (declared or {})[key]
     if role == "leaf":
         return OUTPUT_KEYS[key]
     return ""
 
 
-def build_key_rows(rows: list[IndexRow]) -> list[KeyRow]:
+def build_key_rows(rows: list[IndexRow], *, declared: dict[str, str] | None = None) -> list[KeyRow]:
     """Pivot per-capability index rows into one row per key (producers/consumers).
 
     The key universe is every key seen in any row's consumes/produces, unioned
@@ -228,15 +237,16 @@ def build_key_rows(rows: list[IndexRow]) -> list[KeyRow]:
             consumed_by.setdefault(key, []).append(ref)
             seen.add(key)
 
-    universe = seen | set(SHARED_KEYS) | set(OUTPUT_KEYS) | set(ENTRY_KEYS)
+    declared = declared or {}
+    universe = seen | set(SHARED_KEYS) | set(OUTPUT_KEYS) | set(ENTRY_KEYS) | set(declared)
     key_rows: list[KeyRow] = []
     for key in sorted(universe):
-        role = _key_role(key)
+        role = _key_role(key, declared)
         key_rows.append(
             KeyRow(
                 key=key,
                 role=role,
-                description=_key_description(key, role),
+                description=_key_description(key, role, declared),
                 produced_by=";".join(produced_by.get(key, [])),
                 consumed_by=";".join(consumed_by.get(key, [])),
             )
@@ -287,6 +297,12 @@ def render_keys_md(key_rows: list[KeyRow]) -> str:
 def write_key_index(root: str | Path, out_path: str | Path) -> list[KeyRow]:
     """Build the key map from a workspace and write it as Markdown to ``out_path``."""
     out_path = Path(out_path)
-    key_rows = build_key_rows(build_index(root))
+    specs = []
+    for path in discover_specs(root):
+        try:
+            specs.append(load_spec(path))
+        except SpecError:
+            continue
+    key_rows = build_key_rows(build_rows(specs), declared=declared_keys(specs))
     out_path.write_text(render_keys_md(key_rows), encoding="utf-8")
     return key_rows
