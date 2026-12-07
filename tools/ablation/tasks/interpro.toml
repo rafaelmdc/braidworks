@@ -1,0 +1,13 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "InterPro"
+role = "experiment"
+kind = "lookup"
+access = "api"
+documentation = "https://www.ebi.ac.uk/interpro/api/"
+
+[inputs]
+"protein.uniprot.accession" = "A UniProt accession."
+
+[outputs]
+"protein.interpro.id" = "Every InterPro entry id that matches the protein."
+"protein.interpro.domain_ids" = "The InterPro entry ids of type domain."

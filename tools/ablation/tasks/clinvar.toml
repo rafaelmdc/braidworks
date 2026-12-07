@@ -1,0 +1,22 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "ClinVar"
+role = "experiment"
+kind = "lookup"
+access = "dump"
+documentation = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/"
+
+[inputs]
+"variant.clinvar.id" = "A ClinVar variation id (VariationID)."
+
+[outputs]
+"gene.symbol" = "The gene symbol."
+"variant.clinical_significance" = "The clinical significance."
+"variant.review_status" = "The review status."
+"variant.name" = "The variant's name in ClinVar."
+"variant.chromosome" = "The chromosome."
+"variant.grch38.start" = "The start position on GRCh38."
+"variant.dbsnp.id" = "The dbSNP id with its rs prefix, when there is one."
+
+# Input keys no existing weaver registers; declare them in the spec's [keys] table.
+[new_keys]
+"variant.clinvar.id" = "A ClinVar variation id (VariationID), e.g. 12345."

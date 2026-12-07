@@ -1,0 +1,14 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "Open Targets"
+role = "experiment"
+kind = "lookup"
+access = "api"
+documentation = "https://platform-docs.opentargets.org/data-access/graphql-api"
+
+[inputs]
+"gene.ensembl.id" = "A human Ensembl gene id."
+
+[outputs]
+"gene.symbol" = "The approved symbol."
+"disease.association.count" = "How many diseases are associated with the target."
+"disease.association.top5" = "The ids of the 5 diseases with the highest overall association score."

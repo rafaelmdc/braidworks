@@ -1,0 +1,17 @@
+# Ablation task (#394). Inputs and outputs only; the known answers are kept elsewhere.
+source = "bugphyzz"
+role = "pilot"
+kind = "lookup"
+access = "dump"
+documentation = "https://zenodo.org/records/24166279"
+
+[inputs]
+"ncbi.taxon.id" = "An NCBI Taxonomy id of a microbe (species, genus or strain)."
+
+[outputs]
+"microbe.name" = "The taxon name in bugphyzz."
+"ncbi.taxon.rank" = "The taxon's rank in bugphyzz."
+"microbe.trait.oxygen_tolerance" = "The highest-scoring aerophilicity value(s); all values tied at the top score."
+"microbe.trait.gram_stain" = "The highest-scoring gram stain value(s); all values tied at the top score."
+"microbe.trait.cell_shape" = "The highest-scoring shape value(s); all values tied at the top score."
+"microbe.habitat" = "Every habitat value for the taxon."
