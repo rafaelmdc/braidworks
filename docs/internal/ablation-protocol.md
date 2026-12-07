@@ -29,7 +29,7 @@ Chosen partly from the sources competitors cover and Braidworks lacks
 closes those gaps. That reason is declared here so it is not mistaken for a hidden
 selection effect.
 
-**Proposed, awaiting the owner's decision.** Endpoints checked on 2026-12-07.
+**Decided by the owner on 2026-12-07.** Endpoints checked the same day.
 
 | Role | Source | Access | Kind | Connects through | Licence | Why |
 |---|---|---|---|---|---|---|
@@ -97,6 +97,7 @@ Common to all conditions:
   failure and left out of the correctness analysis, but reported.
 - 3 runs per source and condition, to measure run-to-run variation: 8 × 4 × 3 = 96
   runs. Pilot: 2 sources × 4 conditions × 1 run.
+- Caps and run count agreed by the owner on 2026-12-07 as starting values for the pilot.
 
 ## Metrics and scoring (#396)
 
