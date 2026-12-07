@@ -144,9 +144,15 @@ The upload skips files that are already on PyPI, so a rerun after a partial uplo
 finishes the rest. After the upload, a separate job installs `braidworks` from PyPI on
 a clean runner (retrying while the index catches up) and runs the offline demo.
 
-Every project still needs its own trusted publisher on PyPI. For a first release,
-add a pending publisher for each of these 20 names with the same values (owner
-`rafaelmdc`, repository `braidworks`, workflow `publish.yml`, environment `pypi`):
+PyPI needs to know the workflow may upload. Use one of these:
+
+- **One API token (one step).** Create a PyPI API token with scope "Entire account"
+  (needed to create new projects) and store it as the `PYPI_API_TOKEN` secret of the
+  `pypi` environment: `gh secret set PYPI_API_TOKEN --env pypi`. The publish step uses
+  it when it is set. Delete it on PyPI if it is no longer needed.
+- **Trusted publishing (no stored secret).** Add a pending publisher for each of these
+  20 names with the same values (owner `rafaelmdc`, repository `braidworks`, workflow
+  `publish.yml`, environment `pypi`):
 
     braidworks  braidworks-core  weaverkit  braidworks-arq
     braidworks-agora  braidworks-alphafold  braidworks-bacdive  braidworks-disbiome

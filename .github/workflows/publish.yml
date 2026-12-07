@@ -108,6 +108,9 @@ jobs:
       - name: Publish the validated distributions with trusted publishing
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
         with:
+          # One account-scoped API token in the pypi environment can create all the projects
+          # in one run. Without the secret this is empty and trusted publishing is used.
+          password: ${{ secrets.PYPI_API_TOKEN }}
           # A rerun after a partial upload continues instead of failing on what is already there.
           skip-existing: true
 
