@@ -64,14 +64,17 @@ def _task_text(source: str, task: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _pyproject(condition: str) -> str:
+def _pyproject(condition: str, find_links: str | None = None) -> str:
     deps = [f'"braidworks-core=={CORE_VERSION}"']
     if condition != "A":
         deps.append(f'"weaverkit=={WEAVERKIT_VERSION}"')
-    return (
+    text = (
         '[project]\nname = "ablation-workspace"\nversion = "0"\nrequires-python = ">=3.12"\n'
         f"dependencies = [{', '.join(deps)}]\n\n[tool.uv]\npackage = false\n"
     )
+    if find_links:  # wheels built from the pinned tags, until they are all on PyPI
+        text += f'find-links = ["{find_links}"]\n'
+    return text
 
 
 def _commit() -> str:
@@ -81,7 +84,9 @@ def _commit() -> str:
     return result.stdout.strip() or "unknown"
 
 
-def make_workspace(condition: str, source: str, dest: Path) -> dict:
+def make_workspace(
+    condition: str, source: str, dest: Path, *, find_links: str | None = None
+) -> dict:
     if condition not in CONDITIONS:
         raise SystemExit(f"condition must be one of {', '.join(CONDITIONS)}")
     task = _task(source)
@@ -91,7 +96,7 @@ def make_workspace(condition: str, source: str, dest: Path) -> dict:
     files = {
         "CLAUDE.md": _instructions(condition),
         "TASK.md": _task_text(source, task),
-        "pyproject.toml": _pyproject(condition),
+        "pyproject.toml": _pyproject(condition, find_links),
     }
     for relative, text in files.items():
         (dest / relative).write_text(text)
@@ -110,6 +115,7 @@ def make_workspace(condition: str, source: str, dest: Path) -> dict:
         "source": source,
         "braidworks_core": CORE_VERSION,
         "weaverkit": WEAVERKIT_VERSION if condition != "A" else None,
+        "find_links": find_links,
         "script_commit": _commit(),
         "files": {
             p.relative_to(dest).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

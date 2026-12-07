@@ -112,6 +112,36 @@ and conformance imports; each one is reported as leakage.
   runs. Pilot: 2 sources × 4 conditions × 1 run.
 - Caps and run count agreed by the owner on 2026-12-07 as starting values for the pilot.
 
+## Running a cell
+
+`tools/ablation/run.py <condition> <source> --model <id>` runs one cell end to end and
+writes everything under `~/braidworks-ablation/runs/<run id>/`:
+
+1. Builds the workspace and installs its environment (`uv sync`).
+2. Runs Claude Code headless with `--bare`, so no user settings, plugins, hooks, memory
+   or `CLAUDE.md` discovery reach the run. The condition's instructions are passed with
+   `--append-system-prompt-file`. `--bare` reads only `ANTHROPIC_API_KEY`, so runs are
+   billed to an API key and their cost is recorded in dollars. The transcript is saved
+   as it streams (`transcript.jsonl`).
+3. Installs the finished weaver in a fresh environment and asks it for every
+   known-answer input (`probe.py`). The probe receives inputs and output names only.
+4. Scores the observations (`score.py`) and writes `run.json`.
+
+Every step that runs agent-written code runs in a bubblewrap sandbox
+(`tools/ablation/sandbox.py`): read-only system directories, the `claude` and `uv`
+binaries, an empty home and the run's own directory. It keeps the network but cannot see
+this repository, the known answers or the experimenter's home, and it starts with an
+almost empty environment.
+
+**Caps as implemented.** The run stops at 60 minutes, or when counted tokens pass 3
+million. Counted tokens are input + output + cache writes; cache reads (the same context
+re-sent each turn) are recorded but not counted. `--max-budget-usd` (default $50) is a
+backstop.
+
+**Until every package is on PyPI**, `--wheelhouse DIR` points the workspace at wheels
+built from the pinned release tags (`uv build --all-packages`); the workspace manifest
+records it.
+
 ## Metrics and scoring (#396)
 
 Scoring is one script, the same for every condition. Run IDs are shuffled so the
