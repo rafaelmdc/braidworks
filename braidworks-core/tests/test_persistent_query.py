@@ -80,7 +80,8 @@ async def test_long_query_renews_lease(tmp_path):
             self.renewed.set()
             return checkpoint
 
-    store = TrackingStore(tmp_path / "runs.sqlite")
+    # A fixed clock: the lease expires only if a test says so, never because CI is slow.
+    store = TrackingStore(tmp_path / "runs.sqlite", clock=lambda: 100.0)
     task = asyncio.create_task(
         start_run(registry, prepared, store, run_id="slow", lease_seconds=0.3)
     )
@@ -158,7 +159,7 @@ async def test_failed_renewal_cancels_execution_and_preserves_snapshot(tmp_path)
         def renew(self, *args, **kwargs):
             raise RunConflict("injected lost lease")
 
-    store = FailedRenewalStore(tmp_path / "runs.sqlite")
+    store = FailedRenewalStore(tmp_path / "runs.sqlite", clock=lambda: 100.0)
     with pytest.raises(RunConflict, match="lost lease"):
         await start_run(registry, prepared, store, run_id="lease-failure", lease_seconds=0.1)
     assert entered.is_set() and cancelled.is_set()
