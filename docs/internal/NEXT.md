@@ -9,6 +9,8 @@ Updated 2026-12-06 ([#386](https://github.com/rafaelmdc/braidworks/issues/386)).
   done in phase order: P0, P1, P2, then P3. Everything in the tree happens before
   submission; submission is the last step. P4 is only responding to reviewers.
 - Work outside the tree waits. Open issues outside it carry the `backlog` label.
+- Every task and progress report names its place in the tree
+  (`Tree: P0.4.2 #393 (known answers)`), and any detour is named as one.
 - **Hard limit:** do not write code, specs or data for the ablation candidate sources
   ([#392](https://github.com/rafaelmdc/braidworks/issues/392)) outside the experiment.
   Building them early contaminates the ablation. Sources that competitors cover and

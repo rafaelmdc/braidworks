@@ -214,6 +214,11 @@ description = "Assembly completeness filter"
   weaver, spec or dataset for an ablation candidate source (#392) outside the
   experiment: it contaminates the ablation. If a task would add a new source, check
   #392 first.
+- **Always say where you are in the tree.** Start every task and every progress
+  report with the current position, e.g. `Tree: P0.4.2 #393 (known answers)`, and
+  name the next item when one finishes. If work steps outside the next open item
+  (a CI fix, a new issue, a request), say so in the same line, e.g.
+  `Tree: P0.4.2 #393 · detour: flaky CI test blocking #387`, and return afterwards.
 - **Never weaken or delete the conformance / contract tests** (`WeaverConformanceTests`,
   the `weaverkit` suite, `braidworks.testing.contract`). They are the contract. If
   one fails, fix the code, not the test. Changing a check requires a deliberate,
