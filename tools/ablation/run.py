@@ -95,16 +95,77 @@ def run_agent(argv: list[str], transcript: Path, *, env: dict, time_cap: float, 
     }
 
 
-def _sandboxed(argv, *, rw, ro=None, tools=("uv",), timeout=900):
+def _sandboxed(argv, *, rw, ro=None, tools=("uv",), timeout=900, cwd=None):
     # A near-empty environment: agent-written code must not see the host's variables.
     return subprocess.run(
-        sandbox.command(argv, rw=rw, ro=ro, tools=tools),
+        # Start in the first writable directory, which every call binds.
+        sandbox.command(argv, rw=rw, ro=ro, tools=tools, cwd=cwd or next(iter(rw))),
         capture_output=True,
         text=True,
         env={"PATH": "/usr/bin"},
         timeout=timeout,
         check=False,
     )
+
+
+def probe_and_score(run_dir: Path, condition: str, source: str, answers: dict, *, wheelhouse=None):
+    """Install the finished weaver in a fresh sandboxed environment, probe it, score it."""
+    work = run_dir / "workspace"
+    outputs = list(make_workspace._task(source)["outputs"])
+    ro = {"/wheels": wheelhouse} if wheelhouse else None
+    probe_dir = run_dir / "probe"
+    if probe_dir.exists():
+        shutil.rmtree(probe_dir)
+    probe_dir.mkdir()
+    shutil.copyfile(HERE / "probe.py", probe_dir / "probe.py")
+    queries = scoring.queries_for(answers, source, outputs)
+    (probe_dir / "queries.json").write_text(json.dumps(queries, indent=1))
+    weaver_dir = work / "weaver"
+    if weaver_dir.is_dir():
+        pins = [f"braidworks-core=={make_workspace.CORE_VERSION}", "/weaver"]
+        links = ["--find-links", "/wheels"] if wheelhouse else []
+        install = _sandboxed(
+            ["sh", "-c", "uv venv -q /probe/.venv && uv pip install -q --python /probe/.venv/bin/python "
+             + " ".join(links + pins)],
+            rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir, **(ro or {})},
+        )  # fmt: skip
+        probe = _sandboxed(
+            ["/probe/.venv/bin/python", "/probe/probe.py", "/probe/queries.json",
+             "/probe/observed.json"],
+            rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir}, timeout=1800,
+        )  # fmt: skip
+        (probe_dir / "probe.log").write_text(
+            install.stdout + install.stderr + probe.stdout + probe.stderr
+        )
+        observed_path = probe_dir / "observed.json"
+        observed = (
+            json.loads(observed_path.read_text())
+            if install.returncode == 0 and observed_path.exists()
+            else {"broken": "the weaver did not install: " + install.stderr[-1500:]}
+        )
+    else:
+        observed = {"broken": "no weaver/ directory was produced"}
+    return scoring.score(
+        answers, observed, outputs,
+        transcript=(run_dir / "transcript.jsonl").read_text(), condition=condition,
+    )  # fmt: skip
+
+
+def rescore(run_dir: Path, args) -> None:
+    record = json.loads((run_dir / "run.json").read_text())
+    if (record["condition"], record["source"]) != (args.condition, args.source):
+        raise SystemExit(f"{run_dir} is {record['condition']} {record['source']}")
+    answers = json.loads(_answers_path(args).read_text())
+    record["score"] = probe_and_score(
+        run_dir, args.condition, args.source, answers, wheelhouse=args.wheelhouse
+    )
+    record.setdefault("rescored", []).append(_now())
+    (run_dir / "run.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in record["score"].items() if k != "per_pair"}, indent=1))
+
+
+def _answers_path(args) -> Path:
+    return args.answers / ANSWER_FILES.get(args.source, f"{args.source}.json")
 
 
 def main() -> None:
@@ -115,8 +176,20 @@ def main() -> None:
     parser.add_argument("--answers", type=Path, default=PRIVATE / "answers")
     parser.add_argument("--runs", type=Path, default=PRIVATE / "runs")
     parser.add_argument("--wheelhouse", type=Path, help="local wheels at the pinned versions")
-    parser.add_argument("--budget-usd", type=float, default=50.0, help="backstop cap on the reported (reference) cost")
+    parser.add_argument(
+        "--rescore", type=Path, metavar="RUN_DIR",
+        help="probe and score an existing run again (after a harness fix); no agent call",
+    )  # fmt: skip
+    parser.add_argument(
+        "--budget-usd",
+        type=float,
+        default=50.0,
+        help="backstop cap on the reported (reference) cost",
+    )
     args = parser.parse_args()
+    if args.rescore:
+        rescore(args.rescore, args)
+        return
     token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") or (
         TOKEN_FILE.read_text().strip() if TOKEN_FILE.is_file() else ""
     )
@@ -126,10 +199,7 @@ def main() -> None:
             f"{TOKEN_FILE} (chmod 600), or set CLAUDE_CODE_OAUTH_TOKEN"
         )
 
-    answers_path = args.answers / ANSWER_FILES.get(args.source, f"{args.source}.json")
-    answers = json.loads(answers_path.read_text())
-    task = make_workspace._task(args.source)
-    outputs = list(task["outputs"])
+    answers = json.loads(_answers_path(args).read_text())
     run_id = f"{args.source}-{args.condition}-{datetime.datetime.now(datetime.UTC):%Y%m%d-%H%M%S}"
     run_dir = args.runs / run_id
     work = run_dir / "workspace"
@@ -159,40 +229,9 @@ def main() -> None:
         agent_argv, run_dir / "transcript.jsonl", env=env, time_cap=TIME_CAP_S, token_cap=TOKEN_CAP
     )
 
-    probe_dir = run_dir / "probe"
-    probe_dir.mkdir()
-    shutil.copyfile(HERE / "probe.py", probe_dir / "probe.py")
-    queries = scoring.queries_for(answers, args.source, outputs)
-    (probe_dir / "queries.json").write_text(json.dumps(queries, indent=1))
-    weaver_dir = work / "weaver"
-    if weaver_dir.is_dir():
-        pins = [f"braidworks-core=={make_workspace.CORE_VERSION}", "/weaver"]
-        links = ["--find-links", "/wheels"] if args.wheelhouse else []
-        install = _sandboxed(
-            ["sh", "-c", "uv venv -q /probe/.venv && uv pip install -q --python /probe/.venv/bin/python "
-             + " ".join(links + pins)],
-            rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir, **(ro or {})},
-        )  # fmt: skip
-        probe = _sandboxed(
-            ["/probe/.venv/bin/python", "/probe/probe.py", "/probe/queries.json",
-             "/probe/observed.json"],
-            rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir}, timeout=1800,
-        )  # fmt: skip
-        (probe_dir / "probe.log").write_text(
-            install.stdout + install.stderr + probe.stdout + probe.stderr
-        )
-        observed_path = probe_dir / "observed.json"
-        observed = (
-            json.loads(observed_path.read_text())
-            if install.returncode == 0 and observed_path.exists()
-            else {"broken": "the weaver did not install: " + install.stderr[-1500:]}
-        )
-    else:
-        observed = {"broken": "no weaver/ directory was produced"}
-    record["score"] = scoring.score(
-        answers, observed, outputs,
-        transcript=(run_dir / "transcript.jsonl").read_text(), condition=args.condition,
-    )  # fmt: skip
+    record["score"] = probe_and_score(
+        run_dir, args.condition, args.source, answers, wheelhouse=args.wheelhouse
+    )
     record["finished"] = _now()
     (run_dir / "run.json").write_text(json.dumps(record, indent=1) + "\n")
     summary = {k: v for k, v in record["score"].items() if k != "per_pair"}
