@@ -170,6 +170,14 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(run.usage_limited({"result": "I built the weaver."}))
         self.assertFalse(run.usage_limited(None))
 
+    def test_the_toolkits_setup_command_is_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "pyproject.toml").write_text(
+                '[project]\nname = "x"\n[project.scripts]\n'
+                'x_weaver-ensure = "x_weaver.ensure:main"\nx-other = "x_weaver.cli:main"\n'
+            )
+            self.assertEqual(run.setup_scripts(Path(tmp)), ["x_weaver-ensure"])
+
     def test_cache_reads_are_not_counted(self):
         usage = {
             "input_tokens": 10,
