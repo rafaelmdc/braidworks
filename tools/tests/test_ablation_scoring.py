@@ -184,6 +184,12 @@ class SandboxTests(unittest.TestCase):
             self.assertEqual(out, ["agent", "hidden", "no-repo"])
             self.assertTrue((work / "ok").exists())
 
+    def test_a_sandboxed_step_starts_in_its_own_directory(self):
+        # The probe binds /probe, not /work; bwrap failed to start there (pilot run 1).
+        with tempfile.TemporaryDirectory() as tmp:
+            out = run._sandboxed(["pwd"], rw={"/probe": Path(tmp)}, tools=())
+            self.assertEqual(out.stdout.strip(), "/probe", out.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

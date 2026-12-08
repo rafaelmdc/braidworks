@@ -112,6 +112,12 @@ and conformance imports; each one is reported as leakage.
   runs. Pilot: 2 sources × 4 conditions × 1 run.
 - Caps and run count agreed by the owner on 2026-12-07 as starting values for the pilot.
 
+**Task text names the answers' exact view of the source.** Found in the pilot: Bgee's
+task asked for "anatomical entity or cell type ids" while the answers group Bgee's calls
+by anatomical entity only, so a correct reading of the task scored as wrong. Every task
+output now names the endpoint, grouping or export its answer comes from, and before the
+full run each task is checked against its answer builder.
+
 ## Running a cell
 
 `tools/ablation/run.py <condition> <source> --model <id>` runs one cell end to end and
