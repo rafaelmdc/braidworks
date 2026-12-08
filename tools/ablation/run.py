@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -116,6 +117,15 @@ def _sandboxed(argv, *, rw, ro=None, tools=("uv",), timeout=900, cwd=None):
     )
 
 
+def setup_scripts(weaver_dir: Path) -> list[str]:
+    """The weaver's setup commands: console scripts named like the toolkit's `<pkg>-ensure`."""
+    pyproject = weaver_dir / "pyproject.toml"
+    if not pyproject.is_file():
+        return []
+    scripts = tomllib.loads(pyproject.read_text()).get("project", {}).get("scripts", {})
+    return sorted(name for name in scripts if name.endswith("-ensure"))
+
+
 def probe_and_score(run_dir: Path, condition: str, source: str, answers: dict, *, wheelhouse=None):
     """Install the finished weaver in a fresh sandboxed environment, probe it, score it."""
     work = run_dir / "workspace"
@@ -140,9 +150,12 @@ def probe_and_score(run_dir: Path, condition: str, source: str, answers: dict, *
              + " ".join(links + pins)],
             rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir, **(ro or {})},
         )  # fmt: skip
+        # A download source may ship the toolkit's setup command (`<package>-ensure`); run
+        # it first, in the same sandbox, so the data it builds is there for the probe.
+        setup = " && ".join(f"/probe/.venv/bin/{name}" for name in setup_scripts(weaver_dir))
         probe = _sandboxed(
-            ["/probe/.venv/bin/python", "/probe/probe.py", "/probe/queries.json",
-             "/probe/observed.json"],
+            ["sh", "-c", (setup + " && " if setup else "")
+             + "/probe/.venv/bin/python /probe/probe.py /probe/queries.json /probe/observed.json"],
             rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir}, timeout=1800,
         )  # fmt: skip
         (probe_dir / "probe.log").write_text(

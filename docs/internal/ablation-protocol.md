@@ -132,7 +132,8 @@ writes everything under `~/braidworks-ablation/runs/<run id>/`:
    figure Claude Code reports is kept only as a reference price. Runs share the
    subscription's usage limits, so a run that hits one is an environment failure and is
    rerun, not scored. The transcript is saved as it streams (`transcript.jsonl`).
-3. Installs the finished weaver in a fresh environment and asks it for every
+3. Installs the finished weaver in a fresh environment, runs its setup command if it has
+   one (the toolkit's `<package>-ensure` for a download source), and asks it for every
    known-answer input (`probe.py`). The probe receives inputs and output names only.
 4. Scores the observations (`score.py`) and writes `run.json`.
 
