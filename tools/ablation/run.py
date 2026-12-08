@@ -56,6 +56,14 @@ def counted_tokens(usage: dict) -> int:
     )
 
 
+def usage_limited(result_event: dict | None) -> bool:
+    """The subscription's usage limit stopped the run: an environment failure, rerun it."""
+    if not result_event:
+        return False
+    text = str(result_event.get("result", "")).lower()
+    return "hit your" in text and "limit" in text
+
+
 def run_agent(argv: list[str], transcript: Path, *, env: dict, time_cap: float, token_cap: int):
     """Stream the agent's JSON events to ``transcript``; stop it at either cap."""
     started = time.monotonic()
@@ -122,10 +130,13 @@ def probe_and_score(run_dir: Path, condition: str, source: str, answers: dict, *
     (probe_dir / "queries.json").write_text(json.dumps(queries, indent=1))
     weaver_dir = work / "weaver"
     if weaver_dir.is_dir():
-        pins = [f"braidworks-core=={make_workspace.CORE_VERSION}", "/weaver"]
+        # Build from a writable copy (setuptools writes egg-info next to the source) and
+        # ignore [tool.uv.sources]: the weaver is installed on its own, as a user would.
+        pins = [f"braidworks-core=={make_workspace.CORE_VERSION}", "/probe/src"]
         links = ["--find-links", "/wheels"] if wheelhouse else []
         install = _sandboxed(
-            ["sh", "-c", "uv venv -q /probe/.venv && uv pip install -q --python /probe/.venv/bin/python "
+            ["sh", "-c", "cp -r /weaver /probe/src && uv venv -q /probe/.venv && "
+             "uv pip install -q --no-sources --python /probe/.venv/bin/python "
              + " ".join(links + pins)],
             rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir, **(ro or {})},
         )  # fmt: skip
@@ -228,6 +239,10 @@ def main() -> None:
     record["agent"] = run_agent(
         agent_argv, run_dir / "transcript.jsonl", env=env, time_cap=TIME_CAP_S, token_cap=TOKEN_CAP
     )
+    if usage_limited(record["agent"]["result_event"]):
+        record.update(outcome="environment failure", stage="usage limit")
+        (run_dir / "run.json").write_text(json.dumps(record, indent=1) + "\n")
+        raise SystemExit(f"{run_id}: stopped by the usage limit; rerun this cell later")
 
     record["score"] = probe_and_score(
         run_dir, args.condition, args.source, answers, wheelhouse=args.wheelhouse

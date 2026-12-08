@@ -21,6 +21,11 @@ import score
 OUTPUTS = ["protein.uniprot.accession", "protein.name"]
 
 
+def _bash(command):
+    block = {"type": "tool_use", "name": "Bash", "input": {"command": command}}
+    return json.dumps({"type": "assistant", "message": {"content": [block]}})
+
+
 def _answers(pairs, rules=None):
     return {"source": "toy", "rules": rules or {"*": "exact"}, "pairs": pairs}
 
@@ -97,9 +102,13 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(result["counts"]["broken"], 3)
 
     def test_leakage_is_only_looked_for_in_condition_b(self):
-        transcript = '{"cmd": "uv run weaverkit verify --spec weaver.spec.toml"}'
+        transcript = _bash("uv run weaverkit verify --spec weaver.spec.toml")
         self.assertEqual(score.leakage(transcript, "B"), ["weaverkit verify"])
         self.assertEqual(score.leakage(transcript, "C"), [])
+
+    def test_reading_about_the_checks_is_not_leakage(self):
+        read = json.dumps({"type": "user", "content": "(``weaverkit verify`` checks this)"})
+        self.assertEqual(score.leakage(read + "\n" + _bash("cat weaverkit/spec.py"), "B"), [])
 
 
 class ProbeTests(unittest.TestCase):
@@ -155,6 +164,11 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(out["stop"], "token cap")
             self.assertEqual(out["counted_tokens"], 1200)
             self.assertEqual(len(transcript.read_text().splitlines()), 2)
+
+    def test_a_usage_limit_stop_is_recognised(self):
+        self.assertTrue(run.usage_limited({"result": "You've hit your 5-hour limit · resets 8pm"}))
+        self.assertFalse(run.usage_limited({"result": "I built the weaver."}))
+        self.assertFalse(run.usage_limited(None))
 
     def test_cache_reads_are_not_counted(self):
         usage = {
