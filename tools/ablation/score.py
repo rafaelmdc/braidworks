@@ -91,11 +91,29 @@ def score_pair(pair: dict, observation: dict, rules: dict, outputs: list[str]) -
     return {"outcome": "correct" if ok else "silent_wrong", "fields": fields}
 
 
+def _commands(transcript: str):
+    """The shell commands the agent ran, from its stream-json transcript."""
+    for line in transcript.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") != "assistant":
+            continue
+        for block in event.get("message", {}).get("content", []) or []:
+            if block.get("type") == "tool_use" and block.get("name") == "Bash":
+                yield str(block.get("input", {}).get("command", ""))
+
+
 def leakage(transcript: str | None, condition: str | None) -> list[str]:
-    """In condition B, any call to the checks the workspace removed."""
+    """In condition B, any command that ran the checks the workspace removed.
+
+    Only commands count: reading weaverkit's installed source, which mentions the
+    checks, is not running them (pilot finding).
+    """
     if condition != "B" or not transcript:
         return []
-    return sorted(set(LEAK.findall(transcript)))
+    return sorted({m for cmd in _commands(transcript) for m in LEAK.findall(cmd)})
 
 
 def score(answers: dict, observed, outputs: list[str], *, transcript=None, condition=None) -> dict:
