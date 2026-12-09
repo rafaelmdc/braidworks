@@ -144,6 +144,33 @@ async def test_api_batch_preserves_order():
     assert [r.status for r in out] == [WeaveStatus.OK, WeaveStatus.OK, WeaveStatus.NO_MATCH]
 
 
+async def test_api_name_batches_stay_under_ncbis_request_time_limit():
+    # NCBI answers 1000 names in one dataset_report POST with HTTP 500 (#402).
+    from ncbi_weaver.backends import datasets_v2
+
+    sizes = []
+
+    def handler(request):
+        if request.method == "POST":
+            sizes.append(len(json.loads(request.content)["taxons"]))
+        return _handler(request)
+
+    client = httpx.AsyncClient(
+        base_url="https://api.test/datasets/v2", transport=httpx.MockTransport(handler)
+    )
+    w = build_ncbi_weaver(api_client=client, allow_fuzzy=False)
+    names = ["Homo sapiens"] + [f"Organism {i}" for i in range(599)]
+    sets = [
+        StrandSet.from_strands(f"e{i}", [Strand(vocab.ORGANISM_NAME, n)])
+        for i, n in enumerate(names)
+    ]
+    out = await w.execute_batch(
+        vocab.RESOLVE_NAME, sets, requested_outputs=frozenset({vocab.TAXON_ID}), backend="api"
+    )
+    assert out[0].status is WeaveStatus.OK
+    assert sum(sizes) == 600 and max(sizes) <= datasets_v2._TAXON_CHUNK
+
+
 def test_api_fingerprint():
     from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
 
