@@ -152,6 +152,20 @@ async def test_api_normalizes_underscores_and_spaces_like_the_local_backend():
         assert r.status is WeaveStatus.OK and _sm(r)[vocab.TAXON_ID] == 9606, name
 
 
+async def test_a_flagged_match_lists_what_accepting_it_means():
+    # A single fuzzy suggestion is flagged for review; the review item shows candidates,
+    # so the suggestion must be one or the reviewer cannot see it (#403).
+    r = await _resolve(_weaver(), "Homo sapeins", {vocab.TAXON_ID})
+    assert r.status is WeaveStatus.OK and r.requires_review is True
+    assert [c.strands[0].value for c in r.candidates] == [9606]
+
+
+async def test_api_offers_the_species_of_a_strain_label_for_review():
+    r = await _resolve(_weaver(), "Homo sapiens strain BW9600", {vocab.TAXON_ID})
+    assert r.status is WeaveStatus.OK and r.requires_review is True
+    assert [c.strands[0].value for c in r.candidates] == [9606]
+
+
 async def test_api_no_match():
     r = await _resolve(_weaver(), "Totally unknown organism", {vocab.TAXON_ID})
     assert r.status is WeaveStatus.NO_MATCH

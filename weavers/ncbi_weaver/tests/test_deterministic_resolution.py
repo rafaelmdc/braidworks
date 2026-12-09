@@ -150,6 +150,26 @@ class DeterministicResolutionTests(unittest.TestCase):
 
         self.assertEqual(result.status, ResolutionStatus.UNRESOLVED_NO_MATCH)
 
+    def test_strain_label_offers_the_species_for_review(self) -> None:
+        # "<binomial> strain X1" is not an NCBI name; the species is offered, review-only.
+        result = self.service.resolve_name(
+            ResolveRequest(original_name="Faecalibacterium altus strain BW9600")
+        )
+        self.assertTrue(result.review_required)
+        self.assertFalse(result.auto_accept)
+        self.assertEqual(result.metadata["transform_rule"], "binomial_from_strain_label")
+        self.assertEqual([c.taxid for c in result.candidates], [854])
+
+    def test_fuzzy_pool_covers_the_whole_genus(self) -> None:
+        # The pool used to stop at `limit` rows of a six-letter prefix, so large genera
+        # lost most species before scoring (#403).
+        from taxonomy_resolver.db import fetch_fuzzy_name_pool
+
+        pool = fetch_fuzzy_name_pool(self.db_path, "faecalibacterium minr", limit=1)
+        names = {row["normalized_name"] for row in pool}
+        self.assertIn("faecalibacterium minor", names)
+        self.assertGreater(len(names), 1)
+
     def test_transformed_placeholder_suffix_recovers_base_taxon(self) -> None:
         result = self.service.resolve_name(
             ResolveRequest(
