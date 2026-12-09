@@ -44,6 +44,9 @@ logger = logging.getLogger("ncbi_weaver.api")
 
 DEFAULT_BASE_URL = "https://api.ncbi.nlm.nih.gov/datasets/v2"
 _PAGE_LIMIT = 1000
+# Taxons per taxonomy/dataset_report POST. NCBI's gateway gives up after about 20 s and
+# name lookups take about 25 ms each, so 1000 names failed with HTTP 500 (#402).
+_TAXON_CHUNK = 250
 _GENE_ID_CHUNK = 250  # gene ids per multi-id dataset_report URL (keeps the path bounded)
 _ACC_CHUNK = 100  # genome accessions per multi-id dataset_report URL
 _SYMBOL_CHUNK = 100  # gene symbols per multi-symbol dataset_report URL
@@ -1035,8 +1038,8 @@ class DatasetsV2Backend(HTTPClientLifecycle):
     async def _dataset_report(self, taxons: list[str]) -> dict[str, dict]:
         """Batch resolve taxons to nodes, keyed by the query string that matched."""
         out: dict[str, dict] = {}
-        for start in range(0, len(taxons), _PAGE_LIMIT):
-            chunk = taxons[start : start + _PAGE_LIMIT]
+        for start in range(0, len(taxons), _TAXON_CHUNK):
+            chunk = taxons[start : start + _TAXON_CHUNK]
             if not chunk:
                 continue
             resp = await self._http().post("/taxonomy/dataset_report", json={"taxons": chunk})
