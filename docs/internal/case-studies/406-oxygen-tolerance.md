@@ -30,7 +30,8 @@ MONDO groups the diseases.
   oxygen tolerance exists for 179 of them (species only); 177 species have both an oxygen
   class and faecal reports. 125 of 198 disease names map to MONDO by name; MONDO has
   MedDRA cross-references (Disbiome's disease codes) almost only for rare diseases.
-- One run, 2026-12-09, 404 s for the main query; the record is in
+- One run, 2026-12-09: the main query took 501 s cold and 40 s with a warm lookup cache
+  (after #514; before it, a warm rerun took as long as a cold one). The record is in
   [oxygen-tolerance-environment.json](oxygen-tolerance-environment.json) and the
   per-species table in [oxygen-tolerance-species.csv](oxygen-tolerance-species.csv).
 
@@ -42,3 +43,4 @@ MONDO groups the diseases.
 | #508 | GMrepo | Setup failed: six species listed twice with different name punctuation. |
 | #509, #512 | BacDive | Species with subspecies, renamed or split species failed as "conflicting" responses. |
 | #510 | GTDB | Species of large genera were never found: the free-text search's first page filled with other species. |
+| #514 | core | A fallback backend's answer was cached but never read back, so a warm rerun took as long as a cold one. |

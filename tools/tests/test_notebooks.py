@@ -59,8 +59,8 @@ class GettingStartedNotebookTests(unittest.TestCase):
 
 
 class CaseStudyNotebookTests(unittest.TestCase):
-    def test_three_case_studies_ship(self):
-        self.assertEqual(len(CASE_STUDIES), 3)
+    def test_four_case_studies_ship(self):
+        self.assertEqual(len(CASE_STUDIES), 4)
 
     def test_each_is_clean_compiles_and_records_its_environment(self):
         import braidworks as bw

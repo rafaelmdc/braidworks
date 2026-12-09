@@ -1,8 +1,8 @@
 {
-  "date_utc": "2026-12-09T21:10:51+00:00",
+  "date_utc": "2026-12-09T21:47:35+00:00",
   "python": "3.13.16",
   "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
-  "braidworks-core": "0.39.2",
+  "braidworks-core": "0.39.3",
   "braidworks-ncbi": "0.3.6",
   "braidworks-bacdive": "0.2.3",
   "braidworks-faprotax": "0.1.7",
@@ -10,7 +10,10 @@
   "braidworks-disbiome": "0.4.2",
   "braidworks-gmrepo": "0.3.3",
   "braidworks-mondo": "0.2.11",
-  "query_s": 403.9,
+  "timings_s": {
+    "cold": 501.0,
+    "warm": 40.0
+  },
   "coverage": {
     "names": 916,
     "resolved": 835,
