@@ -54,7 +54,9 @@ def environment(db: Path | None) -> dict:
     }
     if db and db.is_file():
         with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as con:
-            env["local_db"] = dict(con.execute("SELECT key, value FROM metadata").fetchall())
+            meta = dict(con.execute("SELECT key, value FROM metadata").fetchall())
+            meta.pop("source_dump_path", None)  # a local path; may name the user
+            env["local_db"] = meta
     return env
 
 
