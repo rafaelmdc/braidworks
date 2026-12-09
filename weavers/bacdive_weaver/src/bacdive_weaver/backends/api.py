@@ -539,6 +539,12 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         ids = await self._strain_ids(genus, species)
         budgeted = ids[: self._max_strains_scanned]
         expected = f"{genus} {species}".casefold()
+        # BacDive lists a species' subspecies under it ("Alistipes onderdonkii subsp.
+        # vulgaris"). They belong to the species; the nominate subspecies' type strain
+        # (subsp. onderdonkii) is the species' type strain (#406).
+        subspecies = f"{expected} subsp. "
+        nominate = f"{subspecies}{str(species).casefold()}"
+        nominate_type: dict[str, Any] | None = None
         for start in range(0, len(budgeted), _FETCH_BATCH):
             chunk = budgeted[start : start + _FETCH_BATCH]
             records = await self._fetch_records(chunk)
@@ -548,15 +554,23 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
                 names = {str(row.get("species") or "").strip().casefold() for row in taxonomy_rows}
                 if not names or "" in names:
                     raise _InvalidResponse("BacDive record lacks matched species identity")
-                if names != {expected} or any(
+                if any(
+                    name != expected and not name.startswith(subspecies) for name in names
+                ) or any(
                     row.get("genus") and str(row["genus"]).casefold() != genus.casefold()
                     for row in taxonomy_rows
                 ):
                     raise _InvalidResponse(
                         "BacDive record species conflicts with requested binomial"
                     )
-                if _is_type_strain(record):
+                if not _is_type_strain(record):
+                    continue
+                if names == {expected}:
                     return {**record, "_braidworks_strain_id": identifier}
+                if names == {nominate} and nominate_type is None:
+                    nominate_type = {**record, "_braidworks_strain_id": identifier}
+        if nominate_type is not None:
+            return nominate_type
         if len(ids) > len(budgeted):
             raise _InvalidResponse(
                 f"incomplete strain scan: scanned={len(budgeted)}, limit={self._max_strains_scanned}, complete=false; type-strain absence is not established"

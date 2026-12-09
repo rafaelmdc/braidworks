@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-bacdive"
-version = "0.2.1"
+version = "0.2.2"
 description = "BacDive type-strain phenotypes (scientific name -> microbe traits) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
