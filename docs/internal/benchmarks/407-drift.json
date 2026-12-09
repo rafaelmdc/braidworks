@@ -1,0 +1,417 @@
+{
+ "runs": {
+  "snapshot-2026-11-05-run1": {
+   "label": "snapshot-2026-11-05-run1",
+   "date": "2026-12-09T22:03:41+00:00",
+   "backend": "local",
+   "source_fingerprint": "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+   "summary": "10000 inputs \u00b7 10000 resolved \u00b7 0 unresolved \u00b7 0 need review \u00b7 0 errors",
+   "packages": {
+    "braidworks-core": "0.39.3",
+    "braidworks-ncbi": "0.3.6"
+   },
+   "python": "3.13.16"
+  },
+  "snapshot-2026-11-05-run2": {
+   "label": "snapshot-2026-11-05-run2",
+   "date": "2026-12-09T22:03:45+00:00",
+   "backend": "local",
+   "source_fingerprint": "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+   "summary": "10000 inputs \u00b7 10000 resolved \u00b7 0 unresolved \u00b7 0 need review \u00b7 0 errors",
+   "packages": {
+    "braidworks-core": "0.39.3",
+    "braidworks-ncbi": "0.3.6"
+   },
+   "python": "3.13.16"
+  },
+  "snapshot-2026-12-09": {
+   "label": "snapshot-2026-12-09",
+   "date": "2026-12-09T22:03:59+00:00",
+   "backend": "local",
+   "source_fingerprint": "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b",
+   "summary": "10000 inputs \u00b7 10000 resolved \u00b7 0 unresolved \u00b7 0 need review \u00b7 0 errors",
+   "packages": {
+    "braidworks-core": "0.39.3",
+    "braidworks-ncbi": "0.3.6"
+   },
+   "python": "3.13.16"
+  },
+  "live-api-2026-12-09": {
+   "label": "live-api-2026-12-09",
+   "date": "2026-12-09T22:55:29+00:00",
+   "backend": "api",
+   "source_fingerprint": "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e",
+   "summary": "10000 inputs \u00b7 10000 resolved \u00b7 0 unresolved \u00b7 0 need review \u00b7 0 errors",
+   "errors": {},
+   "packages": {
+    "braidworks-core": "0.39.3",
+    "braidworks-ncbi": "0.3.8"
+   },
+   "python": "3.13.16"
+  }
+ },
+ "pairs": {
+  "snapshot-2026-11-05-run1 vs snapshot-2026-11-05-run2": {
+   "names": 10000,
+   "counts": {
+    "identical": 10000
+   },
+   "examples": {},
+   "fingerprints": [
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3"
+   ]
+  },
+  "snapshot-2026-11-05-run1 vs snapshot-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 9993,
+    "name": 5,
+    "lineage": 7,
+    "any change": 7,
+    "taxon id": 1,
+    "rank": 1
+   },
+   "examples": {
+    "name": [
+     [
+      "Cladocopium sp. T83840-1",
+      "Cladocopium sp. T83840-1",
+      "Cladocopium proximale"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "Cordulegaster sarracenia",
+      "Zoraena sarracenia"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "Geastrum sp. T74864-3",
+      "Geastrum villopannosum"
+     ],
+     [
+      "Grateloupia californica",
+      "Grateloupia californica",
+      "Phyllymenia californica"
+     ],
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris cystiformans SNI-TA23-BJ45"
+     ]
+    ],
+    "lineage": [
+     [
+      "Cladocopium sp. T83840-1",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. IBE-JGZ-700",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. JGZ-2021-7",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "\u2026",
+      "\u2026"
+     ]
+    ],
+    "taxon id": [
+     [
+      "Cordulegaster sarracenia",
+      3123090,
+      3906548
+     ]
+    ],
+    "rank": [
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "species",
+      "strain"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+    "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b"
+   ]
+  },
+  "snapshot-2026-11-05-run1 vs live-api-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 9993,
+    "name": 5,
+    "lineage": 7,
+    "any change": 7,
+    "taxon id": 1,
+    "rank": 1
+   },
+   "examples": {
+    "name": [
+     [
+      "Cladocopium sp. T83840-1",
+      "Cladocopium sp. T83840-1",
+      "Cladocopium proximale"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "Cordulegaster sarracenia",
+      "Zoraena sarracenia"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "Geastrum sp. T74864-3",
+      "Geastrum villopannosum"
+     ],
+     [
+      "Grateloupia californica",
+      "Grateloupia californica",
+      "Phyllymenia californica"
+     ],
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris cystiformans SNI-TA23-BJ45"
+     ]
+    ],
+    "lineage": [
+     [
+      "Cladocopium sp. T83840-1",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. IBE-JGZ-700",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. JGZ-2021-7",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "\u2026",
+      "\u2026"
+     ]
+    ],
+    "taxon id": [
+     [
+      "Cordulegaster sarracenia",
+      3123090,
+      3906548
+     ]
+    ],
+    "rank": [
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "species",
+      "strain"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+    "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e"
+   ]
+  },
+  "snapshot-2026-11-05-run2 vs snapshot-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 9993,
+    "name": 5,
+    "lineage": 7,
+    "any change": 7,
+    "taxon id": 1,
+    "rank": 1
+   },
+   "examples": {
+    "name": [
+     [
+      "Cladocopium sp. T83840-1",
+      "Cladocopium sp. T83840-1",
+      "Cladocopium proximale"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "Cordulegaster sarracenia",
+      "Zoraena sarracenia"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "Geastrum sp. T74864-3",
+      "Geastrum villopannosum"
+     ],
+     [
+      "Grateloupia californica",
+      "Grateloupia californica",
+      "Phyllymenia californica"
+     ],
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris cystiformans SNI-TA23-BJ45"
+     ]
+    ],
+    "lineage": [
+     [
+      "Cladocopium sp. T83840-1",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. IBE-JGZ-700",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. JGZ-2021-7",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "\u2026",
+      "\u2026"
+     ]
+    ],
+    "taxon id": [
+     [
+      "Cordulegaster sarracenia",
+      3123090,
+      3906548
+     ]
+    ],
+    "rank": [
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "species",
+      "strain"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+    "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b"
+   ]
+  },
+  "snapshot-2026-11-05-run2 vs live-api-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 9993,
+    "name": 5,
+    "lineage": 7,
+    "any change": 7,
+    "taxon id": 1,
+    "rank": 1
+   },
+   "examples": {
+    "name": [
+     [
+      "Cladocopium sp. T83840-1",
+      "Cladocopium sp. T83840-1",
+      "Cladocopium proximale"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "Cordulegaster sarracenia",
+      "Zoraena sarracenia"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "Geastrum sp. T74864-3",
+      "Geastrum villopannosum"
+     ],
+     [
+      "Grateloupia californica",
+      "Grateloupia californica",
+      "Phyllymenia californica"
+     ],
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris cystiformans SNI-TA23-BJ45"
+     ]
+    ],
+    "lineage": [
+     [
+      "Cladocopium sp. T83840-1",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. IBE-JGZ-700",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. JGZ-2021-7",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "\u2026",
+      "\u2026"
+     ]
+    ],
+    "taxon id": [
+     [
+      "Cordulegaster sarracenia",
+      3123090,
+      3906548
+     ]
+    ],
+    "rank": [
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "species",
+      "strain"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+    "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e"
+   ]
+  },
+  "snapshot-2026-12-09 vs live-api-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 10000
+   },
+   "examples": {},
+   "fingerprints": [
+    "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b",
+    "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e"
+   ]
+  }
+ }
+}
