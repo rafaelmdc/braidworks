@@ -349,7 +349,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gmrepo"
-version = "0.3.2"
+version = "0.3.3"
 source = { editable = "weavers/gmrepo_weaver" }
 dependencies = [
     { name = "braidworks-core" },

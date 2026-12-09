@@ -167,6 +167,14 @@ def _content_hash(*collections: Any) -> str:
     return digest.hexdigest()
 
 
+def _without_name(row: dict) -> dict:
+    return {key: value for key, value in row.items() if key != "name"}
+
+
+def _punctuation(name: Any) -> int:
+    return sum(not ch.isalnum() and not ch.isspace() for ch in str(name or ""))
+
+
 def _distinct_rows(rows: list[dict], identity: tuple[str, ...]) -> list[dict]:
     """Collapse exact duplicate identities, rejecting contradictory measurements."""
     distinct: dict[tuple, dict] = {}
@@ -183,7 +191,12 @@ def _distinct_rows(rows: list[dict], identity: tuple[str, ...]) -> list[dict]:
         ):
             raise ValueError(f"GMrepo row lacks logical identity {identity}")
         if key in distinct and distinct[key] != row:
-            raise ValueError(f"Conflicting GMrepo rows for {identity}: {key}")
+            kept = distinct[key]
+            if _without_name(kept) != _without_name(row):
+                raise ValueError(f"Conflicting GMrepo rows for {identity}: {key}")
+            # GMrepo lists some taxa twice, differing only in punctuation of the name
+            # ("Ruminococcus sp. OA3" / "Ruminococcus sp OA3"); keep NCBI's spelling.
+            row = max(kept, row, key=lambda r: (_punctuation(r.get("name")), str(r.get("name"))))
         distinct[key] = row
     return [distinct[key] for key in sorted(distinct)]
 
