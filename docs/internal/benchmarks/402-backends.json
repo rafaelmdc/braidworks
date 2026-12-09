@@ -1,0 +1,226 @@
+{
+ "runs": [
+  {
+   "backend": "api_only",
+   "n": 10000,
+   "wall_seconds": 310.05,
+   "rows_per_second": 32.3,
+   "statuses": {
+    "resolved": 10000
+   },
+   "errors": {},
+   "http": {
+    "requests": 40,
+    "statuses": {
+     "200": 40
+    },
+    "rate_limited": 0,
+    "request_seconds_total": 309.07,
+    "request_seconds_median": 6.955,
+    "request_seconds_max": 15.28,
+    "pacing_wait_seconds": 0.0
+   },
+   "environment": {
+    "date": "2026-12-09T13:07:41+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "cpu_count": 20,
+    "packages": {
+     "braidworks-core": "0.39.0",
+     "braidworks-ncbi": "0.3.2",
+     "httpx": "0.28.1"
+    },
+    "local_db": {
+     "schema_version": "1",
+     "build_stage": "phase_2_complete",
+     "taxonomy_build_version": "ncbi-taxonomy-2026-11-05-c0f16e7705fe",
+     "source_dump_path": "/home/rafael/.cache/braidworks/taxonomy/tmp30i0k7mz/taxdump.tar.gz",
+     "source_dump_sha256": "c0f16e7705fe97684a05f7052890bc7f9eb21e5b443c4913532573dc5cdb1345",
+     "built_at_utc": "2026-11-05T10:42:17.514320+00:00",
+     "taxa_count": "3025509",
+     "name_count": "5242650",
+     "scientific_name_count": "3025509",
+     "synonym_count": "2217141",
+     "root_taxid_count": "1",
+     "merged_history_present": "true",
+     "deleted_history_present": "true",
+     "rankedlineage_present": "false",
+     "sqlite_build_pragmas_json": "[\"PRAGMA journal_mode = OFF\", \"PRAGMA synchronous = OFF\", \"PRAGMA temp_store = MEMORY\"]",
+     "sqlite_post_build_optimized": "true",
+     "validation_checks_json": "{\"taxa_loaded\":true,\"names_loaded\":true,\"scientific_names_loaded\":true,\"root_present\":true}",
+     "source_dump_md5": "2dc3ca7f8f3512b8da8295cebc7bc6ec"
+    }
+   }
+  },
+  {
+   "backend": "local_only",
+   "n": 10000,
+   "wall_seconds": 5.05,
+   "rows_per_second": 1981.0,
+   "statuses": {
+    "resolved": 10000
+   },
+   "errors": {},
+   "http": {
+    "requests": 0,
+    "statuses": {},
+    "rate_limited": 0,
+    "request_seconds_total": 0,
+    "request_seconds_median": null,
+    "request_seconds_max": null,
+    "pacing_wait_seconds": 0.0
+   },
+   "environment": {
+    "date": "2026-12-08T22:50:37+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "cpu_count": 20,
+    "packages": {
+     "braidworks-core": "0.39.0",
+     "braidworks-ncbi": "0.3.1",
+     "httpx": "0.28.1"
+    },
+    "local_db": {
+     "schema_version": "1",
+     "build_stage": "phase_2_complete",
+     "taxonomy_build_version": "ncbi-taxonomy-2026-11-05-c0f16e7705fe",
+     "source_dump_path": "/home/rafael/.cache/braidworks/taxonomy/tmp30i0k7mz/taxdump.tar.gz",
+     "source_dump_sha256": "c0f16e7705fe97684a05f7052890bc7f9eb21e5b443c4913532573dc5cdb1345",
+     "built_at_utc": "2026-11-05T10:42:17.514320+00:00",
+     "taxa_count": "3025509",
+     "name_count": "5242650",
+     "scientific_name_count": "3025509",
+     "synonym_count": "2217141",
+     "root_taxid_count": "1",
+     "merged_history_present": "true",
+     "deleted_history_present": "true",
+     "rankedlineage_present": "false",
+     "sqlite_build_pragmas_json": "[\"PRAGMA journal_mode = OFF\", \"PRAGMA synchronous = OFF\", \"PRAGMA temp_store = MEMORY\"]",
+     "sqlite_post_build_optimized": "true",
+     "validation_checks_json": "{\"taxa_loaded\":true,\"names_loaded\":true,\"scientific_names_loaded\":true,\"root_present\":true}",
+     "source_dump_md5": "2dc3ca7f8f3512b8da8295cebc7bc6ec"
+    }
+   }
+  },
+  {
+   "backend": "api_only",
+   "n": 100000,
+   "wall_seconds": 2982.08,
+   "rows_per_second": 33.5,
+   "statuses": {
+    "error": 1000,
+    "resolved": 99000
+   },
+   "errors": {
+    "unknown": 1000
+   },
+   "http": {
+    "requests": 400,
+    "statuses": {
+     "200": 399,
+     "502": 1
+    },
+    "rate_limited": 0,
+    "request_seconds_total": 2968.41,
+    "request_seconds_median": 7.05,
+    "request_seconds_max": 15.32,
+    "pacing_wait_seconds": 0.1
+   },
+   "environment": {
+    "date": "2026-12-09T13:57:33+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "cpu_count": 20,
+    "packages": {
+     "braidworks-core": "0.39.0",
+     "braidworks-ncbi": "0.3.2",
+     "httpx": "0.28.1"
+    },
+    "local_db": {
+     "schema_version": "1",
+     "build_stage": "phase_2_complete",
+     "taxonomy_build_version": "ncbi-taxonomy-2026-11-05-c0f16e7705fe",
+     "source_dump_path": "/home/rafael/.cache/braidworks/taxonomy/tmp30i0k7mz/taxdump.tar.gz",
+     "source_dump_sha256": "c0f16e7705fe97684a05f7052890bc7f9eb21e5b443c4913532573dc5cdb1345",
+     "built_at_utc": "2026-11-05T10:42:17.514320+00:00",
+     "taxa_count": "3025509",
+     "name_count": "5242650",
+     "scientific_name_count": "3025509",
+     "synonym_count": "2217141",
+     "root_taxid_count": "1",
+     "merged_history_present": "true",
+     "deleted_history_present": "true",
+     "rankedlineage_present": "false",
+     "sqlite_build_pragmas_json": "[\"PRAGMA journal_mode = OFF\", \"PRAGMA synchronous = OFF\", \"PRAGMA temp_store = MEMORY\"]",
+     "sqlite_post_build_optimized": "true",
+     "validation_checks_json": "{\"taxa_loaded\":true,\"names_loaded\":true,\"scientific_names_loaded\":true,\"root_present\":true}",
+     "source_dump_md5": "2dc3ca7f8f3512b8da8295cebc7bc6ec"
+    }
+   }
+  },
+  {
+   "backend": "local_only",
+   "n": 100000,
+   "wall_seconds": 41.1,
+   "rows_per_second": 2432.8,
+   "statuses": {
+    "resolved": 100000
+   },
+   "errors": {},
+   "http": {
+    "requests": 0,
+    "statuses": {},
+    "rate_limited": 0,
+    "request_seconds_total": 0,
+    "request_seconds_median": null,
+    "request_seconds_max": null,
+    "pacing_wait_seconds": 0.0
+   },
+   "environment": {
+    "date": "2026-12-08T22:54:49+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "cpu_count": 20,
+    "packages": {
+     "braidworks-core": "0.39.0",
+     "braidworks-ncbi": "0.3.1",
+     "httpx": "0.28.1"
+    },
+    "local_db": {
+     "schema_version": "1",
+     "build_stage": "phase_2_complete",
+     "taxonomy_build_version": "ncbi-taxonomy-2026-11-05-c0f16e7705fe",
+     "source_dump_path": "/home/rafael/.cache/braidworks/taxonomy/tmp30i0k7mz/taxdump.tar.gz",
+     "source_dump_sha256": "c0f16e7705fe97684a05f7052890bc7f9eb21e5b443c4913532573dc5cdb1345",
+     "built_at_utc": "2026-11-05T10:42:17.514320+00:00",
+     "taxa_count": "3025509",
+     "name_count": "5242650",
+     "scientific_name_count": "3025509",
+     "synonym_count": "2217141",
+     "root_taxid_count": "1",
+     "merged_history_present": "true",
+     "deleted_history_present": "true",
+     "rankedlineage_present": "false",
+     "sqlite_build_pragmas_json": "[\"PRAGMA journal_mode = OFF\", \"PRAGMA synchronous = OFF\", \"PRAGMA temp_store = MEMORY\"]",
+     "sqlite_post_build_optimized": "true",
+     "validation_checks_json": "{\"taxa_loaded\":true,\"names_loaded\":true,\"scientific_names_loaded\":true,\"root_present\":true}",
+     "source_dump_md5": "2dc3ca7f8f3512b8da8295cebc7bc6ec"
+    }
+   }
+  }
+ ],
+ "agreement": {
+  "10000": {
+   "both_answered": 10000,
+   "same_taxon": 9999,
+   "only_local_only": 0,
+   "only_api_only": 0
+  },
+  "100000": {
+   "both_answered": 99000,
+   "same_taxon": 98989,
+   "only_local_only": 1000,
+   "only_api_only": 0
+  }
+ }
+}
