@@ -70,8 +70,8 @@ class BaseWeaver(ABC):
 
         Defaults to the shared convention that an unconfigured backend fingerprints as
         ``"unconfigured:<backend>"``. Weavers with a cheaper or more precise check may
-        override it. The executor never consults this; it is what ``braidworks
-        doctor`` reports.
+        override it. ``braidworks doctor`` reports it, and the executor uses it to look
+        up a cached result under the backend that will actually answer.
         """
         return not self.backend_fingerprint(backend).startswith("unconfigured:")
 

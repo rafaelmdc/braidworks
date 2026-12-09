@@ -301,6 +301,32 @@ async def test_backend_unavailable_retries_entire_batch_on_fallback():
     assert weaver.batch_sizes == [2, 2]  # whole batch retried on api
 
 
+async def test_a_fallback_answer_is_read_back_from_the_cache():
+    # The primary backend is not set up, so the api fallback answers; a second pass
+    # must hit the cache, not ask the api again (#406).
+    def resolver(ss, backend, requested):
+        if backend == "local":
+            raise BackendUnavailable("local not configured")
+        return ok_result(requested, Strand(ID, _taxid_for(ss)), backend="api")
+
+    cap = resolve_name_capability(backends=("local", "api"))
+    _reg, weaver, ex = _setup(resolver, capability=cap)
+    weaver.backend_fingerprint = lambda backend: (
+        "unconfigured:local" if backend == "local" else "api-live"
+    )
+    braid = single_step_braid(
+        {ID},
+        primary="local",
+        fallback_backends=("api",),
+        fallback_on=frozenset({FallbackCondition.BACKEND_UNAVAILABLE}),
+    )
+    await ex.execute(braid, name_strand_sets("a", "b"))
+    calls = weaver.batch_calls
+    res = await ex.execute(braid, name_strand_sets("a", "b"))
+    assert len(res.resolved) == 2
+    assert weaver.batch_calls == calls  # served from the cache
+
+
 async def test_error_fallback_retries_only_affected_entity():
     def resolver(ss, backend, requested):
         name = ss.get("organism.name").value
