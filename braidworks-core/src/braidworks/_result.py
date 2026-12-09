@@ -22,6 +22,7 @@ from braidworks.core.outcomes import (
     execution_records,
     missing_reasons,
     route_identity,
+    route_inputs,
     route_producers,
 )
 from braidworks.core.query import PreparedQuery
@@ -60,6 +61,7 @@ def record_row(
     record: dict[str, Any],
     want: list[str],
     producers: dict[str, list[tuple[str, str]]] | None = None,
+    inputs: dict[str, frozenset[str]] | None = None,
 ) -> dict[str, Any]:
     """One engine record as a row: input, row, parent?, status, wanted types, missing.
 
@@ -75,7 +77,7 @@ def record_row(
     for type_id in want:
         row[type_id] = record["values"].get(type_id)
     row["missing"] = list(record["missing"])
-    reasons = missing_reasons(record, producers or {})
+    reasons = missing_reasons(record, producers or {}, inputs)
     if reasons:
         row["why_missing"] = reasons
     return row
@@ -269,8 +271,9 @@ class Result:
         # Input order; stable, so expanded children keep the engine's order within a row.
         self._records.sort(key=lambda record: record["source_row"] or 0)
         producers = route_producers(braid for braid, _ in prepared.plans)
+        inputs = route_inputs(braid for braid, _ in prepared.plans)
         self.rows: list[dict[str, Any]] = [
-            record_row(r, self.want, producers) for r in self._records
+            record_row(r, self.want, producers, inputs) for r in self._records
         ]
 
     # --- reading -------------------------------------------------------------------

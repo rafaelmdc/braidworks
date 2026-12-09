@@ -101,7 +101,9 @@ def execution_records(
 
 
 def missing_reasons(
-    record: dict[str, Any], producers: dict[str, list[tuple[str, str]]]
+    record: dict[str, Any],
+    producers: dict[str, list[tuple[str, str]]],
+    inputs: dict[str, frozenset[str]] | None = None,
 ) -> dict[str, str]:
     """Why each requested field is absent from a resolved or error record.
 
@@ -109,6 +111,10 @@ def missing_reasons(
     produce it. The reason comes from what that step did for this entity: it failed
     (with the error's plain-English explanation), found no match, was not reached
     because an earlier step returned nothing, or ran without returning the field.
+
+    ``inputs`` maps a capability to the types it consumes. With it, a step that was not
+    reached is blamed only on a failed step that produces one of those inputs; without
+    it, on any failed step (callers that do not know the route's inputs).
     """
     if record["status"] not in _EXPLAINED_STATUSES or not record["missing"]:
         return {}
@@ -126,8 +132,17 @@ def missing_reasons(
             if step is None:
                 continue
             reason = _step_reason(source, step["status"], failures.get(capability))
+            feeders = None
+            if inputs is not None:
+                feeders = {
+                    cap for t in inputs.get(capability, ()) for _, cap in producers.get(t, ())
+                }
             upstream = next(
-                (cap for cap, step in steps.items() if cap != capability and cap in failures),
+                (
+                    cap
+                    for cap, step in steps.items()
+                    if cap != capability and cap in failures and (feeders is None or cap in feeders)
+                ),
                 None,
             )
             if step["status"] == "skipped" and upstream is not None:
@@ -147,6 +162,9 @@ def _step_reason(source: str, status: str, failure: dict[str, Any] | None) -> st
         category = ErrorCategory(failure["category"]) if failure else ErrorCategory.UNKNOWN
         if category is ErrorCategory.CONFIG:
             return f"{source} is not set up on this machine (run `braidworks doctor`)"
+        if category is ErrorCategory.UNKNOWN and failure and failure.get("message"):
+            # Unclassified: the source's own words beat "an unrecognized reason".
+            return f"{source} failed: {str(failure['message'])[:200]}"
         return explain_error(category, source=source)
     if status == "no_match":
         return f"{source} has no match"
@@ -180,6 +198,17 @@ def route_identity(prepared, registry) -> tuple[str, ...]:
     # Identifiers other sources join on (an accession) first, then descriptive fields.
     joins = {t for m in registry.manifests() for c in m.capabilities for t in c.consumes}
     return tuple(sorted(fields, key=lambda t: (t not in joins, t)))
+
+
+def route_inputs(braids) -> dict[str, frozenset[str]]:
+    """``{capability: input types}`` for every step of the given routes."""
+    inputs: dict[str, frozenset[str]] = {}
+    for braid in braids:
+        for step in braid.steps:
+            inputs[step.capability_id] = inputs.get(step.capability_id, frozenset()) | (
+                step.input_types
+            )
+    return inputs
 
 
 def route_producers(braids) -> dict[str, list[tuple[str, str]]]:

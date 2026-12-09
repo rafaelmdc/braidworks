@@ -13,7 +13,7 @@ MVP algorithm:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import NoReturn
 
@@ -118,6 +118,7 @@ class Braider:
 
         # 6. Assign backends and build the final invocations.
         steps = tuple(self._build_invocation(spec, backend_policy) for spec in ordered_specs)
+        steps = self._widen_alternative_inputs(steps, available_types)
 
         all_inputs = frozenset(t for s in steps for t in s.input_types)
         all_outputs = frozenset(t for s in steps for t in s.output_types)
@@ -221,6 +222,35 @@ class Braider:
                     dag.add_edge(j, i)  # producer must run before consumer
         order = list(nx.topological_sort(dag))
         return [specs[i] for i in order]
+
+    def _widen_alternative_inputs(
+        self, steps: tuple[CapabilityInvocation, ...], available_types: frozenset[str]
+    ) -> tuple[CapabilityInvocation, ...]:
+        """Let an alternative-input step take any alternative the braid provides.
+
+        Routing picks one input edge per step, so a ``consumes_any`` step was tied to that
+        one alternative: Disbiome fed ``ncbi.taxon.species_id`` never ran for a genus,
+        which has a taxon id but no species id. The step now lists every alternative that
+        is available or produced by another step, and runs on whichever an entity has.
+        """
+        widened = []
+        for index, step in enumerate(steps):
+            cap = self._registry.get_capability(step.weaver_id, step.capability_id)
+            if cap.consumes_any:
+                # What the other steps' capabilities produce, not only the outputs the
+                # route asked of them: a step may return more (always-computed groups).
+                # If an alternative turns out absent, the routed one still feeds the step.
+                # Only earlier steps (the tuple is in run order), so no cycle can form.
+                provided = set(available_types)
+                for other in steps[:index]:
+                    provided |= self._registry.get_capability(
+                        other.weaver_id, other.capability_id
+                    ).produces
+                inputs = step.input_types | (cap.consumes & provided)
+                if inputs != step.input_types:
+                    step = replace(step, input_types=frozenset(inputs))
+            widened.append(step)
+        return tuple(widened)
 
     def _build_invocation(
         self, spec: _InvocationSpec, backend_policy: BackendPolicy

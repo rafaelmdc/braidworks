@@ -128,3 +128,37 @@ def test_an_unreached_step_names_the_earlier_failure():
     assert reasons["c"] == (
         "other was not reached because src is not set up on this machine (run `braidworks doctor`)"
     )
+
+
+def test_an_unreached_step_is_not_blamed_on_an_unrelated_failure():
+    # step_c consumes "x", which step_b does not produce: step_b's failure is not why
+    # step_c was skipped (Disbiome was reported as blocked by BacDive, #406).
+    record = _record(
+        "resolved",
+        [
+            {"capability_id": "step_b", "status": "error"},
+            {"capability_id": "step_c", "status": "skipped"},
+        ],
+        [{"capability_id": "step_b", "category": "config", "recovered": False}],
+    )
+    reasons = missing_reasons(record, PRODUCERS, {"step_b": frozenset(), "step_c": {"x"}})
+    assert reasons["c"] == "other was not reached: an earlier step returned nothing to start from"
+    fed = missing_reasons(record, {**PRODUCERS, "x": [("src", "step_b")]}, {"step_c": {"x"}})
+    assert fed["c"].startswith("other was not reached because src")
+
+
+def test_an_unclassified_failure_gives_the_sources_own_message():
+    record = _record(
+        "resolved",
+        [{"capability_id": "step_b", "status": "error"}],
+        [
+            {
+                "capability_id": "step_b",
+                "category": "unknown",
+                "recovered": False,
+                "message": "lookup requires a binomial species name",
+            }
+        ],
+    )
+    reasons = missing_reasons(record, PRODUCERS)
+    assert reasons["b"] == "src failed: lookup requires a binomial species name"
