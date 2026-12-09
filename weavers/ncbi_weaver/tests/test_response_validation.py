@@ -53,6 +53,7 @@ async def test_malformed_responses_become_values(operation, body):
 
 async def test_taxonomy_chunk_failure_is_isolated(monkeypatch):
     monkeypatch.setattr(api, "_PAGE_LIMIT", 1)
+    monkeypatch.setattr(api, "_TAXON_CHUNK", 1)
 
     def handler(request):
         key = json.loads(request.content)["taxons"][0]
@@ -165,6 +166,7 @@ async def test_control_and_programming_faults_propagate(failure):
 
 async def test_lineage_chunk_failure_only_affects_dependent_match(monkeypatch):
     monkeypatch.setattr(api, "_PAGE_LIMIT", 1)
+    monkeypatch.setattr(api, "_TAXON_CHUNK", 1)
 
     def handler(request):
         key = json.loads(request.content)["taxons"][0]

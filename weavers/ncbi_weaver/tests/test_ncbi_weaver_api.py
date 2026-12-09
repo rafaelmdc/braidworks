@@ -171,6 +171,34 @@ async def test_api_name_batches_stay_under_ncbis_request_time_limit():
     assert sum(sizes) == 600 and max(sizes) <= datasets_v2._TAXON_CHUNK
 
 
+async def test_a_failed_name_request_only_fails_its_own_names():
+    # One 502 among 400 requests errored 1000 rows when chunks were nested (#402).
+    from ncbi_weaver.backends import datasets_v2
+
+    calls = []
+
+    def handler(request):
+        if request.method == "POST":
+            calls.append(1)
+            if len(calls) == 2:
+                return httpx.Response(502, json={})
+        return _handler(request)
+
+    client = httpx.AsyncClient(
+        base_url="https://api.test/datasets/v2", transport=httpx.MockTransport(handler)
+    )
+    w = build_ncbi_weaver(api_client=client, allow_fuzzy=False)
+    sets = [
+        StrandSet.from_strands(f"e{i}", [Strand(vocab.ORGANISM_NAME, f"Organism {i:04d}")])
+        for i in range(1000)
+    ]
+    out = await w.execute_batch(
+        vocab.RESOLVE_NAME, sets, requested_outputs=frozenset({vocab.TAXON_ID}), backend="api"
+    )
+    failed = sum(r.status is WeaveStatus.ERROR for r in out)
+    assert failed == datasets_v2._TAXON_CHUNK
+
+
 def test_api_fingerprint():
     from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
 

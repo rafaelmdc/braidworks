@@ -312,8 +312,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         for q in queries:
             if not q.strip():
                 matches[q] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
-        for start in range(0, len(distinct), _PAGE_LIMIT):
-            chunk = distinct[start : start + _PAGE_LIMIT]
+        # One request per chunk, so a failed request costs only its own names.
+        for start in range(0, len(distinct), _TAXON_CHUNK):
+            chunk = distinct[start : start + _TAXON_CHUNK]
             try:
                 nodes = await self._dataset_report(chunk)
             except httpx.HTTPStatusError as exc:
