@@ -545,6 +545,7 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         subspecies = f"{expected} subsp. "
         nominate = f"{subspecies}{str(species).casefold()}"
         nominate_type: dict[str, Any] | None = None
+        matched_any = False
         for start in range(0, len(budgeted), _FETCH_BATCH):
             chunk = budgeted[start : start + _FETCH_BATCH]
             records = await self._fetch_records(chunk)
@@ -560,9 +561,13 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
                     row.get("genus") and str(row["genus"]).casefold() != genus.casefold()
                     for row in taxonomy_rows
                 ):
-                    raise _InvalidResponse(
-                        "BacDive record species conflicts with requested binomial"
-                    )
+                    # BacDive's species listing also carries strains filed under another
+                    # name: a split-off species (Pseudomonas paraeruginosa under
+                    # P. aeruginosa) or an old one (Ruminococcus gnavus under
+                    # Mediterraneibacter gnavus). Never use them; they do not void the
+                    # lookup, because only an exactly matching record is selected (#406).
+                    continue
+                matched_any = True
                 if not _is_type_strain(record):
                     continue
                 if names == {expected}:
@@ -571,6 +576,9 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
                     nominate_type = {**record, "_braidworks_strain_id": identifier}
         if nominate_type is not None:
             return nominate_type
+        if budgeted and not matched_any:
+            # Not one listed record is this species: the listing is not about it.
+            raise _InvalidResponse("BacDive record species conflicts with requested binomial")
         if len(ids) > len(budgeted):
             raise _InvalidResponse(
                 f"incomplete strain scan: scanned={len(budgeted)}, limit={self._max_strains_scanned}, complete=false; type-strain absence is not established"
