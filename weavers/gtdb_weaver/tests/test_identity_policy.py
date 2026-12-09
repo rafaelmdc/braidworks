@@ -64,3 +64,33 @@ async def test_api_conflicting_lineages_are_error_values():
             groups_to_compute=frozenset(),
         )
     assert records[0].error and not records[0].found
+
+
+async def test_api_finds_a_species_past_the_first_search_page():
+    # A large genus fills the search page with other species' genomes; the species is
+    # then found through its exact taxon and representative genome (#406).
+    others = [{"gtdbTaxonomy": "d__Bacteria;s__Alistipes communis", "accession": "GCF_X"}]
+    target = {
+        "gtdbTaxonomy": "d__Bacteria;g__Alistipes;s__Alistipes finegoldii",
+        "accession": "GCF_000265365.1",
+        "isGtdbSpeciesRep": True,
+    }
+
+    def handler(request):
+        if request.url.path == "/taxon/s__Alistipes finegoldii/genomes":
+            return httpx.Response(200, json=["GCF_000265365.1"])
+        if request.url.params.get("search") == "GCF_000265365.1":
+            return httpx.Response(200, json={"rows": [target]})
+        return httpx.Response(200, json={"rows": others})
+
+    async with httpx.AsyncClient(
+        base_url="https://source", transport=httpx.MockTransport(handler)
+    ) as client:
+        records = await GtdbApiBackend(client=client).fetch(
+            "describe_taxonomy",
+            [{"organism.scientific_name": "Alistipes finegoldii"}],
+            requested_outputs=frozenset(),
+            groups_to_compute=frozenset(),
+        )
+    assert records[0].found
+    assert records[0].values["gtdb.taxon.id"] == "s__Alistipes finegoldii"

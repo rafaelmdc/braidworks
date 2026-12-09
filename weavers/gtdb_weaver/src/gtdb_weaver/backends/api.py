@@ -159,6 +159,34 @@ class GtdbApiBackend(HTTPClientLifecycle, BackendBase):
             for query, identifier in zip(queries, ids)
         ]
 
+    async def _species_rep_rows(self, name: str) -> list[dict[str, Any]]:
+        """Search rows for a species' representative genome, found by exact taxon name.
+
+        The free-text search returns one page of genomes matching any word, so for a large
+        genus (Alistipes: thousands of genomes) the species asked for may not be on it
+        (#406). ``/taxon/s__<name>/genomes`` is exact; its representative is then looked up.
+        """
+        if len(name.split()) < 2:
+            return []
+        try:
+            resp = await self._http().get(
+                f"/taxon/s__{name}/genomes", params={"sp_reps_only": "true"}
+            )
+            resp.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            if is_not_found_status(exc.response.status_code):
+                return []
+            raise
+        accessions = sorted(str(a) for a in resp.json() or [] if a)
+        if not accessions:
+            return []
+        resp = await self._http().get(
+            "/search/gtdb",
+            params={"search": accessions[0], "page": 1, "itemsPerPage": 100, "searchField": "all"},
+        )
+        resp.raise_for_status()
+        return resp.json().get("rows") or []
+
     async def _search(self, name: str, *, representative: bool = False) -> LookupRecord:
         """Resolve one GTDB species name to a record (found/miss); raises only on HTTP errors."""
         try:
@@ -174,6 +202,8 @@ class GtdbApiBackend(HTTPClientLifecycle, BackendBase):
         rows = resp.json().get("rows") or []
         try:
             row = _best_row(rows, name)
+            if row is None:
+                row = _best_row(await self._species_rep_rows(name), name)
         except taxonomy.AmbiguousClassification as exc:
             return LookupRecord(query={"organism.scientific_name": name}, error=str(exc))
         if row is None:
