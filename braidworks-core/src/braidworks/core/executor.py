@@ -810,7 +810,20 @@ class LocalExecutor:
         requested = invocation.output_types
         triggered = cap.triggered_groups(requested)
         manifest_version = weaver.MANIFEST.version
-        primary_fingerprint = weaver.backend_fingerprint(invocation.primary_backend)
+        # Results are cached under the backend that produced them. When the primary
+        # backend is not set up, the fallback loop skips it, so look up under the first
+        # fallback that is: otherwise every fallback answer is stored and never read
+        # back (GTDB with no local data reran every lookup warm, #406).
+        lookup_backend = invocation.primary_backend
+        if (
+            not weaver.backend_ready(lookup_backend)
+            and FallbackCondition.BACKEND_UNAVAILABLE in invocation.fallback_on
+        ):
+            lookup_backend = next(
+                (b for b in invocation.fallback_backends if weaver.backend_ready(b)),
+                lookup_backend,
+            )
+        primary_fingerprint = weaver.backend_fingerprint(lookup_backend)
         # Validate/default this step's params once (raises on an unknown name / bad enum).
         effective_params = cap.resolve_params(params.get(invocation.capability_id))
 
@@ -834,7 +847,7 @@ class LocalExecutor:
                 ss,
                 weaver_id=invocation.weaver_id,
                 weaver_version=manifest_version,
-                backend=invocation.primary_backend,
+                backend=lookup_backend,
                 backend_fingerprint=primary_fingerprint,
                 params=effective_params,
             )
