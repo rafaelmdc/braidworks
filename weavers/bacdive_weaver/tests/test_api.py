@@ -233,6 +233,24 @@ async def test_genus_and_qualified_names_are_rejected_without_lookup():
     assert calls == []
 
 
+async def test_subspecies_records_belong_to_the_species():
+    # BacDive lists "Alistipes onderdonkii subsp. vulgaris" under A. onderdonkii; those
+    # were rejected as a conflicting response, so the species failed (#406). The
+    # nominate subspecies' type strain is the species' type strain.
+    def sub(name, flag):
+        return {"Name and taxonomic classification": {"type strain": flag, "species": name}}
+
+    records = {
+        1: sub("Alistipes onderdonkii subsp. vulgaris", "yes"),
+        2: sub("Alistipes onderdonkii subsp. onderdonkii", "yes"),
+        3: sub("Alistipes onderdonkii", "no"),
+    }
+    taxon = {"/taxon/Alistipes/onderdonkii": {"results": [1, 2, 3], "next": None}}
+    record = await _one(_backend(taxon, records), "Alistipes onderdonkii")
+    assert record.found and record.error is None
+    assert record.values["microbe.trait.records"]["strain_id"] == 2
+
+
 async def test_type_identity_is_stable_across_listing_order_and_pages():
     records = {1: _typed("yes"), 2: _typed("yes")}
     outputs = []
