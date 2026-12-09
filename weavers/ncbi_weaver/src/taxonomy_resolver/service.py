@@ -27,6 +27,7 @@ from .review_store import ReviewedDecisionRepository, default_review_path, migra
 from .schemas import (
     BatchResolveRequest,
     BatchResolveResult,
+    CandidateMatch,
     DecisionRecord,
     ResolveRequest,
     ResolveResult,
@@ -236,6 +237,21 @@ class TaxonomyResolverService:
                 if warning not in warnings:
                     warnings.append(warning)
 
+            # The review item must offer what the transform found, or the reviewer has
+            # nothing to accept (#403).
+            candidates = list(transformed_result.candidates)
+            if not candidates and transformed_result.matched_taxid is not None:
+                candidates = [
+                    CandidateMatch(
+                        taxid=transformed_result.matched_taxid,
+                        name=transformed_result.matched_name or transform.transformed_name,
+                        rank=transformed_result.matched_rank or "",
+                        match_type=transformed_result.match_type,
+                        score=transformed_result.score,
+                        lineage=list(transformed_result.lineage),
+                    )
+                ]
+
             return ResolveResult(
                 original_name=request.original_name,
                 normalized_name=normalize_name(request.original_name),
@@ -249,7 +265,7 @@ class TaxonomyResolverService:
                 matched_name=transformed_result.matched_name,
                 matched_rank=transformed_result.matched_rank,
                 score=transformed_result.score,
-                candidates=transformed_result.candidates,
+                candidates=candidates,
                 lineage=transformed_result.lineage,
                 cache_applied=transformed_result.cache_applied,
                 metadata=metadata,

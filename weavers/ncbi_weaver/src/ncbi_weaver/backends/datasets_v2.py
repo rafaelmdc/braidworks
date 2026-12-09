@@ -36,6 +36,7 @@ from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.source_identity import remote_fingerprint
 from rapidfuzz import fuzz
+from taxonomy_resolver.transforms import binomial_head
 
 from .. import vocab
 from ..intermediate import CandidateMatch, LineageEntry, TaxonMatch, TaxonMatchStatus
@@ -417,6 +418,24 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     status=TaxonMatchStatus.ERROR,
                     error=f"NCBI suggestion error: {format_exc(exc)}",
                 )
+
+        # A strain label after a binomial ("X y strain BW1"): look the binomial up exactly
+        # and offer it for review before falling back to NCBI's autocomplete (#403).
+        heads = {q: head for q in fuzzy_queries if (head := binomial_head(q.split()))}
+        if heads:
+            found: dict[str, list[dict]] = {}
+            try:
+                found = await self._dataset_report(sorted(set(heads.values())))
+            except (httpx.HTTPError, json.JSONDecodeError, UnicodeDecodeError, _InvalidResponse):
+                found = {}  # the autocomplete fallback below still runs
+            for q, head in heads.items():
+                nodes = found.get(head, [])
+                if len(nodes) == 1:
+                    match = self._node_match(q, nodes[0], match_type="species_from_strain_label")
+                    matches[q] = replace(
+                        match, status=TaxonMatchStatus.FUZZY_UNIQUE, requires_review=True
+                    )
+            fuzzy_queries = [q for q in fuzzy_queries if q not in matches]
 
         fuzzy_matches = await map_bounded(fuzzy_queries, fuzzy_one, limit=self._max_concurrency)
         matches.update(zip(fuzzy_queries, fuzzy_matches))

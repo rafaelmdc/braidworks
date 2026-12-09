@@ -391,6 +391,7 @@ def fetch_fuzzy_name_pool(
     normalized_name: str,
     *,
     limit: int = 1000,
+    genus_limit: int = 50_000,
 ) -> list[sqlite3.Row]:
     """Return a narrowed candidate pool for supervised fuzzy suggestion.
 
@@ -451,12 +452,22 @@ def fetch_fuzzy_name_pool(
     """
 
     with _scope(db_path) as connection:
-        rows = list(
-            connection.execute(
-                primary_query,
-                (primary_prefix, f"{primary_prefix}\uffff", limit),
-            ).fetchall()
-        )
+        rows: list[sqlite3.Row] = []
+        if len(normalized_name.split()) > 1:
+            # A binomial: every name in the input's genus first. A six-letter prefix
+            # capped at `limit` dropped most species of large genera (Astragalus has
+            # thousands), so the right one was never scored (#403).
+            genus = normalized_name.split()[0] + " "
+            rows = list(
+                connection.execute(primary_query, (genus, f"{genus}\uffff", genus_limit)).fetchall()
+            )
+        if not rows:
+            rows = list(
+                connection.execute(
+                    primary_query,
+                    (primary_prefix, f"{primary_prefix}\uffff", limit),
+                ).fetchall()
+            )
         if internal_prefix and len(rows) < limit:
             remaining = limit - len(rows)
             rows.extend(
@@ -474,6 +485,4 @@ def fetch_fuzzy_name_pool(
             continue
         seen_keys.add(key)
         unique_rows.append(row)
-        if len(unique_rows) >= limit:
-            break
     return unique_rows

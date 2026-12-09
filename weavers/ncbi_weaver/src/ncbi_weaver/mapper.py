@@ -82,6 +82,24 @@ def map_taxon_match(
     if status is WeaveStatus.OK:
         if match.status is TaxonMatchStatus.FUZZY_UNIQUE:
             requires_review = True
+        if requires_review:
+            # A flagged answer: show the reviewer what accepting it means. The review
+            # item lists candidates, not strands, so without this a typo's correction
+            # ("Astragalus rubefllus" -> A. rubellus) was invisible (#403).
+            offered = match.candidates or (
+                [
+                    CandidateMatch(
+                        taxid=match.taxid,
+                        name=match.scientific_name or "",
+                        rank=match.rank or "",
+                        match_type=match.match_type,
+                        score=match.score,
+                    )
+                ]
+                if match.taxid is not None
+                else []
+            )
+            candidates = tuple(_candidate_result(c, provenance) for c in offered)
 
         def add(type_id: str, value) -> None:
             if type_id in allowed and value is not None:
