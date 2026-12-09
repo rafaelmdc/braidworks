@@ -56,6 +56,20 @@ def test_conflicting_identity_rejected_before_database_created(tmp_path):
     assert not path.exists()
 
 
+def test_rows_differing_only_in_name_punctuation_collapse(tmp_path):
+    # GMrepo lists some taxa twice: "Ruminococcus sp. OA3" and "Ruminococcus sp OA3",
+    # with identical measurements (#406). Keep one row, with NCBI's spelling.
+    row = {**fixture._OVERVIEW[0], "name": "Ruminococcus sp. OA3"}
+    path = tmp_path / "names.sqlite"
+    for order in ([row, {**row, "name": "Ruminococcus sp OA3"}],
+                  [{**row, "name": "Ruminococcus sp OA3"}, row]):  # fmt: skip
+        path.unlink(missing_ok=True)
+        write_db(path, overview=order, phenotypes=[], associations=[])
+        with sqlite3.connect(path) as connection:
+            names = connection.execute("SELECT name FROM overview").fetchall()
+        assert names == [("Ruminococcus sp. OA3",)]
+
+
 def test_legacy_schema_requires_rebuild(tmp_path):
     path = tmp_path / "legacy.sqlite"
     _write(path)
