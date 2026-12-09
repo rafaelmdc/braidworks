@@ -251,6 +251,24 @@ async def test_subspecies_records_belong_to_the_species():
     assert record.values["microbe.trait.records"]["strain_id"] == 2
 
 
+async def test_records_filed_under_another_name_are_skipped_not_fatal():
+    # BacDive lists a Pseudomonas paraeruginosa type strain under P. aeruginosa; the
+    # lookup used to fail on it. It is skipped; the matching type strain is used (#406).
+    def named(name, flag):
+        return {"Name and taxonomic classification": {"type strain": flag, "species": name}}
+
+    records = {
+        1: named("Pseudomonas paraeruginosa", "yes"),
+        2: named("Pseudomonas aeruginosa", "yes"),
+    }
+    taxon = {"/taxon/Pseudomonas/aeruginosa": {"results": [1, 2], "next": None}}
+    record = await _one(_backend(taxon, records), "Pseudomonas aeruginosa")
+    assert record.found and record.error is None
+    assert record.values["microbe.trait.records"]["strain_id"] == 2
+    # A listing with no record of the species at all still reads as a bad response
+    # (test_mismatched_source_species_is_an_error).
+
+
 async def test_type_identity_is_stable_across_listing_order_and_pages():
     records = {1: _typed("yes"), 2: _typed("yes")}
     outputs = []
