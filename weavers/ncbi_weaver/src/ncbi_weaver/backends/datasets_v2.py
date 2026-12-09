@@ -316,7 +316,12 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         if self._client is None:
             headers = {"api-key": self._api_key} if self._api_key else {}
             self._client = httpx.AsyncClient(base_url=self._base_url, headers=headers, timeout=30.0)
-        return PacedHTTPClient(self._client, "ncbi", default_rate=5.0)
+        return PacedHTTPClient(self._client, "ncbi", default_rate=self.request_rate)
+
+    @property
+    def request_rate(self) -> float:
+        """NCBI's limit: 3 requests/s without an API key, 10 with one (#403)."""
+        return 10.0 if self._api_key else 3.0
 
     async def resolve(
         self, capability_id: str, queries: list, *, need_lineage: bool
