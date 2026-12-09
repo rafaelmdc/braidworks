@@ -59,6 +59,19 @@ def _lookup_name(name: str) -> str:
     return " ".join(name.replace("_", " ").split())
 
 
+def _scientific_match(query: str, nodes: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The one node whose scientific name is the query, when only one is.
+
+    NCBI reports every taxon a name belongs to, including as a synonym: "Xanthomonas
+    graminis" is one species' scientific name and a pathovar's synonym. The local
+    backend prefers the scientific name; so does this (#407). Several taxa sharing the
+    scientific name (a homonym such as Lunularia) stay ambiguous.
+    """
+    wanted = " ".join(query.split()).casefold()
+    named = [node for node in nodes if (_node_name(node) or "").casefold() == wanted]
+    return named[0] if len(named) == 1 else None
+
+
 def _ambiguous_exact(query: str, nodes: list[dict[str, Any]]) -> TaxonMatch:
     candidates = [
         CandidateMatch(
@@ -386,6 +399,8 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                 found = nodes.get(q, [])
                 if len(found) == 1:
                     matches[q] = self._node_match(q, found[0], match_type="exact")
+                elif len(found) > 1 and (named := _scientific_match(q, found)) is not None:
+                    matches[q] = self._node_match(q, named, match_type="exact")
                 elif len(found) > 1:
                     # A name NCBI gives to several taxa (a homonym): never pick one.
                     matches[q] = _ambiguous_exact(q, found)
@@ -438,6 +453,8 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     nodes = found_variants.get(variant, [])
                     if len(nodes) == 1:
                         matches[q] = self._node_match(q, nodes[0], match_type="exact")
+                    elif len(nodes) > 1 and (named := _scientific_match(variant, nodes)):
+                        matches[q] = self._node_match(q, named, match_type="exact")
                     elif len(nodes) > 1:
                         matches[q] = _ambiguous_exact(q, nodes)
                 fuzzy_queries = [q for q in fuzzy_queries if q not in matches]
