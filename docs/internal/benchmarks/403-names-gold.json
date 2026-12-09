@@ -1,0 +1,6335 @@
+{
+ "seed": 403,
+ "made": "2026-12-09T14:21:10+00:00",
+ "local_db": {
+  "schema_version": "1",
+  "build_stage": "phase_2_complete",
+  "taxonomy_build_version": "ncbi-taxonomy-2026-11-05-c0f16e7705fe",
+  "source_dump_sha256": "c0f16e7705fe97684a05f7052890bc7f9eb21e5b443c4913532573dc5cdb1345",
+  "built_at_utc": "2026-11-05T10:42:17.514320+00:00",
+  "taxa_count": "3025509",
+  "name_count": "5242650",
+  "scientific_name_count": "3025509",
+  "synonym_count": "2217141",
+  "root_taxid_count": "1",
+  "merged_history_present": "true",
+  "deleted_history_present": "true",
+  "rankedlineage_present": "false",
+  "sqlite_build_pragmas_json": "[\"PRAGMA journal_mode = OFF\", \"PRAGMA synchronous = OFF\", \"PRAGMA temp_store = MEMORY\"]",
+  "sqlite_post_build_optimized": "true",
+  "validation_checks_json": "{\"taxa_loaded\":true,\"names_loaded\":true,\"scientific_names_loaded\":true,\"root_present\":true}",
+  "source_dump_md5": "2dc3ca7f8f3512b8da8295cebc7bc6ec"
+ },
+ "strata": {
+  "exact": 150,
+  "formatting": 150,
+  "strain_suffix": 150,
+  "typo": 200,
+  "synonym": 150,
+  "ambiguous": 100,
+  "no_match": 100
+ },
+ "items": [
+  {
+   "stratum": "exact",
+   "input": "Sancassania nesbitti",
+   "expected": 474070,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Primula wilsonii",
+   "expected": 65565,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Nomada xanthophila",
+   "expected": 601977,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Taraxacum atrox",
+   "expected": 3743834,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Antricoccus suffuscus",
+   "expected": 1629062,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Phyllanthus mantsakariva",
+   "expected": 319159,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Citrus volkameriana",
+   "expected": 171254,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Eutintinnus stramentus",
+   "expected": 1292961,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Carabus kaufmanni",
+   "expected": 220187,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pseudobias wardi",
+   "expected": 272848,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Aspergillus aspearensis",
+   "expected": 2059438,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Ootivirus shi",
+   "expected": 3431233,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pittosporum napaliense",
+   "expected": 3866744,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pseudexentera maracana",
+   "expected": 1666688,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Aliciella sedifolia",
+   "expected": 1570857,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Anopheles eiseni",
+   "expected": 184757,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Megarthrus aino",
+   "expected": 3749303,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pompelon marginata",
+   "expected": 2015486,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Myrmoteras tonboli",
+   "expected": 613004,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Arsipoda rostrata",
+   "expected": 754468,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Apulicallis trojanae",
+   "expected": 2969905,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Sphaerophoria asymmetrica",
+   "expected": 1352497,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Begonia everettii",
+   "expected": 3084519,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Alansmia smithii",
+   "expected": 741054,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Solanum cumingii",
+   "expected": 488918,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Primulina curvituba",
+   "expected": 2575532,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Jurinea pontica",
+   "expected": 540783,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Massaria broussonetiae",
+   "expected": 2933543,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Chaetocladius insolitus",
+   "expected": 1532163,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cortinarius luteolateritius",
+   "expected": 2764380,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Eubergia caisa",
+   "expected": 475284,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Gagea chomutovae",
+   "expected": 328661,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pseudamia hayashii",
+   "expected": 2873922,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Punctigerella betulae",
+   "expected": 3784004,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Saurauia leeana",
+   "expected": 3878112,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Taraxacum shumushuense",
+   "expected": 3745366,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Hesperocyparis pygmaea",
+   "expected": 103970,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Rotylenchulus macrosomoides",
+   "expected": 1771352,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Adenocarpus faurei",
+   "expected": 692160,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Galeripora succelli",
+   "expected": 2892961,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Castanopsis tessellata",
+   "expected": 3769202,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Amirafra collaris",
+   "expected": 3049261,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Dendrolac virus",
+   "expected": 2910326,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cortinarius bulbosoides",
+   "expected": 2764229,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Phacus granum",
+   "expected": 299112,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Lycodes raridens",
+   "expected": 512206,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Ardisia lanceolata",
+   "expected": 1085123,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Dyscolus diopsis",
+   "expected": 3027486,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Goeppertia plicata",
+   "expected": 3813079,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Anthophorula gracilicornis",
+   "expected": 600035,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Euchaetes expressa",
+   "expected": 2135844,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Gladiatorvirus koko",
+   "expected": 2955951,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Auchenionchus variolosus",
+   "expected": 1874536,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Eudonia truncicolella",
+   "expected": 753179,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Argia infumata",
+   "expected": 663489,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Tragia pacifica",
+   "expected": 1777550,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Lupinus texensis",
+   "expected": 28959,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Thamnistes anabatinus",
+   "expected": 288064,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Kanburia tenasserimensis",
+   "expected": 2599120,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Gaultheria fragrantissima",
+   "expected": 586110,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Raphionacme caerulea",
+   "expected": 3874013,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Tetratrichomonas prowazeki",
+   "expected": 227237,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Ohlsrhavirus adumi",
+   "expected": 3431212,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Genoplesium morinum",
+   "expected": 3811340,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Phorbas clathratus",
+   "expected": 2737403,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Peronospora polygoni",
+   "expected": 230434,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cathorops festae",
+   "expected": 591291,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Jalmenus pseudictinus",
+   "expected": 379811,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Brachysira exilis",
+   "expected": 2027882,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Lepanthes marthae",
+   "expected": 3838190,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Piper adreptum",
+   "expected": 3730693,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Omorgus tatei",
+   "expected": 1461455,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Dendrobium taprobanium",
+   "expected": 3790543,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Derxia gummosa",
+   "expected": 203699,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Hogna blackwalli",
+   "expected": 2893261,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Benthodesmus simonyi",
+   "expected": 499859,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Rhinolophus morio",
+   "expected": 1704492,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Vallisneria gracilis",
+   "expected": 432381,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Maratus speculifer",
+   "expected": 2778630,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Mimosa miranda",
+   "expected": 3851472,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Maharanga egregia",
+   "expected": 3843722,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Monochaetum compactum",
+   "expected": 3851995,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Globorotalia crassaformis",
+   "expected": 255239,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Inga tambopatensis",
+   "expected": 3828195,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Halone epiopsis",
+   "expected": 1373922,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pseudogynoxys poeppigii",
+   "expected": 3870777,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pterostylis viriosa",
+   "expected": 3871705,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Sigmistes caulias",
+   "expected": 1638740,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Corythucha bulbosa",
+   "expected": 1400066,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Helicteres kombolgiana",
+   "expected": 3816691,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Geocharis fusiformis",
+   "expected": 188507,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Sargocentron melanospilos",
+   "expected": 753647,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cutidiplogaster manati",
+   "expected": 746129,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Benthomangelia trophonoidea",
+   "expected": 665340,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Hibiscus byrnesii",
+   "expected": 3749392,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cephalorhizum oopodum",
+   "expected": 3770373,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Danaea excurrens",
+   "expected": 3076007,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Koanophyllon hylonomum",
+   "expected": 1127050,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Miconia stelligera",
+   "expected": 1420091,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cytauxzoon paradoxurus",
+   "expected": 3413911,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Ochthebius parvannulatus",
+   "expected": 1309282,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Calisto lyceius",
+   "expected": 1069846,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Begonia scabrida",
+   "expected": 3084559,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Dryopteris salvinii",
+   "expected": 1091265,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Curtobacterium guangdongense",
+   "expected": 3413380,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pluteus aurantipes",
+   "expected": 3023670,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Sophoyesatellite sophira",
+   "expected": 3432528,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Notoligotrichum minimum",
+   "expected": 582887,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Physopyxis ananas",
+   "expected": 1312483,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Perisoreus internigrans",
+   "expected": 257854,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Campiglossa despecta",
+   "expected": 2691667,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Serrasalmus rhombeus",
+   "expected": 138556,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Hymenochaete subepichlora",
+   "expected": 3062533,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Schizomeria clemensiae",
+   "expected": 3878882,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Monochamus bimaculatus",
+   "expected": 2586307,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Desulfatiferula berrensis",
+   "expected": 1117177,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Xenos yangi",
+   "expected": 2980483,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Cayratia lanceolata",
+   "expected": 3695075,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Sargocentron punctatissimum",
+   "expected": 47711,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Atrina japonica",
+   "expected": 366651,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Oligostachyum gracilipes",
+   "expected": 863019,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Elaeagnus difficilis",
+   "expected": 2855402,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Fictibacillus terranigra",
+   "expected": 3058424,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Tachysurus nudiceps",
+   "expected": 1604541,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Scytonema schmidlei",
+   "expected": 1342285,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Ayenia pusilla",
+   "expected": 3758712,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Aloeides barklyi",
+   "expected": 1547941,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Disa venosa",
+   "expected": 175382,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Aspidosiphon gosnoldi",
+   "expected": 360552,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Scirtes auratus",
+   "expected": 2067997,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Tenthredo amoena",
+   "expected": 520940,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Aechmea nidularioides",
+   "expected": 714012,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Epicoma argentosa",
+   "expected": 1555933,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Senecio spribillei",
+   "expected": 3868227,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Tephritis consimilis",
+   "expected": 594061,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Phyllanthus pilosus",
+   "expected": 3864997,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Hyalinobatrachium talamancae",
+   "expected": 526161,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Amboselivirus simi",
+   "expected": 3426333,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Carposina inscripta",
+   "expected": 1676220,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Dendrobium closterium",
+   "expected": 3789842,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Gammarus arduus",
+   "expected": 2231433,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Peradon bidens",
+   "expected": 2695888,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Penicillium klebahnii",
+   "expected": 2981831,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Septoglomus turnauae",
+   "expected": 1398210,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Hypulus quercinus",
+   "expected": 433232,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Chrysalidocarpus leptocheilos",
+   "expected": 3774425,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Aglaonema brevispathum",
+   "expected": 3742647,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Pilosella gorbeana",
+   "expected": 3865780,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Distorsio anus",
+   "expected": 2945631,
+   "from": null
+  },
+  {
+   "stratum": "exact",
+   "input": "Myotis alphacoronavirus",
+   "expected": 2042699,
+   "from": null
+  },
+  {
+   "stratum": "formatting",
+   "input": "mycena chlorantha",
+   "expected": 3054852,
+   "from": "Mycena chlorantha"
+  },
+  {
+   "stratum": "formatting",
+   "input": "MESOCHORUS DECLINANS",
+   "expected": 2882326,
+   "from": "Mesochorus declinans"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Lepanthes_cuneiformis",
+   "expected": 3837824,
+   "from": "Lepanthes cuneiformis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Gonodonta   fulvangula ",
+   "expected": 744643,
+   "from": "Gonodonta fulvangula"
+  },
+  {
+   "stratum": "formatting",
+   "input": "portlandia grandiflora",
+   "expected": 297570,
+   "from": "Portlandia grandiflora"
+  },
+  {
+   "stratum": "formatting",
+   "input": "GONATOPUS TESTACEUS",
+   "expected": 2867802,
+   "from": "Gonatopus testaceus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Pervillaea_decaryi",
+   "expected": 312831,
+   "from": "Pervillaea decaryi"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Kratiovirus   paola ",
+   "expected": 2956083,
+   "from": "Kratiovirus paola"
+  },
+  {
+   "stratum": "formatting",
+   "input": "lepocreadium setiferoides",
+   "expected": 2675745,
+   "from": "Lepocreadium setiferoides"
+  },
+  {
+   "stratum": "formatting",
+   "input": "APHANOPLEURA BREVISETA",
+   "expected": 2807105,
+   "from": "Aphanopleura breviseta"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Hieracium_asteroloma",
+   "expected": 3819983,
+   "from": "Hieracium asteroloma"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Kentrophoros   gracilis ",
+   "expected": 653508,
+   "from": "Kentrophoros gracilis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "eurycheilichthys apocremnus",
+   "expected": 1871672,
+   "from": "Eurycheilichthys apocremnus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "DENDROPHTHORA RAMOSA",
+   "expected": 3791123,
+   "from": "Dendrophthora ramosa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Symphyopappus_decussatus",
+   "expected": 1745165,
+   "from": "Symphyopappus decussatus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Hampea   appendiculata ",
+   "expected": 47613,
+   "from": "Hampea appendiculata"
+  },
+  {
+   "stratum": "formatting",
+   "input": "alyssum flexicaule",
+   "expected": 1440440,
+   "from": "Alyssum flexicaule"
+  },
+  {
+   "stratum": "formatting",
+   "input": "MASDEVALLIA CORDEROANA",
+   "expected": 3845649,
+   "from": "Masdevallia corderoana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Bronvirus_cicholasnage",
+   "expected": 2955541,
+   "from": "Bronvirus cicholasnage"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Sideroxylon   reclinatum ",
+   "expected": 233751,
+   "from": "Sideroxylon reclinatum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "atelopus erythropus",
+   "expected": 2681333,
+   "from": "Atelopus erythropus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "POLYGONATUM GRACILE",
+   "expected": 1263485,
+   "from": "Polygonatum gracile"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Alpinia_calcicola",
+   "expected": 2653222,
+   "from": "Alpinia calcicola"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Campanula   broussonetiana ",
+   "expected": 564947,
+   "from": "Campanula broussonetiana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "hypolepis trichochlaena",
+   "expected": 2745633,
+   "from": "Hypolepis trichochlaena"
+  },
+  {
+   "stratum": "formatting",
+   "input": "ASPALATHUS PYCNANTHA",
+   "expected": 472494,
+   "from": "Aspalathus pycnantha"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Nepeta_assurgens",
+   "expected": 213388,
+   "from": "Nepeta assurgens"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Pouteria   sipapoensis ",
+   "expected": 3870056,
+   "from": "Pouteria sipapoensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "dicranomyia remota",
+   "expected": 3327250,
+   "from": "Dicranomyia remota"
+  },
+  {
+   "stratum": "formatting",
+   "input": "CONIOTHYRIUM PLATANI",
+   "expected": 2074889,
+   "from": "Coniothyrium platani"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Thesium_arvense",
+   "expected": 1534679,
+   "from": "Thesium arvense"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Harpalus   nigritarsis ",
+   "expected": 1483825,
+   "from": "Harpalus nigritarsis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "lasaeola oceanica",
+   "expected": 2747080,
+   "from": "Lasaeola oceanica"
+  },
+  {
+   "stratum": "formatting",
+   "input": "HYDNUM BOREOREPANDUM",
+   "expected": 1906915,
+   "from": "Hydnum boreorepandum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Eragrostis_exelliana",
+   "expected": 3802861,
+   "from": "Eragrostis exelliana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Neivamyrmex   cornutus ",
+   "expected": 613225,
+   "from": "Neivamyrmex cornutus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "meconopsis quintuplinervia",
+   "expected": 248847,
+   "from": "Meconopsis quintuplinervia"
+  },
+  {
+   "stratum": "formatting",
+   "input": "WIKSTROEMIA AUSTRALIS",
+   "expected": 2896628,
+   "from": "Wikstroemia australis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Fluviopupa_ramsayi",
+   "expected": 1871480,
+   "from": "Fluviopupa ramsayi"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Coniochaeta   pulveracea ",
+   "expected": 177199,
+   "from": "Coniochaeta pulveracea"
+  },
+  {
+   "stratum": "formatting",
+   "input": "chlidichthys rubiceps",
+   "expected": 2249747,
+   "from": "Chlidichthys rubiceps"
+  },
+  {
+   "stratum": "formatting",
+   "input": "CAMPOSCIA RETUSA",
+   "expected": 3846383,
+   "from": "Camposcia retusa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Lycogala_microcarpum",
+   "expected": 3382241,
+   "from": "Lycogala microcarpum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Psychotria   leucocarpa ",
+   "expected": 2516522,
+   "from": "Psychotria leucocarpa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "nerita sanguinolenta",
+   "expected": 537788,
+   "from": "Nerita sanguinolenta"
+  },
+  {
+   "stratum": "formatting",
+   "input": "PIERIS CANIDIA",
+   "expected": 479977,
+   "from": "Pieris canidia"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Psyllaephagus_tangae",
+   "expected": 3123001,
+   "from": "Psyllaephagus tangae"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Geranium   campii ",
+   "expected": 1368247,
+   "from": "Geranium campii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "hypenia simplex",
+   "expected": 986187,
+   "from": "Hypenia simplex"
+  },
+  {
+   "stratum": "formatting",
+   "input": "MELANOGASTER HIRTELLA",
+   "expected": 2771364,
+   "from": "Melanogaster hirtella"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Stevensia_longipennis",
+   "expected": 2770470,
+   "from": "Stevensia longipennis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Rhizophagus   aggregatus ",
+   "expected": 241619,
+   "from": "Rhizophagus aggregatus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "passalora nattrassii",
+   "expected": 693014,
+   "from": "Passalora nattrassii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "OSTEOBRAMA BAKERI",
+   "expected": 3358588,
+   "from": "Osteobrama bakeri"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Neolucanus_spicatus",
+   "expected": 618198,
+   "from": "Neolucanus spicatus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Trichophoromyia   peixotoi ",
+   "expected": 3061243,
+   "from": "Trichophoromyia peixotoi"
+  },
+  {
+   "stratum": "formatting",
+   "input": "stylops maxillaris",
+   "expected": 1411129,
+   "from": "Stylops maxillaris"
+  },
+  {
+   "stratum": "formatting",
+   "input": "ELLEANTHUS TRICALLOSUS",
+   "expected": 493969,
+   "from": "Elleanthus tricallosus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Hieracium_lasiophyton",
+   "expected": 3821692,
+   "from": "Hieracium lasiophyton"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Hoplotylus   montanus ",
+   "expected": 622996,
+   "from": "Hoplotylus montanus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "calyptospora paranaidji",
+   "expected": 2497426,
+   "from": "Calyptospora paranaidji"
+  },
+  {
+   "stratum": "formatting",
+   "input": "LAGOCEPHALUS SCELERATUS",
+   "expected": 229057,
+   "from": "Lagocephalus sceleratus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Qingshan_virus",
+   "expected": 2656659,
+   "from": "Qingshan virus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Hybrizon   rileyi ",
+   "expected": 2611648,
+   "from": "Hybrizon rileyi"
+  },
+  {
+   "stratum": "formatting",
+   "input": "chaenorhinum exile",
+   "expected": 2500746,
+   "from": "Chaenorhinum exile"
+  },
+  {
+   "stratum": "formatting",
+   "input": "GASTROBOLETUS CITRINOBRUNNEUS",
+   "expected": 80639,
+   "from": "Gastroboletus citrinobrunneus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Chusquea_cordata",
+   "expected": 3775381,
+   "from": "Chusquea cordata"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Calenia   bullatinoides ",
+   "expected": 2869463,
+   "from": "Calenia bullatinoides"
+  },
+  {
+   "stratum": "formatting",
+   "input": "leccinum areolatum",
+   "expected": 3095482,
+   "from": "Leccinum areolatum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "COCCUS MACARANGICOLUS",
+   "expected": 1208506,
+   "from": "Coccus macarangicolus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Astragalus_calcicola",
+   "expected": 3725669,
+   "from": "Astragalus calcicola"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Mucor   moniliformis ",
+   "expected": 2898915,
+   "from": "Mucor moniliformis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "neoperla muranyii",
+   "expected": 3904138,
+   "from": "Neoperla muranyii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "CLAUSTULA FISCHERI",
+   "expected": 355739,
+   "from": "Claustula fischeri"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Pseudogobio_esocinus",
+   "expected": 418128,
+   "from": "Pseudogobio esocinus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Leptospira   ryugenii ",
+   "expected": 1917863,
+   "from": "Leptospira ryugenii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "protopolybia duckeiana",
+   "expected": 3082786,
+   "from": "Protopolybia duckeiana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "CHARA BAUERI",
+   "expected": 1658600,
+   "from": "Chara baueri"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Streptomyces_panayensis",
+   "expected": 132470,
+   "from": "Streptomyces panayensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Echinopelta   fistulosa ",
+   "expected": 440544,
+   "from": "Echinopelta fistulosa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "taraxacum sangilense",
+   "expected": 3745304,
+   "from": "Taraxacum sangilense"
+  },
+  {
+   "stratum": "formatting",
+   "input": "CONVOLVULUS MICROSEPALUS",
+   "expected": 3782079,
+   "from": "Convolvulus microsepalus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Tetramorium_kieti",
+   "expected": 628729,
+   "from": "Tetramorium kieti"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Polybia   velutina ",
+   "expected": 743384,
+   "from": "Polybia velutina"
+  },
+  {
+   "stratum": "formatting",
+   "input": "ganoderma multiplicatum",
+   "expected": 1236584,
+   "from": "Ganoderma multiplicatum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "DIANTHUS KOREANUS",
+   "expected": 3017851,
+   "from": "Dianthus koreanus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Carex_polyschoenoides",
+   "expected": 2753386,
+   "from": "Carex polyschoenoides"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Octomeria   fialhoensis ",
+   "expected": 3857101,
+   "from": "Octomeria fialhoensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "acarospora castaneocarpa",
+   "expected": 1644073,
+   "from": "Acarospora castaneocarpa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "HOFFMANNIA GHIESBREGHTII",
+   "expected": 768887,
+   "from": "Hoffmannia ghiesbreghtii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Hemileccinum_hortonii",
+   "expected": 2909834,
+   "from": "Hemileccinum hortonii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Brachanthemum   mongolicum ",
+   "expected": 3763542,
+   "from": "Brachanthemum mongolicum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "schizocosa crassipes",
+   "expected": 128035,
+   "from": "Schizocosa crassipes"
+  },
+  {
+   "stratum": "formatting",
+   "input": "PERSEA BASIOBTUSA",
+   "expected": 3863597,
+   "from": "Persea basiobtusa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Helvella_alpina",
+   "expected": 2055192,
+   "from": "Helvella alpina"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Anthurium   guanchezii ",
+   "expected": 3751633,
+   "from": "Anthurium guanchezii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "pratylenchus thornei",
+   "expected": 45935,
+   "from": "Pratylenchus thornei"
+  },
+  {
+   "stratum": "formatting",
+   "input": "PENICILLIUM GRISEOAZUREUM",
+   "expected": 1343390,
+   "from": "Penicillium griseoazureum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Sylvicola_fuscatus",
+   "expected": 1086785,
+   "from": "Sylvicola fuscatus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Grellamoeba   robusta ",
+   "expected": 690712,
+   "from": "Grellamoeba robusta"
+  },
+  {
+   "stratum": "formatting",
+   "input": "primula eximia",
+   "expected": 159005,
+   "from": "Primula eximia"
+  },
+  {
+   "stratum": "formatting",
+   "input": "ONTHOPHAGUS CARBONARIUS",
+   "expected": 1848541,
+   "from": "Onthophagus carbonarius"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Satsuma_tokunoshimana",
+   "expected": 358037,
+   "from": "Satsuma tokunoshimana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Convolvulus   mairei ",
+   "expected": 3782078,
+   "from": "Convolvulus mairei"
+  },
+  {
+   "stratum": "formatting",
+   "input": "odyneropsis pallidipennis",
+   "expected": 601140,
+   "from": "Odyneropsis pallidipennis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "COSTUS LOANGENSIS",
+   "expected": 1543996,
+   "from": "Costus loangensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Massariothea_triseptata",
+   "expected": 3478163,
+   "from": "Massariothea triseptata"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Anthostomella   arecacearum ",
+   "expected": 3137750,
+   "from": "Anthostomella arecacearum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "cercospora maculicola",
+   "expected": 1515705,
+   "from": "Cercospora maculicola"
+  },
+  {
+   "stratum": "formatting",
+   "input": "DIRCENNA JEMINA",
+   "expected": 1349870,
+   "from": "Dircenna jemina"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Grammitis_reinwardtii",
+   "expected": 341473,
+   "from": "Grammitis reinwardtii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Solanum   gardneri ",
+   "expected": 744075,
+   "from": "Solanum gardneri"
+  },
+  {
+   "stratum": "formatting",
+   "input": "peplonia hatschbachii",
+   "expected": 3863371,
+   "from": "Peplonia hatschbachii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "SCHISTOCARPHA PSEUDOSELERI",
+   "expected": 3777174,
+   "from": "Schistocarpha pseudoseleri"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Zonosagitta_bedoti",
+   "expected": 2710725,
+   "from": "Zonosagitta bedoti"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Lethrus   bituberculatus ",
+   "expected": 2609322,
+   "from": "Lethrus bituberculatus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "clematis tuaensis",
+   "expected": 3778008,
+   "from": "Clematis tuaensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "DORCASTA DASYCERA",
+   "expected": 2612957,
+   "from": "Dorcasta dasycera"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Lynx_rufus",
+   "expected": 61384,
+   "from": "Lynx rufus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Neodiplostomum   americanum ",
+   "expected": 2003671,
+   "from": "Neodiplostomum americanum"
+  },
+  {
+   "stratum": "formatting",
+   "input": "leptasterias hexactis",
+   "expected": 136941,
+   "from": "Leptasterias hexactis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "AUREIBACULUM KOREENSE",
+   "expected": 3103957,
+   "from": "Aureibaculum koreense"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Stoebe_aethiopica",
+   "expected": 112398,
+   "from": "Stoebe aethiopica"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Canbya   candida ",
+   "expected": 2042376,
+   "from": "Canbya candida"
+  },
+  {
+   "stratum": "formatting",
+   "input": "madhyattus jabalpurensis",
+   "expected": 3369162,
+   "from": "Madhyattus jabalpurensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "APHAENOGASTER TINAUTI",
+   "expected": 602765,
+   "from": "Aphaenogaster tinauti"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Pedospumella_sinomuralis",
+   "expected": 1841648,
+   "from": "Pedospumella sinomuralis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Acrobolbus   saccatus ",
+   "expected": 118071,
+   "from": "Acrobolbus saccatus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "hosta minazukiflora",
+   "expected": 2815365,
+   "from": "Hosta minazukiflora"
+  },
+  {
+   "stratum": "formatting",
+   "input": "SCUTELLARIA MONTANA",
+   "expected": 1799630,
+   "from": "Scutellaria montana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Hylesia_ebalus",
+   "expected": 1104481,
+   "from": "Hylesia ebalus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Cicindela   saetigera ",
+   "expected": 175596,
+   "from": "Cicindela saetigera"
+  },
+  {
+   "stratum": "formatting",
+   "input": "eois saria",
+   "expected": 1157849,
+   "from": "Eois saria"
+  },
+  {
+   "stratum": "formatting",
+   "input": "SCYMNUS ABIETIS",
+   "expected": 577143,
+   "from": "Scymnus abietis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Matelea_suareziae",
+   "expected": 3846293,
+   "from": "Matelea suareziae"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Paraspiculatus   colombiensis ",
+   "expected": 2806759,
+   "from": "Paraspiculatus colombiensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "temnothorax barroi",
+   "expected": 628219,
+   "from": "Temnothorax barroi"
+  },
+  {
+   "stratum": "formatting",
+   "input": "FISSIDENS RIGIDULUS",
+   "expected": 2894626,
+   "from": "Fissidens rigidulus"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Palicourea_acuminata",
+   "expected": 96273,
+   "from": "Palicourea acuminata"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Aphyllodium   australiense ",
+   "expected": 3753542,
+   "from": "Aphyllodium australiense"
+  },
+  {
+   "stratum": "formatting",
+   "input": "quadrella odoratissima",
+   "expected": 202630,
+   "from": "Quadrella odoratissima"
+  },
+  {
+   "stratum": "formatting",
+   "input": "ANISOPS DEBILIS",
+   "expected": 280217,
+   "from": "Anisops debilis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Leptobrachella_baluensis",
+   "expected": 1534317,
+   "from": "Leptobrachella baluensis"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Armeria   sardoa ",
+   "expected": 218596,
+   "from": "Armeria sardoa"
+  },
+  {
+   "stratum": "formatting",
+   "input": "photorhabdus indica",
+   "expected": 3098088,
+   "from": "Photorhabdus indica"
+  },
+  {
+   "stratum": "formatting",
+   "input": "ERICA KIRSTENII",
+   "expected": 3803350,
+   "from": "Erica kirstenii"
+  },
+  {
+   "stratum": "formatting",
+   "input": "Chaetomidium_pingtungium",
+   "expected": 223384,
+   "from": "Chaetomidium pingtungium"
+  },
+  {
+   "stratum": "formatting",
+   "input": "  Orthaea   minor ",
+   "expected": 1690183,
+   "from": "Orthaea minor"
+  },
+  {
+   "stratum": "formatting",
+   "input": "capnia montana",
+   "expected": 608947,
+   "from": "Capnia montana"
+  },
+  {
+   "stratum": "formatting",
+   "input": "BREWCARIA REFLEXA",
+   "expected": 222988,
+   "from": "Brewcaria reflexa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Inga rhynchocalyx strain BW9600",
+   "expected": 2793478,
+   "from": "Inga rhynchocalyx"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hylaeus connectens isolate BW-2997",
+   "expected": 313035,
+   "from": "Hylaeus connectens"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cloeodes portabilis str. BW7395",
+   "expected": 328897,
+   "from": "Cloeodes portabilis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Naucoris maculatus sp. BW287",
+   "expected": 280201,
+   "from": "Naucoris maculatus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Acanthoceto cinerea strain BW1940",
+   "expected": 1742466,
+   "from": "Acanthoceto cinerea"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Doronicum hungaricum isolate BW-1409",
+   "expected": 118765,
+   "from": "Doronicum hungaricum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Rhingia mecyana str. BW6635",
+   "expected": 2959724,
+   "from": "Rhingia mecyana"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Frasera neglecta sp. BW327",
+   "expected": 3808608,
+   "from": "Frasera neglecta"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Belloliva dorcas strain BW5188",
+   "expected": 396682,
+   "from": "Belloliva dorcas"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Fimbristylis diglumoides isolate BW-1106",
+   "expected": 3808029,
+   "from": "Fimbristylis diglumoides"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cirsium tracyi str. BW3507",
+   "expected": 1329806,
+   "from": "Cirsium tracyi"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Smilax longebracteolata sp. BW1056",
+   "expected": 1045154,
+   "from": "Smilax longebracteolata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Circovirus gyurgyalag strain BW5373",
+   "expected": 3427952,
+   "from": "Circovirus gyurgyalag"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Megaselia luteipes isolate BW-3109",
+   "expected": 1987635,
+   "from": "Megaselia luteipes"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Vertebrata subulifera str. BW2782",
+   "expected": 3111632,
+   "from": "Vertebrata subulifera"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cheilopogon heterurus sp. BW5538",
+   "expected": 546515,
+   "from": "Cheilopogon heterurus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Streptomyces silvisoli strain BW2992",
+   "expected": 3034235,
+   "from": "Streptomyces silvisoli"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Phyllanthus micranthus isolate BW-3840",
+   "expected": 3864905,
+   "from": "Phyllanthus micranthus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Gunnera cordifolia str. BW5416",
+   "expected": 138597,
+   "from": "Gunnera cordifolia"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Atelopus colomai sp. BW5884",
+   "expected": 3373256,
+   "from": "Atelopus colomai"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Jiangella rhizosphaerae strain BW5853",
+   "expected": 2293569,
+   "from": "Jiangella rhizosphaerae"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hemicriconemoides paracamelliae isolate BW-9972",
+   "expected": 2184876,
+   "from": "Hemicriconemoides paracamelliae"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Peucedanum angelicoides str. BW630",
+   "expected": 2927890,
+   "from": "Peucedanum angelicoides"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Attalea seabrensis sp. BW2707",
+   "expected": 682608,
+   "from": "Attalea seabrensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Anomalotinea tisliticola strain BW4557",
+   "expected": 1667001,
+   "from": "Anomalotinea tisliticola"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Phyllocoptruta platyclada isolate BW-7446",
+   "expected": 1638175,
+   "from": "Phyllocoptruta platyclada"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Philotheca glabra str. BW9615",
+   "expected": 2492876,
+   "from": "Philotheca glabra"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Betta ideii sp. BW2153",
+   "expected": 1384563,
+   "from": "Betta ideii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Aslam narnavirus strain BW716",
+   "expected": 2966557,
+   "from": "Aslam narnavirus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Methles cribratellus isolate BW-4341",
+   "expected": 469512,
+   "from": "Methles cribratellus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Auricularia auricularis str. BW4569",
+   "expected": 3699874,
+   "from": "Auricularia auricularis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Camponotus laconicus sp. BW1795",
+   "expected": 605472,
+   "from": "Camponotus laconicus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Peniculistoma mytili strain BW5409",
+   "expected": 1856113,
+   "from": "Peniculistoma mytili"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Pseudosperma lepidotellum isolate BW-1221",
+   "expected": 1148793,
+   "from": "Pseudosperma lepidotellum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Macrobrachium surinamicum str. BW3630",
+   "expected": 926782,
+   "from": "Macrobrachium surinamicum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Balocha toesa sp. BW8444",
+   "expected": 2479867,
+   "from": "Balocha toesa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Halosimplex litoreum strain BW9572",
+   "expected": 1198301,
+   "from": "Halosimplex litoreum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Halosciastrum melanotilingia isolate BW-8953",
+   "expected": 239644,
+   "from": "Halosciastrum melanotilingia"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Myolepta dubia str. BW9077",
+   "expected": 1649315,
+   "from": "Myolepta dubia"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hybanthus lineatus sp. BW4607",
+   "expected": 3825637,
+   "from": "Hybanthus lineatus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Podagricomela weisei strain BW7746",
+   "expected": 2137969,
+   "from": "Podagricomela weisei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Salacia whytei isolate BW-9823",
+   "expected": 3780631,
+   "from": "Salacia whytei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Eragrostis patentipilosa str. BW9938",
+   "expected": 208285,
+   "from": "Eragrostis patentipilosa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Kannabateomys amblyonyx sp. BW2481",
+   "expected": 176503,
+   "from": "Kannabateomys amblyonyx"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Etheostoma nianguae strain BW592",
+   "expected": 328270,
+   "from": "Etheostoma nianguae"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Acacia pubifolia isolate BW-5062",
+   "expected": 1174874,
+   "from": "Acacia pubifolia"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Nematanthus brasiliensis str. BW3162",
+   "expected": 1239349,
+   "from": "Nematanthus brasiliensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Clusia tetragona sp. BW6986",
+   "expected": 3778707,
+   "from": "Clusia tetragona"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Machima phyllacantha strain BW7391",
+   "expected": 3715260,
+   "from": "Machima phyllacantha"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Agelaioides fringillarius isolate BW-7490",
+   "expected": 3149344,
+   "from": "Agelaioides fringillarius"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Taraxacum hyperoptum str. BW9571",
+   "expected": 3744455,
+   "from": "Taraxacum hyperoptum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Echeandia robusta sp. BW1045",
+   "expected": 3775094,
+   "from": "Echeandia robusta"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Tomosvaryella sachtlebeni strain BW1408",
+   "expected": 1891841,
+   "from": "Tomosvaryella sachtlebeni"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Neocyanospira globosa isolate BW-8193",
+   "expected": 3901450,
+   "from": "Neocyanospira globosa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Rhogostoma olyaorum str. BW5174",
+   "expected": 3101565,
+   "from": "Rhogostoma olyaorum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Phanerophthalmus paulayi sp. BW8579",
+   "expected": 2509595,
+   "from": "Phanerophthalmus paulayi"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Gyrodactylus banmae strain BW702",
+   "expected": 2907319,
+   "from": "Gyrodactylus banmae"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Pichia ethanolica isolate BW-1995",
+   "expected": 52256,
+   "from": "Pichia ethanolica"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Neesia purpurascens str. BW7323",
+   "expected": 117710,
+   "from": "Neesia purpurascens"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Lindsaea tetragona sp. BW5031",
+   "expected": 866251,
+   "from": "Lindsaea tetragona"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Druon ignotum strain BW9781",
+   "expected": 2714042,
+   "from": "Druon ignotum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Chaetostoma anale isolate BW-317",
+   "expected": 2884464,
+   "from": "Chaetostoma anale"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Asphondylia daphnandrae str. BW9677",
+   "expected": 2528431,
+   "from": "Asphondylia daphnandrae"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Leptolyngbya subtruncata sp. BW4240",
+   "expected": 1573621,
+   "from": "Leptolyngbya subtruncata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Bastilla solomonensis strain BW7143",
+   "expected": 1256307,
+   "from": "Bastilla solomonensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Psectrocladius oligosetus isolate BW-4545",
+   "expected": 879774,
+   "from": "Psectrocladius oligosetus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cestrum rigidifolium str. BW9403",
+   "expected": 3771311,
+   "from": "Cestrum rigidifolium"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Synanthedon pamphyla sp. BW2384",
+   "expected": 233844,
+   "from": "Synanthedon pamphyla"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Phymatapoderus subornatus strain BW5092",
+   "expected": 1515525,
+   "from": "Phymatapoderus subornatus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Aenasius comperei isolate BW-4782",
+   "expected": 1672330,
+   "from": "Aenasius comperei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Kiloniella antarctica str. BW656",
+   "expected": 1550907,
+   "from": "Kiloniella antarctica"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hemidactylus forbesii sp. BW4230",
+   "expected": 343428,
+   "from": "Hemidactylus forbesii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Bommeria pedata strain BW5343",
+   "expected": 2591867,
+   "from": "Bommeria pedata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Janolus flavoanulatus isolate BW-3596",
+   "expected": 2572463,
+   "from": "Janolus flavoanulatus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Stomatobaculum longum str. BW9707",
+   "expected": 796942,
+   "from": "Stomatobaculum longum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Andropolia aedon sp. BW1716",
+   "expected": 989104,
+   "from": "Andropolia aedon"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Piloblephis rigida strain BW3259",
+   "expected": 260610,
+   "from": "Piloblephis rigida"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Laccaria longipes isolate BW-3508",
+   "expected": 1564252,
+   "from": "Laccaria longipes"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cantharellus isabellinus str. BW3927",
+   "expected": 885899,
+   "from": "Cantharellus isabellinus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Sinocoelotes mahuanggouensis sp. BW7092",
+   "expected": 1905134,
+   "from": "Sinocoelotes mahuanggouensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Ardisia arborea strain BW5591",
+   "expected": 3755455,
+   "from": "Ardisia arborea"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Erigeron piscaticus isolate BW-1810",
+   "expected": 3750576,
+   "from": "Erigeron piscaticus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Tillandsia appenii str. BW9914",
+   "expected": 1908564,
+   "from": "Tillandsia appenii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Pellonula leonensis sp. BW2618",
+   "expected": 402406,
+   "from": "Pellonula leonensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Heptapleurum shweliense strain BW8336",
+   "expected": 1297883,
+   "from": "Heptapleurum shweliense"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Acanthaspis collaris isolate BW-6219",
+   "expected": 1524497,
+   "from": "Acanthaspis collaris"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Alcea iranshahrii str. BW6289",
+   "expected": 3746009,
+   "from": "Alcea iranshahrii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Veronica baumgartenii sp. BW8437",
+   "expected": 207275,
+   "from": "Veronica baumgartenii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Zieria citriodora strain BW5471",
+   "expected": 483722,
+   "from": "Zieria citriodora"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Homozeugos fragile isolate BW-1383",
+   "expected": 3825194,
+   "from": "Homozeugos fragile"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Ovatus crataegarius str. BW4258",
+   "expected": 666061,
+   "from": "Ovatus crataegarius"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Paracoenogonimus ovatus sp. BW8102",
+   "expected": 3112608,
+   "from": "Paracoenogonimus ovatus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Ferrisia dasylirii strain BW3928",
+   "expected": 2978301,
+   "from": "Ferrisia dasylirii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Berylmys latouchei isolate BW-5826",
+   "expected": 3018341,
+   "from": "Berylmys latouchei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Vincetoxicum longipes str. BW4459",
+   "expected": 3892974,
+   "from": "Vincetoxicum longipes"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hyperbaena axilliflora sp. BW3840",
+   "expected": 3826103,
+   "from": "Hyperbaena axilliflora"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Mycetohabitans endofungorum strain BW7130",
+   "expected": 417203,
+   "from": "Mycetohabitans endofungorum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hedycarya parvifolia isolate BW-2250",
+   "expected": 3770390,
+   "from": "Hedycarya parvifolia"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Diaporthe dicranopteridis str. BW5944",
+   "expected": 3400787,
+   "from": "Diaporthe dicranopteridis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cissus rhodotricha sp. BW6559",
+   "expected": 1236431,
+   "from": "Cissus rhodotricha"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Schaueria gonatistachya strain BW1402",
+   "expected": 1603665,
+   "from": "Schaueria gonatistachya"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Thapsia scabra isolate BW-1840",
+   "expected": 571615,
+   "from": "Thapsia scabra"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Chondrus crispus str. BW4215",
+   "expected": 2769,
+   "from": "Chondrus crispus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hymenophyllum bivalve sp. BW4178",
+   "expected": 638557,
+   "from": "Hymenophyllum bivalve"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Tetrias fischerii strain BW682",
+   "expected": 1912831,
+   "from": "Tetrias fischerii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Sabourasca peculiaris isolate BW-3374",
+   "expected": 3473039,
+   "from": "Sabourasca peculiaris"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Nasicola klawei str. BW3449",
+   "expected": 651801,
+   "from": "Nasicola klawei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cissus planchoniana sp. BW4955",
+   "expected": 3775996,
+   "from": "Cissus planchoniana"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Yurkovia mendeliana strain BW7801",
+   "expected": 1882489,
+   "from": "Yurkovia mendeliana"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Ruprechtia fusca isolate BW-3174",
+   "expected": 249110,
+   "from": "Ruprechtia fusca"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Pyrausta lethalis str. BW7923",
+   "expected": 1889856,
+   "from": "Pyrausta lethalis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Laminariocolax eckloniae sp. BW5947",
+   "expected": 68332,
+   "from": "Laminariocolax eckloniae"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Pollia bracteata strain BW3712",
+   "expected": 3868111,
+   "from": "Pollia bracteata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hoplisoma nattereri isolate BW-6740",
+   "expected": 245771,
+   "from": "Hoplisoma nattereri"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Eupithecia johnstoni str. BW1300",
+   "expected": 689081,
+   "from": "Eupithecia johnstoni"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Costera lanaensis sp. BW8073",
+   "expected": 3782989,
+   "from": "Costera lanaensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Ambrysus amargosus strain BW8107",
+   "expected": 2830342,
+   "from": "Ambrysus amargosus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Anthophora citreostrigata isolate BW-4622",
+   "expected": 597428,
+   "from": "Anthophora citreostrigata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Garrulax canorus str. BW4415",
+   "expected": 238855,
+   "from": "Garrulax canorus"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Attalea allenii sp. BW7149",
+   "expected": 115445,
+   "from": "Attalea allenii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Aristolochia schulzii strain BW393",
+   "expected": 3754768,
+   "from": "Aristolochia schulzii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Prasiolotta rindii isolate BW-325",
+   "expected": 3422553,
+   "from": "Prasiolotta rindii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Xanthoperenniporia subcorticola str. BW2572",
+   "expected": 3078993,
+   "from": "Xanthoperenniporia subcorticola"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Gentianella sagasteguii sp. BW8748",
+   "expected": 3811655,
+   "from": "Gentianella sagasteguii"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Sanguisorba canadensis strain BW306",
+   "expected": 137455,
+   "from": "Sanguisorba canadensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Sinningia bulbosa isolate BW-9413",
+   "expected": 189972,
+   "from": "Sinningia bulbosa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Euphorbia orbiculata str. BW3048",
+   "expected": 1046493,
+   "from": "Euphorbia orbiculata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Steccherinum neonitidum sp. BW5506",
+   "expected": 2204075,
+   "from": "Steccherinum neonitidum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Strumigenys faurei strain BW8893",
+   "expected": 625602,
+   "from": "Strumigenys faurei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Hemiboea wangiana isolate BW-575",
+   "expected": 1523609,
+   "from": "Hemiboea wangiana"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Microchirita flavofusca str. BW1867",
+   "expected": 3850282,
+   "from": "Microchirita flavofusca"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Platyrinchus flavigularis sp. BW3088",
+   "expected": 2762445,
+   "from": "Platyrinchus flavigularis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Dromia nodosa strain BW3158",
+   "expected": 3114003,
+   "from": "Dromia nodosa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Sperata aorella isolate BW-6385",
+   "expected": 2593186,
+   "from": "Sperata aorella"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Tenthredopsis friesei str. BW6684",
+   "expected": 1385338,
+   "from": "Tenthredopsis friesei"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Spatangus raschi sp. BW1728",
+   "expected": 271710,
+   "from": "Spatangus raschi"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Oxalis roselata strain BW3820",
+   "expected": 3376790,
+   "from": "Oxalis roselata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Uliginosibacterium aquaticum isolate BW-6431",
+   "expected": 2731212,
+   "from": "Uliginosibacterium aquaticum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Aglaia lanceolata str. BW8966",
+   "expected": 2990729,
+   "from": "Aglaia lanceolata"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Caltha rubriflora sp. BW3559",
+   "expected": 1497445,
+   "from": "Caltha rubriflora"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Brevibacterium ammoniilyticum strain BW927",
+   "expected": 1046555,
+   "from": "Brevibacterium ammoniilyticum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Justicia axiologa isolate BW-714",
+   "expected": 3830177,
+   "from": "Justicia axiologa"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cambalomorpha portaliformis str. BW2358",
+   "expected": 2935715,
+   "from": "Cambalomorpha portaliformis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Anthracoidea capillaris sp. BW8335",
+   "expected": 265856,
+   "from": "Anthracoidea capillaris"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cybaeus kirigaminensis strain BW2834",
+   "expected": 2880928,
+   "from": "Cybaeus kirigaminensis"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Escaphiella schmidti isolate BW-1303",
+   "expected": 1498328,
+   "from": "Escaphiella schmidti"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Mchenga cyclicos str. BW7722",
+   "expected": 35576,
+   "from": "Mchenga cyclicos"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Neostictoptera nigropuncta sp. BW4127",
+   "expected": 1232036,
+   "from": "Neostictoptera nigropuncta"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Cantharellus roseofagetorum strain BW9541",
+   "expected": 2014066,
+   "from": "Cantharellus roseofagetorum"
+  },
+  {
+   "stratum": "strain_suffix",
+   "input": "Corymbia foelscheana isolate BW-6954",
+   "expected": 673118,
+   "from": "Corymbia foelscheana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Astragalus rubefllus",
+   "expected": 3726532,
+   "from": "Astragalus rubellus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Paretroplus ptiti",
+   "expected": 2948617,
+   "from": "Paretroplus petiti"
+  },
+  {
+   "stratum": "typo",
+   "input": "Thelonectria viotaria",
+   "expected": 1576585,
+   "from": "Thelonectria violaria"
+  },
+  {
+   "stratum": "typo",
+   "input": "Etlingera pilos",
+   "expected": 3743480,
+   "from": "Etlingera pilosa"
+  },
+  {
+   "stratum": "typo",
+   "input": "Russula anthvacina",
+   "expected": 1033780,
+   "from": "Russula anthracina"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sciothrips cadamomi",
+   "expected": 764594,
+   "from": "Sciothrips cardamomi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Eucera cdoinai",
+   "expected": 599028,
+   "from": "Eucera codinai"
+  },
+  {
+   "stratum": "typo",
+   "input": "Russula niveopictk",
+   "expected": 2994765,
+   "from": "Russula niveopicta"
+  },
+  {
+   "stratum": "typo",
+   "input": "Wahlenbergia scopela",
+   "expected": 3831552,
+   "from": "Wahlenbergia scopella"
+  },
+  {
+   "stratum": "typo",
+   "input": "Gonatodes tangae",
+   "expected": 911505,
+   "from": "Gonatodes taniae"
+  },
+  {
+   "stratum": "typo",
+   "input": "Polaria polrais",
+   "expected": 2078643,
+   "from": "Polaria polaris"
+  },
+  {
+   "stratum": "typo",
+   "input": "Encyclia actifolia",
+   "expected": 2895299,
+   "from": "Encyclia acutifolia"
+  },
+  {
+   "stratum": "typo",
+   "input": "Hagenbachia haswleriana",
+   "expected": 3815939,
+   "from": "Hagenbachia hassleriana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Hylomus cervariius",
+   "expected": 3089036,
+   "from": "Hylomus cervarius"
+  },
+  {
+   "stratum": "typo",
+   "input": "Piptochaetium avenacepum",
+   "expected": 399655,
+   "from": "Piptochaetium avenaceum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Gymnocalycium papscpii",
+   "expected": 762167,
+   "from": "Gymnocalycium papschii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Malpighiodes leuacnthele",
+   "expected": 3109106,
+   "from": "Malpighiodes leucanthele"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chaetocladius grpandilobus",
+   "expected": 611432,
+   "from": "Chaetocladius grandilobus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Paragoniastrea rlsselli",
+   "expected": 1540036,
+   "from": "Paragoniastrea russelli"
+  },
+  {
+   "stratum": "typo",
+   "input": "Heterocapsa borneornsis",
+   "expected": 2995691,
+   "from": "Heterocapsa borneoensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sphagnum loxirameum",
+   "expected": 128209,
+   "from": "Sphagnum laxirameum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ecklonia maxma",
+   "expected": 428677,
+   "from": "Ecklonia maxima"
+  },
+  {
+   "stratum": "typo",
+   "input": "Pluteus harisii",
+   "expected": 632572,
+   "from": "Pluteus harrisii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Tulbaghia aeqsinoctialis",
+   "expected": 3891062,
+   "from": "Tulbaghia aequinoctialis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dendrobaena succintc",
+   "expected": 3157997,
+   "from": "Dendrobaena succinta"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cycloctenus fugaz",
+   "expected": 3716283,
+   "from": "Cycloctenus fugax"
+  },
+  {
+   "stratum": "typo",
+   "input": "Celtodoryx ciocalyptoiqes",
+   "expected": 2991936,
+   "from": "Celtodoryx ciocalyptoides"
+  },
+  {
+   "stratum": "typo",
+   "input": "Pseudolycoriella radki",
+   "expected": 2664670,
+   "from": "Pseudolycoriella raki"
+  },
+  {
+   "stratum": "typo",
+   "input": "Oedogonium cadiacum",
+   "expected": 55995,
+   "from": "Oedogonium cardiacum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Xerobiotus redbctus",
+   "expected": 3066126,
+   "from": "Xerobiotus reductus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Commersonia brealis",
+   "expected": 940329,
+   "from": "Commersonia borealis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Xylosma pininhularis",
+   "expected": 3894403,
+   "from": "Xylosma pininsularis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Saprolegnia semiypogyna",
+   "expected": 281401,
+   "from": "Saprolegnia semihypogyna"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chiropodomys wandnigensis",
+   "expected": 3736123,
+   "from": "Chiropodomys wandingensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ctenium villomum",
+   "expected": 3161591,
+   "from": "Ctenium villosum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Encelia pilosifloa",
+   "expected": 3026894,
+   "from": "Encelia pilosiflora"
+  },
+  {
+   "stratum": "typo",
+   "input": "Strumigenys hylbetha",
+   "expected": 625650,
+   "from": "Strumigenys hyletha"
+  },
+  {
+   "stratum": "typo",
+   "input": "Galium circaeuans",
+   "expected": 715667,
+   "from": "Galium circaezans"
+  },
+  {
+   "stratum": "typo",
+   "input": "Philometra gymnthoracis",
+   "expected": 1045784,
+   "from": "Philometra gymnothoracis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dulcicalothrix iyejgarii",
+   "expected": 3344735,
+   "from": "Dulcicalothrix iyengarii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Caloptilia acreicola",
+   "expected": 1806594,
+   "from": "Caloptilia acericola"
+  },
+  {
+   "stratum": "typo",
+   "input": "Pyrus meqrica",
+   "expected": 1943550,
+   "from": "Pyrus megrica"
+  },
+  {
+   "stratum": "typo",
+   "input": "Terellia latignealis",
+   "expected": 582772,
+   "from": "Terellia latigenalis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sargassum tenerpimum",
+   "expected": 1049004,
+   "from": "Sargassum tenerrimum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Valovirus valerienkense",
+   "expected": 3433097,
+   "from": "Valovirus valerienense"
+  },
+  {
+   "stratum": "typo",
+   "input": "Elaphe uralrtica",
+   "expected": 2692151,
+   "from": "Elaphe urartica"
+  },
+  {
+   "stratum": "typo",
+   "input": "Bythinus macropalpsu",
+   "expected": 1971279,
+   "from": "Bythinus macropalpus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Garcinia pseudoguttfera",
+   "expected": 3737681,
+   "from": "Garcinia pseudoguttifera"
+  },
+  {
+   "stratum": "typo",
+   "input": "Eburia liusleyi",
+   "expected": 3055024,
+   "from": "Eburia linsleyi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Gerbera perrier",
+   "expected": 2306581,
+   "from": "Gerbera perrieri"
+  },
+  {
+   "stratum": "typo",
+   "input": "Melanterius incosnpicuus",
+   "expected": 1682465,
+   "from": "Melanterius inconspicuus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Crotalaria tchibangeniis",
+   "expected": 3785462,
+   "from": "Crotalaria tchibangensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Eoscarta litmrnoides",
+   "expected": 797818,
+   "from": "Eoscarta liternoides"
+  },
+  {
+   "stratum": "typo",
+   "input": "Mammarenavirus lasasense",
+   "expected": 3052310,
+   "from": "Mammarenavirus lassaense"
+  },
+  {
+   "stratum": "typo",
+   "input": "Philopotamus montganus",
+   "expected": 177904,
+   "from": "Philopotamus montanus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Indigofera tysnii",
+   "expected": 3828096,
+   "from": "Indigofera tysonii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Spatula smtihii",
+   "expected": 3046608,
+   "from": "Spatula smithii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Benkara miquelqi",
+   "expected": 3761174,
+   "from": "Benkara miquelii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Koi rnavirus",
+   "expected": 1523936,
+   "from": "Koi ranavirus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ophiorrhiza serikata",
+   "expected": 3798936,
+   "from": "Ophiorrhiza seriata"
+  },
+  {
+   "stratum": "typo",
+   "input": "Orophe cabinetgs",
+   "expected": 1092613,
+   "from": "Orophe cabinetus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Houghia mcailenta",
+   "expected": 2797454,
+   "from": "Houghia macilenta"
+  },
+  {
+   "stratum": "typo",
+   "input": "Phaenoserphus nngripes",
+   "expected": 538035,
+   "from": "Phaenoserphus nigripes"
+  },
+  {
+   "stratum": "typo",
+   "input": "Fredegunda dibluta",
+   "expected": 2776075,
+   "from": "Fredegunda diluta"
+  },
+  {
+   "stratum": "typo",
+   "input": "Oxyloma patengissimum",
+   "expected": 2726438,
+   "from": "Oxyloma patentissimum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Libethra spintcollis",
+   "expected": 629900,
+   "from": "Libethra spinicollis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Genista unalwi",
+   "expected": 3811304,
+   "from": "Genista unalii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Tityra inqiusitor",
+   "expected": 114388,
+   "from": "Tityra inquisitor"
+  },
+  {
+   "stratum": "typo",
+   "input": "Panaeolus papiglionaceus",
+   "expected": 330517,
+   "from": "Panaeolus papilionaceus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Pristimantis phijipi",
+   "expected": 448819,
+   "from": "Pristimantis philipi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ptyssiglottis slaicifolia",
+   "expected": 3871796,
+   "from": "Ptyssiglottis salicifolia"
+  },
+  {
+   "stratum": "typo",
+   "input": "Metavirus tripneusts",
+   "expected": 3430838,
+   "from": "Metavirus tripneustis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chaetocladiella pumyila",
+   "expected": 2267638,
+   "from": "Chaetocladiella pumila"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dilobopterus costaimai",
+   "expected": 1297807,
+   "from": "Dilobopterus costalimai"
+  },
+  {
+   "stratum": "typo",
+   "input": "Plutarchia guascexsis",
+   "expected": 3867665,
+   "from": "Plutarchia guascensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Botanophila phreniaone",
+   "expected": 411071,
+   "from": "Botanophila phrenione"
+  },
+  {
+   "stratum": "typo",
+   "input": "Tetragnatha auta",
+   "expected": 172563,
+   "from": "Tetragnatha acuta"
+  },
+  {
+   "stratum": "typo",
+   "input": "Senecio elegvns",
+   "expected": 545667,
+   "from": "Senecio elegans"
+  },
+  {
+   "stratum": "typo",
+   "input": "Halanaerobium congoklense",
+   "expected": 54121,
+   "from": "Halanaerobium congolense"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cadiscus aqaticus",
+   "expected": 2901883,
+   "from": "Cadiscus aquaticus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Yunnanobryon rhycophilum",
+   "expected": 992821,
+   "from": "Yunnanobryon rhyacophilum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Canthon smaragdulrs",
+   "expected": 206813,
+   "from": "Canthon smaragdulus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Procris isularis",
+   "expected": 226096,
+   "from": "Procris insularis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Penicillium tropscum",
+   "expected": 228413,
+   "from": "Penicillium tropicum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Afrophilometra hdyrocyoni",
+   "expected": 1049319,
+   "from": "Afrophilometra hydrocyoni"
+  },
+  {
+   "stratum": "typo",
+   "input": "Diatraea grandiqosella",
+   "expected": 61289,
+   "from": "Diatraea grandiosella"
+  },
+  {
+   "stratum": "typo",
+   "input": "Roseovarius maritiums",
+   "expected": 3342637,
+   "from": "Roseovarius maritimus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Empetrichthys latus",
+   "expected": 33532,
+   "from": "Empetrichthys latos"
+  },
+  {
+   "stratum": "typo",
+   "input": "Heterogynis zkiici",
+   "expected": 2811283,
+   "from": "Heterogynis zikici"
+  },
+  {
+   "stratum": "typo",
+   "input": "Thunbergia hdillensis",
+   "expected": 3888809,
+   "from": "Thunbergia huillensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Halosaurus pectoralgis",
+   "expected": 2696606,
+   "from": "Halosaurus pectoralis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Tetrastichus lacustirnus",
+   "expected": 2931481,
+   "from": "Tetrastichus lacustrinus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Anomala russivnetris",
+   "expected": 2962660,
+   "from": "Anomala russiventris"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chassalia lancifoia",
+   "expected": 3393782,
+   "from": "Chassalia lancifolia"
+  },
+  {
+   "stratum": "typo",
+   "input": "Macrophthalmus japoxnicus",
+   "expected": 138195,
+   "from": "Macrophthalmus japonicus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Placodiscus splendidu",
+   "expected": 3866840,
+   "from": "Placodiscus splendidus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Crateva magea",
+   "expected": 3784362,
+   "from": "Crateva magna"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cryptomyelois glaucobavis",
+   "expected": 1372345,
+   "from": "Cryptomyelois glaucobasis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Pavetta gosweileri",
+   "expected": 3860928,
+   "from": "Pavetta gossweileri"
+  },
+  {
+   "stratum": "typo",
+   "input": "Paracyclois atlanctis",
+   "expected": 1844871,
+   "from": "Paracyclois atlantis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cantikus taptoensis",
+   "expected": 3395779,
+   "from": "Cantikus taptaoensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Leiocarpa webstri",
+   "expected": 3835417,
+   "from": "Leiocarpa websteri"
+  },
+  {
+   "stratum": "typo",
+   "input": "Odontothelphusa maxillicpes",
+   "expected": 1933852,
+   "from": "Odontothelphusa maxillipes"
+  },
+  {
+   "stratum": "typo",
+   "input": "Hyptis amauroculos",
+   "expected": 1140023,
+   "from": "Hyptis amaurocaulos"
+  },
+  {
+   "stratum": "typo",
+   "input": "Epicephala relictelal",
+   "expected": 1035314,
+   "from": "Epicephala relictella"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chaetocercus mklsant",
+   "expected": 472790,
+   "from": "Chaetocercus mulsant"
+  },
+  {
+   "stratum": "typo",
+   "input": "Pardaleodes buule",
+   "expected": 3142147,
+   "from": "Pardaleodes bule"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ptilopsis leducotis",
+   "expected": 507973,
+   "from": "Ptilopsis leucotis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cora haldeana",
+   "expected": 2770936,
+   "from": "Cora haledana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Taraxacum kurdicivforme",
+   "expected": 3744570,
+   "from": "Taraxacum kurdiciforme"
+  },
+  {
+   "stratum": "typo",
+   "input": "Stachys macrotrich",
+   "expected": 3762107,
+   "from": "Stachys macrotricha"
+  },
+  {
+   "stratum": "typo",
+   "input": "Aeschynomene rohdesiaca",
+   "expected": 3083627,
+   "from": "Aeschynomene rhodesiaca"
+  },
+  {
+   "stratum": "typo",
+   "input": "Parastagonospora itaica",
+   "expected": 1821265,
+   "from": "Parastagonospora italica"
+  },
+  {
+   "stratum": "typo",
+   "input": "Simulium nodoszm",
+   "expected": 236047,
+   "from": "Simulium nodosum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Lytopylus eorythrogaster",
+   "expected": 1912604,
+   "from": "Lytopylus erythrogaster"
+  },
+  {
+   "stratum": "typo",
+   "input": "Schizolaena rmosea",
+   "expected": 1915038,
+   "from": "Schizolaena rosea"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cayaponia jenmdnii",
+   "expected": 761001,
+   "from": "Cayaponia jenmanii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dragmacidon drissimum",
+   "expected": 85802,
+   "from": "Dragmacidon durissimum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Stevia potresensis",
+   "expected": 3884516,
+   "from": "Stevia potrerensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Hieracium malllophorum",
+   "expected": 3821965,
+   "from": "Hieracium mallophorum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Lithospermum oaxcanum",
+   "expected": 653674,
+   "from": "Lithospermum oaxacanum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Neogalea suuia",
+   "expected": 741604,
+   "from": "Neogalea sunia"
+  },
+  {
+   "stratum": "typo",
+   "input": "Clinopodium brevicaslyx",
+   "expected": 3778358,
+   "from": "Clinopodium brevicalyx"
+  },
+  {
+   "stratum": "typo",
+   "input": "Buddleja phlchella",
+   "expected": 1902488,
+   "from": "Buddleja pulchella"
+  },
+  {
+   "stratum": "typo",
+   "input": "Caldanaerobacter unzonensis",
+   "expected": 447594,
+   "from": "Caldanaerobacter uzonensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ceriporiopsis kunmignensis",
+   "expected": 1867791,
+   "from": "Ceriporiopsis kunmingensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Calchas kosswici",
+   "expected": 2950386,
+   "from": "Calchas kosswigi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ortholinea praaensis",
+   "expected": 3390165,
+   "from": "Ortholinea paraensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Astronia atrovirikdis",
+   "expected": 3758056,
+   "from": "Astronia atroviridis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Plutomurus ortobalagannsis",
+   "expected": 1794940,
+   "from": "Plutomurus ortobalaganensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Melanoplus trangularis",
+   "expected": 137853,
+   "from": "Melanoplus triangularis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Comblicompons viru",
+   "expected": 3047225,
+   "from": "Comblicompons virus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chusqueaspis gionzalezi",
+   "expected": 2756305,
+   "from": "Chusqueaspis gonzalezi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sedum sexangulre",
+   "expected": 91147,
+   "from": "Sedum sexangulare"
+  },
+  {
+   "stratum": "typo",
+   "input": "Powelliphanta annctens",
+   "expected": 499085,
+   "from": "Powelliphanta annectens"
+  },
+  {
+   "stratum": "typo",
+   "input": "Beatragus hnteri",
+   "expected": 59527,
+   "from": "Beatragus hunteri"
+  },
+  {
+   "stratum": "typo",
+   "input": "Triplectides flinorum",
+   "expected": 177830,
+   "from": "Triplectides flintorum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Artemisia plalens",
+   "expected": 2867270,
+   "from": "Artemisia pallens"
+  },
+  {
+   "stratum": "typo",
+   "input": "Vorticifex effukus",
+   "expected": 1035182,
+   "from": "Vorticifex effusus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Gymnostachyum trliobum",
+   "expected": 3815041,
+   "from": "Gymnostachyum trilobum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cerealces scuellata",
+   "expected": 3081571,
+   "from": "Cerealces scutellata"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cereus horrispindus",
+   "expected": 3771183,
+   "from": "Cereus horrispinus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Apalis shrpii",
+   "expected": 483055,
+   "from": "Apalis sharpii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Plesiocolochirus minaeul",
+   "expected": 1980640,
+   "from": "Plesiocolochirus minaeus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Nocardiopsis halophiaa",
+   "expected": 141692,
+   "from": "Nocardiopsis halophila"
+  },
+  {
+   "stratum": "typo",
+   "input": "Papuanatula parvatuberfa",
+   "expected": 3383765,
+   "from": "Papuanatula parvatubera"
+  },
+  {
+   "stratum": "typo",
+   "input": "Merizocera ratnalura",
+   "expected": 3029520,
+   "from": "Merizocera ratnapura"
+  },
+  {
+   "stratum": "typo",
+   "input": "Siphonaria tagaqaenuis",
+   "expected": 3234796,
+   "from": "Siphonaria tagaqaensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Syzygium levinie",
+   "expected": 1009507,
+   "from": "Syzygium levinei"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sternopygus branca",
+   "expected": 2594968,
+   "from": "Sternopygus branco"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dendrobium anamlayanum",
+   "expected": 3789621,
+   "from": "Dendrobium anamalayanum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Urophora solsitialis",
+   "expected": 2883014,
+   "from": "Urophora solstitialis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Zygopetalum maculatukm",
+   "expected": 78859,
+   "from": "Zygopetalum maculatum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Anastatus japonicu",
+   "expected": 1890437,
+   "from": "Anastatus japonicus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Mycena lngipes",
+   "expected": 3707283,
+   "from": "Mycena longipes"
+  },
+  {
+   "stratum": "typo",
+   "input": "Rizalthus aenconis",
+   "expected": 903799,
+   "from": "Rizalthus anconis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Eutrechopsis ovalits",
+   "expected": 2493347,
+   "from": "Eutrechopsis ovalis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Picumnus subtiis",
+   "expected": 2039162,
+   "from": "Picumnus subtilis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Aphelandra mollisisma",
+   "expected": 3752770,
+   "from": "Aphelandra mollissima"
+  },
+  {
+   "stratum": "typo",
+   "input": "Schismatoglottis mindanaoaan",
+   "expected": 3878787,
+   "from": "Schismatoglottis mindanaoana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Convolvulus buschiricue",
+   "expected": 1423381,
+   "from": "Convolvulus buschiricus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Rhytidoponera nitidc",
+   "expected": 624934,
+   "from": "Rhytidoponera nitida"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sticta jaguirraeana",
+   "expected": 1380936,
+   "from": "Sticta jaguirreana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Scorpaenodes evdies",
+   "expected": 1459839,
+   "from": "Scorpaenodes evides"
+  },
+  {
+   "stratum": "typo",
+   "input": "Diaporthe taoicoal",
+   "expected": 1871665,
+   "from": "Diaporthe taoicola"
+  },
+  {
+   "stratum": "typo",
+   "input": "Bayerotrochus pyramsu",
+   "expected": 2948534,
+   "from": "Bayerotrochus pyramus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Byrsonima roigi",
+   "expected": 3766419,
+   "from": "Byrsonima roigii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chthonopes housaiyuaje",
+   "expected": 3905866,
+   "from": "Chthonopes housaiyuae"
+  },
+  {
+   "stratum": "typo",
+   "input": "Asarum stimile",
+   "expected": 1155281,
+   "from": "Asarum simile"
+  },
+  {
+   "stratum": "typo",
+   "input": "Stelis bevilcaquana",
+   "expected": 3882705,
+   "from": "Stelis bevilacquana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Astragalus cyenatus",
+   "expected": 144087,
+   "from": "Astragalus crenatus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Chimarra aureopfunctata",
+   "expected": 1554652,
+   "from": "Chimarra aureopunctata"
+  },
+  {
+   "stratum": "typo",
+   "input": "Lasioglossum lippini",
+   "expected": 1039752,
+   "from": "Lasioglossum lippani"
+  },
+  {
+   "stratum": "typo",
+   "input": "Mesoplophora pulchar",
+   "expected": 2732949,
+   "from": "Mesoplophora pulchra"
+  },
+  {
+   "stratum": "typo",
+   "input": "Geograpsus gryai",
+   "expected": 1036988,
+   "from": "Geograpsus grayi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Bursaphelenchus anaurius",
+   "expected": 518631,
+   "from": "Bursaphelenchus anamurius"
+  },
+  {
+   "stratum": "typo",
+   "input": "Aristolochia robetrii",
+   "expected": 3754750,
+   "from": "Aristolochia robertii"
+  },
+  {
+   "stratum": "typo",
+   "input": "Bryoptera friariw",
+   "expected": 1140687,
+   "from": "Bryoptera friaria"
+  },
+  {
+   "stratum": "typo",
+   "input": "Carabus frqaterculus",
+   "expected": 142097,
+   "from": "Carabus fraterculus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Bulbophyllum obrieninaum",
+   "expected": 3765461,
+   "from": "Bulbophyllum obrienianum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Atlantoscia sulcta",
+   "expected": 1561977,
+   "from": "Atlantoscia sulcata"
+  },
+  {
+   "stratum": "typo",
+   "input": "Bulbophyllum frgaosum",
+   "expected": 3765038,
+   "from": "Bulbophyllum fragosum"
+  },
+  {
+   "stratum": "typo",
+   "input": "Scrippsiella sweeneya",
+   "expected": 160611,
+   "from": "Scrippsiella sweeneyae"
+  },
+  {
+   "stratum": "typo",
+   "input": "Stropharia ivnuncta",
+   "expected": 230828,
+   "from": "Stropharia inuncta"
+  },
+  {
+   "stratum": "typo",
+   "input": "Hyospathe peruvinaa",
+   "expected": 2501753,
+   "from": "Hyospathe peruviana"
+  },
+  {
+   "stratum": "typo",
+   "input": "Nebria rdetingensis",
+   "expected": 2865072,
+   "from": "Nebria retingensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Verbascum cliicium",
+   "expected": 3724258,
+   "from": "Verbascum cilicium"
+  },
+  {
+   "stratum": "typo",
+   "input": "Sericominolia verncos",
+   "expected": 3063937,
+   "from": "Sericominolia vernicos"
+  },
+  {
+   "stratum": "typo",
+   "input": "Asperala erythraeda",
+   "expected": 2028727,
+   "from": "Asperala erythraea"
+  },
+  {
+   "stratum": "typo",
+   "input": "Triplaris melaenoddndron",
+   "expected": 1048950,
+   "from": "Triplaris melaenodendron"
+  },
+  {
+   "stratum": "typo",
+   "input": "Ammannia loandenjsis",
+   "expected": 3748346,
+   "from": "Ammannia loandensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dilobocondyla fkulva",
+   "expected": 609284,
+   "from": "Dilobocondyla fulva"
+  },
+  {
+   "stratum": "typo",
+   "input": "Desis jiaxianig",
+   "expected": 2789892,
+   "from": "Desis jiaxiangi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Cryptosporidium testuidnis",
+   "expected": 1985345,
+   "from": "Cryptosporidium testudinis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Anaerobacillus alkaaiphilus",
+   "expected": 1548597,
+   "from": "Anaerobacillus alkaliphilus"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dinarolacerta mosoreniss",
+   "expected": 215281,
+   "from": "Dinarolacerta mosorensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Derbyana matthwsi",
+   "expected": 2987393,
+   "from": "Derbyana matthewsi"
+  },
+  {
+   "stratum": "typo",
+   "input": "Kopsia ragangensis",
+   "expected": 1750998,
+   "from": "Kopsia rajangensis"
+  },
+  {
+   "stratum": "typo",
+   "input": "Poecilotriccus fumwfrons",
+   "expected": 1941451,
+   "from": "Poecilotriccus fumifrons"
+  },
+  {
+   "stratum": "typo",
+   "input": "Dendrogaster astelinae",
+   "expected": 83326,
+   "from": "Dendrogaster asterinae"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Flickingeria hesperis",
+   "expected": 3789635,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cercospora glaucescens",
+   "expected": 3901210,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Dryopteris leucochaete",
+   "expected": 3687037,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Vampyrops helleri",
+   "expected": 27658,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Syllepte Janzen03",
+   "expected": 1100535,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Moroco keumkang",
+   "expected": 219680,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Microplitis sp. MIC 000373",
+   "expected": 694088,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Myriotrema glaucophaenum",
+   "expected": 1234914,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Symplectoscyphus turgidus",
+   "expected": 662007,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "seaside ragwort",
+   "expected": 98725,
+   "from": "common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Brachyactis menthodora",
+   "expected": 1205699,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Gobius unicolor",
+   "expected": 2874033,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Aedes (Finlaya) nipponicus",
+   "expected": 373844,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Lima hirasei",
+   "expected": 106322,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Arcyphyllum leucophyllum",
+   "expected": 1993622,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Halomonas alkaliantarctica Poli et al. 2011",
+   "expected": 115551,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Helix monilifera",
+   "expected": 1980907,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Eranthemum lanceum",
+   "expected": 3818105,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Leptographium eucalyptophilum",
+   "expected": 2664514,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Mesembryanthemum fibuliforme",
+   "expected": 3781982,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Torulopsis psychrophila",
+   "expected": 45577,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Thecla istapa",
+   "expected": 1141048,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Stephan's dove",
+   "expected": 262129,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Drosophila neozelandica",
+   "expected": 1514689,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Belosynapsis ciliata",
+   "expected": 939150,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Stoebe vulgaris",
+   "expected": 1237821,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hyphodontia decorticans",
+   "expected": 1915126,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Ortalis aenea",
+   "expected": 2904437,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Lioscincus nigrofasciolatus",
+   "expected": 3148027,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Chenolea tricornis",
+   "expected": 267530,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Carex hirtiglumis var. arcuata",
+   "expected": 502416,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Bacillus fluorescens liquefaciens",
+   "expected": 294,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cumberland Plateau salamander",
+   "expected": 263673,
+   "from": "common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Jacquinia flammea",
+   "expected": 232879,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Grammia cervinoides",
+   "expected": 464357,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Sphacelaria bracteata",
+   "expected": 588764,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hypochroma muscosaria",
+   "expected": 1374332,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "yellowtail barracuda",
+   "expected": 673857,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Tarentula solivaga",
+   "expected": 1582933,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Schefflera macrocarpa",
+   "expected": 859572,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Metastelma tomentosum",
+   "expected": 219237,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Microtatorchis oreophila",
+   "expected": 3886199,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hymenochaete damaecornis",
+   "expected": 182983,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Simaethus leos",
+   "expected": 580352,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Prochilodus 'Essequibo'",
+   "expected": 1073401,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hypnum serrulatum",
+   "expected": 283383,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Holopogon pekinensis",
+   "expected": 3855095,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cissus sterculiifolia",
+   "expected": 149369,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Restio abortivus",
+   "expected": 873223,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Fucus lomation",
+   "expected": 796371,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Clausilia elata",
+   "expected": 1280154,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Celastrus albatus",
+   "expected": 1237618,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "orange filefish",
+   "expected": 1182934,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Diplachne malabarica",
+   "expected": 160547,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Truncospora truncatospora",
+   "expected": 933057,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "trumpet lily",
+   "expected": 4690,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Drymoica mentalis",
+   "expected": 330760,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Crateriphytum moluccanum",
+   "expected": 3855186,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Alsine prostrata",
+   "expected": 449196,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Pseudococcus wistariae",
+   "expected": 648332,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cercaria choanura",
+   "expected": 2813314,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Acalypha virginica var. deamii",
+   "expected": 2906921,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Acidobacteriaceae bacterium M8UP20",
+   "expected": 3069691,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Paedalgus octatus",
+   "expected": 606431,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Columnea erecta",
+   "expected": 223878,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Nevada skipper",
+   "expected": 291691,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Caribbean tonguefish",
+   "expected": 1182254,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Placuna sella",
+   "expected": 3138034,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Bufotes variabilis",
+   "expected": 2590924,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Anguis cinerea",
+   "expected": 1407060,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Omphalina subglobispora",
+   "expected": 1737417,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Rhodophiala bagnoldii",
+   "expected": 146453,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Noctua auricoma",
+   "expected": 997507,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Echinomastus intertextus subsp. dasyacanthus",
+   "expected": 867003,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "tobacco",
+   "expected": 4097,
+   "from": "common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Thelypteris linkiana",
+   "expected": 449899,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Phialocephala sp. JCM 28397",
+   "expected": 1819591,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cypraea errones",
+   "expected": 218440,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "uraJanzen01 Janzen01",
+   "expected": 1128590,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Oplurus bibronii",
+   "expected": 1799689,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Columbella virginea",
+   "expected": 2917838,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Esperella cupressiformis var. lycopodium",
+   "expected": 3293972,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Plectranthus modestus",
+   "expected": 2485393,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Escherichia virus HK630",
+   "expected": 2169969,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Rhamphichthys brevirostris",
+   "expected": 699524,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Rondeletia myriantha",
+   "expected": 3755236,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Tillandsia amicorum",
+   "expected": 1908563,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cassia incarnata",
+   "expected": 3091501,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Brachynemurus persimilis",
+   "expected": 2610012,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Blepharostoma pilosum",
+   "expected": 255986,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hylotoma pullata",
+   "expected": 1384778,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Haplochromis sp. Sanzikwa",
+   "expected": 1237174,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "longhead grenadier",
+   "expected": 1828421,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Anchusa crispa var. sardoa",
+   "expected": 400716,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Sinularia humilis",
+   "expected": 3286402,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Leveillula picridis",
+   "expected": 128950,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Centroderma stossichianum",
+   "expected": 3089117,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Dryopteris fusca",
+   "expected": 1521686,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Santa Cecilia humming frog",
+   "expected": 1479054,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Lycoperdon pachydermum",
+   "expected": 2675486,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Notodonta basalis",
+   "expected": 1856204,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Festuca polychroa",
+   "expected": 545875,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Crocus olivieri subsp. istanbulensis",
+   "expected": 481090,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Georchis subregularis",
+   "expected": 3751009,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Paedophylax dispar",
+   "expected": 398475,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Tessarotis rubra",
+   "expected": 1377375,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Diolcogaster Choi56",
+   "expected": 1184972,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Tilapia stormsi",
+   "expected": 1237181,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Ptocasius jietouensis",
+   "expected": 3905480,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Elwendia kopetdaghensis",
+   "expected": 2849207,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Cephalosporium spinosum",
+   "expected": 1036766,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Pediococcus cerevisiae subsp. dextrinicus",
+   "expected": 51664,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Actinella nitidiuscula",
+   "expected": 3247056,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Patella aphanes",
+   "expected": 87968,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Acrostichum muscosum",
+   "expected": 274194,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Senecio solidagineus",
+   "expected": 1898848,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Aphthalmichthys javanicus",
+   "expected": 391223,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Thelypteris chinensis",
+   "expected": 1132539,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Neopercis muronis",
+   "expected": 2175588,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Oscheius sp. 16_33834",
+   "expected": 2785903,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "central stoneroller",
+   "expected": 61318,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Stauronema cruciferum",
+   "expected": 1446411,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Lacis aspera",
+   "expected": 51600,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Aricia flavicornis",
+   "expected": 2994008,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Micromonas micros (Prevot 1933) Murdoch and Shah 2000",
+   "expected": 33033,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Agave bracteosa",
+   "expected": 59020,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Eriostemon coccineus",
+   "expected": 2492872,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Zeugodacus (Zeugodacus) laguniensis",
+   "expected": 1987853,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Rapanea brevis",
+   "expected": 3824344,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Pasania rhabdostachya",
+   "expected": 3841725,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Prunus avium x cerasus x canescens",
+   "expected": 349168,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Astrosporina manukanea",
+   "expected": 2587830,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hipocrita catenulata",
+   "expected": 694601,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Galaxaura obtusata",
+   "expected": 268568,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Amycolatopsis decaplanensis",
+   "expected": 208441,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Blochmanniella pennsylvanica",
+   "expected": 101534,
+   "from": "equivalent name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Nemoura longispina",
+   "expected": 2478902,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Phacosoma laetum",
+   "expected": 990960,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "loquat",
+   "expected": 32224,
+   "from": "common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Hypena coatalisDHJ05",
+   "expected": 993932,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Solenopsis EC10",
+   "expected": 2042154,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Agrodiaetus eckweileri",
+   "expected": 414009,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Podophyllum versipelle",
+   "expected": 93611,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Stachyridopsis pyrrhops",
+   "expected": 1006752,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Oscillatoria irrigua",
+   "expected": 529923,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Caulanthus pilosus",
+   "expected": 1207044,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Margelliantha globularis",
+   "expected": 3874391,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Esox boa",
+   "expected": 472766,
+   "from": "synonym"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Dulongjiang tree frog",
+   "expected": 3393936,
+   "from": "genbank common name"
+  },
+  {
+   "stratum": "synonym",
+   "input": "Phrygilanthus tumbecensis",
+   "expected": 3871162,
+   "from": "synonym"
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Lunularia",
+   "expected": "needs_review",
+   "from": [
+    56930,
+    2865520
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Trochoidea",
+   "expected": "needs_review",
+   "from": [
+    100454,
+    216285
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Thulinia",
+   "expected": "needs_review",
+   "from": [
+    73094,
+    377282
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Melanostictus",
+   "expected": "needs_review",
+   "from": [
+    567680,
+    2924946
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Parachela",
+   "expected": "needs_review",
+   "from": [
+    149990,
+    210572
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Prescottia",
+   "expected": "needs_review",
+   "from": [
+    215223,
+    1657298
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Callithrix",
+   "expected": "needs_review",
+   "from": [
+    9481,
+    1965096
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Carvalhoa",
+   "expected": "needs_review",
+   "from": [
+    184391,
+    1933013
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Pachynotus",
+   "expected": "needs_review",
+   "from": [
+    2972376,
+    3053453
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Anisomeria",
+   "expected": "needs_review",
+   "from": [
+    422064,
+    1227754
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Trigastrotheca",
+   "expected": "needs_review",
+   "from": [
+    81323,
+    2004955
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Planchonia",
+   "expected": "needs_review",
+   "from": [
+    79580,
+    1285780
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Euryale",
+   "expected": "needs_review",
+   "from": [
+    4413,
+    941177
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Hirudinaria",
+   "expected": "needs_review",
+   "from": [
+    6418,
+    3093678
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Longistriata",
+   "expected": "needs_review",
+   "from": [
+    202607,
+    3101694
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Orithyia",
+   "expected": "needs_review",
+   "from": [
+    89492,
+    260258
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Vittaliana",
+   "expected": "needs_review",
+   "from": [
+    2681882,
+    3105836
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Schizoptera",
+   "expected": "needs_review",
+   "from": [
+    185186,
+    1453487
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Lagurus",
+   "expected": "needs_review",
+   "from": [
+    100809,
+    175521
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Cambarellus",
+   "expected": "needs_review",
+   "from": [
+    60962,
+    700182
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Euthyneura",
+   "expected": "needs_review",
+   "from": [
+    192501,
+    216307
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Periplasma",
+   "expected": "needs_review",
+   "from": [
+    540391,
+    2815746
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Homopholis",
+   "expected": "needs_review",
+   "from": [
+    206006,
+    401536
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Heterotoma",
+   "expected": "needs_review",
+   "from": [
+    237354,
+    237445
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Ozophora",
+   "expected": "needs_review",
+   "from": [
+    38479,
+    1592557
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Desmanthus",
+   "expected": "needs_review",
+   "from": [
+    148684,
+    942710
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Celerina",
+   "expected": "needs_review",
+   "from": [
+    556813,
+    2049601
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Loewia",
+   "expected": "needs_review",
+   "from": [
+    697080,
+    1823645
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Cyanea",
+   "expected": "needs_review",
+   "from": [
+    27803,
+    138109
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Prionostemma",
+   "expected": "needs_review",
+   "from": [
+    123394,
+    864047
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Catinella",
+   "expected": "needs_review",
+   "from": [
+    213574,
+    412766
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Bullockia",
+   "expected": "needs_review",
+   "from": [
+    390384,
+    1286742
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Drosophila",
+   "expected": "needs_review",
+   "from": [
+    7215,
+    32281,
+    2081351
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Verpa",
+   "expected": "needs_review",
+   "from": [
+    44607,
+    3161549
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Senegalia",
+   "expected": "needs_review",
+   "from": [
+    468156,
+    1924097
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Rondeletia",
+   "expected": "needs_review",
+   "from": [
+    60070,
+    88711
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Gephyromantis",
+   "expected": "needs_review",
+   "from": [
+    403241,
+    410579
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Ophidion",
+   "expected": "needs_review",
+   "from": [
+    125464,
+    210590
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Girardinus",
+   "expected": "needs_review",
+   "from": [
+    55105,
+    672346
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Apodasmia",
+   "expected": "needs_review",
+   "from": [
+    754780,
+    1368113
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Acineta",
+   "expected": "needs_review",
+   "from": [
+    78690,
+    239360
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Aurinia",
+   "expected": "needs_review",
+   "from": [
+    169390,
+    3241278
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Venturia",
+   "expected": "needs_review",
+   "from": [
+    5024,
+    92443
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Myrionema",
+   "expected": "needs_review",
+   "from": [
+    86897,
+    1664064
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Degeneria",
+   "expected": "needs_review",
+   "from": [
+    13482,
+    117216
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Obba",
+   "expected": "needs_review",
+   "from": [
+    318227,
+    1052683
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Cepheidae",
+   "expected": "needs_review",
+   "from": [
+    229813,
+    323335
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Clusiosoma",
+   "expected": "needs_review",
+   "from": [
+    474573,
+    474574
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Collaria",
+   "expected": "needs_review",
+   "from": [
+    567506,
+    1450338
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Oedipina",
+   "expected": "needs_review",
+   "from": [
+    107969,
+    118988
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Theria",
+   "expected": "needs_review",
+   "from": [
+    32525,
+    722675
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Reticulitermes",
+   "expected": "needs_review",
+   "from": [
+    36988,
+    141916
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Trachypus",
+   "expected": "needs_review",
+   "from": [
+    94466,
+    216424
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Aquarius",
+   "expected": "needs_review",
+   "from": [
+    36162,
+    3237188
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Dracaena",
+   "expected": "needs_review",
+   "from": [
+    39502,
+    420544
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Pentapleura",
+   "expected": "needs_review",
+   "from": [
+    751848,
+    2483222
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Diplolepis",
+   "expected": "needs_review",
+   "from": [
+    73404,
+    274548
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Netelia",
+   "expected": "needs_review",
+   "from": [
+    65288,
+    494744
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Bostrychia",
+   "expected": "needs_review",
+   "from": [
+    103711,
+    1281446
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Augusta",
+   "expected": "needs_review",
+   "from": [
+    128276,
+    2508651
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Bonamia",
+   "expected": "needs_review",
+   "from": [
+    126727,
+    142579
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Scandia",
+   "expected": "needs_review",
+   "from": [
+    52338,
+    308668
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Tipuana",
+   "expected": "needs_review",
+   "from": [
+    54893,
+    565970
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Percus",
+   "expected": "needs_review",
+   "from": [
+    106381,
+    239174
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Eminia",
+   "expected": "needs_review",
+   "from": [
+    98124,
+    553688
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Sclerophyton",
+   "expected": "needs_review",
+   "from": [
+    289291,
+    1962061
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Sarconema",
+   "expected": "needs_review",
+   "from": [
+    88420,
+    496051
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Symphysodon",
+   "expected": "needs_review",
+   "from": [
+    74132,
+    324131
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Muellerivita (SeqCode)",
+   "expected": "needs_review",
+   "from": [
+    3901352,
+    3901355
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Oxycrepis",
+   "expected": "needs_review",
+   "from": [
+    177480,
+    2770230
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Tripylina",
+   "expected": "needs_review",
+   "from": [
+    438483,
+    1337742
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Ceratitis",
+   "expected": "needs_review",
+   "from": [
+    7212,
+    474492
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Isomeris",
+   "expected": "needs_review",
+   "from": [
+    171227,
+    216398
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Agardhiella",
+   "expected": "needs_review",
+   "from": [
+    31442,
+    2064778
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Adamsiella",
+   "expected": "needs_review",
+   "from": [
+    1233767,
+    2509223
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Yersinia",
+   "expected": "needs_review",
+   "from": [
+    629,
+    444888
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Achlya",
+   "expected": "needs_review",
+   "from": [
+    4765,
+    753482
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Dianella",
+   "expected": "needs_review",
+   "from": [
+    13484,
+    303583
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Clusia",
+   "expected": "needs_review",
+   "from": [
+    72403,
+    574057
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Galeomma",
+   "expected": "needs_review",
+   "from": [
+    52933,
+    984058
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Planococcus",
+   "expected": "needs_review",
+   "from": [
+    1372,
+    40929
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Urvillea",
+   "expected": "needs_review",
+   "from": [
+    557052,
+    3721466
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Tripteroides",
+   "expected": "needs_review",
+   "from": [
+    53567,
+    325442
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Halopteris",
+   "expected": "needs_review",
+   "from": [
+    91053,
+    308576
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Diamantina",
+   "expected": "needs_review",
+   "from": [
+    999531,
+    2963104
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Melanomma",
+   "expected": "needs_review",
+   "from": [
+    45308,
+    1496606
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Pectis",
+   "expected": "needs_review",
+   "from": [
+    169590,
+    2099339
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Rhytisma",
+   "expected": "needs_review",
+   "from": [
+    47168,
+    360986
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Nelia",
+   "expected": "needs_review",
+   "from": [
+    215990,
+    270036
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Stenella",
+   "expected": "needs_review",
+   "from": [
+    9734,
+    93481
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Jordania",
+   "expected": "needs_review",
+   "from": [
+    274763,
+    3830037
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Reichenbachia",
+   "expected": "needs_review",
+   "from": [
+    224136,
+    224271
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Bordea",
+   "expected": "needs_review",
+   "from": [
+    2060857,
+    2747200
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Pentodon",
+   "expected": "needs_review",
+   "from": [
+    43548,
+    207356
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Acrophyllum",
+   "expected": "needs_review",
+   "from": [
+    138859,
+    323344
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Anartia",
+   "expected": "needs_review",
+   "from": [
+    145888,
+    1186233
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Benna",
+   "expected": "needs_review",
+   "from": [
+    2983563,
+    3721301
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Haemulidae environmental sample",
+   "expected": "needs_review",
+   "from": [
+    2592836,
+    2592838
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Gallienia",
+   "expected": "needs_review",
+   "from": [
+    579190,
+    1578190
+   ]
+  },
+  {
+   "stratum": "ambiguous",
+   "input": "Northia",
+   "expected": "needs_review",
+   "from": [
+    233723,
+    620521
+   ]
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumlumlum sutoxzoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xotoxqe xokamelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumpinxo toxxozoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Draxoxo drapinxoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vrizozo vrifykaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Draxovri xosuvriensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fykadra toxvrikaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumlummel zoxofyensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fyqeqe fyzopinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zopinqe xozodraensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fytoxpin xodraqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxpinvri pinmelzoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xoqesu kalumfyensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Drafyxo drasulumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Pinfymel melkakaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vrimelmel pinqelumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumzopin kadrapinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Melsuka melxopinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxlumxo qexotoxensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qemeltox melkavriensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vrizomel pinvrixoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Melkalum melxopinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fytoxmel zokaqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Pindralum zomelpinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxlumsu lumsukaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xosumel melxomelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vritoxxo qexoqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Sulumxo melqezoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Kapinqe xoxokaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Sudramel vritoxxoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumvrika kakasuensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Melfyxo toxzosuensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qezofy lummelmelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fypinka vrifypinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxmelxo qesutoxensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Melfyvri fylumfyensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fyqedra xoqezoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fyxozo toxdrapinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vrizolum qepinfyensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Sudralum lumdralumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Sudraxo pindramelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Katoxsu qesupinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Kameltox drakadraensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Susuvri lumvrilumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zozolum vrisuxoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxmelqe pinzoxoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qepindra xopinzoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumlumqe lumsuzoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumxomel lummelqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Pinkaqe mellumqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xozoxo toxkadraensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fyzoka qezolumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zolumlum toxkakaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Katoxqe zoqefyensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fyfyfy fyzolumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Kavrilum vrizopinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xofymel qexomelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Katoxfy qelumlumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xodradra lumlumlumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qedrapin vrixoxoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumxoxo kadravriensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xoxodra lumqemelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Pinlummel pinqepinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumqevri meltoxkaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Mellumfy meldrasuensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Pinqedra melmelmelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Mellumka xofyzoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Susumel drapindraensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxxosu pinvriqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zolummel suvrisuensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xofyka melxomelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zoqedra lumkadraensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vripintox dradratoxensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xoqesu xofypinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qexoka lumkafyensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vrifyfy kapinmelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xopinvri kalumlumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Kamelmel lumfytoxensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Kakaqe toxzoqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxvrivri fyvrilumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fydratox vrisuzoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zosudra melqexoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Pinkamel fyxoqeensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Xoqefy drasuvriensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zolumpin suqemelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Sutoxqe lumvridraensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qesuzo meltoxsuensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumsulum toxfylumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qevritox melmelvriensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Vrifymel qesupinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zodrasu vrimeltoxensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumvrisu sutoxkaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fypinfy lumzovriensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Kazomel vriqepinensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Toxvripin dratoxsuensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Zosuzo katoxmelensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Lumxoxo vrikaxoensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Fyfyzo xosukaensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Katoxpin xosulumensis",
+   "expected": "no_match",
+   "from": null
+  },
+  {
+   "stratum": "no_match",
+   "input": "Qexopin xodrafyensis",
+   "expected": "no_match",
+   "from": null
+  }
+ ]
+}
