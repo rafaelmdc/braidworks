@@ -1,0 +1,120 @@
+{
+  "date_utc": "2026-12-09T21:47:35+00:00",
+  "python": "3.13.16",
+  "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "braidworks-core": "0.39.3",
+  "braidworks-ncbi": "0.3.6",
+  "braidworks-bacdive": "0.2.3",
+  "braidworks-faprotax": "0.1.7",
+  "braidworks-gtdb": "0.2.14",
+  "braidworks-disbiome": "0.4.2",
+  "braidworks-gmrepo": "0.3.3",
+  "braidworks-mondo": "0.2.11",
+  "timings_s": {
+    "cold": 501.0,
+    "warm": 40.0
+  },
+  "coverage": {
+    "names": 916,
+    "resolved": 835,
+    "microbe.trait.oxygen_tolerance": 179,
+    "microbe.ecology.functional_groups": 339,
+    "gtdb.lineage": 218,
+    "microbe.disease.associations": 786,
+    "species_compared": 177,
+    "gmrepo_species": 102,
+    "mondo_mapped": "125/198"
+  },
+  "disbiome": {
+    "tolerant": [
+      16,
+      3
+    ],
+    "anaerobe": [
+      60,
+      74
+    ],
+    "odds_ratio": 6.5777777777777775,
+    "p": 0.0012890774645174029
+  },
+  "gmrepo": {
+    "tolerant": [
+      5,
+      1
+    ],
+    "anaerobe": [
+      54,
+      42
+    ],
+    "odds_ratio": 3.888888888888889,
+    "p": 0.3968488714071095
+  },
+  "groups": [
+    {
+      "group": "Digestive system",
+      "tolerant": [
+        24,
+        26
+      ],
+      "anaerobe": [
+        86,
+        217
+      ]
+    },
+    {
+      "group": "Immune system",
+      "tolerant": [
+        8,
+        9
+      ],
+      "anaerobe": [
+        64,
+        145
+      ]
+    },
+    {
+      "group": "Nervous system",
+      "tolerant": [
+        4,
+        6
+      ],
+      "anaerobe": [
+        89,
+        138
+      ]
+    },
+    {
+      "group": "Metabolic",
+      "tolerant": [
+        5,
+        6
+      ],
+      "anaerobe": [
+        21,
+        54
+      ]
+    },
+    {
+      "group": "Cancer",
+      "tolerant": [
+        6,
+        6
+      ],
+      "anaerobe": [
+        35,
+        56
+      ]
+    },
+    {
+      "group": "Not mapped",
+      "tolerant": [
+        23,
+        30
+      ],
+      "anaerobe": [
+        95,
+        217
+      ]
+    }
+  ]
+}
