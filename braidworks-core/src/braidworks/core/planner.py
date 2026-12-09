@@ -118,10 +118,12 @@ class Braider:
 
         # 6. Assign backends and build the final invocations.
         steps = tuple(self._build_invocation(spec, backend_policy) for spec in ordered_specs)
-        steps = self._widen_alternative_inputs(steps, available_types)
 
+        # The braid's starting types come from the routed inputs: a widened alternative
+        # is optional (any one suffices), never something the caller must supply.
         all_inputs = frozenset(t for s in steps for t in s.input_types)
         all_outputs = frozenset(t for s in steps for t in s.output_types)
+        steps = self._widen_alternative_inputs(steps, available_types)
         return Braid(
             steps=steps,
             from_types=all_inputs - all_outputs,

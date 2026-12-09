@@ -91,6 +91,9 @@ def test_consumes_any_step_takes_every_alternative_the_route_provides():
     braid = Braider(reg).plan(frozenset({"name"}), frozenset({"disease"}))
     step = next(s for s in braid.steps if s.capability_id == "diseases")
     assert step.input_types == frozenset({"taxon.id", "species.id"})
+    # The widened alternative is optional: the caller still only supplies a name, even
+    # when routing picked taxon.id and nothing asked resolve for species.id.
+    assert braid.from_types == frozenset({"name"})
 
 
 def test_empty_weaver_id_rejected():
