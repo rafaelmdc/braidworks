@@ -28,6 +28,7 @@ from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from braidworks.core import LookupRecord, format_exc, is_not_found_status, map_bounded
@@ -339,9 +340,11 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         )
         matches: dict[str, TaxonMatch] = {}
         fuzzy_queries: list[str] = []
-        # Names are looked up the way the local backend normalizes them (underscores
-        # and runs of spaces), so "Homo_sapiens" finds what "Homo sapiens" finds (#403).
-        key = _lookup_name if capability_id == vocab.RESOLVE_NAME else str.strip
+        # Names are asked for as given: many NCBI names contain underscores
+        # ("Serratia sp. INBio_4362E"). Only a name that misses is retried in the form
+        # the local backend normalizes to (underscores and runs of spaces), so
+        # "Homo_sapiens" still finds Homo sapiens (#403, #407).
+        key = str.strip
         distinct = sorted({key(query) for query in queries if key(query)})
         for q in queries:
             if not key(q):
@@ -418,6 +421,26 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     status=TaxonMatchStatus.ERROR,
                     error=f"NCBI suggestion error: {format_exc(exc)}",
                 )
+
+        if capability_id == vocab.RESOLVE_NAME:
+            variants = {q: _lookup_name(q) for q in fuzzy_queries if _lookup_name(q) != q}
+            if variants:
+                try:
+                    found_variants = await self._dataset_report(sorted(set(variants.values())))
+                except (
+                    httpx.HTTPError,
+                    json.JSONDecodeError,
+                    UnicodeDecodeError,
+                    _InvalidResponse,
+                ):
+                    found_variants = {}  # the fuzzy fallback below still runs
+                for q, variant in variants.items():
+                    nodes = found_variants.get(variant, [])
+                    if len(nodes) == 1:
+                        matches[q] = self._node_match(q, nodes[0], match_type="exact")
+                    elif len(nodes) > 1:
+                        matches[q] = _ambiguous_exact(q, nodes)
+                fuzzy_queries = [q for q in fuzzy_queries if q not in matches]
 
         # A strain label after a binomial ("X y strain BW1"): look the binomial up exactly
         # and offer it for review before falling back to NCBI's autocomplete (#403).
@@ -1144,7 +1167,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
 
     async def _fuzzy_match(self, query: str) -> TaxonMatch:
         resp = await self._http().get(
-            f"/taxonomy/taxon_suggest/{query}", params={"exact_match": "false"}
+            # Encoded: a name may contain "/" ("Bifidobacterium sp. MRM_5/18").
+            f"/taxonomy/taxon_suggest/{quote(query, safe='')}",
+            params={"exact_match": "false"},
         )
         resp.raise_for_status()
         body = _object(resp.json(), "suggestions response")

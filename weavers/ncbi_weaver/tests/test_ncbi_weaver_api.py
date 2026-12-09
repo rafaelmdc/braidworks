@@ -166,6 +166,37 @@ async def test_api_offers_the_species_of_a_strain_label_for_review():
     assert [c.strands[0].value for c in r.candidates] == [9606]
 
 
+async def test_api_asks_for_names_with_underscores_as_given_first():
+    # "Serratia sp. INBio_4362E" is an NCBI name; turning "_" into " " first lost it (#407).
+    EXACT["Serratia sp. INBio_4362E"] = {
+        "tax_id": 1565882,
+        "current_scientific_name": {"name": "Serratia sp. INBio_4362E"},
+        "rank": "SPECIES",
+        "parents": [],
+    }
+    try:
+        r = await _resolve(_weaver(), "Serratia sp. INBio_4362E", {vocab.TAXON_ID})
+        assert r.status is WeaveStatus.OK and _sm(r)[vocab.TAXON_ID] == 1565882
+    finally:
+        del EXACT["Serratia sp. INBio_4362E"]
+
+
+async def test_api_fuzzy_lookup_encodes_a_slash_in_the_name():
+    paths = []
+
+    def handler(request):
+        paths.append(request.url.raw_path.decode())
+        return _handler(request)
+
+    client = httpx.AsyncClient(
+        base_url="https://api.test/datasets/v2", transport=httpx.MockTransport(handler)
+    )
+    w = build_ncbi_weaver(api_client=client)
+    await _resolve(w, "Bifidobacterium sp. MRM_5/18", {vocab.TAXON_ID})
+    suggest = [p for p in paths if "taxon_suggest" in p]
+    assert suggest and "MRM_5%2F18" in suggest[0]
+
+
 async def test_api_no_match():
     r = await _resolve(_weaver(), "Totally unknown organism", {vocab.TAXON_ID})
     assert r.status is WeaveStatus.NO_MATCH
