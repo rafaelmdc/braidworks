@@ -224,6 +224,14 @@ async def test_a_failed_name_request_only_fails_its_own_names():
     assert failed == datasets_v2._TAXON_CHUNK
 
 
+def test_api_paces_requests_at_ncbis_published_limit():
+    # 5 requests/s drew 429s from NCBI's fuzzy suggest endpoint without a key (#403).
+    from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
+
+    assert DatasetsV2Backend().request_rate == 3.0
+    assert DatasetsV2Backend(api_key="secret").request_rate == 10.0
+
+
 def test_api_fingerprint():
     from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
 
