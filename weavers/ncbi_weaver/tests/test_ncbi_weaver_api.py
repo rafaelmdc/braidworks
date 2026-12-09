@@ -43,12 +43,23 @@ SUGGEST = {
 }
 
 
+# A homonym: NCBI answers one name with two reports (a liverwort and an animal genus).
+HOMONYMS = {
+    "Lunularia": [
+        {"tax_id": 56930, "current_scientific_name": {"name": "Lunularia"}, "rank": "GENUS"},
+        {"tax_id": 2865520, "current_scientific_name": {"name": "Lunularia"}, "rank": "GENUS"},
+    ],
+}
+
+
 def _handler(request: httpx.Request) -> httpx.Response:
     path = request.url.path
     if request.method == "POST" and path.endswith("/taxonomy/dataset_report"):
         taxons = json.loads(request.content)["taxons"]
         nodes = []
         for t in taxons:
+            for node in HOMONYMS.get(t, []):
+                nodes.append({"query": [t], "taxonomy": node})
             node = EXACT.get(t) or ANCESTORS.get(str(t))
             if node is not None:
                 nodes.append({"query": [t], "taxonomy": node})
@@ -125,6 +136,20 @@ async def test_api_ambiguous_has_candidates():
     assert r.status is WeaveStatus.AMBIGUOUS
     assert len(r.candidates) == 2
     assert r.requires_review is True
+
+
+async def test_api_flags_a_name_ncbi_gives_to_several_taxa():
+    # NCBI returns both Lunularia genera; picking either is a silent wrong answer (#403).
+    r = await _resolve(_weaver(), "Lunularia", {vocab.TAXON_ID})
+    assert r.status is WeaveStatus.AMBIGUOUS
+    assert len(r.candidates) == 2
+    assert r.requires_review is True
+
+
+async def test_api_normalizes_underscores_and_spaces_like_the_local_backend():
+    for name in ("Homo_sapiens", "Homo   sapiens"):
+        r = await _resolve(_weaver(), name, {vocab.TAXON_ID})
+        assert r.status is WeaveStatus.OK and _sm(r)[vocab.TAXON_ID] == 9606, name
 
 
 async def test_api_no_match():

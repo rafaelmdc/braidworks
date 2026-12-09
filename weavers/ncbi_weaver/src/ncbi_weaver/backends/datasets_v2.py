@@ -52,6 +52,31 @@ _ACC_CHUNK = 100  # genome accessions per multi-id dataset_report URL
 _SYMBOL_CHUNK = 100  # gene symbols per multi-symbol dataset_report URL
 
 
+def _lookup_name(name: str) -> str:
+    """A name as NCBI should be asked for it: underscores as spaces, single spaces."""
+    return " ".join(name.replace("_", " ").split())
+
+
+def _ambiguous_exact(query: str, nodes: list[dict[str, Any]]) -> TaxonMatch:
+    candidates = [
+        CandidateMatch(
+            taxid=int(node["tax_id"]),
+            name=_node_name(node) or "",
+            rank=_node_rank(node) or "",
+            match_type="exact",
+            score=None,
+        )
+        for node in nodes
+    ]
+    return TaxonMatch(
+        query=query,
+        status=TaxonMatchStatus.AMBIGUOUS,
+        match_type="exact",
+        requires_review=True,
+        candidates=candidates,
+    )
+
+
 class _InvalidResponse(ValueError):
     """Malformed NCBI data or response correlation, rather than a programming fault."""
 
@@ -308,10 +333,13 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         )
         matches: dict[str, TaxonMatch] = {}
         fuzzy_queries: list[str] = []
-        distinct = sorted({query for query in queries if query.strip()})
+        # Names are looked up the way the local backend normalizes them (underscores
+        # and runs of spaces), so "Homo_sapiens" finds what "Homo sapiens" finds (#403).
+        key = _lookup_name if capability_id == vocab.RESOLVE_NAME else str.strip
+        distinct = sorted({key(query) for query in queries if key(query)})
         for q in queries:
-            if not q.strip():
-                matches[q] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
+            if not key(q):
+                matches[key(q)] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
         # One request per chunk, so a failed request costs only its own names.
         for start in range(0, len(distinct), _TAXON_CHUNK):
             chunk = distinct[start : start + _TAXON_CHUNK]
@@ -346,9 +374,12 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     )
                 continue
             for q in chunk:
-                node = nodes.get(q)
-                if node is not None:
-                    matches[q] = self._node_match(q, node, match_type="exact")
+                found = nodes.get(q, [])
+                if len(found) == 1:
+                    matches[q] = self._node_match(q, found[0], match_type="exact")
+                elif len(found) > 1:
+                    # A name NCBI gives to several taxa (a homonym): never pick one.
+                    matches[q] = _ambiguous_exact(q, found)
                 elif capability_id == vocab.RESOLVE_NAME and self._allow_fuzzy:
                     fuzzy_queries.append(q)
                 else:
@@ -389,7 +420,11 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             await self._attach_lineage(matches)
 
         # Preserve input order (queries may contain duplicates → reuse the match).
-        return [matches[q] for q in queries]
+        out = []
+        for q in queries:
+            match = matches[key(q)]
+            out.append(match if match.query == q else replace(match, query=q))
+        return out
 
     async def _distinct_queries(
         self,
@@ -1036,9 +1071,13 @@ class DatasetsV2Backend(HTTPClientLifecycle):
 
     # --- HTTP shape parsing ------------------------------------------------
 
-    async def _dataset_report(self, taxons: list[str]) -> dict[str, dict]:
-        """Batch resolve taxons to nodes, keyed by the query string that matched."""
-        out: dict[str, dict] = {}
+    async def _dataset_report(self, taxons: list[str]) -> dict[str, list[dict]]:
+        """Batch resolve taxons to nodes, keyed by the query string that matched.
+
+        A name can match several taxa (homonyms such as *Lunularia*, a liverwort and an
+        animal genus); every distinct node is kept, in taxid order.
+        """
+        out: dict[str, list[dict]] = {}
         for start in range(0, len(taxons), _TAXON_CHUNK):
             chunk = taxons[start : start + _TAXON_CHUNK]
             if not chunk:
@@ -1072,7 +1111,11 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                         )
                     continue
                 for q in echoed:
-                    out[str(q)] = node
+                    found = out.setdefault(str(q), [])
+                    if all(n.get("tax_id") != node.get("tax_id") for n in found):
+                        found.append(node)
+        for found in out.values():
+            found.sort(key=lambda n: int(n.get("tax_id") or 0))
         return out
 
     async def _fuzzy_match(self, query: str) -> TaxonMatch:
@@ -1153,7 +1196,8 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         for start in range(0, len(identifiers), _PAGE_LIMIT):
             chunk = identifiers[start : start + _PAGE_LIMIT]
             try:
-                nodes.update(await self._dataset_report(chunk))
+                found = await self._dataset_report(chunk)
+                nodes.update({taxid: found_nodes[0] for taxid, found_nodes in found.items()})
             except (
                 httpx.HTTPError,
                 json.JSONDecodeError,
