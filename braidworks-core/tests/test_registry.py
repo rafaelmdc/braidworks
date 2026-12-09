@@ -12,9 +12,7 @@ from helpers import make_weaver, resolve_name_capability, simple_capability
 def test_two_weavers_both_appear_in_manifests():
     reg = BraidRegistry()
     reg.register(make_weaver(resolve_name_capability(), weaver_id="ncbi"))
-    reg.register(
-        make_weaver(simple_capability("up.cap", {"a"}, {"b"}), weaver_id="uniprot")
-    )
+    reg.register(make_weaver(simple_capability("up.cap", {"a"}, {"b"}), weaver_id="uniprot"))
     ids = {m.weaver_id for m in reg.manifests()}
     assert ids == {"ncbi", "uniprot"}
 
@@ -65,6 +63,34 @@ def test_consumes_any_routes_each_input_to_accession():
         braid = braider.plan(frozenset({src}), frozenset({"accession"}))
         assert len(braid.steps) == 1
         assert braid.steps[0].input_types == frozenset({src})
+
+
+def test_consumes_any_step_takes_every_alternative_the_route_provides():
+    """A producer of both alternatives feeds the step either one (#406: a genus has a
+    taxon id but no species id, and Disbiome was tied to the species id)."""
+    from braidworks.core.planner import Braider
+
+    resolve = Capability(
+        id="resolve",
+        consumes=frozenset({"name"}),
+        produces=frozenset({"taxon.id", "species.id"}),
+        output_groups=(OutputGroup(id="g", outputs=frozenset({"taxon.id", "species.id"})),),
+        backends=("local",),
+    )
+    diseases = Capability(
+        id="diseases",
+        consumes=frozenset({"taxon.id", "species.id"}),
+        produces=frozenset({"disease"}),
+        output_groups=(OutputGroup(id="g", outputs=frozenset({"disease"})),),
+        backends=("local",),
+        consumes_any=True,
+    )
+    reg = BraidRegistry()
+    reg.register(make_weaver(resolve, weaver_id="ncbi"))
+    reg.register(make_weaver(diseases, weaver_id="disbiome"))
+    braid = Braider(reg).plan(frozenset({"name"}), frozenset({"disease"}))
+    step = next(s for s in braid.steps if s.capability_id == "diseases")
+    assert step.input_types == frozenset({"taxon.id", "species.id"})
 
 
 def test_empty_weaver_id_rejected():

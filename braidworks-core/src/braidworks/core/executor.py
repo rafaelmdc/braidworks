@@ -817,10 +817,16 @@ class LocalExecutor:
         outs: list[tuple[StrandSet, str, WeaveResult | None]] = []
         misses: list[StrandSet] = []
         for ss in entities:
-            if not invocation.input_types <= ss.available_types():
+            available = ss.available_types()
+            # An alternative-input step needs any one of its inputs; others need all.
+            if not (
+                invocation.input_types & available
+                if cap.consumes_any
+                else invocation.input_types <= available
+            ):
                 outs.append((ss, "skipped", None))
                 continue
-            if requested <= ss.available_types():
+            if requested <= available:
                 outs.append((ss, "satisfied", None))
                 continue
             key = compute_cache_key(
