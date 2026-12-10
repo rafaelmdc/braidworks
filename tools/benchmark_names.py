@@ -180,6 +180,83 @@ def gold(db: Path) -> dict:
     }
 
 
+# --- real-name gold set (#404) ------------------------------------------------------
+
+
+def gold_real(disbiome_db: Path, ncbi_db: Path, review_tsv: Path) -> dict:
+    """Organism names as published, from Disbiome, with the right NCBI taxon checked.
+
+    Disbiome copies each organism name from the paper that reports it and its curators
+    give an NCBI taxon id. A name that is NCBI's own name for exactly that taxon is
+    taken as checked. Every other name has a row in `review_tsv`, decided by hand
+    with a note: the expected taxon, `no_match` (a label NCBI has no taxon for) or
+    `exclude` (could not be verified). The build fails if any name is undecided.
+    """
+    import csv
+
+    dis = sqlite3.connect(f"file:{disbiome_db}?mode=ro", uri=True)
+    ncbi = sqlite3.connect(f"file:{ncbi_db}?mode=ro", uri=True)
+    merged = dict(ncbi.execute("SELECT old_taxid, new_taxid FROM taxon_merged"))
+    organisms: dict[int, dict] = {}
+    for (doc,) in dis.execute("SELECT full_json FROM association"):
+        org = json.loads(doc)["organism"]
+        organisms[org["organism_id"]] = org
+    with review_tsv.open() as fh:
+        review = {int(r["organism_id"]): r for r in csv.DictReader(fh, delimiter="\t")}
+
+    items, excluded, undecided = [], [], []
+    for oid in sorted(organisms):
+        org = organisms[oid]
+        name, given = org["name"], org["ncbi_id"]
+        hits = ncbi.execute(
+            "SELECT taxid, name_class, name_txt FROM taxon_names WHERE normalized_name = ?",
+            (_norm(name),),
+        ).fetchall()
+        taxa = {t for t, _, _ in hits}
+        current = merged.get(given, given) if given else None
+        item = {"organism_id": oid, "input": name, "disbiome_ncbi_id": given}
+        if oid in review:
+            row = review[oid]
+            if row["expected"] == "exclude":
+                excluded.append({**item, "note": row["note"]})
+                continue
+            expected = row["expected"] if row["expected"] == "no_match" else int(row["expected"])
+            items.append({**item, "stratum": row["stratum"], "expected": expected,
+                          "checked": "by hand", "note": row["note"]})  # fmt: skip
+        elif current is not None and current in taxa:
+            own = [(c, n) for t, c, n in hits if t == current]
+            if len(taxa) > 1:
+                stratum = "homonym"
+            elif any(n == name.strip() and c == "scientific name" for c, n in own):
+                stratum = "exact"
+            elif any(n == name.strip() for c, n in own):
+                stratum = "synonym"
+            else:
+                stratum = "formatting"
+            items.append({**item, "stratum": stratum, "expected": current,
+                          "checked": "NCBI name of the curated taxon", "note": None})  # fmt: skip
+        else:
+            undecided.append(f"{oid}\t{name}")
+    if undecided:
+        raise SystemExit(
+            f"{len(undecided)} names need a row in {review_tsv}:\n" + "\n".join(undecided)
+        )
+    meta = dict(dis.execute("SELECT key, value FROM meta"))
+    return {
+        "made": _now(),
+        "source": {
+            "dataset": "Disbiome (Janssens et al. 2018, BMC Microbiology 18:225, "
+            "doi:10.1186/s12866-018-1197-5), organism table",
+            "build_completed_utc": meta.get("build_completed_utc"),
+            "content_sha256": meta.get("content_sha256"),
+        },
+        "local_db": dict(ncbi.execute("SELECT key, value FROM metadata")),
+        "strata": dict(Counter(i["stratum"] for i in items)),
+        "excluded": excluded,
+        "items": items,
+    }
+
+
 # --- systems ----------------------------------------------------------------------
 
 
@@ -338,6 +415,13 @@ def main() -> None:
     g = sub.add_parser("gold")
     g.add_argument("--db", type=Path)
     g.add_argument("--out", type=Path, required=True)
+    gr = sub.add_parser("gold-real")
+    gr.add_argument("--disbiome-db", type=Path)
+    gr.add_argument("--db", type=Path)
+    gr.add_argument(
+        "--review", type=Path, default=Path("docs/internal/benchmarks/404-names-review.tsv")
+    )
+    gr.add_argument("--out", type=Path, required=True)
     r = sub.add_parser("run")
     r.add_argument("--gold", type=Path, required=True)
     r.add_argument("--system", choices=sorted(SYSTEMS), required=True)
@@ -355,6 +439,18 @@ def main() -> None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(data, indent=1) + "\n")
         print(data["strata"])
+    elif args.command == "gold-real":
+        from disbiome_weaver.setup import default_disbiome_db_path
+        from ncbi_weaver.setup import default_db_path
+
+        data = gold_real(
+            args.disbiome_db or Path(default_disbiome_db_path()),
+            args.db or Path(default_db_path()),
+            args.review,
+        )
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(data, indent=1) + "\n")
+        print(len(data["items"]), data["strata"], "excluded", len(data["excluded"]))
     elif args.command == "run":
         items = json.loads(args.gold.read_text())["items"]
         started = time.monotonic()
