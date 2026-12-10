@@ -357,6 +357,42 @@ def fetch_name_matches(
         return list(connection.execute(query, parameters).fetchall())
 
 
+def fetch_authority_name_matches(
+    db_path: DatabaseHandle, normalized_name: str, *, limit: int = 500
+) -> list[sqlite3.Row]:
+    """Return names stored as ``<normalized_name> <authority>`` (bare or quoted).
+
+    Two indexed prefix scans; the caller keeps only rows whose authority strips
+    back to the input (see ``normalize.strip_authority``).
+    """
+
+    if not normalized_name:
+        return []
+    query = """
+        SELECT
+            n.taxid,
+            n.name_txt AS matched_name,
+            n.name_class,
+            t.rank,
+            sci.name_txt AS scientific_name
+        FROM taxon_names AS n INDEXED BY idx_taxon_names_normalized_name
+        JOIN taxa AS t
+            ON t.taxid = n.taxid
+        LEFT JOIN taxon_names AS sci
+            ON sci.taxid = n.taxid
+           AND sci.name_class = 'scientific name'
+        WHERE n.normalized_name >= ?
+          AND n.normalized_name < ?
+          AND n.name_class <> 'type material'
+        LIMIT ?
+    """
+    rows: list[sqlite3.Row] = []
+    with _scope(db_path) as connection:
+        for prefix in (f"{normalized_name} ", f'"{normalized_name}" '):
+            rows.extend(connection.execute(query, (prefix, f"{prefix}￿", limit)).fetchall())
+    return rows
+
+
 def fetch_lineage_entries(db_path: DatabaseHandle, taxid: int) -> list[dict[str, object]]:
     """Reconstruct a taxon's lineage by walking parent pointers (root first).
 
@@ -392,6 +428,7 @@ def fetch_fuzzy_name_pool(
     *,
     limit: int = 1000,
     genus_limit: int = 50_000,
+    epithet_limit: int = 5000,
 ) -> list[sqlite3.Row]:
     """Return a narrowed candidate pool for supervised fuzzy suggestion.
 
@@ -427,7 +464,7 @@ def fetch_fuzzy_name_pool(
         LEFT JOIN taxon_names AS sci
             ON sci.taxid = n.taxid
            AND sci.name_class = 'scientific name'
-        WHERE n.name_class = 'scientific name'
+        WHERE n.name_class IN ('scientific name', 'synonym', 'equivalent name')
           AND n.normalized_name >= ?
           AND n.normalized_name < ?
         LIMIT ?
@@ -451,6 +488,28 @@ def fetch_fuzzy_name_pool(
         LIMIT ?
     """
 
+    single_word_query = """
+        SELECT
+            n.taxid,
+            n.name_txt AS matched_name,
+            n.normalized_name,
+            n.name_class,
+            t.rank,
+            sci.name_txt AS scientific_name
+        FROM taxon_names AS n INDEXED BY idx_taxon_names_normalized_name
+        JOIN taxa AS t
+            ON t.taxid = n.taxid
+        LEFT JOIN taxon_names AS sci
+            ON sci.taxid = n.taxid
+           AND sci.name_class = 'scientific name'
+        WHERE n.name_class = 'scientific name'
+          AND n.normalized_name >= ?
+          AND n.normalized_name < ?
+          AND instr(n.normalized_name, ' ') = 0
+          AND length(n.normalized_name) BETWEEN ? AND ?
+        LIMIT ?
+    """
+
     with _scope(db_path) as connection:
         rows: list[sqlite3.Row] = []
         if len(normalized_name.split()) > 1:
@@ -461,11 +520,37 @@ def fetch_fuzzy_name_pool(
             rows = list(
                 connection.execute(primary_query, (genus, f"{genus}\uffff", genus_limit)).fetchall()
             )
+        if not rows and internal_prefix:
+            # The genus itself is misspelled ("Bacteriodes uniformis"): look for the
+            # epithet in any genus before the six-letter prefix, which for a common
+            # stem ("bacter") fills `limit` with unrelated names (#405).
+            rows = list(
+                connection.execute(
+                    fallback_query, (f"% {internal_prefix}%", epithet_limit)
+                ).fetchall()
+            )
         if not rows:
             rows = list(
                 connection.execute(
                     primary_query,
                     (primary_prefix, f"{primary_prefix}\uffff", limit),
+                ).fetchall()
+            )
+        if len(normalized_name.split()) == 1 and len(normalized_name) >= 6:
+            # One word: a typo inside the first six letters ("Butiricimonas") misses
+            # the prefix range, so also score one-word names of similar length that
+            # share the first three letters.
+            short = normalized_name[:3]
+            rows.extend(
+                connection.execute(
+                    single_word_query,
+                    (
+                        short,
+                        f"{short}\uffff",
+                        len(normalized_name) - 3,
+                        len(normalized_name) + 3,
+                        genus_limit,
+                    ),
                 ).fetchall()
             )
         if internal_prefix and len(rows) < limit:

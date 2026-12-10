@@ -1,4 +1,4 @@
-"""Name-resolution accuracy: Braidworks against baselines on a stratified gold set (#403).
+"""Name-resolution accuracy: Braidworks against baselines (#403, #404, #405).
 
     UV_NO_SYNC=1 uv run python tools/benchmark_names.py gold --out bench/gold.json
     UV_NO_SYNC=1 uv run python tools/benchmark_names.py run --gold bench/gold.json \\
@@ -15,7 +15,12 @@ taxon id, or `needs_review` (a name NCBI gives to several taxa), or `no_match`.
   `api_only`.
 - `ncbi-exact`: NCBI Datasets `taxonomy/dataset_report`, exact names only.
 - `ncbi-suggest`: NCBI Datasets `taxon_suggest`, its top suggestion.
+- `ncbi-esearch`: NCBI E-utilities `esearch` on the taxonomy database, the plain search
+  a user types into NCBI; one hit is an answer, several go to the user to choose.
 - `gnverifier`: Global Names Verifier against its NCBI data source, its best result.
+
+`gold-real` builds the set of names as published (Disbiome), each checked against NCBI
+by rule or by hand (#404).
 
 `table` scores each run: correct, flagged for review, wrong, or no answer.
 """
@@ -38,6 +43,7 @@ from urllib.parse import quote
 SEED = 403
 NCBI = "https://api.ncbi.nlm.nih.gov/datasets/v2"
 GNVERIFIER = "https://verifier.globalnames.org/api/v1/verifications"
+ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 STRATA = {
     "exact": 150,
     "formatting": 150,
@@ -328,6 +334,36 @@ async def _ncbi_suggest(names: list[str]) -> list[dict]:
     return out
 
 
+async def _ncbi_esearch(names: list[str]) -> list[dict]:
+    """Plain NCBI search: the name typed into NCBI Taxonomy (E-utilities esearch).
+
+    One hit is an answer; several are a choice the user has to make; none is no answer.
+    """
+    import httpx
+
+    out = []
+    async with httpx.AsyncClient(timeout=60) as client:
+        for name in names:
+            params = {"db": "taxonomy", "term": name, "retmode": "json", "retmax": 20}
+            for attempt in range(3):
+                resp = await client.get(ESEARCH, params=params)
+                if resp.status_code != 429:
+                    break
+                await asyncio.sleep(2 * (attempt + 1))
+            if resp.status_code != 200:
+                out.append({"status": "error"})
+            else:
+                ids = [int(i) for i in resp.json()["esearchresult"].get("idlist", [])]
+                if len(ids) == 1:
+                    out.append({"status": "resolved", "taxid": ids[0]})
+                elif ids:
+                    out.append({"status": "review", "candidates": ids})
+                else:
+                    out.append({"status": "unresolved"})
+            await asyncio.sleep(0.35)  # under NCBI's 3 requests/s without an API key
+    return out
+
+
 async def _gnverifier(names: list[str]) -> list[dict]:
     import httpx
 
@@ -357,6 +393,7 @@ SYSTEMS = {
     "braidworks-api": lambda names: run_braidworks(names, "api_only"),
     "ncbi-exact": lambda names: asyncio.run(_ncbi_exact(names)),
     "ncbi-suggest": lambda names: asyncio.run(_ncbi_suggest(names)),
+    "ncbi-esearch": lambda names: asyncio.run(_ncbi_esearch(names)),
     "gnverifier": lambda names: asyncio.run(_gnverifier(names)),
 }
 
@@ -409,6 +446,143 @@ def table(gold_items: list[dict], runs: list[dict]) -> dict:
     return out
 
 
+# --- where sources disagree on a name (#435) -----------------------------------------
+
+
+def _session_get(source: str, values: list[str], have: str, want: str, **opts) -> dict:
+    """value -> ("resolved", id) | ("review", None) | ("none", None), via one source."""
+    import braidworks as bw
+
+    out: dict[str, tuple[str, str | None]] = {}
+    unique = sorted(set(values))
+    with bw.Session(sources=source, **opts) as session:
+        result = session.get(unique, have=have, want=[want])
+    for row in result.rows:
+        value = row.get(want)
+        if row["status"] == "resolved" and value is not None:
+            out[row["input"]] = ("resolved", str(value))
+        elif row["status"] == "review":
+            out[row["input"]] = ("review", None)
+        else:
+            out[row["input"]] = ("none", None)
+    return out
+
+
+def sources(gold_items: list[dict], ncbi_run: dict, ncbi_db: Path) -> list[dict]:
+    """For each name, what NCBI, Wikidata and GTDB say it is.
+
+    NCBI's answer is Braidworks' local NCBI lookup: one taxon, or several (review).
+    Wikidata and GTDB are compared through NCBI's taxon: the item a source gives the
+    name is set against the item the same source gives NCBI's taxon (Wikidata by
+    taxid, GTDB by NCBI's scientific name, since GTDB looks up only its own names).
+    """
+    con = sqlite3.connect(f"file:{ncbi_db}?mode=ro", uri=True)
+
+    def sci(taxid: int) -> str | None:
+        row = con.execute(
+            "SELECT name_txt FROM taxon_names WHERE taxid = ? AND name_class = 'scientific name'",
+            (taxid,),
+        ).fetchone()
+        return row[0] if row else None
+
+    names = [i["input"] for i in gold_items]
+    ncbi = [
+        ("resolved", a["taxid"]) if a["status"] == "resolved" else (a["status"], None)
+        for a in ncbi_run["answers"]
+    ]
+    taxa = sorted({t for s, t in ncbi if s == "resolved"})
+    sci_names = {t: sci(t) for t in taxa}
+    wd_name = _session_get("wikidata", names, "organism.scientific_name", "wikidata.qid",
+                           backend="api_only")  # fmt: skip
+    wd_hub = _session_get("wikidata", [str(t) for t in taxa], "ncbi.taxon.id", "wikidata.qid",
+                          backend="api_only")  # fmt: skip
+    gt_name = _session_get("gtdb", names, "organism.scientific_name", "gtdb.taxon.id")
+    gt_hub = _session_get("gtdb", [n for n in sci_names.values() if n],
+                          "organism.scientific_name", "gtdb.taxon.id")  # fmt: skip
+
+    def compare(by_name, hub_value, ncbi_state):
+        state, value = by_name
+        if state == "none":
+            return "no answer"
+        if state == "review":
+            return "ambiguous here only" if ncbi_state == "resolved" else "ambiguous in both"
+        if ncbi_state != "resolved":
+            return "ambiguous in NCBI only" if ncbi_state == "review" else "NCBI has no answer"
+        if hub_value is None:
+            return "no item for NCBI's taxon"
+        return "agree" if value == hub_value else "differ"
+
+    rows = []
+    for name, (state, taxid) in zip(names, ncbi):
+        hub_wd = wd_hub.get(str(taxid), ("none", None))[1] if taxid else None
+        hub_gt = gt_hub.get(sci_names.get(taxid) or "", ("none", None))[1] if taxid else None
+        rows.append({
+            "input": name,
+            "ncbi": {"state": state, "taxid": taxid},
+            "wikidata": {"by_name": wd_name.get(name), "for_ncbi_taxon": hub_wd,
+                         "verdict": compare(wd_name.get(name, ("none", None)), hub_wd, state)},
+            "gtdb": {"by_name": gt_name.get(name), "for_ncbi_taxon": hub_gt,
+                     "verdict": compare(gt_name.get(name, ("none", None)), hub_gt, state)},
+        })  # fmt: skip
+    return rows
+
+
+DISAGREE = {"differ", "ambiguous here only", "ambiguous in NCBI only"}
+
+
+def disagreement_table(gold_items: list[dict], rows: list[dict], runs: list[dict]) -> dict:
+    """How many names the sources disagree on, and what each system did with them."""
+    split = [
+        i for i, r in enumerate(rows) if {r["wikidata"]["verdict"], r["gtdb"]["verdict"]} & DISAGREE
+    ]
+    verdicts = {s: dict(Counter(r[s]["verdict"] for r in rows)) for s in ("wikidata", "gtdb")}
+    systems = {}
+    for run in runs:
+        counts = Counter()
+        for i in split:
+            result = outcome(gold_items[i], run["answers"][i])
+            single = run["answers"][i].get("status") == "resolved" and not run["answers"][i].get(
+                "uncertain"
+            )
+            counts["single answer, right" if single and result == "correct" else
+                   "single answer, wrong" if single else
+                   "flagged" if result == "flagged" or result == "correct" else
+                   "no answer"] += 1  # fmt: skip
+        systems[run["system"]] = dict(counts)
+    return {"names": len(rows), "disagree": len(split), "verdicts": verdicts,
+            "inputs": [rows[i]["input"] for i in split], "systems": systems}  # fmt: skip
+
+
+def markdown(gold_items: list[dict], result: dict) -> str:
+    """The overall table and the per-group table, as in the benchmark write-ups."""
+
+    def cell(rows: dict, key: str) -> int:
+        return rows.get(key, 0)
+
+    lines = [
+        "| System | Correct | Flagged (right answer offered) | Wrong | No answer |",
+        "|---|---|---|---|---|",
+    ]
+    for system, groups in result.items():
+        a = groups["all"]
+        lines.append(
+            f"| {system} | {cell(a, 'correct')} | {cell(a, 'flagged')} "
+            f"({cell(a, 'flagged_with_right_candidate')}) | **{cell(a, 'wrong')}** "
+            f"| {cell(a, 'no_answer')} |"
+        )
+    strata = Counter(i["stratum"] for i in gold_items)
+    lines += ["", "| Group (n) | " + " | ".join(result) + " |", "|---" * (len(result) + 1) + "|"]
+    for stratum, n in strata.most_common():
+        cells = []
+        for groups in result.values():
+            g = groups.get(stratum, {})
+            cells.append(
+                " / ".join(str(cell(g, k)) for k in ("correct", "flagged", "wrong", "no_answer"))
+            )
+        lines.append(f"| {stratum.replace('_', ' ')} ({n}) | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -430,6 +604,17 @@ def main() -> None:
     t.add_argument("--gold", type=Path, required=True)
     t.add_argument("runs", type=Path, nargs="+")
     t.add_argument("--out", type=Path)
+    t.add_argument("--markdown", action="store_true", help="print the tables as markdown")
+    so = sub.add_parser("sources", help="what NCBI, Wikidata and GTDB say each name is (#435)")
+    so.add_argument("--gold", type=Path, required=True)
+    so.add_argument("--ncbi-run", type=Path, required=True, help="a braidworks-local run")
+    so.add_argument("--db", type=Path)
+    so.add_argument("--out", type=Path, required=True)
+    dt = sub.add_parser("disagree", help="score systems on the names sources disagree on")
+    dt.add_argument("--gold", type=Path, required=True)
+    dt.add_argument("--sources", type=Path, required=True)
+    dt.add_argument("runs", type=Path, nargs="+")
+    dt.add_argument("--out", type=Path)
     args = parser.parse_args()
 
     if args.command == "gold":
@@ -460,14 +645,34 @@ def main() -> None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(data) + "\n")
         print(args.system, Counter(a["status"] for a in answers))
+    elif args.command == "sources":
+        from ncbi_weaver.setup import default_db_path
+
+        items = json.loads(args.gold.read_text())["items"]
+        run = json.loads(args.ncbi_run.read_text())
+        rows = sources(items, run, args.db or Path(default_db_path()))
+        args.out.write_text(json.dumps({"date": _now(), "rows": rows}, indent=1) + "\n")
+        print({s: Counter(r[s]["verdict"] for r in rows) for s in ("wikidata", "gtdb")})
+    elif args.command == "disagree":
+        items = json.loads(args.gold.read_text())["items"]
+        rows = json.loads(args.sources.read_text())["rows"]
+        runs = [json.loads(p.read_text()) for p in args.runs]
+        result = disagreement_table(items, rows, runs)
+        if args.out:
+            args.out.write_text(json.dumps(result, indent=1) + "\n")
+        print(json.dumps({k: v for k, v in result.items() if k != "inputs"}, indent=1))
     else:
         items = json.loads(args.gold.read_text())["items"]
         runs = [json.loads(p.read_text()) for p in args.runs]
         result = table(items, runs)
         if args.out:
-            args.out.write_text(json.dumps(result, indent=1) + "\n")
-        for system, rows in result.items():
-            print(system, rows["all"])
+            record = {"table": result, "runs": {run["system"]: run for run in runs}}
+            args.out.write_text(json.dumps(record, indent=1) + "\n")
+        if args.markdown:
+            print(markdown(items, result))
+        else:
+            for system, rows in result.items():
+                print(system, rows["all"])
 
 
 if __name__ == "__main__":

@@ -47,6 +47,7 @@ class WarningCode(StrEnum):
     MULTIPLE_EXACT_CANDIDATES = "multiple_exact_candidates"
     MULTIPLE_FUZZY_CANDIDATES = "multiple_fuzzy_candidates"
     SYNONYM_MATCHED = "synonym_matched"
+    ACRONYM_MATCHED = "acronym_matched"
     NORMALIZED_MATCHED = "normalized_matched"
     TRANSFORM_APPLIED = "transform_applied"
     VAGUE_LABEL_DETECTED = "vague_label_detected"
