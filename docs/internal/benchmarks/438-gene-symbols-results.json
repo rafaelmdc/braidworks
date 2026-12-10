@@ -1,0 +1,3952 @@
+{
+ "table": {
+  "braidworks": {
+   "date": {
+    "flagged": 117,
+    "flagged_with_right_candidate": 117
+   },
+   "all": {
+    "flagged": 210,
+    "flagged_with_right_candidate": 210,
+    "correct": 71,
+    "no_answer": 2,
+    "wrong": 1
+   },
+   "outdated": {
+    "flagged": 93,
+    "flagged_with_right_candidate": 93,
+    "no_answer": 2,
+    "correct": 1,
+    "wrong": 1
+   },
+   "current": {
+    "correct": 70
+   }
+  },
+  "togoid": {
+   "date": {
+    "no_answer": 117
+   },
+   "all": {
+    "no_answer": 214,
+    "correct": 70
+   },
+   "outdated": {
+    "no_answer": 97
+   },
+   "current": {
+    "correct": 70
+   }
+  },
+  "ncbi-esearch": {
+   "date": {
+    "no_answer": 117
+   },
+   "all": {
+    "no_answer": 118,
+    "correct": 151,
+    "flagged": 15,
+    "flagged_with_right_candidate": 15
+   },
+   "outdated": {
+    "correct": 90,
+    "flagged": 6,
+    "flagged_with_right_candidate": 6,
+    "no_answer": 1
+   },
+   "current": {
+    "flagged": 9,
+    "flagged_with_right_candidate": 9,
+    "correct": 61
+   }
+  }
+ },
+ "runs": {
+  "braidworks": {
+   "system": "braidworks",
+   "date": "2026-12-10T08:51:58+00:00",
+   "wall_seconds": 2.9,
+   "answers": [
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1197
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9200
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79847
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      135886
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      283089
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 79868,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 366,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 80224,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1490
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      3491
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10247
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9215
+     ]
+    },
+    {
+     "status": "unresolved",
+     "taxid": null,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 3357,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 406987,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 10313,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      641977
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9403
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      115123
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      115123
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      92979
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10801
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10801
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79934
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      134145
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      143888
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10455
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 64746,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 1310,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 81562,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57082
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      159090
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      197258
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8553,
+      201254
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 23274,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 10827,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 23350,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55752
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      346288
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9403
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      115123
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55964
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10299
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      989
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10801
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      56204
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79029
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 7803,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 9610,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 79048,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51257
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51257
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55964
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5414
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      92979
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      92979
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      92979
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      53820
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      84923
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55194
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      4851,
+      51155,
+      100462977
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 283,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 164284,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 1806,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57574
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55007
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      728215
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      346653
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      123811
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      388524
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 57118,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5890,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 729974,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      389119
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      441168
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57648
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      92259
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      84305
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 79190,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5204,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 55236,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57574
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57574
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5414
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5414
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10299
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10299
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      153745
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      163404
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79029
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 54840,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 64180,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 93986,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51257
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23157
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      989
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      54478
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10399
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8360
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55604
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23111
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 9695,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 90865,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 348793,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8553,
+      50514
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      126402
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      65990
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      148645
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79363
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      375346
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 3645,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 100506385,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 283869,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      220972
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23059
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      84893
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      3005
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      387723
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 8317,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 79009,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 3480,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8553,
+      50514
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8553,
+      50514
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      108783646
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79712
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 100874173,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      105748977
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8436
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 27184,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 2358,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 9440,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      124404
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      346288
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9403
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55964
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57574
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5414
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      54708
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5413
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23157
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      153745
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      85236
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23318
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 129138,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 4248,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 83889,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1490
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      3491
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      6399,
+      10597
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 636,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5327,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5618,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51003,
+      151011
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55752
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      4735,
+      23157,
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      115123
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55964
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55964
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5414
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23157
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      220972
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      30001
+     ]
+    },
+    {
+     "status": "unresolved",
+     "taxid": null,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      118426
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      7407
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 945,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 90390,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 118472,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      1731,
+      54464
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      221395
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      79609
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      84975
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23255
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 2162,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 91694,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 91683,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51003,
+      151011
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55752
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51257
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      4735,
+      23157,
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10299
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      64844
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      989
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      989
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      220972
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10801
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      344807
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      81553
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      221393
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10609
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      54708
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 11258,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 64083,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      54708
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10299
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      220972
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      92979
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      64773
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      3015
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8970
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      282618
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      114915
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 57092,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 79641,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 55751,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      162333
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51003,
+      151011
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      441061
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51257
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      4735,
+      23157,
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5414
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23157
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      989
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10801
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      516
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      192670
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      166647
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9289
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 653308,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 57600,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 8660,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8553,
+      50514
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51003,
+      151011
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      441061
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      124404
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      346288
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      51257
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      4735,
+      23157,
+      23176
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      54708
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10299
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      221302
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 4329,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 389203,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 27072,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      55016
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      539
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      23526
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      54777
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8565
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 89792,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 55904,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5294,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      10801
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      134548
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57648
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      57540
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      11129
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 359787,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5178,
+     "candidates": []
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      5413
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      7504
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      64282
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      9730
+     ]
+    },
+    {
+     "status": "review",
+     "taxid": null,
+     "candidates": [
+      8838
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 1445,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 57553,
+     "candidates": []
+    },
+    {
+     "status": "resolved",
+     "taxid": 5201,
+     "candidates": []
+    }
+   ]
+  },
+  "togoid": {
+   "system": "togoid",
+   "date": "2026-12-10T08:36:51+00:00",
+   "wall_seconds": 5.0,
+   "answers": [
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 79868
+    },
+    {
+     "status": "resolved",
+     "taxid": 366
+    },
+    {
+     "status": "resolved",
+     "taxid": 80224
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 3357
+    },
+    {
+     "status": "resolved",
+     "taxid": 406987
+    },
+    {
+     "status": "resolved",
+     "taxid": 10313
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 64746
+    },
+    {
+     "status": "resolved",
+     "taxid": 1310
+    },
+    {
+     "status": "resolved",
+     "taxid": 81562
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 23274
+    },
+    {
+     "status": "resolved",
+     "taxid": 10827
+    },
+    {
+     "status": "resolved",
+     "taxid": 23350
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 7803
+    },
+    {
+     "status": "resolved",
+     "taxid": 9610
+    },
+    {
+     "status": "resolved",
+     "taxid": 79048
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 283
+    },
+    {
+     "status": "resolved",
+     "taxid": 164284
+    },
+    {
+     "status": "resolved",
+     "taxid": 1806
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 57118
+    },
+    {
+     "status": "resolved",
+     "taxid": 5890
+    },
+    {
+     "status": "resolved",
+     "taxid": 729974
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 79190
+    },
+    {
+     "status": "resolved",
+     "taxid": 5204
+    },
+    {
+     "status": "resolved",
+     "taxid": 55236
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 54840
+    },
+    {
+     "status": "resolved",
+     "taxid": 64180
+    },
+    {
+     "status": "resolved",
+     "taxid": 93986
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 9695
+    },
+    {
+     "status": "resolved",
+     "taxid": 90865
+    },
+    {
+     "status": "resolved",
+     "taxid": 348793
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 3645
+    },
+    {
+     "status": "resolved",
+     "taxid": 100506385
+    },
+    {
+     "status": "resolved",
+     "taxid": 283869
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 8317
+    },
+    {
+     "status": "resolved",
+     "taxid": 79009
+    },
+    {
+     "status": "resolved",
+     "taxid": 3480
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 27184
+    },
+    {
+     "status": "resolved",
+     "taxid": 2358
+    },
+    {
+     "status": "resolved",
+     "taxid": 9440
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 129138
+    },
+    {
+     "status": "resolved",
+     "taxid": 4248
+    },
+    {
+     "status": "resolved",
+     "taxid": 83889
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 636
+    },
+    {
+     "status": "resolved",
+     "taxid": 5327
+    },
+    {
+     "status": "resolved",
+     "taxid": 5618
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 945
+    },
+    {
+     "status": "resolved",
+     "taxid": 90390
+    },
+    {
+     "status": "resolved",
+     "taxid": 118472
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 2162
+    },
+    {
+     "status": "resolved",
+     "taxid": 91694
+    },
+    {
+     "status": "resolved",
+     "taxid": 91683
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 11258
+    },
+    {
+     "status": "resolved",
+     "taxid": 64083
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 57092
+    },
+    {
+     "status": "resolved",
+     "taxid": 79641
+    },
+    {
+     "status": "resolved",
+     "taxid": 55751
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 653308
+    },
+    {
+     "status": "resolved",
+     "taxid": 57600
+    },
+    {
+     "status": "resolved",
+     "taxid": 8660
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 4329
+    },
+    {
+     "status": "resolved",
+     "taxid": 389203
+    },
+    {
+     "status": "resolved",
+     "taxid": 27072
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 89792
+    },
+    {
+     "status": "resolved",
+     "taxid": 55904
+    },
+    {
+     "status": "resolved",
+     "taxid": 5294
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 359787
+    },
+    {
+     "status": "resolved",
+     "taxid": 5178
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 1445
+    },
+    {
+     "status": "resolved",
+     "taxid": 57553
+    },
+    {
+     "status": "resolved",
+     "taxid": 5201
+    }
+   ]
+  },
+  "ncbi-esearch": {
+   "system": "ncbi-esearch",
+   "date": "2026-12-10T08:50:09+00:00",
+   "wall_seconds": 259.0,
+   "answers": [
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 1197
+    },
+    {
+     "status": "resolved",
+     "taxid": 9200
+    },
+    {
+     "status": "resolved",
+     "taxid": 79847
+    },
+    {
+     "status": "resolved",
+     "taxid": 135886
+    },
+    {
+     "status": "resolved",
+     "taxid": 283089
+    },
+    {
+     "status": "review",
+     "candidates": [
+      79868,
+      55849
+     ]
+    },
+    {
+     "status": "review",
+     "candidates": [
+      366,
+      365
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 80224
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 1490
+    },
+    {
+     "status": "resolved",
+     "taxid": 3491
+    },
+    {
+     "status": "resolved",
+     "taxid": 10247
+    },
+    {
+     "status": "resolved",
+     "taxid": 9215
+    },
+    {
+     "status": "resolved",
+     "taxid": 4567
+    },
+    {
+     "status": "review",
+     "candidates": [
+      3357,
+      106480180
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 406987
+    },
+    {
+     "status": "resolved",
+     "taxid": 10313
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 79934
+    },
+    {
+     "status": "resolved",
+     "taxid": 134145
+    },
+    {
+     "status": "resolved",
+     "taxid": 143888
+    },
+    {
+     "status": "resolved",
+     "taxid": 10455
+    },
+    {
+     "status": "resolved",
+     "taxid": 64746
+    },
+    {
+     "status": "resolved",
+     "taxid": 1310
+    },
+    {
+     "status": "resolved",
+     "taxid": 81562
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 57082
+    },
+    {
+     "status": "resolved",
+     "taxid": 159090
+    },
+    {
+     "status": "resolved",
+     "taxid": 197258
+    },
+    {
+     "status": "review",
+     "candidates": [
+      8553,
+      201254,
+      6800
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 23274
+    },
+    {
+     "status": "resolved",
+     "taxid": 10827
+    },
+    {
+     "status": "resolved",
+     "taxid": 23350
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 56204
+    },
+    {
+     "status": "resolved",
+     "taxid": 79029
+    },
+    {
+     "status": "resolved",
+     "taxid": 7803
+    },
+    {
+     "status": "resolved",
+     "taxid": 9610
+    },
+    {
+     "status": "resolved",
+     "taxid": 79048
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 53820
+    },
+    {
+     "status": "resolved",
+     "taxid": 84923
+    },
+    {
+     "status": "resolved",
+     "taxid": 55194
+    },
+    {
+     "status": "review",
+     "candidates": [
+      4851,
+      51155,
+      100462977
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 283
+    },
+    {
+     "status": "resolved",
+     "taxid": 164284
+    },
+    {
+     "status": "resolved",
+     "taxid": 1806
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 55007
+    },
+    {
+     "status": "resolved",
+     "taxid": 728215
+    },
+    {
+     "status": "resolved",
+     "taxid": 346653
+    },
+    {
+     "status": "resolved",
+     "taxid": 123811
+    },
+    {
+     "status": "resolved",
+     "taxid": 388524
+    },
+    {
+     "status": "resolved",
+     "taxid": 57118
+    },
+    {
+     "status": "resolved",
+     "taxid": 5890
+    },
+    {
+     "status": "resolved",
+     "taxid": 729974
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 389119
+    },
+    {
+     "status": "resolved",
+     "taxid": 441168
+    },
+    {
+     "status": "resolved",
+     "taxid": 57648
+    },
+    {
+     "status": "resolved",
+     "taxid": 92259
+    },
+    {
+     "status": "resolved",
+     "taxid": 84305
+    },
+    {
+     "status": "resolved",
+     "taxid": 79190
+    },
+    {
+     "status": "resolved",
+     "taxid": 5204
+    },
+    {
+     "status": "resolved",
+     "taxid": 55236
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 153745
+    },
+    {
+     "status": "resolved",
+     "taxid": 163404
+    },
+    {
+     "status": "resolved",
+     "taxid": 79029
+    },
+    {
+     "status": "review",
+     "candidates": [
+      54840,
+      94135
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 64180
+    },
+    {
+     "status": "review",
+     "candidates": [
+      93986,
+      27323
+     ]
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 54478
+    },
+    {
+     "status": "resolved",
+     "taxid": 10399
+    },
+    {
+     "status": "resolved",
+     "taxid": 8360
+    },
+    {
+     "status": "resolved",
+     "taxid": 55604
+    },
+    {
+     "status": "resolved",
+     "taxid": 23111
+    },
+    {
+     "status": "resolved",
+     "taxid": 9695
+    },
+    {
+     "status": "resolved",
+     "taxid": 90865
+    },
+    {
+     "status": "resolved",
+     "taxid": 348793
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 126402
+    },
+    {
+     "status": "resolved",
+     "taxid": 65990
+    },
+    {
+     "status": "resolved",
+     "taxid": 148645
+    },
+    {
+     "status": "resolved",
+     "taxid": 79363
+    },
+    {
+     "status": "resolved",
+     "taxid": 375346
+    },
+    {
+     "status": "resolved",
+     "taxid": 3645
+    },
+    {
+     "status": "resolved",
+     "taxid": 100506385
+    },
+    {
+     "status": "resolved",
+     "taxid": 283869
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 23059
+    },
+    {
+     "status": "resolved",
+     "taxid": 84893
+    },
+    {
+     "status": "resolved",
+     "taxid": 3005
+    },
+    {
+     "status": "resolved",
+     "taxid": 387723
+    },
+    {
+     "status": "resolved",
+     "taxid": 8317
+    },
+    {
+     "status": "resolved",
+     "taxid": 79009
+    },
+    {
+     "status": "resolved",
+     "taxid": 3480
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 108783646
+    },
+    {
+     "status": "resolved",
+     "taxid": 79712
+    },
+    {
+     "status": "review",
+     "candidates": [
+      283483,
+      100874173
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 105748977
+    },
+    {
+     "status": "resolved",
+     "taxid": 8436
+    },
+    {
+     "status": "resolved",
+     "taxid": 27184
+    },
+    {
+     "status": "resolved",
+     "taxid": 2358
+    },
+    {
+     "status": "resolved",
+     "taxid": 9440
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 153745
+    },
+    {
+     "status": "resolved",
+     "taxid": 85236
+    },
+    {
+     "status": "resolved",
+     "taxid": 23318
+    },
+    {
+     "status": "resolved",
+     "taxid": 129138
+    },
+    {
+     "status": "review",
+     "candidates": [
+      4248,
+      346606
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 83889
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 1490
+    },
+    {
+     "status": "resolved",
+     "taxid": 3491
+    },
+    {
+     "status": "review",
+     "candidates": [
+      6399,
+      10597
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 636
+    },
+    {
+     "status": "resolved",
+     "taxid": 5327
+    },
+    {
+     "status": "review",
+     "candidates": [
+      11156,
+      5618
+     ]
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 30001
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 118426
+    },
+    {
+     "status": "review",
+     "candidates": [
+      7407,
+      7406
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 945
+    },
+    {
+     "status": "resolved",
+     "taxid": 90390
+    },
+    {
+     "status": "resolved",
+     "taxid": 118472
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 221395
+    },
+    {
+     "status": "resolved",
+     "taxid": 79609
+    },
+    {
+     "status": "resolved",
+     "taxid": 84975
+    },
+    {
+     "status": "resolved",
+     "taxid": 23255
+    },
+    {
+     "status": "resolved",
+     "taxid": 2162
+    },
+    {
+     "status": "resolved",
+     "taxid": 91694
+    },
+    {
+     "status": "resolved",
+     "taxid": 91683
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 344807
+    },
+    {
+     "status": "resolved",
+     "taxid": 81553
+    },
+    {
+     "status": "resolved",
+     "taxid": 221393
+    },
+    {
+     "status": "resolved",
+     "taxid": 10609
+    },
+    {
+     "status": "resolved",
+     "taxid": 54708
+    },
+    {
+     "status": "resolved",
+     "taxid": 11258
+    },
+    {
+     "status": "resolved",
+     "taxid": 64083
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 64773
+    },
+    {
+     "status": "resolved",
+     "taxid": 3015
+    },
+    {
+     "status": "resolved",
+     "taxid": 8970
+    },
+    {
+     "status": "resolved",
+     "taxid": 282618
+    },
+    {
+     "status": "resolved",
+     "taxid": 114915
+    },
+    {
+     "status": "resolved",
+     "taxid": 57092
+    },
+    {
+     "status": "resolved",
+     "taxid": 79641
+    },
+    {
+     "status": "resolved",
+     "taxid": 55751
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 516
+    },
+    {
+     "status": "review",
+     "candidates": [
+      192670,
+      54791
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 166647
+    },
+    {
+     "status": "resolved",
+     "taxid": 9289
+    },
+    {
+     "status": "review",
+     "candidates": [
+      653308,
+      431703
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 57600
+    },
+    {
+     "status": "resolved",
+     "taxid": 8660
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 221302
+    },
+    {
+     "status": "resolved",
+     "taxid": 4329
+    },
+    {
+     "status": "resolved",
+     "taxid": 389203
+    },
+    {
+     "status": "review",
+     "candidates": [
+      27183,
+      27072
+     ]
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 539
+    },
+    {
+     "status": "resolved",
+     "taxid": 23526
+    },
+    {
+     "status": "resolved",
+     "taxid": 54777
+    },
+    {
+     "status": "resolved",
+     "taxid": 8565
+    },
+    {
+     "status": "resolved",
+     "taxid": 89792
+    },
+    {
+     "status": "resolved",
+     "taxid": 55904
+    },
+    {
+     "status": "resolved",
+     "taxid": 5294
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "resolved",
+     "taxid": 134548
+    },
+    {
+     "status": "resolved",
+     "taxid": 57648
+    },
+    {
+     "status": "resolved",
+     "taxid": 57540
+    },
+    {
+     "status": "resolved",
+     "taxid": 11129
+    },
+    {
+     "status": "resolved",
+     "taxid": 359787
+    },
+    {
+     "status": "resolved",
+     "taxid": 5178
+    },
+    {
+     "status": "unresolved"
+    },
+    {
+     "status": "review",
+     "candidates": [
+      7504,
+      4663
+     ]
+    },
+    {
+     "status": "resolved",
+     "taxid": 64282
+    },
+    {
+     "status": "resolved",
+     "taxid": 9730
+    },
+    {
+     "status": "resolved",
+     "taxid": 8838
+    },
+    {
+     "status": "resolved",
+     "taxid": 1445
+    },
+    {
+     "status": "resolved",
+     "taxid": 57553
+    },
+    {
+     "status": "resolved",
+     "taxid": 5201
+    }
+   ]
+  }
+ }
+}

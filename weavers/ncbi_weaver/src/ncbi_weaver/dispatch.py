@@ -17,6 +17,7 @@ from braidworks.core import (
     UnsupportedCapability,
     WeaveResult,
     map_lookup,
+    map_resolver,
 )
 from braidworks.core.availability import require_capability
 from braidworks.core.http_pacing import validate_request_pacing
@@ -87,7 +88,6 @@ class BackendDispatchWeaver(BaseWeaver):
             vocab.DESCRIBE_TAXON_HISTORY,
             vocab.LIST_GENOMES,
             vocab.DESCRIBE_GENOME,
-            vocab.RESOLVE_GENE,
             vocab.DESCRIBE_GENE,
             vocab.LIST_ORTHOLOGS,
         ):
@@ -96,6 +96,28 @@ class BackendDispatchWeaver(BaseWeaver):
             )
             return [
                 map_lookup(
+                    r,
+                    capability=cap,
+                    requested_outputs=requested_outputs,
+                    backend=backend,
+                    weaver_version=self.MANIFEST.version,
+                    weaver_id=self.MANIFEST.weaver_id,
+                )
+                for r in records
+            ]
+
+        if capability_id == vocab.RESOLVE_GENE:
+            # A symbol, an alias or a spreadsheet date -> one gene or genes to review:
+            # the resolver shape (candidates + review), not a lookup.
+            effective = cap.resolve_params(params)
+            queries = [
+                {vocab.PROTEIN_QUERY: self._value(ss, vocab.PROTEIN_QUERY)} for ss in strand_sets
+            ]
+            records = await self._operation(strategy, "resolve_gene")(
+                queries, taxon=effective.get("taxon", "9606")
+            )
+            return [
+                map_resolver(
                     r,
                     capability=cap,
                     requested_outputs=requested_outputs,
@@ -141,10 +163,6 @@ class BackendDispatchWeaver(BaseWeaver):
                 reference_only=bool(effective.get("reference_only", False)),
                 annotated_only=bool(effective.get("annotated_only", False)),
                 assembly_level=effective.get("assembly_level"),
-            )
-        if capability_id == vocab.RESOLVE_GENE:
-            return await self._operation(strategy, "resolve_gene")(
-                queries, taxon=effective.get("taxon", "9606")
             )
         if capability_id == vocab.LIST_ORTHOLOGS:
             return await self._operation(strategy, "list_orthologs")(

@@ -224,11 +224,12 @@ async def test_orthologs_fan_out_each_drillable():
 
 
 async def test_multiple_echoed_gene_ids_require_review_independently_of_order():
+    from braidworks.core import MatchStatus
     from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
 
-    genes = [{"gene_id": gid, "symbol": "alias"} for gid in [20, 10]]
-    errors = []
+    genes = [{"gene_id": gid, "symbol": "OTHER"} for gid in [20, 10]]
     queries = [{vocab.PROTEIN_QUERY: "alias"}] * 2
+    seen = []
     for rows in (genes, list(reversed(genes)), genes + [genes[0]]):
         async with httpx.AsyncClient(
             base_url="https://api.test",
@@ -240,7 +241,149 @@ async def test_multiple_echoed_gene_ids_require_review_independently_of_order():
         ) as client:
             records = await DatasetsV2Backend(client=client).resolve_gene(queries, taxon="9606")
         assert [record.query for record in records] == queries
-        assert all(record.error and not record.found for record in records)
-        errors.append(records[0].error)
-    assert errors[0] == errors[1] == errors[2]
-    assert '"gene_id": 10' in errors[0] and '"gene_id": 20' in errors[0]
+        assert all(r.status is MatchStatus.AMBIGUOUS and r.requires_review for r in records)
+        seen.append([c.values[vocab.GENE_ID] for c in records[0].candidates])
+    assert seen == [[10, 20]] * 3  # deterministic, deduplicated, whatever NCBI's order
+
+
+# --- symbols a spreadsheet mangled, and aliases (#438) -------------------------------
+
+MANGLED = {
+    # NCBI's real answers (2026-12-10): SEPT2 is an alias of two septins.
+    ("SEPT2", "9606"): [
+        {"gene_id": 4735, "symbol": "SEPTIN2", "taxname": "Homo sapiens"},
+        {"gene_id": 23157, "symbol": "SEPTIN6", "taxname": "Homo sapiens"},
+    ],
+    ("MARCH1", "9606"): [{"gene_id": 55016, "symbol": "MARCHF1", "taxname": "Homo sapiens"}],
+    ("DEC1", "9606"): [
+        {"gene_id": 8553, "symbol": "BHLHE40", "taxname": "Homo sapiens"},
+        {"gene_id": 50514, "symbol": "DELEC1", "taxname": "Homo sapiens"},
+    ],
+    ("TP53", "9606"): [
+        {"gene_id": 7157, "symbol": "TP53", "taxname": "Homo sapiens"},
+        {"gene_id": 999, "symbol": "TP53ALIASOF", "taxname": "Homo sapiens"},
+    ],
+}
+
+
+def _mangled_weaver(calls):
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        rest = request.url.path.split("/gene/symbol/", 1)[1]
+        symbols = rest.split("/")[0].split(",")
+        reports = [
+            {"gene": g, "query": [sym]} for sym in symbols for g in MANGLED.get((sym, "9606"), [])
+        ]
+        return httpx.Response(200, json={"reports": reports})
+
+    client = httpx.AsyncClient(
+        base_url="https://api.test/datasets/v2", transport=httpx.MockTransport(handler)
+    )
+    return build_ncbi_weaver(api_client=client)
+
+
+async def _resolve_all(values):
+    calls: list[str] = []
+    sets = [StrandSet.from_strands(v, [Strand(vocab.PROTEIN_QUERY, v)]) for v in values]
+    out = await _mangled_weaver(calls).execute_batch(
+        vocab.RESOLVE_GENE,
+        sets,
+        requested_outputs=frozenset(vocab.RESOLVE_GENE_OUTPUTS),
+        backend="api",
+    )
+    return out, calls
+
+
+def _candidate_ids(result):
+    return [{s.type_id: s.value for s in c.strands}[vocab.GENE_ID] for c in result.candidates]
+
+
+async def test_date_from_a_spreadsheet_offers_the_genes_for_review():
+    (sept2, march1, sep02), calls = await _resolve_all(["2-Sep", "1-Mar", "Sep-02"])
+    assert sept2.status is WeaveStatus.AMBIGUOUS and sept2.requires_review
+    assert _candidate_ids(sept2) == [4735, 23157]
+    assert march1.status is WeaveStatus.AMBIGUOUS and march1.requires_review
+    assert _candidate_ids(march1) == [55016]  # one gene, offered for review
+    assert _candidate_ids(sep02) == [4735, 23157]
+    assert len([p for p in calls if p.endswith("/dataset_report")]) == 1  # one request
+
+
+async def test_alias_or_previous_symbol_goes_to_review_not_resolved():
+    (march1,), _ = await _resolve_all(["MARCH1"])
+    assert march1.status is WeaveStatus.AMBIGUOUS and march1.requires_review
+    (candidate,) = march1.candidates  # offered, not accepted
+    assert {s.type_id: s.value for s in candidate.strands}[vocab.GENE_SYMBOL] == "MARCHF1"
+
+
+async def test_official_symbol_wins_over_genes_that_list_it_as_an_alias():
+    (tp53,), _ = await _resolve_all(["TP53"])
+    assert tp53.status is WeaveStatus.OK and not tp53.requires_review
+    assert {s.type_id: s.value for s in tp53.strands}[vocab.GENE_ID] == 7157
+
+
+def test_date_symbol_candidates():
+    from ncbi_weaver.gene_symbols import date_symbol_candidates as dates
+
+    assert dates("2-Sep") == ["SEPT2", "SEP2"]
+    assert dates("15-Sep") == ["SEPT15", "SEP15"]  # SEP15: selenoprotein, now SELENOF
+    assert dates("02-Sep-2006") == ["SEPT2", "SEP2"]
+    assert dates("Sep-2") == ["SEPT2", "SEP2"]
+    assert dates("1-Mar") == ["MARCH1"]
+    assert dates("1-Dec") == ["DEC1"]
+    assert dates("4-Oct") == ["OCT4"]
+    assert dates("2006-09-02") == ["SEPT2", "SEP2"]
+    assert dates("9/2/2006") == ["SEPT2", "SEP2"]  # month/day
+    assert dates("2/9/2006") == ["SEPT2", "SEP2"]  # day/month
+    for not_a_date in ("TP53", "SEPT2", "2-Jan", "32-Sep", "BRCA1", "1-1"):
+        assert dates(not_a_date) == [], not_a_date
+
+
+async def test_a_report_echoing_something_else_is_skipped_not_fatal():
+    """NCBI sometimes echoes the taxon ('9606') as a report's query (seen 2026-12-10 for
+    PTP4A3 and VPS4A). That report cannot be attributed and is skipped; the rest of the
+    chunk still resolves. A response where no report correlates is an error."""
+    from braidworks.core import MatchStatus
+    from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
+
+    good = {"gene": {"gene_id": 7157, "symbol": "TP53"}, "query": ["TP53"]}
+    odd = {"gene": {"gene_id": 11156, "symbol": "PTP4A3"}, "query": ["9606"]}
+    queries = [{vocab.PROTEIN_QUERY: "TP53"}, {vocab.PROTEIN_QUERY: "PRL3"}]
+    for reports, expected in (
+        ([good, odd], [MatchStatus.RESOLVED, MatchStatus.NO_MATCH]),
+        ([odd], [MatchStatus.ERROR, MatchStatus.ERROR]),
+    ):
+        async with httpx.AsyncClient(
+            base_url="https://api.test",
+            transport=httpx.MockTransport(
+                lambda request, reports=reports: httpx.Response(200, json={"reports": reports})
+            ),
+        ) as client:
+            records = await DatasetsV2Backend(client=client).resolve_gene(queries, taxon="9606")
+        assert [r.status for r in records] == expected
+
+
+async def test_reads_every_page_of_gene_reports():
+    """NCBI pages dataset_report (20 per page by default); a later page's genes count."""
+    from braidworks.core import MatchStatus
+    from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
+
+    pages = {
+        None: {"reports": [{"gene": {"gene_id": 7157, "symbol": "TP53"}, "query": ["TP53"]}],
+               "next_page_token": "p2"},
+        "p2": {"reports": [{"gene": {"gene_id": 672, "symbol": "BRCA1"}, "query": ["BRCA1"]}]},
+    }  # fmt: skip
+    seen = []
+
+    def handler(request):
+        seen.append(dict(request.url.params))
+        return httpx.Response(200, json=pages[request.url.params.get("page_token")])
+
+    async with httpx.AsyncClient(
+        base_url="https://api.test", transport=httpx.MockTransport(handler)
+    ) as client:
+        records = await DatasetsV2Backend(client=client).resolve_gene(
+            [{vocab.PROTEIN_QUERY: "TP53"}, {vocab.PROTEIN_QUERY: "BRCA1"}], taxon="9606"
+        )
+    assert [r.status for r in records] == [MatchStatus.RESOLVED, MatchStatus.RESOLVED]
+    assert records[1].values[vocab.GENE_ID] == 672
+    assert seen[0]["page_size"] == "1000" and seen[1]["page_token"] == "p2"

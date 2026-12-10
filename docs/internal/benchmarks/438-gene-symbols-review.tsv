@@ -1,0 +1,10 @@
+pmcid	input	expected	note
+PMC5053696	15-Sep	9403	SEP15 (selenoprotein 15) turned into a date; HGNC keeps SEP15 as an alias of SELENOF
+PMC6260722	15-Sep	9403	SEP15 (selenoprotein 15) turned into a date; HGNC keeps SEP15 as an alias of SELENOF
+PMC7568240	15-Sep	9403	SEP15 (selenoprotein 15) turned into a date; HGNC keeps SEP15 as an alias of SELENOF
+PMC4791596	TRNL1	4567	HGNC alias of MT-TL1, the only gene with that name
+PMC5656635	STRA13	needs_review	HGNC previous symbol of two genes, BHLHE40 and CENPX; the file does not say which
+PMC6502805	LPPR5	163404	HGNC alias of PLPPR5 (renamed from LPPR5), the only gene with that name
+PMC7456151	DINO	108783646	HGNC alias of DINOL, the only gene with that name
+PMC5658085	KIAA1804	84451	HGNC alias of MAP3K21, the only gene with that name
+PMC7227401	CD200R2	344807	HGNC alias of CD200R1L, the only gene with that name
