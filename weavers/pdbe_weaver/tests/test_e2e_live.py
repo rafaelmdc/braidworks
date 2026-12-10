@@ -12,6 +12,7 @@ import os
 
 import pytest
 from braidworks.core import Strand, StrandSet, WeaveStatus, skip_if_transient
+from braidworks.core.errors import classify_error, is_greenlightable
 from pdbe_weaver import build_pdbe_weaver
 
 RUN_LIVE = os.environ.get("BRAIDWORKS_RUN_LIVE", "").strip().lower() in {"1", "true", "yes", "on"}
@@ -157,6 +158,9 @@ async def test_live_entities_assemblies_ligands_sifts_and_artifact_urls():
                 ),
             )
         )[0]
+        # A backend record, not a WeaveResult: apply skip_if_transient's rule by hand.
+        if result.error and is_greenlightable(classify_error(result.error)):
+            pytest.skip(f"upstream connectivity — green-light if expected: {result.error}")
         assert not result.error, result.error
         values = result.values
         assert values["structure.pdb.entities"]["records"][0]["entity_id"] == 1
