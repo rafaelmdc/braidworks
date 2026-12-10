@@ -243,7 +243,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.39.3"
+version = "0.39.4"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
