@@ -302,16 +302,17 @@ async def test_date_from_a_spreadsheet_offers_the_genes_for_review():
     (sept2, march1, sep02), calls = await _resolve_all(["2-Sep", "1-Mar", "Sep-02"])
     assert sept2.status is WeaveStatus.AMBIGUOUS and sept2.requires_review
     assert _candidate_ids(sept2) == [4735, 23157]
-    assert march1.status is WeaveStatus.OK and march1.requires_review  # one gene, offered
-    assert {s.type_id: s.value for s in march1.strands}[vocab.GENE_ID] == 55016
+    assert march1.status is WeaveStatus.AMBIGUOUS and march1.requires_review
+    assert _candidate_ids(march1) == [55016]  # one gene, offered for review
     assert _candidate_ids(sep02) == [4735, 23157]
     assert len([p for p in calls if p.endswith("/dataset_report")]) == 1  # one request
 
 
 async def test_alias_or_previous_symbol_goes_to_review_not_resolved():
     (march1,), _ = await _resolve_all(["MARCH1"])
-    assert march1.status is WeaveStatus.OK and march1.requires_review  # one gene, offered
-    assert {s.type_id: s.value for s in march1.strands}[vocab.GENE_SYMBOL] == "MARCHF1"
+    assert march1.status is WeaveStatus.AMBIGUOUS and march1.requires_review
+    (candidate,) = march1.candidates  # offered, not accepted
+    assert {s.type_id: s.value for s in candidate.strands}[vocab.GENE_SYMBOL] == "MARCHF1"
 
 
 async def test_official_symbol_wins_over_genes_that_list_it_as_an_alias():
@@ -335,3 +336,54 @@ def test_date_symbol_candidates():
     assert dates("2/9/2006") == ["SEPT2", "SEP2"]  # day/month
     for not_a_date in ("TP53", "SEPT2", "2-Jan", "32-Sep", "BRCA1", "1-1"):
         assert dates(not_a_date) == [], not_a_date
+
+
+async def test_a_report_echoing_something_else_is_skipped_not_fatal():
+    """NCBI sometimes echoes the taxon ('9606') as a report's query (seen 2026-12-10 for
+    PTP4A3 and VPS4A). That report cannot be attributed and is skipped; the rest of the
+    chunk still resolves. A response where no report correlates is an error."""
+    from braidworks.core import MatchStatus
+    from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
+
+    good = {"gene": {"gene_id": 7157, "symbol": "TP53"}, "query": ["TP53"]}
+    odd = {"gene": {"gene_id": 11156, "symbol": "PTP4A3"}, "query": ["9606"]}
+    queries = [{vocab.PROTEIN_QUERY: "TP53"}, {vocab.PROTEIN_QUERY: "PRL3"}]
+    for reports, expected in (
+        ([good, odd], [MatchStatus.RESOLVED, MatchStatus.NO_MATCH]),
+        ([odd], [MatchStatus.ERROR, MatchStatus.ERROR]),
+    ):
+        async with httpx.AsyncClient(
+            base_url="https://api.test",
+            transport=httpx.MockTransport(
+                lambda request, reports=reports: httpx.Response(200, json={"reports": reports})
+            ),
+        ) as client:
+            records = await DatasetsV2Backend(client=client).resolve_gene(queries, taxon="9606")
+        assert [r.status for r in records] == expected
+
+
+async def test_reads_every_page_of_gene_reports():
+    """NCBI pages dataset_report (20 per page by default); a later page's genes count."""
+    from braidworks.core import MatchStatus
+    from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
+
+    pages = {
+        None: {"reports": [{"gene": {"gene_id": 7157, "symbol": "TP53"}, "query": ["TP53"]}],
+               "next_page_token": "p2"},
+        "p2": {"reports": [{"gene": {"gene_id": 672, "symbol": "BRCA1"}, "query": ["BRCA1"]}]},
+    }  # fmt: skip
+    seen = []
+
+    def handler(request):
+        seen.append(dict(request.url.params))
+        return httpx.Response(200, json=pages[request.url.params.get("page_token")])
+
+    async with httpx.AsyncClient(
+        base_url="https://api.test", transport=httpx.MockTransport(handler)
+    ) as client:
+        records = await DatasetsV2Backend(client=client).resolve_gene(
+            [{vocab.PROTEIN_QUERY: "TP53"}, {vocab.PROTEIN_QUERY: "BRCA1"}], taxon="9606"
+        )
+    assert [r.status for r in records] == [MatchStatus.RESOLVED, MatchStatus.RESOLVED]
+    assert records[1].values[vocab.GENE_ID] == 672
+    assert seen[0]["page_size"] == "1000" and seen[1]["page_token"] == "p2"

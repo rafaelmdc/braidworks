@@ -49,13 +49,48 @@ supplementary spreadsheets.
 
 ## Results
 
-RESULTS
+Measured 2026-12-10; runs and scored tables in
+[438-gene-symbols-results.json](438-gene-symbols-results.json).
+
+| System | Correct | Flagged (right answer offered) | Wrong | No answer |
+|---|---|---|---|---|
+| braidworks | 71 | 210 (210) | **1** | 2 |
+| togoid | 70 | 0 (0) | **0** | 214 |
+| ncbi-esearch | 151 | 15 (15) | **0** | 118 |
+
+Per group (correct / flagged / wrong / no answer):
+
+| Group (n) | braidworks | togoid | ncbi-esearch |
+|---|---|---|---|
+| date (117) | 0 / 117 / 0 / 0 | 0 / 0 / 0 / 117 | 0 / 0 / 0 / 117 |
+| outdated (97) | 1 / 93 / 1 / 2 | 0 / 0 / 0 / 97 | 90 / 6 / 0 / 1 |
+| current (70) | 70 / 0 / 0 / 0 | 70 / 0 / 0 / 0 | 61 / 9 / 0 / 0 |
 
 Systems: Braidworks (`ncbi.resolve_gene`, NCBI API, human); TogoID (`hgnc_symbol` ->
 `hgnc` -> `ncbigene`); plain NCBI search (E-utilities `esearch` on Gene,
 `<symbol>[Gene Name] AND 9606[Taxonomy ID]`: one hit is an answer, several a choice).
 
-FINDINGS
+- **Dates:** Braidworks flags all 117 and offers the right gene for each. TogoID and
+  NCBI's search cannot read a date and give nothing; a user would have to spot the
+  error themselves.
+- **Outdated symbols:** NCBI's search resolves 90 of 97 to the right gene on its own;
+  Braidworks offers 93 for review, each with the right gene. That is the trade: an
+  alias is accepted by NCBI's search and checked by a person in Braidworks. TogoID
+  knows only current symbols.
+- **Current symbols:** Braidworks and TogoID resolve all 70; NCBI's search sends 9 to a
+  choice, because other genes list the same symbol as an alias.
+- Braidworks' one wrong answer, `LINC00443`, is where HGNC and NCBI disagree: HGNC
+  lists it as a previous symbol of ARGLU1-DT (283483), NCBI still gives it to gene
+  100874173. Its two misses, `TRNL1` and `KIAA1804`, are aliases NCBI does not list.
+
+### Bugs this found in Braidworks (fixed in 0.3.10)
+
+- `resolve_gene` read only the first page of NCBI's report (20 genes) for a batch of
+  up to 100 symbols, so in any larger batch most symbols came back as no match.
+- One report whose echoed query NCBI gives as the taxon (`9606`, seen for PTP4A3 and
+  VPS4A) failed its whole chunk of 100 symbols. Such a report is now skipped.
+- A single gene offered for review did not appear as a candidate, so the reviewer saw
+  an empty choice. It is now a candidate, as for organism names.
 
 ## Rebuild it
 

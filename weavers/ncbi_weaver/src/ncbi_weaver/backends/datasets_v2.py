@@ -884,26 +884,46 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         for start in range(0, len(distinct), _SYMBOL_CHUNK):
             chunk = distinct[start : start + _SYMBOL_CHUNK]
             try:
-                resp = await self._http().get(
-                    f"/gene/symbol/{','.join(quote(c, safe='') for c in chunk)}"
-                    f"/taxon/{tx}/dataset_report"
-                )
-                resp.raise_for_status()
-                for r in _report_payload(resp, "gene").get("reports") or []:
-                    gene = r.get("gene")
-                    if not gene or gene.get("gene_id") is None:
-                        continue
+                # NCBI pages the reports (20 by default): read every page, or the
+                # genes of later symbols in the chunk are silently lost.
+                reports: list[dict[str, Any]] = []
+                page_token = None
+                while True:
+                    params: dict[str, Any] = {"page_size": 1000}
+                    if page_token:
+                        params["page_token"] = page_token
+                    resp = await self._http().get(
+                        f"/gene/symbol/{','.join(quote(c, safe='') for c in chunk)}"
+                        f"/taxon/{tx}/dataset_report",
+                        params=params,
+                    )
+                    resp.raise_for_status()
+                    body = _report_payload(resp, "gene")
+                    reports += [
+                        r
+                        for r in body.get("reports") or []
+                        if r.get("gene") and r["gene"].get("gene_id") is not None
+                    ]
+                    page_token = body.get("next_page_token")
+                    if not page_token:
+                        break
+                correlated = 0
+                for r in reports:
+                    gene = r["gene"]
                     echoed_queries = r.get("query")
-                    if (
-                        not isinstance(echoed_queries, list)
-                        or not echoed_queries
-                        or any(echo not in chunk for echo in echoed_queries)
-                    ):
-                        raise _InvalidResponse(
-                            "NCBI gene report cannot be correlated to requested symbol"
-                        )
+                    if not isinstance(echoed_queries, list) or not echoed_queries:
+                        raise _InvalidResponse("NCBI gene report does not echo its query")
+                    # NCBI sometimes echoes the taxon ("9606") instead of the symbol
+                    # (seen for PTP4A3 and VPS4A, 2026-12-10): such a report cannot be
+                    # attributed to an input, so it is skipped, never guessed.
+                    echoed_queries = [echo for echo in echoed_queries if echo in chunk]
+                    correlated += bool(echoed_queries)
                     for echoed in echoed_queries:
                         by_symbol.setdefault(echoed, {})[str(gene["gene_id"])] = gene
+                if reports and not correlated:
+                    raise _InvalidResponse(
+                        "NCBI gene report cannot be correlated to requested symbol"
+                    )
             except httpx.HTTPStatusError as exc:
                 if not is_not_found_status(exc.response.status_code):
                     errors.update(dict.fromkeys(chunk, f"NCBI gene error: {format_exc(exc)}"))
@@ -934,7 +954,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             for x in looked_up:
                 genes.update(by_symbol.get(x, {}))
             ordered = sorted(genes.values(), key=lambda g: int(g["gene_id"]))
-            official = [g for g in ordered if str(g.get("symbol", "")).casefold() == symbol.casefold()]
+            official = [
+                g for g in ordered if str(g.get("symbol", "")).casefold() == symbol.casefold()
+            ]
             if not ordered:
                 records.append(ResolverRecord(query=q, status=MatchStatus.NO_MATCH))
             elif len(official) == 1 and looked_up == [symbol]:
@@ -943,17 +965,10 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                 records.append(
                     ResolverRecord(query=q, status=MatchStatus.RESOLVED, values=values(official[0]))
                 )
-            elif len(ordered) == 1:
-                records.append(
-                    ResolverRecord(
-                        query=q,
-                        status=MatchStatus.FUZZY_UNIQUE,
-                        values=values(ordered[0]),
-                        requires_review=True,
-                        candidates=[Candidate(values=values(ordered[0]))],
-                    )
-                )
             else:
+                # One gene or several, offered for review. A single suggestion is still
+                # a candidate the reviewer accepts, as for organism names (#403); the
+                # mapper shows candidates only for an ambiguous record.
                 records.append(
                     ResolverRecord(
                         query=q,
