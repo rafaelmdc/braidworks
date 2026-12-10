@@ -32,6 +32,10 @@ def test_identifier_digits_are_not_statuses(message):
         ("missing configuration", ErrorCategory.CONFIG),
         ("HTTP 404", ErrorCategory.NOT_FOUND),
         ("taxid 1500123: ReadTimeout", ErrorCategory.TIMEOUT),
+        (
+            "BacDive API error: RemoteProtocolError: Server disconnected without sending a response.",
+            ErrorCategory.NETWORK,
+        ),
     ],
 )
 def test_status_tokens_and_specific_configuration(message, category):

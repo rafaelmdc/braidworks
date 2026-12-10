@@ -57,6 +57,8 @@ _SIGNATURES: tuple[tuple[ErrorCategory, tuple[str, ...]], ...] = (
             "failed to resolve",
             "network is unreachable",
             "could not reach",
+            "server disconnected",
+            "remoteprotocolerror",
         ),
     ),
     (ErrorCategory.NOT_FOUND, ("not found",)),

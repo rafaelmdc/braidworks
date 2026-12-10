@@ -100,7 +100,7 @@ async def test_live_describe_1tup():
 
 async def test_live_describe_unknown_is_no_match():
     weaver = build_pdbe_weaver()
-    result = await _describe(weaver, "9zz9")
+    result = await _describe(weaver, "0zzz")  # PDB never assigns ids starting with 0
     skip_if_transient(result)
     assert result.status is WeaveStatus.NO_MATCH
 
