@@ -69,7 +69,11 @@ See [README.md](README.md) and `weaver.spec.toml` for the current output keys an
 - **Verified against GTDB R232** (`tests/test_e2e_live.py::test_live_tree_placement_distances_are_sane`,
   `BRAIDWORKS_RUN_LIVE=1`): the `bac120.tree`/`ar53.tree` URLs resolve, the metadata `accession`
   equals the tree leaf label (GB_/RS_ prefix), the parser handles the real ~190k-leaf tree
-  (max depth ~104), and patristic distance tracks phylogeny (E. coli–Salmonella < E. coli–Bacteroides).
+  (max depth ~104), and patristic distance tracks phylogeny (Salmonella–Klebsiella < Salmonella–Staphylococcus).
+- **An NCBI id whose genomes GTDB puts in several species** resolves only when one species
+  holds at least 95% of them (`taxonomy.MAJORITY_SHARE`, where the measurements behind it
+  are written down); the other genomes are named in a warning. Below that, every species
+  goes to review as a candidate scored by its share. E. coli (562) is one such split in R232.
 - Distance normalization (e.g. by tree diameter) is intentionally left to the consumer; the
   weaver emits raw geometry only.
 - Node ids are a pre-order index of the fixed per-release tree — stable across calls, so the

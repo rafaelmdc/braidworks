@@ -2,34 +2,96 @@
 
 import httpx
 import pytest
+from braidworks.core import MatchStatus, ResolverRecord, Strand, StrandSet, WeaveStatus
 from gtdb_weaver import taxonomy
 from gtdb_weaver.backends.api import GtdbApiBackend, _best_row
 from gtdb_weaver.backends.local import GtdbLocalBackend
+from gtdb_weaver.weaver import GtdbWeaver
+
+
+async def _local(path, taxid, capability="describe_taxonomy"):
+    return (
+        await GtdbLocalBackend(db_path=path).fetch(
+            capability,
+            [{"ncbi.taxon.id": taxid}],
+            requested_outputs=frozenset(),
+            groups_to_compute=frozenset(),
+        )
+    )[0]
 
 
 async def test_crosswalk_preserves_conflicts_and_never_selects_one_taxonomy(tmp_path):
+    # An even split has no answer: both species go to review, in a stable order.
     rows = [
         (1, "d__Bacteria;s__Species alpha", True, "GCF_B"),
         (1, "d__Bacteria;s__Species beta", True, "GCF_A"),
     ]
-    errors = []
+    seen = []
     for index, permuted in enumerate((rows, list(reversed(rows)), rows + rows)):
         path = tmp_path / f"{index}.sqlite"
         taxonomy.build_crosswalk_db(permuted, path, release="R1")
         with taxonomy.open_ro(path) as connection:
             assert connection.execute("SELECT COUNT(*) FROM classification").fetchone()[0] == 2
-        record = (
-            await GtdbLocalBackend(db_path=path).fetch(
-                "describe_taxonomy",
-                [{"ncbi.taxon.id": 1}],
-                requested_outputs=frozenset(),
-                groups_to_compute=frozenset(),
-            )
-        )[0]
-        assert record.error and not record.found
-        errors.append(record.error)
-    assert errors[0] == errors[1] == errors[2]
-    assert "Species alpha" in errors[0] and "Species beta" in errors[0]
+        record = await _local(path, 1)
+        assert isinstance(record, ResolverRecord)
+        assert record.status is MatchStatus.AMBIGUOUS and record.requires_review
+        seen.append([(c.values["gtdb.taxon.id"], c.score) for c in record.candidates])
+    assert seen[0] == seen[1] == seen[2]
+    assert seen[0] == [("s__Species alpha", 0.5), ("s__Species beta", 0.5)]
+
+
+def _genomes(taxid, taxonomy_str, n, start=0):
+    return [(taxid, taxonomy_str, False, f"GCA_{taxid}_{start + i}") for i in range(n)]
+
+
+async def test_a_few_stray_genomes_do_not_hide_the_species(tmp_path):
+    # 95 of 100 genomes in one species: that species, with the strays named.
+    rows = _genomes(7, "d__Bacteria;s__Species alpha", 95) + _genomes(
+        7, "d__Bacteria;s__Stray one", 5, 100
+    )
+    path = tmp_path / "strays.sqlite"
+    taxonomy.build_crosswalk_db(rows, path, release="R1")
+    record = await _local(path, 7)
+    assert record.found and record.values["gtdb.taxon.id"] == "s__Species alpha"
+    assert record.warnings == (
+        "5 of 100 genomes with this id are classified elsewhere in GTDB: s__Stray one (5)",
+    )
+
+
+async def test_a_split_species_goes_to_review_with_every_species(tmp_path):
+    # 94 / 6 is below the 95% share: a person chooses, seeing each species' share.
+    rows = _genomes(8, "d__Bacteria;s__Species alpha", 94) + _genomes(
+        8, "d__Bacteria;s__Species beta", 6, 100
+    )
+    path = tmp_path / "split.sqlite"
+    taxonomy.build_crosswalk_db(rows, path, release="R1")
+    record = await _local(path, 8)
+    assert isinstance(record, ResolverRecord) and record.status is MatchStatus.AMBIGUOUS
+    assert [(c.values["gtdb.taxon.id"], c.score) for c in record.candidates] == [
+        ("s__Species alpha", 0.94),
+        ("s__Species beta", 0.06),
+    ]
+
+
+async def test_the_weaver_reports_a_split_as_review(tmp_path):
+    rows = _genomes(8, "d__Bacteria;s__Species alpha", 60) + _genomes(
+        8, "d__Bacteria;s__Species beta", 40, 100
+    )
+    path = tmp_path / "weaver.sqlite"
+    taxonomy.build_crosswalk_db(rows, path, release="R1")
+    weaver = GtdbWeaver({"local": GtdbLocalBackend(db_path=path)})
+    result = (
+        await weaver.execute_batch(
+            "describe_gtdb_taxonomy",
+            [StrandSet.from_strands("q", [Strand("ncbi.taxon.id", "8")])],
+            requested_outputs=frozenset({"gtdb.taxon.id"}),
+            backend="local",
+        )
+    )[0]
+    assert result.status is WeaveStatus.AMBIGUOUS and result.requires_review
+    assert [
+        {s.type_id: s.value for s in c.strands}["gtdb.taxon.id"] for c in result.candidates
+    ] == ["s__Species alpha", "s__Species beta"]
 
 
 def test_api_unrelated_hits_are_not_matches_and_representative_ties_are_stable():

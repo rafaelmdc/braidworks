@@ -64,14 +64,34 @@ async def test_live_tree_placement_distances_are_sane():
 
     Confirms the two real-data assumptions the fixture can't: the reference-tree URLs and that
     the metadata `accession` equals the tree leaf label (so the crosswalk join lands). Known
-    taxa: E. coli (562) & Salmonella enterica (28901) are both Enterobacteriaceae (close);
-    Bacteroides fragilis (817) is a different phylum (far).
+    taxa, each with at least 98% of its genomes in one GTDB species: Salmonella enterica
+    (28901) and Klebsiella pneumoniae (573) are both Enterobacteriaceae (close);
+    Staphylococcus aureus (1280) is a different phylum (far).
     """
-    paths = await _placements(["562", "28901", "817"])
-    assert set(paths) == {"562", "28901", "817"}, "an organism failed to place on the tree"
-    close = cophenetic(paths["562"], paths["28901"])
-    far = cophenetic(paths["562"], paths["817"])
+    paths = await _placements(["28901", "573", "1280"])
+    assert set(paths) == {"28901", "573", "1280"}, "an organism failed to place on the tree"
+    close = cophenetic(paths["28901"], paths["573"])
+    far = cophenetic(paths["28901"], paths["1280"])
     assert 0.0 < close < far
+
+
+async def test_live_split_species_goes_to_review():
+    """GTDB splits NCBI's E. coli (562): 70% s__Escherichia coli, 26% s__ECMA0423 (R232).
+
+    No species holds 95% of its genomes, so a person chooses (taxonomy.MAJORITY_SHARE).
+    """
+    weaver = build_gtdb_weaver(auto_setup=True)
+    result = (
+        await weaver.execute_batch(
+            "describe_gtdb_taxonomy",
+            [StrandSet.from_strands("562", [Strand("ncbi.taxon.id", "562")])],
+            requested_outputs=frozenset({"gtdb.taxon.id"}),
+            backend="local",
+        )
+    )[0]
+    assert result.status is WeaveStatus.AMBIGUOUS and result.requires_review
+    taxa = [{s.type_id: s.value for s in c.strands}["gtdb.taxon.id"] for c in result.candidates]
+    assert taxa[0] == "s__Escherichia coli"
 
 
 def test_live_pinned_release_manifest():

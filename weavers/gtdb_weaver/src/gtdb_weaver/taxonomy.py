@@ -8,7 +8,6 @@ A GTDB taxonomy string is a rank-prefixed, ``;``-joined lineage, e.g.
 
 from __future__ import annotations
 
-import json
 import sqlite3
 import uuid
 from collections.abc import Iterable
@@ -158,46 +157,99 @@ class AmbiguousClassification(ValueError):
     """Observed classifications cannot establish a single GTDB identity."""
 
 
-def lookup(con: sqlite3.Connection, query: dict[str, Any]) -> str | None:
-    """Resolve only a unique classification; retain competing genome evidence."""
+MAJORITY_SHARE = 0.95
+"""The share of an NCBI taxon's genomes one GTDB species must hold to be its answer.
+
+NCBI assigns each genome a taxon id; GTDB places the genome by its own phylogeny. In
+R232, 8,626 of 118,521 NCBI ids have genomes in more than one GTDB species. Two
+different things cause it:
+
+- **Strays.** A few genomes, often metagenome assemblies, carry a wrong NCBI id.
+  *Staphylococcus aureus* (1280) has 15,265 genomes in GTDB's *S. aureus* and 5 single
+  genomes elsewhere. The species is the answer; the strays are named in a warning.
+- **Splits.** GTDB divides what NCBI calls one species, or the NCBI id is a catch-all.
+  *Escherichia coli* (562) is 70% *s__Escherichia coli* and 26% *s__ECMA0423
+  sp047199055*; *Enterococcus faecium* (1352) is 92% / 8%; "uncultured Clostridia
+  bacterium" (244328) spreads over 3,695 species. No one species is the answer, so a
+  person chooses from all of them.
+
+95% keeps every split measured above (the largest second cluster, *E. faecium*'s, is
+8%) out of the answers, and resolves the common species whose minority is strays.
+"""
+
+
+class Classification:
+    """Every GTDB taxonomy observed for one query, with its genome count, most first."""
+
+    __slots__ = ("counts",)
+
+    def __init__(self, counts: Iterable[tuple[str, int]]) -> None:
+        self.counts: tuple[tuple[str, int], ...] = tuple(
+            sorted(((t, int(n)) for t, n in counts), key=lambda tn: (-tn[1], tn[0]))
+        )
+
+    @property
+    def total(self) -> int:
+        return sum(n for _, n in self.counts)
+
+    @property
+    def taxonomy(self) -> str | None:
+        """The answer: the taxonomy holding at least ``MAJORITY_SHARE`` of the genomes."""
+        if not self.counts:
+            return None
+        top, count = self.counts[0]
+        return top if count >= MAJORITY_SHARE * self.total else None
+
+    @property
+    def ambiguous(self) -> bool:
+        """Genomes were found, but no single taxonomy holds enough of them."""
+        return bool(self.counts) and self.taxonomy is None
+
+    def share(self, count: int) -> float:
+        return count / self.total
+
+    def stray_warning(self) -> str | None:
+        """For a resolved query, name the genomes classified elsewhere; else None."""
+        if self.taxonomy is None or len(self.counts) == 1:
+            return None
+        others = self.counts[1:]
+        listed = ", ".join(f"{parse_gtdb_taxonomy(t)[0] or t} ({n})" for t, n in others)
+        return (
+            f"{sum(n for _, n in others)} of {self.total} genomes with this id are "
+            f"classified elsewhere in GTDB: {listed}"
+        )
+
+
+def classify(con: sqlite3.Connection, query: dict[str, Any]) -> Classification:
+    """Every GTDB taxonomy for one query's NCBI taxid (or GTDB species name), counted."""
     taxid = query.get("ncbi.taxon.id")
     if taxid not in (None, ""):
         try:
             taxid = int(taxid)
         except (ValueError, TypeError):
-            return None
+            return Classification(())
         rows = con.execute(
-            "SELECT gtdb_taxonomy, accession, is_rep FROM classification "
-            "WHERE ncbi_taxid = ? ORDER BY gtdb_taxonomy, accession, is_rep DESC",
+            "SELECT gtdb_taxonomy, COUNT(*) FROM classification "
+            "WHERE ncbi_taxid = ? GROUP BY gtdb_taxonomy",
             (taxid,),
         ).fetchall()
     else:
         name = query.get("organism.scientific_name")
         rows = con.execute(
-            "SELECT gtdb_taxonomy, accession, 1 FROM species_candidate "
-            "WHERE name = ? ORDER BY gtdb_taxonomy, accession",
+            "SELECT gtdb_taxonomy, COUNT(*) FROM species_candidate "
+            "WHERE name = ? GROUP BY gtdb_taxonomy",
             (str(name or "").strip().lower(),),
         ).fetchall()
-    taxonomies = sorted({row[0] for row in rows})
-    if len(taxonomies) > 1:
-        raise AmbiguousClassification(
-            "Conflicting GTDB classifications require review: "
-            + json.dumps([list(row) for row in rows])
-        )
-    return taxonomies[0] if taxonomies else None
+    return Classification(rows)
 
 
-def rep_accession(con: sqlite3.Connection, query: dict[str, Any]) -> str | None:
-    """Resolve one query to its GTDB species representative genome accession.
+def rep_accession(con: sqlite3.Connection, taxonomy_str: str) -> str | None:
+    """The representative genome accession of a GTDB taxonomy's species.
 
-    That accession is the organism's leaf label in the GTDB reference tree, so it is
-    the join from an input id to :func:`tree.build_rootpaths`. Resolves the query to a
-    GTDB taxonomy (:func:`lookup`), then reads the species' representative accession.
-    Returns None when the organism is unknown or its species has no recorded accession.
+    That accession is the species' leaf label in the GTDB reference tree, so it is the
+    join from a classification to :func:`tree.build_rootpaths`. None when the taxonomy
+    has no species or the species has no recorded accession.
     """
-    taxonomy_str = lookup(con, query)
-    if not taxonomy_str:
-        return None
     species_name = _species_name(taxonomy_str)
     if not species_name:
         return None
