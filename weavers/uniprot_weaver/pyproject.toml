@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-uniprot"
-version = "0.2.14"
+version = "0.2.15"
 description = "UniProt protein identity (gene/protein query -> accession + taxid + annotation) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"

@@ -90,7 +90,7 @@ def _validate_entry(entry: dict[str, Any]) -> None:
     names = []
     if description.get("recommendedName") is not None:
         names.append(_object(description["recommendedName"], "recommendedName"))
-    for field in ("submittedName", "alternativeNames"):
+    for field in ("submissionNames", "alternativeNames"):
         if description.get(field) is not None:
             names.extend(_rows(description[field], field))
     for name in names:
@@ -163,18 +163,19 @@ _EVIDENCE = re.compile(r"\s*\((?:PubMed:[^)]*|By similarity|Probable|Potential|R
 
 
 def _recommended_name(desc: dict[str, Any]) -> str | None:
-    """Best display name: recommended, else submitted, else first alternative."""
+    """The entry's name: its recommended name, else (unreviewed entries) its submitted one.
+
+    Never an alternative name: those are other names for the protein, and offering one
+    as ``protein.name`` would hide that the entry's own name is missing (#433).
+    """
     recommended = desc.get("recommendedName") or {}
     if isinstance(recommended, dict) and (recommended.get("fullName") or {}).get("value"):
         return recommended["fullName"]["value"]
-    submitted = desc.get("submittedName")
+    submitted = desc.get("submissionNames")
     if isinstance(submitted, list) and submitted:
         full = submitted[0].get("fullName") or {}
         if full.get("value"):
             return full["value"]
-    alternatives = desc.get("alternativeNames")
-    if isinstance(alternatives, list) and alternatives:
-        return (alternatives[0].get("fullName") or {}).get("value")
     return None
 
 
