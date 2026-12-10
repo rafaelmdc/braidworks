@@ -16,7 +16,7 @@ comes from running the other tools: a cell says what the paper or docs state.
 | **Local backends** | ✓ 9 of 16 sources run from local data | ◐ self-hosted, but every query calls the remote APIs | ◐ the link tables can be built locally | ◐ a few modules (MUSCLE, ELM, DIAMOND) | ✗ a response cache only | ✗ a result cache only | ◐ local Python tools and a result cache; no local copies of source data | ◐ local bundles for some sources (cBioPortal studies, GTR, DDInter) |
 | **Provenance and citations** | ✓ each value names its source; each run lists the citations to give | ◐ edges carry a source term (infores) | ◐ each step shows the dataset pair and its relation | ◐ each module's page lists its citations; `gget ref` records the Ensembl release | ✗ raw service responses | ◐ the mart shows the Ensembl release, the rows don't | ? | ✓ each record says which source produced it |
 | **Ambiguity review** | ✓ a name matching several entries returns all candidates for a person to choose | ✗ takes identifiers | ◐ names for ChEBI, MONDO and NCBI Gene return candidates; organism names are not accepted | ✗ `gget search` returns every gene that matches | ✗ | ✗ picks the reference strain with a warning (homologues) | ? | ◐ `discover` maps names to concepts; candidates for review not stated |
-| **Microbial sources** | ✓ NCBI Taxonomy, GTDB, BacDive, Disbiome, GMrepo, FAPROTAX, AGORA | ? none named | ◐ NCBI Taxonomy only | ◐ viruses only; `gget ref` excludes bacteria | ◐ general sources that include microbes (KEGG, ENA); none for microbes | ✗ no BioMart for Ensembl Bacteria | ✗ none in its source list | ✗ none |
+| **Microbial sources** | ✓ NCBI Taxonomy, GTDB, BacDive, Disbiome, GMrepo, FAPROTAX, AGORA | ? none named | ◐ NCBI Taxonomy only | ◐ viruses only; `gget ref` excludes bacteria | ◐ general sources that include microbes (KEGG, ENA); none for microbes | ✗ no BioMart for Ensembl Bacteria | ✓ BacDive, Disbiome, GMrepo, GTDB (tools in 1.6.2; its online source list omits them) | ✗ none |
 | **Interface** | Python, CLI, browser app | REST (TRAPI), web | web, REST | Python, CLI; R through reticulate | Python, CLI | R | Python, MCP, CLI, HTTP | MCP, CLI |
 | **Standard identifiers** | ✗ own key names (Bioregistry and Biolink: #442) | ✓ Biolink types and CURIEs | ◐ identifiers.org URIs in its RDF; its own ontology for relations | ? | ? | ? | ? | ? native ids (PMID, NCT, MONDO) |
 | **Reports incomplete results** | ✓ lists carry their full size ("25 of 321"); fields not found are listed per input; each input has a status | ◐ more than 1,000 input ids: "the rest will be omitted" | ◐ a `limit` parameter; the `full` report includes ids not converted | ◐ a warning when Open Targets results are cut; missing values come back empty | ◐ HTTP errors are raised; truncation not reported | ✗ ids with no mapping are left out of the result | ? | ✓ `complete: false`, a status per section, the upstream total |
@@ -29,8 +29,11 @@ comes from running the other tools: a cell says what the paper or docs state.
 - **Only Braidworks puts a name with several matches in front of a person.** TogoID
   now does this for three datasets (since its 2025 paper), but not for organisms.
   The others either take identifiers or return every match.
-- **Only Braidworks covers microbes.** TogoID has NCBI Taxonomy; none of the others
-  has a source for strains, microbiomes or microbial traits.
+- **Few tools cover microbes.** ToolUniverse wraps four of Braidworks' seven microbial
+  sources (BacDive, Disbiome, GMrepo, GTDB), each as separate tools an agent calls in
+  turn. Braidworks adds NCBI Taxonomy names, FAPROTAX and AGORA, and plans the route
+  between them. TogoID has NCBI Taxonomy; the other five have no source for strains,
+  microbiomes or microbial traits.
 - **Route planning is BioThings Explorer's strength too.** It plans over many more
   sources (34 APIs) through a shared model (Biolink), with every query going to the
   remote APIs. Braidworks plans over fewer sources and can run most of them offline.
@@ -44,7 +47,8 @@ comes from running the other tools: a cell says what the paper or docs state.
 
 ## Where the evidence is
 
-Versions checked: gget 0.30.8 (2026-06-28), BioServices 1.16.1 (2026-11-23), biomaRt
+ToolUniverse's tool list was read from its installed package (`tooluniverse/data/*.json`),
+since its online source list is out of date. Versions checked: gget 0.30.8 (2026-06-28), BioServices 1.16.1 (2026-11-23), biomaRt
 2.70.7 (Bioconductor 3.24), ToolUniverse 1.6.2 (2026-12-10), BioMCP 0.9.3 (2026-10-17).
 BioThings Explorer has no releases; its `main` branch was read. TogoID's dataset count
 is from its API (`/config/dataset`) on 2026-12-10.
