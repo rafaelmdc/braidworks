@@ -1,0 +1,155 @@
+organism_id	input	disbiome_ncbi_id	expected	stratum	note
+1	Lactobacillus	1591	1578	exact	Disbiome gave 1591 (Lactobacillus sp.); the name is NCBI's 1578
+2	Desulfovibrio	885	872	exact	Disbiome gave 885 (Desulfovibrio sp.); the name is NCBI's 872
+3	Clostridia cluster I		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+5	Streptococcus thermophiles	1308	1308	typo	misspelling of Streptococcus thermophilus
+8	Eubacterium rectale	39491	39491	outdated_name	NCBI lists it only with its authority, as a synonym of Agathobacter rectalis
+9	Clostridium	1506	1485	exact	Disbiome gave 1506 (Clostridium sp.); the name is NCBI's 1485
+12	Lactobacillus rogosae	706562	706562	outdated_name	NCBI lists it only with its authority, as a synonym of [Lactobacillus] rogosae
+16	Bacteroides coprophilus	387090	387090	outdated_name	NCBI lists it only with its authority, as a synonym of Phocaeicola coprophilus
+17	Desulfotomaculum	41211	1562	exact	Disbiome gave 41211 (Desulfotomaculum sp.); the name is NCBI's 1562
+18	Prevotella copri	165179	165179	outdated_name	NCBI lists it only with its authority, as a synonym of Segatella copri
+33	Bifidobacterium	41200	1678	exact	Disbiome gave 41200 (Bifidobacterium sp.); the name is NCBI's 1678
+36	Bacteroides	29523	816	exact	Disbiome gave 29523 (Bacteroides sp.); the name is NCBI's 816
+41	Enterococcus	35783	1350	exact	Disbiome gave 35783 (Enterococcus sp.); the name is NCBI's 1350
+42	Enterobacter	42895	547	exact	Disbiome gave 42895 (Enterobacter sp.); the name is NCBI's 547
+44	Prevotella	59823	838	exact	Disbiome gave 59823 (Prevotella sp.); the name is NCBI's 838
+47	Clostridium boltae	208479	208479	typo	misspelling of Clostridium bolteae, now Enterocloster bolteae
+48	Clostridium hathewayi	154046	154046	outdated_name	NCBI lists it only with its authority, as a synonym of Hungatella hathewayi
+49	Clostridium ramosum	1547	1547	outdated_name	NCBI lists it only with its authority, as a synonym of Thomasclavelia ramosa
+53	Parabacteroides	1869337	375288	exact	Disbiome gave 1869337 (Parabacteroides sp.); the name is NCBI's 375288
+59	Eubacterium	142586	1730	exact	Disbiome gave 142586 (Eubacterium sp.); the name is NCBI's 1730
+61	Bacteroides vulgatus	821	821	outdated_name	NCBI lists it only with its authority, as a synonym of Phocaeicola vulgatus
+62	Streptococcus	1306	1301	exact	Disbiome gave 1306 (Streptococcus sp.); the name is NCBI's 1301
+74	Shigella	625	620	exact	Disbiome gave 625 (Shigella sp.); the name is NCBI's 620
+77	Fusobacterium	68766	848	exact	Disbiome gave 68766 (Fusobacterium sp.); the name is NCBI's 848
+79	Peptostreptococcus	1262	1257	exact	Disbiome gave 1262 (Peptostreptococcus sp.); the name is NCBI's 1257
+81	Mobiluncus	47293	2050	exact	Disbiome gave 47293 (Mobiluncus sp.); the name is NCBI's 2050
+82	Erysipelotrichaceae incertae sedis	128827	433334	exact	Disbiome gave 128827 (Erysipelotrichaceae); the name is NCBI's 433334
+83	Serratia	616	613	homonym	bacterial genus; NCBI also has a plant genus Serratia
+84	Proteus	229037	583	homonym	bacterial genus; NCBI also has the amphibian genus Proteus
+87	Methylobacterium	409	407	exact	Disbiome gave 409 (Methylobacterium sp.); the name is NCBI's 407
+88	Peptostreptococcaceae incertae sedis	186804	200630	exact	Disbiome gave 186804 (Peptostreptococcaceae); the name is NCBI's 200630
+90	Mycoplasma	2108	2093	exact	Disbiome gave 2108 (Mycoplasma sp.); the name is NCBI's 2093
+93	Staphylococcus	29387	1279	exact	Disbiome gave 29387 (Staphylococcus sp.); the name is NCBI's 1279
+94	Treponema	166	157	exact	Disbiome gave 166 (Treponema sp.); the name is NCBI's 157
+96	Moraxella	479	475	exact	Disbiome gave 479 (Moraxella sp.); the name is NCBI's 475
+97	Capnocytophaga	44737	1016	exact	Disbiome gave 44737 (Capnocytophaga sp.); the name is NCBI's 1016
+98	Helicobacter	218	209	exact	Disbiome gave 218 (Helicobacter sp.); the name is NCBI's 209
+100	Abiotrophia	76631	46123	exact	Disbiome gave 76631 (Abiotrophia sp.); the name is NCBI's 46123
+102	Aeromonas	647	642	exact	Disbiome gave 647 (Aeromonas sp.); the name is NCBI's 642
+103	Ferribacter thermoautotrophicus	416555	exclude		no NCBI record of this name for Thermolithobacter ferrireducens or any taxon; cannot verify
+114	Sphingobacterium	341027	28453	exact	Disbiome gave 341027 (Sphingobacterium sp.); the name is NCBI's 28453
+117	Bifidobacterium thermacidophilum porcinum	212365	212365	outdated_name	subspecies name without 'subsp.'; now Bifidobacterium porcinum
+125	Bacillus	1409	1386	homonym	bacterial genus; NCBI also has the stick-insect genus Bacillus
+132	Ruminococcus	41978	1263	exact	Disbiome gave 41978 (Ruminococcus sp.); the name is NCBI's 1263
+135	Actinomyces	29317	1654	exact	Disbiome gave 29317 (Actinomyces sp.); the name is NCBI's 1654
+139	Bacteriodes uniformis	820	820	typo	misspelling of Bacteroides uniformis
+146	Clostridium lituseburense	1537	1537	outdated_name	former name of Romboutsia lituseburensis
+147	Clostridium asparagiform	333367	333367	typo	misspelling of Clostridium asparagiforme, now Enterocloster asparagiformis
+192	Clostridium clostridioforme	1531	1531	typo	variant spelling of Clostridium clostridiiforme, now Enterocloster clostridioformis
+215	Lachnospiraceae incertae sedis	186803	2840493	exact	Disbiome gave 186803 (Lachnospiraceae); the name is NCBI's 2840493
+222	Actinobacteria	1760	201174	outdated_name	phylum-level name in microbiome papers; NCBI keeps Actinobacteria as a synonym of the phylum Actinomycetota (Disbiome gave the class 1760)
+255	Clostridiales XIV		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+271	TM7		95818	outdated_name	candidate division TM7 = Candidatus Saccharimonadota; NCBI lists 'candidate division TM7'
+281	Prevotella oralis	28134	28134	outdated_name	NCBI lists it only with its authority, as a synonym of Hoylesella oralis
+282	Prevotella ruminicola	839	839	outdated_name	NCBI lists it only with its authority, as a synonym of Xylanibacter ruminicola
+293	Prevotella oris	28135	28135	outdated_name	NCBI lists it only with its authority, as a synonym of Segatella oris
+298	Bacteroides capillosus	106588	106588	outdated_name	NCBI lists it only with its authority, as a synonym of Pseudoflavonifractor capillosus
+306	Epilithonimonas	59732	2782229	exact	Disbiome gave 59732 (Chryseobacterium); the name is NCBI's 2782229
+341	Lactobacillus reuteri	1598	1598	outdated_name	NCBI lists it only with its authority, as a synonym of Limosilactobacillus reuteri
+342	Lactobacillus plantarum	1590	1590	outdated_name	NCBI lists it only with its authority, as a synonym of Lactiplantibacillus plantarum
+343	Eubacterium nodatum	1161902	35518	synonym	Disbiome gave 1161902 (Eubacterium nodatum ATCC 33099); the name is NCBI's 35518
+349	Bifidobacterium infantis	1682	1682	outdated_name	former name of Bifidobacterium longum subsp. infantis
+353	Peptostreptococcus micros	33033	33033	outdated_name	NCBI lists it only with its authority, as a synonym of Parvimonas micra
+359	Tanerella forsythia	28112	28112	typo	misspelling of Tannerella forsythia
+370	Clostridium cluster IV		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+374	Mitis group streptococci		3409772	formatting	NCBI has 'Streptococcus mitis group'
+376	Bacteroides-Prevotella group		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+379	Barnesiellaceae	397864	2005519	exact	Disbiome gave 397864 (Barnesiella); the name is NCBI's 2005519
+383	Trabsulsiella	158851	158851	typo	misspelling of Trabulsiella
+389	Bulleidia moorei	102148	102148	outdated_name	former name of Solobacterium moorei
+392	Eubacterium biforme	1735	1735	outdated_name	former name of Holdemanella biformis
+397	Allisonella histaminiformans	209880	209880	outdated_name	NCBI lists it only with its authority, as a synonym of Dialister histaminiformans
+418	Clostridium cluster XIVa		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+436	Prevotella nanceiensis	425941	425941	outdated_name	NCBI lists it only with its authority, as a synonym of Hoylesella nanceiensis
+445	Prevotella multisaccharivorax	310514	310514	outdated_name	NCBI lists it only with its authority, as a synonym of Hallella multisaccharivorax
+460	Prevotella timonensis	386414	386414	outdated_name	NCBI lists it only with its authority, as a synonym of Hoylesella timonensis
+487	Lactobacillus sakei	1599	1599	outdated_name	NCBI lists it only with its authority, as a synonym of Latilactobacillus sakei
+499	Thermoactinomyces	2032	2023	exact	Disbiome gave 33882 (Microbacterium); the name is NCBI's 2023
+505	Clostridium XIVb	1485	no_match	group_label	Clostridium cluster XIVb is a 16S cluster, not an NCBI taxon (Disbiome gave the genus Clostridium)
+507	Clostridium group XI	1485	no_match	group_label	Clostridium cluster XI is a 16S cluster, not an NCBI taxon (Disbiome gave the genus Clostridium)
+524	Clostridium cluster XVIII		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+546	Lactobacilli	1578	1578	informal	plural of the genus name Lactobacillus
+547	Gemellales		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+601	Clostridium bartletti	261299	261299	typo	misspelling of Clostridium bartlettii, now Intestinibacter bartlettii
+641	Stenotrophomas maltophila	40324	40324	typo	misspelling of Stenotrophomonas maltophilia
+644	anaerobacter		1485	outdated_name	NCBI lists Anaerobacter as a synonym of Clostridium
+649	Bacteriodes-Prevotella		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+667	Propionibacterium granulosum	33011	33011	outdated_name	former name of Cutibacterium granulosum
+671	uncultured Clostridiales II	172733	no_match	group_label	a SILVA label for an uncultured clade, not an NCBI taxon
+674	Eubacterium cylindroides	39483	39483	outdated_name	NCBI lists it only with its authority, as a synonym of Faecalitalea cylindroides
+698	Clostridium coccoides group		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+699	Clostridium leptum subgroup		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+700	Bacteroides fragilis group		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+714	Mycoplasma faucium	56142	56142	outdated_name	former name of Metamycoplasma faucium
+726	Prevotella bryantii	77095	77095	outdated_name	NCBI lists it only with its authority, as a synonym of Segatella bryantii
+751	Bosea	85413	169215	exact	Disbiome gave 85413 (Allobosea); the name is NCBI's 169215
+752	Lactobacillus bulgaricus	1585	1585	outdated_name	NCBI lists it only with its authority, as a synonym of Lactobacillus delbrueckii subsp. bulgaricus
+767	Bacteroides dorei	357276	357276	outdated_name	NCBI lists it only with its authority, as a synonym of Phocaeicola dorei
+770	Lactobacillus mucosae	1130798	97478	synonym	Disbiome gave 1130798 (Limosilactobacillus mucosae LM1); the name is NCBI's 97478
+772	Butiricimonas	574697	574697	typo	misspelling of Butyricimonas
+778	Clostridium oroticum	1544	1544	outdated_name	NCBI lists it only with its authority, as a synonym of Faecalicatena orotica
+788	Mycoplasma hominis	2098	2098	outdated_name	NCBI lists it only with its authority, as a synonym of Metamycoplasma hominis
+802	Prevotella buccae	28126	28126	outdated_name	NCBI lists it only with its authority, as a synonym of Segatella buccae
+832	Vivictivallis	172900	172900	typo	misspelling of Victivallis
+922	Candidatus		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+934	Trophyrema	2038	2038	typo	misspelling of Tropheryma
+945	Gibberella moniliformis	117187	117187	outdated_name	former name of Fusarium verticillioides
+949	Saccharomyces castellii	27288	27288	outdated_name	NCBI lists it only with its authority, as a synonym of Naumovozyma castellii
+957	Caulobacteriaceae	76892	76892	typo	misspelling of Caulobacteraceae
+965	Malasseziales incertae sedis	162474	162474	incertae_sedis	no NCBI taxon of that name; Disbiome gave the order
+987	CMV	10358	10358	abbreviation	cytomegalovirus in a disease study; NCBI uses the acronym CMV for cucumber mosaic virus
+997	Thermonospora curvata	2020	2020	typo	misspelling of Thermomonospora curvata
+1012	SR1		221235	outdated_name	candidate division SR1 = Candidatus Absconditabacteria (Hug et al. 2016)
+1014	Actinomyces neuii	33007	33007	outdated_name	NCBI lists it only with its authority, as a synonym of Winkia neuii
+1016	Arhtrobacter cumminsii	156979	156979	typo	misspelling of Pseudoglutamicibacter cumminsii
+1027	Pseudidiomarina	135575	2800384	exact	Disbiome gave 135575 (Idiomarina); the name is NCBI's 2800384
+1041	Hepeviridae	291484	3079366	exact	Disbiome gave 291484 (Hepatitis E virus); the name is NCBI's 3079366
+1099	Epsilonproteobacteria	29547	3031852	exact	Disbiome gave 29547 (Campylobacterota); the name is NCBI's 3031852
+1100	Clostridium cluster XIVb		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+1119	Embellisia	1868208	exclude		genus Embellisia is not in NCBI (species moved to Alternaria); Disbiome id is a placeholder '[Embellisia] sp.'
+1132	Actinomyces meyeri	52773	52773	outdated_name	NCBI lists it only with its authority, as a synonym of Schaalia meyeri
+1144	Ruminococcus bicirculans	1160721	1160721	homonym	NCBI has two taxa of this name, (ex Wegman et al. 2014) 1160721 and (ex Liu et al. 2021) 3062497; Disbiome gave 1160721
+1175	Bacteroides xylanolyticus	384636	384636	outdated_name	NCBI lists it only with its authority, as a synonym of Lacrimispora xylanisolvens
+1197	Candida railensis	45579	45579	typo	misspelling of Candida railenensis, now Dujonia railenensis
+1257	Ruminoclostridium cellulolyticum	1521	1521	typo	misspelling of Ruminiclostridium cellulolyticum
+1277	Mycobacterium phlei	329	1771	synonym	Disbiome gave 329 (Ralstonia pickettii); the name is NCBI's 1771
+1278	Lactobacillus rossiae	231049	231049	outdated_name	NCBI lists it only with its authority, as a synonym of Furfurilactobacillus rossiae
+1281	Fastidiospila	236752	236752	typo	misspelling of Fastidiosipila
+1284	Deferribacteriales incertae cedis	191393	2945025	typo	'cedis' for 'sedis'; NCBI has Deferribacterales incertae sedis
+1290	Eubacterium dolichum	31971	31971	outdated_name	former name of Amedibacillus dolichus
+1294	Clostridium III		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+1295	Parcubacteria incertae sedis	221216	221216	incertae_sedis	no NCBI taxon of that name; Disbiome gave the phylum
+1305	Latescibacteria incertae sedis	74015	74015	incertae_sedis	no NCBI taxon of that name; Disbiome gave the phylum
+1306	Gp21		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+1307	Gp7		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
+1347	Mycoplasma hyosynoviae	29559	29559	outdated_name	former name of Metamycoplasma hyosynoviae
+1367	Prevotella baroniae	305719	305719	outdated_name	NCBI lists it only with its authority, as a synonym of Segatella baroniae
+1383	Blautia massiliensis	1737424	1737424	homonym	NCBI has two taxa of this name, (ex Durand et al. 2017) 1737424 and (ex Liu et al. 2021) 3062492; Disbiome gave 1737424
+1406	Pseudomonas stutzeri	316	316	outdated_name	NCBI lists it only with its authority, as a synonym of Stutzerimonas stutzeri
+1434	Mycoplasma salivarium	2124	2124	outdated_name	NCBI lists it only with its authority, as a synonym of Metamycoplasma salivarium
+1467	Desulfovibrio vietnamensis	201571	201571	outdated_name	NCBI lists it only with its authority, as a synonym of Oleidesulfovibrio vietnamensis
+1478	Starmerella etchellii	45547	45547	typo	misspelling of Starmerella etchellsii
+1510	Candidatus Methanomethylophilus alvus	1291540	1291540	typo	variant spelling of Candidatus Methanomethylophilus alvi
+1530	Uetekavirus	542960	542960	typo	misspelling of Uetakevirus
+1558	Mycoplasma pneumoniae	2104	2104	outdated_name	former name of Mycoplasmoides pneumoniae
+1562	Candidatus saccharibacteria bacterium	2026720	2026720	outdated_name	former name of Candidatus Saccharimonadota bacterium
+1583	Cronobacter sakazaki	28141	28141	typo	misspelling of Cronobacter sakazakii
+1601	Lactobacillus zeae	57037	57037	outdated_name	NCBI lists it only with its authority, as a synonym of Lacticaseibacillus zeae
+1603	Pseudoclavibacter bifida	272239	272239	outdated_name	former name of Gulosibacter bifidus
+1604	Prevotella marshii	189722	189722	outdated_name	NCBI lists it only with its authority, as a synonym of Hoylesella marshii
+1606	Bacteroides sartorii	671267	671267	outdated_name	NCBI lists it only with its authority, as a synonym of Phocaeicola sartorii
+1620	Verticillium	264599	1036719	exact	Disbiome id 264599 is deleted from NCBI; the genus Verticillium is 1036719
+1647	Escherichia-Shigella	1940338	1940338	informal	SILVA genus label; NCBI has the taxon Escherichia/Shigella sp.
+1654	Absiella innocuum		exclude		not in NCBI; probably [Clostridium] innocuum (1522) but the name cannot be confirmed
