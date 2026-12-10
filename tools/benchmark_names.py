@@ -518,7 +518,7 @@ def sources(gold_items: list[dict], ncbi_run: dict, ncbi_db: Path) -> list[dict]
         hub_gt = gt_hub.get(sci_names.get(taxid) or "", ("none", None))[1] if taxid else None
         rows.append({
             "input": name,
-            "ncbi": {"state": state, "taxid": taxid},
+            "ncbi": {"state": state, "taxid": taxid, "scientific_name": sci_names.get(taxid)},
             "wikidata": {"by_name": wd_name.get(name), "for_ncbi_taxon": hub_wd,
                          "verdict": compare(wd_name.get(name, ("none", None)), hub_wd, state)},
             "gtdb": {"by_name": gt_name.get(name), "for_ncbi_taxon": hub_gt,
@@ -530,27 +530,54 @@ def sources(gold_items: list[dict], ncbi_run: dict, ncbi_db: Path) -> list[dict]
 DISAGREE = {"differ", "ambiguous here only", "ambiguous in NCBI only"}
 
 
+def _kind(row: dict) -> str | None:
+    """Why the sources disagree on this name, or None if they do not."""
+    kinds = []
+    for source in ("wikidata", "gtdb"):
+        verdict = row[source]["verdict"]
+        if verdict == "differ":
+            sci = row["ncbi"].get("scientific_name") or ""
+            # Wikidata keeps an item per name: an old combination ("Ruminococcus
+            # productus") has its own item, apart from the current one. Same organism,
+            # a different identity model, so counted apart from real disagreements.
+            same_name = _norm(row["input"]) == _norm(sci)
+            kinds.append("different item for the same name" if same_name else
+                         "old name has its own item")  # fmt: skip
+        elif verdict in ("ambiguous here only", "ambiguous in NCBI only"):
+            kinds.append("ambiguous in one source only")
+    order = ["different item for the same name", "ambiguous in one source only",
+             "old name has its own item"]  # fmt: skip
+    return next((k for k in order if k in kinds), None)
+
+
 def disagreement_table(gold_items: list[dict], rows: list[dict], runs: list[dict]) -> dict:
     """How many names the sources disagree on, and what each system did with them."""
-    split = [
-        i for i, r in enumerate(rows) if {r["wikidata"]["verdict"], r["gtdb"]["verdict"]} & DISAGREE
-    ]
+    kinds = [_kind(r) for r in rows]
+    split = [i for i, k in enumerate(kinds) if k]
+    real = [i for i in split if kinds[i] != "old name has its own item"]
     verdicts = {s: dict(Counter(r[s]["verdict"] for r in rows)) for s in ("wikidata", "gtdb")}
-    systems = {}
-    for run in runs:
+
+    def score(run: dict, indices: list[int]) -> dict:
         counts = Counter()
-        for i in split:
-            result = outcome(gold_items[i], run["answers"][i])
-            single = run["answers"][i].get("status") == "resolved" and not run["answers"][i].get(
-                "uncertain"
-            )
+        for i in indices:
+            answer = run["answers"][i]
+            result = outcome(gold_items[i], answer)
+            single = answer.get("status") == "resolved" and not answer.get("uncertain")
             counts["single answer, right" if single and result == "correct" else
                    "single answer, wrong" if single else
-                   "flagged" if result == "flagged" or result == "correct" else
+                   "flagged" if answer.get("status") == "review" or answer.get("uncertain") else
                    "no answer"] += 1  # fmt: skip
-        systems[run["system"]] = dict(counts)
-    return {"names": len(rows), "disagree": len(split), "verdicts": verdicts,
-            "inputs": [rows[i]["input"] for i in split], "systems": systems}  # fmt: skip
+        return dict(counts)
+
+    return {
+        "names": len(rows),
+        "disagree": len(split),
+        "by_kind": dict(Counter(k for k in kinds if k)),
+        "verdicts": verdicts,
+        "inputs": {rows[i]["input"]: kinds[i] for i in split},
+        "systems_all": {run["system"]: score(run, split) for run in runs},
+        "systems_real": {run["system"]: score(run, real) for run in runs},
+    }
 
 
 def markdown(gold_items: list[dict], result: dict) -> str:
@@ -667,7 +694,7 @@ def main() -> None:
         result = table(items, runs)
         if args.out:
             record = {"table": result, "runs": {run["system"]: run for run in runs}}
-            args.out.write_text(json.dumps(record, indent=1) + "\n")
+            args.out.write_text(json.dumps(record, separators=(",", ":")) + "\n")
         if args.markdown:
             print(markdown(items, result))
         else:
