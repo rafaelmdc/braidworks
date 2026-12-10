@@ -5,6 +5,9 @@ Phase 5 resolves names in a deterministic-first order:
 1. exact scientific name
 2. exact synonym
 3. normalized exact match
+4. a name NCBI stores only with its authority attached
+
+Steps 2-4 are decided together: more than one taxon goes to review.
 """
 
 from __future__ import annotations
@@ -12,9 +15,9 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from .db import fetch_name_matches
+from .db import fetch_authority_name_matches, fetch_name_matches
 from .lineage import get_lineage_for_taxid
-from .normalize import normalize_level, normalize_name
+from .normalize import normalize_level, normalize_name, strip_authority
 from .policy import (
     MatchType,
     ResolutionStatus,
@@ -155,51 +158,75 @@ def resolve_exact(request: ResolveRequest, db_path: DatabaseHandle) -> ResolveRe
             warning=WarningCode.MULTIPLE_EXACT_CANDIDATES,
         )
 
-    synonym_rows = fetch_name_matches(
+    # Every non-scientific way the input names a taxon: the stored text exactly, its
+    # normalized form, and a name NCBI stores only with its authority attached
+    # ("Bacteroides vulgatus Eggerth and Gagnon 1933"). Decide on all of them
+    # together, so a name that is a synonym of one taxon and a common name of
+    # another goes to review instead of to whichever matched first (#405).
+    normalized = normalize_name(request.original_name)
+    exact_rows = fetch_name_matches(
         db_path,
         name_txt=request.original_name,
         exclude_scientific=True,
     )
-    if len(synonym_rows) == 1:
+    normalized_rows = fetch_name_matches(db_path, normalized_name=normalized)
+    authority_rows = [
+        row
+        for row in fetch_authority_name_matches(db_path, normalized)
+        if (bare := strip_authority(str(row["matched_name"]))) is not None
+        and normalize_name(bare) == normalized
+    ]
+    all_rows = [*exact_rows, *normalized_rows, *authority_rows]
+    if not all_rows:
+        return None
+
+    match_type = (
+        MatchType.EXACT_SYNONYM if exact_rows or not normalized_rows else MatchType.NORMALIZED
+    )
+    per_taxon = _coalesce_normalized_matches(all_rows)
+    if len(per_taxon) > 1:
+        return _ambiguous_result(
+            request,
+            per_taxon,
+            db_path=db_path,
+            match_type=match_type,
+            warning=WarningCode.MULTIPLE_EXACT_CANDIDATES,
+        )
+
+    if all(str(row["name_class"]) == "acronym" for row in all_rows):
+        # "CMV" is NCBI's acronym for cucumber mosaic virus; in a disease study it
+        # means cytomegalovirus. An acronym alone is offered, not accepted.
+        return _ambiguous_result(
+            request,
+            per_taxon,
+            db_path=db_path,
+            match_type=MatchType.EXACT_SYNONYM,
+            warning=WarningCode.ACRONYM_MATCHED,
+        )
+
+    if exact_rows:
         return _finalize_unique_result(
             request,
-            synonym_rows[0],
+            exact_rows[0],
             db_path=db_path,
             status=ResolutionStatus.RESOLVED_EXACT_SYNONYM,
             match_type=MatchType.EXACT_SYNONYM,
             warnings=[WarningCode.SYNONYM_MATCHED],
         )
-    if len(synonym_rows) > 1:
-        return _ambiguous_result(
-            request,
-            synonym_rows,
-            db_path=db_path,
-            match_type=MatchType.EXACT_SYNONYM,
-            warning=WarningCode.MULTIPLE_EXACT_CANDIDATES,
-        )
-
-    normalized_rows = _coalesce_normalized_matches(
-        fetch_name_matches(
-            db_path,
-            normalized_name=normalize_name(request.original_name),
-        )
-    )
-    if len(normalized_rows) == 1:
+    if normalized_rows:
         return _finalize_unique_result(
             request,
-            normalized_rows[0],
+            _coalesce_normalized_matches(normalized_rows)[0],
             db_path=db_path,
             status=ResolutionStatus.RESOLVED_NORMALIZED,
             match_type=MatchType.NORMALIZED,
             warnings=[WarningCode.NORMALIZED_MATCHED],
         )
-    if len(normalized_rows) > 1:
-        return _ambiguous_result(
-            request,
-            normalized_rows,
-            db_path=db_path,
-            match_type=MatchType.NORMALIZED,
-            warning=WarningCode.MULTIPLE_EXACT_CANDIDATES,
-        )
-
-    return None
+    return _finalize_unique_result(
+        request,
+        authority_rows[0],
+        db_path=db_path,
+        status=ResolutionStatus.RESOLVED_EXACT_SYNONYM,
+        match_type=MatchType.EXACT_SYNONYM,
+        warnings=[WarningCode.SYNONYM_MATCHED],
+    )
