@@ -23,7 +23,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from braidworks.core import BackendBase, BackendConfigurationError, LookupRecord
+from braidworks.core import (
+    BackendBase,
+    BackendConfigurationError,
+    Candidate,
+    LookupRecord,
+    MatchStatus,
+    ResolverRecord,
+)
 from braidworks.core.source_identity import SourceBinding
 
 from gtdb_weaver import taxonomy, tree
@@ -104,22 +111,15 @@ class GtdbLocalBackend(BackendBase):
 
     def _fetch_taxonomy(
         self, con: Any, queries: list[dict[str, Any]], representative: bool = False
-    ) -> list[LookupRecord]:
-        records: list[LookupRecord] = []
-        for query in queries:  # one record per query, in order — never reorder/drop
-            try:
-                gtdb_taxonomy = taxonomy.lookup(con, query)
-            except taxonomy.AmbiguousClassification as exc:
-                records.append(LookupRecord(query=query, error=str(exc)))
-                continue
-            if not gtdb_taxonomy:
-                records.append(LookupRecord(query=query, found=False))  # a miss is normal
-                continue
+    ) -> list[LookupRecord | ResolverRecord]:
+        def values_for(gtdb_taxonomy: str) -> dict[str, Any] | None:
             taxon_id, lineage = taxonomy.parse_gtdb_taxonomy(gtdb_taxonomy)
-            values = {"gtdb.taxon.id": taxon_id, "gtdb.lineage": lineage}
+            if taxon_id is None:
+                return None
+            values: dict[str, Any] = {"gtdb.taxon.id": taxon_id, "gtdb.lineage": lineage}
             if representative:
                 release_row = con.execute("SELECT value FROM meta WHERE key='release'").fetchone()
-                accession = taxonomy.rep_accession(con, query)
+                accession = taxonomy.rep_accession(con, gtdb_taxonomy)
                 values["gtdb.genome.representative"] = {
                     "gtdb_taxon_id": taxon_id,
                     "source_accession": accession,
@@ -128,30 +128,57 @@ class GtdbLocalBackend(BackendBase):
                     "source": "local crosswalk",
                     "available": accession is not None,
                 }
-            records.append(LookupRecord(query=query, found=True, values=values))
-        return records
+            return values
 
-    def _fetch_tree_placement(self, con: Any, queries: list[dict[str, Any]]) -> list[LookupRecord]:
+        # one record per query, in order — never reorder/drop
+        return [_record(query, taxonomy.classify(con, query), values_for) for query in queries]
+
+    def _fetch_tree_placement(
+        self, con: Any, queries: list[dict[str, Any]]
+    ) -> list[LookupRecord | ResolverRecord]:
         rootpaths = self._reference_rootpaths(con)
-        records: list[LookupRecord] = []
-        for query in queries:  # one record per query, in order — never reorder/drop
-            try:
-                accession = taxonomy.rep_accession(con, query)
-            except taxonomy.AmbiguousClassification as exc:
-                records.append(LookupRecord(query=query, error=str(exc)))
-                continue
+
+        def values_for(gtdb_taxonomy: str) -> dict[str, Any] | None:
+            accession = taxonomy.rep_accession(con, gtdb_taxonomy)
             path = rootpaths.path_for(accession) if accession else None
-            if not path:  # unknown organism, or its species' leaf isn't in the tree
-                records.append(LookupRecord(query=query, found=False))
-                continue
-            records.append(
-                LookupRecord(
-                    query=query,
-                    found=True,
-                    values={"gtdb.tree.rootpath": [list(step) for step in path]},
-                )
+            # None: the species has no representative leaf in the wired tree(s)
+            return {"gtdb.tree.rootpath": [list(step) for step in path]} if path else None
+
+        return [_record(query, taxonomy.classify(con, query), values_for) for query in queries]
+
+
+def _record(
+    query: dict[str, Any],
+    classification: taxonomy.Classification,
+    values_for: Any,
+) -> LookupRecord | ResolverRecord:
+    """One query's record: the answer, a miss, or every GTDB species for review.
+
+    See ``taxonomy.MAJORITY_SHARE`` for when genomes classified in several GTDB species
+    still give one answer. Otherwise each species is a candidate, scored by its share of
+    the genomes; a species with nothing to offer here (no tree leaf) is not a candidate.
+    """
+    if classification.ambiguous:
+        candidates = [
+            Candidate(values=values, score=classification.share(count))
+            for gtdb_taxonomy, count in classification.counts
+            if (values := values_for(gtdb_taxonomy))
+        ]
+        if candidates:
+            return ResolverRecord(
+                query=query,
+                status=MatchStatus.AMBIGUOUS,
+                requires_review=True,
+                candidates=candidates,
             )
-        return records
+        return LookupRecord(query=query, found=False)
+    values = values_for(classification.taxonomy) if classification.taxonomy else None
+    if not values:
+        return LookupRecord(query=query, found=False)  # a miss is normal
+    warning = classification.stray_warning()
+    return LookupRecord(
+        query=query, found=True, values=values, warnings=(warning,) if warning else ()
+    )
 
 
 def _default_db_path() -> Path:
