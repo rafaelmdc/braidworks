@@ -15,6 +15,9 @@ concurrency:
   group: live-e2e
   cancel-in-progress: false
 
+permissions:
+  contents: write  # commit the weekly drift log to main
+
 jobs:
   live:
     runs-on: ubuntu-latest
@@ -32,9 +35,11 @@ jobs:
         env:
           BRAIDWORKS_RUN_LIVE: "1"
           PYTEST_ADDOPTS: "-rs"  # report skip reasons so green-lightable skips surface
+        # KEEP_GOING: one broken source must not hide the rest; the drift log (#436)
+        # needs a result for every source every week.
         run: |
           set -o pipefail
-          make test 2>&1 | tee live.log
+          make -k test KEEP_GOING=1 2>&1 | tee live.log
       - name: Surface green-lightable upstream warnings
         if: always()  # run even when a real (hard) failure red-lined the job
         run: |
@@ -49,3 +54,19 @@ jobs:
             grep -oE "upstream .*green-light if expected:.*" live.log | sort -u \
               | while IFS= read -r line; do echo "::warning::$line"; done
           fi
+      - name: Record the run in the drift log (#436)
+        # Scheduled runs on main only: a manual run on a branch is not a weekly sample.
+        if: always() && github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+        run: |
+          uv run python tools/live_log.py add live.log --run-id "${{ github.run_id }}" \
+            --date "$(date -u +%F)" --commit "${GITHUB_SHA::7}"
+          uv run python tools/live_log.py summary >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/internal/live-runs.tsv
+          git commit -m "chore(live-log): record live run ${{ github.run_id }} [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
