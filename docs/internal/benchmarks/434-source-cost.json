@@ -1,0 +1,560 @@
+{
+ "weavers": [
+  {
+   "weaver": "agora_weaver",
+   "spec": 124,
+   "src": {
+    "generated": 219,
+    "hand": 1052
+   },
+   "tests": {
+    "generated": 58,
+    "hand": 517
+   },
+   "added": {
+    "commit": "a6e66e8",
+    "date": "2026-07-05T20:27:08+01:00",
+    "subject": "feat(agora_weaver): NCBI taxid -> AGORA2 metabolic reconstruction + reaction repertoire (#117)",
+    "pr": 117
+   },
+   "pr_times": {
+    "created": "2026-07-05T17:24:33Z",
+    "merged": "2026-07-05T19:27:08Z",
+    "first_commit": "2026-07-05T17:24:12Z"
+   },
+   "first_version": {
+    "commit": "a6e66e8",
+    "spec": 56,
+    "src": {
+     "generated": 114,
+     "hand": 443
+    },
+    "tests": {
+     "generated": 57,
+     "hand": 10
+    }
+   }
+  },
+  {
+   "weaver": "alphafold_weaver",
+   "spec": 106,
+   "src": {
+    "generated": 246,
+    "hand": 623
+   },
+   "tests": {
+    "generated": 87,
+    "hand": 546
+   },
+   "added": {
+    "commit": "6a82a0d",
+    "date": "2026-06-13T23:32:01+01:00",
+    "subject": "feat(alphafold): AlphaFold weaver \u2014 predicted structure models off the protein hub (#36)",
+    "pr": 36
+   },
+   "pr_times": {
+    "created": "2026-06-13T22:29:00Z",
+    "merged": "2026-06-13T22:32:01Z",
+    "first_commit": "2026-06-13T22:28:37Z"
+   },
+   "first_version": {
+    "commit": "6a82a0d",
+    "spec": 62,
+    "src": {
+     "generated": 166,
+     "hand": 120
+    },
+    "tests": {
+     "generated": 87,
+     "hand": 98
+    }
+   }
+  },
+  {
+   "weaver": "bacdive_weaver",
+   "spec": 132,
+   "src": {
+    "generated": 277,
+    "hand": 718
+   },
+   "tests": {
+    "generated": 51,
+    "hand": 718
+   },
+   "added": {
+    "commit": "0f3946a",
+    "date": "2026-06-09T11:25:00+01:00",
+    "subject": "feat(bacdive_weaver): BacDive type-strain phenotype weaver (first from-scratch weaver)",
+    "pr": null
+   },
+   "pr_times": null,
+   "first_version": {
+    "commit": "0f3946a",
+    "spec": 71,
+    "src": {
+     "generated": 130,
+     "hand": 232
+    },
+    "tests": {
+     "generated": 42,
+     "hand": 189
+    }
+   }
+  },
+  {
+   "weaver": "disbiome_weaver",
+   "spec": 121,
+   "src": {
+    "generated": 233,
+    "hand": 802
+   },
+   "tests": {
+    "generated": 30,
+    "hand": 552
+   },
+   "added": {
+    "commit": "27692fa",
+    "date": "2026-06-09T17:18:14+01:00",
+    "subject": "feat(disbiome_weaver): microbe\u2013disease associations (local backend, light slices + full blob) (#21)",
+    "pr": 21
+   },
+   "pr_times": {
+    "created": "2026-06-09T16:10:30Z",
+    "merged": "2026-06-09T16:18:15Z",
+    "first_commit": "2026-06-09T15:58:22Z"
+   },
+   "first_version": {
+    "commit": "27692fa",
+    "spec": 64,
+    "src": {
+     "generated": 112,
+     "hand": 448
+    },
+    "tests": {
+     "generated": 34,
+     "hand": 129
+    }
+   }
+  },
+  {
+   "weaver": "faprotax_weaver",
+   "spec": 60,
+   "src": {
+    "generated": 147,
+    "hand": 243
+   },
+   "tests": {
+    "generated": 60,
+    "hand": 173
+   },
+   "added": {
+    "commit": "2b03512",
+    "date": "2026-07-05T20:22:26+01:00",
+    "subject": "Add faprotax_weaver (organism lineage -> ecological functional groups) (#113)",
+    "pr": 113
+   },
+   "pr_times": {
+    "created": "2026-07-05T11:02:58Z",
+    "merged": "2026-07-05T19:22:26Z",
+    "first_commit": "2026-07-05T11:02:33Z"
+   },
+   "first_version": {
+    "commit": "2b03512",
+    "spec": 49,
+    "src": {
+     "generated": 143,
+     "hand": 109
+    },
+    "tests": {
+     "generated": 60,
+     "hand": 11
+    }
+   }
+  },
+  {
+   "weaver": "gmrepo_weaver",
+   "spec": 185,
+   "src": {
+    "generated": 231,
+    "hand": 1482
+   },
+   "tests": {
+    "generated": 61,
+    "hand": 803
+   },
+   "added": {
+    "commit": "5261b77",
+    "date": "2026-07-08T12:45:22+01:00",
+    "subject": "feat: gmrepo + mondo weavers (abundance + disease-side data) (#127)",
+    "pr": 127
+   },
+   "pr_times": {
+    "created": "2026-07-08T11:44:55Z",
+    "merged": "2026-07-08T11:45:22Z",
+    "first_commit": "2026-07-08T11:13:35Z"
+   },
+   "first_version": {
+    "commit": "5261b77",
+    "spec": 70,
+    "src": {
+     "generated": 129,
+     "hand": 565
+    },
+    "tests": {
+     "generated": 60,
+     "hand": 121
+    }
+   }
+  },
+  {
+   "weaver": "gtdb_weaver",
+   "spec": 103,
+   "src": {
+    "generated": 190,
+    "hand": 1510
+   },
+   "tests": {
+    "generated": 95,
+    "hand": 849
+   },
+   "added": {
+    "commit": "a1106e1",
+    "date": "2026-07-05T20:25:01+01:00",
+    "subject": "feat(gtdb_weaver): NCBI taxid / name -> GTDB genome-based taxonomy (#115)",
+    "pr": 115
+   },
+   "pr_times": {
+    "created": "2026-07-05T16:05:51Z",
+    "merged": "2026-07-05T19:25:02Z",
+    "first_commit": "2026-07-05T16:05:31Z"
+   },
+   "first_version": {
+    "commit": "a1106e1",
+    "spec": 51,
+    "src": {
+     "generated": 158,
+     "hand": 543
+    },
+    "tests": {
+     "generated": 98,
+     "hand": 23
+    }
+   }
+  },
+  {
+   "weaver": "mondo_weaver",
+   "spec": 122,
+   "src": {
+    "generated": 240,
+    "hand": 894
+   },
+   "tests": {
+    "generated": 67,
+    "hand": 490
+   },
+   "added": {
+    "commit": "5261b77",
+    "date": "2026-07-08T12:45:22+01:00",
+    "subject": "feat: gmrepo + mondo weavers (abundance + disease-side data) (#127)",
+    "pr": 127
+   },
+   "pr_times": {
+    "created": "2026-07-08T11:44:55Z",
+    "merged": "2026-07-08T11:45:22Z",
+    "first_commit": "2026-07-08T11:13:35Z"
+   },
+   "first_version": {
+    "commit": "5261b77",
+    "spec": 63,
+    "src": {
+     "generated": 152,
+     "hand": 420
+    },
+    "tests": {
+     "generated": 65,
+     "hand": 111
+    }
+   }
+  },
+  {
+   "weaver": "pdbe_weaver",
+   "spec": 126,
+   "src": {
+    "generated": 206,
+    "hand": 610
+   },
+   "tests": {
+    "generated": 85,
+    "hand": 581
+   },
+   "added": {
+    "commit": "1de312d",
+    "date": "2026-06-13T23:22:19+01:00",
+    "subject": "feat(pdbe): PDBe weaver \u2014 experimental PDB structures off the protein hub (#35)",
+    "pr": 35
+   },
+   "pr_times": {
+    "created": "2026-06-13T22:18:54Z",
+    "merged": "2026-06-13T22:22:20Z",
+    "first_commit": "2026-06-13T22:18:26Z"
+   },
+   "first_version": {
+    "commit": "1de312d",
+    "spec": 55,
+    "src": {
+     "generated": 149,
+     "hand": 118
+    },
+    "tests": {
+     "generated": 81,
+     "hand": 101
+    }
+   }
+  },
+  {
+   "weaver": "quickgo_weaver",
+   "spec": 245,
+   "src": {
+    "generated": 311,
+    "hand": 780
+   },
+   "tests": {
+    "generated": 85,
+    "hand": 972
+   },
+   "added": {
+    "commit": "624e219",
+    "date": "2026-06-13T23:11:08+01:00",
+    "subject": "feat(quickgo): QuickGO weaver \u2014 Gene Ontology annotations by aspect (#34)",
+    "pr": 34
+   },
+   "pr_times": {
+    "created": "2026-06-13T22:07:04Z",
+    "merged": "2026-06-13T22:11:08Z",
+    "first_commit": "2026-06-13T22:06:43Z"
+   },
+   "first_version": {
+    "commit": "624e219",
+    "spec": 64,
+    "src": {
+     "generated": 163,
+     "hand": 143
+    },
+    "tests": {
+     "generated": 83,
+     "hand": 109
+    }
+   }
+  },
+  {
+   "weaver": "reactome_weaver",
+   "spec": 115,
+   "src": {
+    "generated": 235,
+    "hand": 495
+   },
+   "tests": {
+    "generated": 90,
+    "hand": 629
+   },
+   "added": {
+    "commit": "219cb3b",
+    "date": "2026-06-13T23:40:54+01:00",
+    "subject": "feat(reactome): Reactome weaver \u2014 biological pathways off the protein hub (#37)",
+    "pr": 37
+   },
+   "pr_times": {
+    "created": "2026-06-13T22:37:23Z",
+    "merged": "2026-06-13T22:40:54Z",
+    "first_commit": "2026-06-13T22:37:01Z"
+   },
+   "first_version": {
+    "commit": "219cb3b",
+    "spec": 48,
+    "src": {
+     "generated": 147,
+     "hand": 103
+    },
+    "tests": {
+     "generated": 85,
+     "hand": 91
+    }
+   }
+  },
+  {
+   "weaver": "string_weaver",
+   "spec": 78,
+   "src": {
+    "generated": 208,
+    "hand": 400
+   },
+   "tests": {
+    "generated": 85,
+    "hand": 501
+   },
+   "added": {
+    "commit": "ad112f3",
+    "date": "2026-06-13T23:01:37+01:00",
+    "subject": "feat(string): STRING weaver \u2014 protein interactions off the protein hub (#33)",
+    "pr": 33
+   },
+   "pr_times": {
+    "created": "2026-06-13T22:00:08Z",
+    "merged": "2026-06-13T22:01:37Z",
+    "first_commit": "2026-06-13T21:59:33Z"
+   },
+   "first_version": {
+    "commit": "ad112f3",
+    "spec": 53,
+    "src": {
+     "generated": 155,
+     "hand": 140
+    },
+    "tests": {
+     "generated": 83,
+     "hand": 99
+    }
+   }
+  },
+  {
+   "weaver": "uniprot_weaver",
+   "spec": 219,
+   "src": {
+    "generated": 353,
+    "hand": 992
+   },
+   "tests": {
+    "generated": 81,
+    "hand": 1191
+   },
+   "added": {
+    "commit": "b5b94cf",
+    "date": "2026-06-13T22:49:46+01:00",
+    "subject": "feat(uniprot): UniProt weaver \u2014 the molecular hinge (#32)",
+    "pr": 32
+   },
+   "pr_times": {
+    "created": "2026-06-13T21:39:37Z",
+    "merged": "2026-06-13T21:49:46Z",
+    "first_commit": "2026-06-13T21:38:54Z"
+   },
+   "first_version": {
+    "commit": "b5b94cf",
+    "spec": 76,
+    "src": {
+     "generated": 172,
+     "hand": 200
+    },
+    "tests": {
+     "generated": 86,
+     "hand": 165
+    }
+   }
+  },
+  {
+   "weaver": "wikidata_weaver",
+   "spec": 120,
+   "src": {
+    "generated": 233,
+    "hand": 655
+   },
+   "tests": {
+    "generated": 87,
+    "hand": 383
+   },
+   "added": {
+    "commit": "1171049",
+    "date": "2026-06-20T13:11:15+01:00",
+    "subject": "Add wikidata + wikipedia weavers (taxon names + pageviews)",
+    "pr": null
+   },
+   "pr_times": null,
+   "first_version": {
+    "commit": "1171049",
+    "spec": 40,
+    "src": {
+     "generated": 168,
+     "hand": 160
+    },
+    "tests": {
+     "generated": 83,
+     "hand": 16
+    }
+   }
+  },
+  {
+   "weaver": "wikipedia_weaver",
+   "spec": 63,
+   "src": {
+    "generated": 215,
+    "hand": 734
+   },
+   "tests": {
+    "generated": 81,
+    "hand": 457
+   },
+   "added": {
+    "commit": "1171049",
+    "date": "2026-06-20T13:11:15+01:00",
+    "subject": "Add wikidata + wikipedia weavers (taxon names + pageviews)",
+    "pr": null
+   },
+   "pr_times": null,
+   "first_version": {
+    "commit": "1171049",
+    "spec": 37,
+    "src": {
+     "generated": 166,
+     "hand": 72
+    },
+    "tests": {
+     "generated": 83,
+     "hand": 12
+    }
+   }
+  }
+ ],
+ "repairs": [
+  {
+   "source": "ncbi",
+   "change": "NCBI Datasets v2 renamed its taxonomy response fields",
+   "commit": "abbbb76",
+   "pr": 18,
+   "path": "taxon_weaver/",
+   "broken": "2026-06-09",
+   "fixed": "2026-06-09",
+   "code_lines_changed": 58,
+   "test_lines_changed": 25
+  },
+  {
+   "source": "agora",
+   "change": "VMH changed how AGORA2 models are served",
+   "commit": "270accc",
+   "pr": null,
+   "broken": "2026-09-14",
+   "fixed": "2026-10-10",
+   "code_lines_changed": 160,
+   "test_lines_changed": 51
+  },
+  {
+   "source": "gtdb",
+   "change": "GTDB R232 split NCBI species across GTDB species",
+   "commit": "bb16e90",
+   "pr": 524,
+   "broken": "2026-11-09",
+   "fixed": "2026-12-10",
+   "code_lines_changed": 226,
+   "test_lines_changed": 120
+  },
+  {
+   "source": "pdbe",
+   "change": "a PDB id the tests used as unknown became a real entry",
+   "commit": "acee582",
+   "pr": 523,
+   "broken": "2026-12-10",
+   "fixed": "2026-12-10",
+   "code_lines_changed": 0,
+   "test_lines_changed": 6
+  }
+ ]
+}
