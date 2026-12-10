@@ -40,10 +40,10 @@ even where the curators gave the genus.
 
 | Group | n | What it is |
 |---|---|---|
-| exact | 1,251 | NCBI's scientific name, as written |
+| exact | 1,249 | NCBI's scientific name, as written |
 | synonym | 187 | a name NCBI lists for the taxon: an older name, a common name |
 | outdated name | 55 | a former name NCBI lists only with its authority (`Bacteroides vulgatus Eggerth and Gagnon 1933`), or not at all |
-| homonym | 27 | a name NCBI gives to more than one taxon; expected is the microbe |
+| homonym | 29 | a name NCBI gives to more than one taxon; expected is the one the study meant |
 | typo | 23 | a misspelling (`Bacteriodes uniformis`, `Streptococcus thermophiles`) |
 | group label | 19 | a 16S cluster or informal group; expected is no answer |
 | formatting | 13 | a case or spacing variant (`prevotella shahii`) |

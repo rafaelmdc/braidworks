@@ -120,7 +120,7 @@ organism_id	input	disbiome_ncbi_id	expected	stratum	note
 1100	Clostridium cluster XIVb		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
 1119	Embellisia	1868208	exclude		genus Embellisia is not in NCBI (species moved to Alternaria); Disbiome id is a placeholder '[Embellisia] sp.'
 1132	Actinomyces meyeri	52773	52773	outdated_name	NCBI lists it only with its authority, as a synonym of Schaalia meyeri
-1144	Ruminococcus bicirculans	1160721	1160721	exact	NCBI's scientific name carries '(ex Wegman et al. 2014)'
+1144	Ruminococcus bicirculans	1160721	1160721	homonym	NCBI has two taxa of this name, (ex Wegman et al. 2014) 1160721 and (ex Liu et al. 2021) 3062497; Disbiome gave 1160721
 1175	Bacteroides xylanolyticus	384636	384636	outdated_name	NCBI lists it only with its authority, as a synonym of Lacrimispora xylanisolvens
 1197	Candida railensis	45579	45579	typo	misspelling of Candida railenensis, now Dujonia railenensis
 1257	Ruminoclostridium cellulolyticum	1521	1521	typo	misspelling of Ruminiclostridium cellulolyticum
@@ -136,7 +136,7 @@ organism_id	input	disbiome_ncbi_id	expected	stratum	note
 1307	Gp7		no_match	group_label	a group or 16S cluster label, not an NCBI taxon
 1347	Mycoplasma hyosynoviae	29559	29559	outdated_name	former name of Metamycoplasma hyosynoviae
 1367	Prevotella baroniae	305719	305719	outdated_name	NCBI lists it only with its authority, as a synonym of Segatella baroniae
-1383	Blautia massiliensis	1737424	1737424	exact	NCBI's scientific name carries '(ex Durand et al. 2017)'
+1383	Blautia massiliensis	1737424	1737424	homonym	NCBI has two taxa of this name, (ex Durand et al. 2017) 1737424 and (ex Liu et al. 2021) 3062492; Disbiome gave 1737424
 1406	Pseudomonas stutzeri	316	316	outdated_name	NCBI lists it only with its authority, as a synonym of Stutzerimonas stutzeri
 1434	Mycoplasma salivarium	2124	2124	outdated_name	NCBI lists it only with its authority, as a synonym of Metamycoplasma salivarium
 1467	Desulfovibrio vietnamensis	201571	201571	outdated_name	NCBI lists it only with its authority, as a synonym of Oleidesulfovibrio vietnamensis

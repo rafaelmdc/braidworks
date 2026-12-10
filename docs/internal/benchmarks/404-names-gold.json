@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T07:56:38+00:00",
+ "made": "2026-12-10T08:02:49+00:00",
  "source": {
   "dataset": "Disbiome (Janssens et al. 2018, BMC Microbiology 18:225, doi:10.1186/s12866-018-1197-5), organism table",
   "build_completed_utc": "2026-12-09T19:52:26.655029+00:00",
@@ -26,13 +26,13 @@
   "source_dump_md5": "2dc3ca7f8f3512b8da8295cebc7bc6ec"
  },
  "strata": {
-  "exact": 1251,
+  "exact": 1249,
   "group_label": 19,
   "typo": 23,
   "outdated_name": 55,
   "synonym": 187,
   "formatting": 13,
-  "homonym": 27,
+  "homonym": 29,
   "informal": 2,
   "incertae_sedis": 3,
   "abbreviation": 1
@@ -9836,10 +9836,10 @@
    "organism_id": 1144,
    "input": "Ruminococcus bicirculans",
    "disbiome_ncbi_id": 1160721,
-   "stratum": "exact",
+   "stratum": "homonym",
    "expected": 1160721,
    "checked": "by hand",
-   "note": "NCBI's scientific name carries '(ex Wegman et al. 2014)'"
+   "note": "NCBI has two taxa of this name, (ex Wegman et al. 2014) 1160721 and (ex Liu et al. 2021) 3062497; Disbiome gave 1160721"
   },
   {
    "organism_id": 1145,
@@ -11924,10 +11924,10 @@
    "organism_id": 1383,
    "input": "Blautia massiliensis",
    "disbiome_ncbi_id": 1737424,
-   "stratum": "exact",
+   "stratum": "homonym",
    "expected": 1737424,
    "checked": "by hand",
-   "note": "NCBI's scientific name carries '(ex Durand et al. 2017)'"
+   "note": "NCBI has two taxa of this name, (ex Durand et al. 2017) 1737424 and (ex Liu et al. 2021) 3062492; Disbiome gave 1737424"
   },
   {
    "organism_id": 1384,
