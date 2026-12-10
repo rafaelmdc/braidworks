@@ -101,7 +101,10 @@ def parse(text: str, sources: list[str] | None = None) -> list[dict]:
     return rows
 
 
-def weaver_sources(root: Path = Path("weavers")) -> list[str]:
+WEAVERS = Path(__file__).resolve().parents[1] / "weavers"
+
+
+def weaver_sources(root: Path = WEAVERS) -> list[str]:
     return sorted(
         p.name.removesuffix("_weaver")
         for p in root.glob("*_weaver")
