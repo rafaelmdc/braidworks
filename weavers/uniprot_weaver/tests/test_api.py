@@ -117,6 +117,32 @@ async def test_sparse_unreviewed_entry_does_not_crash():
     assert "protein.gene" not in v and "protein.function" not in v
 
 
+async def test_unreviewed_entry_is_named_by_its_submission_name():
+    # Shape observed on rest.uniprot.org (A0ACI8Q3K4): no recommendedName, only
+    # submissionNames. 25 of 200 unreviewed entries sampled on 2026-12-10 look like this.
+    entry = {
+        "entryType": "UniProtKB unreviewed (TrEMBL)",
+        "primaryAccession": "A0ACI8Q3K4",
+        "organism": {"scientificName": "Homo sapiens", "taxonId": 9606},
+        "proteinDescription": {
+            "submissionNames": [{"fullName": {"value": "Acyl-CoA dehydrogenase very long chain"}}]
+        },
+    }
+    v = (await _one(_backend(reviewed=None, unreviewed=entry), "x")).values
+    assert v["protein.name"] == "Acyl-CoA dehydrogenase very long chain"
+
+
+async def test_an_alternative_name_never_stands_in_for_the_entry_name():
+    # Found by the silent-failure benchmark (#433): with recommendedName missing, an
+    # alias ("Antigen NY-CO-13") came back as TP53's protein.name with no warning.
+    entry = {
+        **_TP53,
+        "proteinDescription": {"alternativeNames": [{"fullName": {"value": "Antigen NY-CO-13"}}]},
+    }
+    v = (await _one(_backend(reviewed=entry), "TP53")).values
+    assert "protein.name" not in v
+
+
 async def test_no_results_is_a_miss():
     record = await _one(_backend(reviewed=None, unreviewed=None), "nonsense")
     assert record.found is False and record.error is None
