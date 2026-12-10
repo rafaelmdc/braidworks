@@ -47,7 +47,7 @@ _PREFIX = re.compile(r"^\S+\s+[^\t]*\t\d{4}-\d\d-\d\dT[\d:.]+Z ")  # gh run view
 _STAMP = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ")  # raw step log
 _ENTER = re.compile(r"Entering directory '.*/weavers/(\w+)_weaver'")
 _LEAVE = re.compile(r"Leaving directory '.*/weavers/(\w+)_weaver'")
-_SUMMARY = re.compile(r"^=*\s*((\d+ \w+(, )?)+) in [\d.]+s")
+_SUMMARY = re.compile(r"^=*\s*(\d+ \w+(?:, \d+ \w+)*) in [\d.]+s")
 _UPSTREAM = re.compile(r"upstream .*green-light if expected:.*")
 
 
