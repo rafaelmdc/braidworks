@@ -48,7 +48,8 @@ async def test_malformed_responses_become_values(operation, body):
             "orthologs": lambda: backend.list_orthologs([{vocab.GENE_ID: "1"}]),
         }
         records = await calls[operation]()
-        assert records[0].error and not records[0].found
+        # resolve_gene returns resolver records (no `found`); the rest, lookup records.
+        assert records[0].error and not getattr(records[0], "found", False)
 
 
 async def test_taxonomy_chunk_failure_is_isolated(monkeypatch):

@@ -31,7 +31,15 @@ from typing import Any
 from urllib.parse import quote
 
 import httpx
-from braidworks.core import LookupRecord, format_exc, is_not_found_status, map_bounded
+from braidworks.core import (
+    Candidate,
+    LookupRecord,
+    MatchStatus,
+    ResolverRecord,
+    format_exc,
+    is_not_found_status,
+    map_bounded,
+)
 from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
@@ -40,6 +48,7 @@ from rapidfuzz import fuzz
 from taxonomy_resolver.transforms import binomial_head
 
 from .. import vocab
+from ..gene_symbols import date_symbol_candidates
 from ..intermediate import CandidateMatch, LineageEntry, TaxonMatch, TaxonMatchStatus
 
 logger = logging.getLogger("ncbi_weaver.api")
@@ -853,25 +862,31 @@ class DatasetsV2Backend(HTTPClientLifecycle):
 
     async def resolve_gene(
         self, queries: list[dict[str, Any]], *, taxon: str
-    ) -> list[LookupRecord]:
-        """Gene symbols (in ``taxon``) -> their NCBI gene ids + summaries.
+    ) -> list[ResolverRecord]:
+        """Gene symbols (in ``taxon``) -> their NCBI gene ids, or genes to review.
 
         All symbols in the batch share one ``taxon`` (a per-call param), so the whole
         batch is resolved with chunked multi-symbol ``dataset_report`` requests instead
         of one request per symbol. Each report echoes its input ``query``, so results map
         back to the requested symbol even when NCBI resolves an alias to a different
         official symbol.
+
+        Resolved only when one gene's official symbol is the input. An alias or previous
+        symbol (``SEPT2`` -> SEPTIN2) and a symbol a spreadsheet turned into a date
+        (``2-Sep``) are offered for review, never fixed silently (#438).
         """
         tx = (taxon or "9606").strip()
         symbols = [str(q.get(vocab.PROTEIN_QUERY, "") or "").strip() for q in queries]
-        distinct = sorted({s for s in symbols if s})
+        lookups = {s: (date_symbol_candidates(s) or [s]) for s in symbols if s}
+        distinct = sorted({x for xs in lookups.values() for x in xs})
         by_symbol: dict[str, dict[str, dict[str, Any]]] = {}
         errors: dict[str, str] = {}
         for start in range(0, len(distinct), _SYMBOL_CHUNK):
             chunk = distinct[start : start + _SYMBOL_CHUNK]
             try:
                 resp = await self._http().get(
-                    f"/gene/symbol/{','.join(chunk)}/taxon/{tx}/dataset_report"
+                    f"/gene/symbol/{','.join(quote(c, safe='') for c in chunk)}"
+                    f"/taxon/{tx}/dataset_report"
                 )
                 resp.raise_for_status()
                 for r in _report_payload(resp, "gene").get("reports") or []:
@@ -888,9 +903,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                             "NCBI gene report cannot be correlated to requested symbol"
                         )
                     for echoed in echoed_queries:
-                        by_symbol.setdefault(echoed, {})[
-                            json.dumps(gene, sort_keys=True, separators=(",", ":"))
-                        ] = gene
+                        by_symbol.setdefault(echoed, {})[str(gene["gene_id"])] = gene
             except httpx.HTTPStatusError as exc:
                 if not is_not_found_status(exc.response.status_code):
                     errors.update(dict.fromkeys(chunk, f"NCBI gene error: {format_exc(exc)}"))
@@ -902,40 +915,53 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             ) as exc:
                 errors.update(dict.fromkeys(chunk, f"NCBI gene error: {format_exc(exc)}"))
 
-        records: list[LookupRecord] = []
+        def values(gene: dict[str, Any]) -> dict[str, Any]:
+            return {
+                vocab.GENE_ID: int(gene["gene_id"]),
+                vocab.GENE_SYMBOL: gene.get("symbol"),
+                vocab.GENE_NAME: gene.get("description"),
+                vocab.GENE_ORGANISM: gene.get("taxname"),
+            }
+
+        records: list[ResolverRecord] = []
         for q, symbol in zip(queries, symbols):
-            if symbol in errors:
-                records.append(LookupRecord(query=q, error=errors[symbol]))
+            looked_up = lookups.get(symbol, [])
+            failed = next((errors[x] for x in looked_up if x in errors), None)
+            if failed:
+                records.append(ResolverRecord(query=q, status=MatchStatus.ERROR, error=failed))
                 continue
-            matches = list(by_symbol.get(symbol, {}).values()) if symbol else []
-            if len(matches) > 1:
-                candidates = sorted(
-                    matches, key=lambda g: (int(g["gene_id"]), json.dumps(g, sort_keys=True))
-                )
+            genes: dict[str, dict[str, Any]] = {}
+            for x in looked_up:
+                genes.update(by_symbol.get(x, {}))
+            ordered = sorted(genes.values(), key=lambda g: int(g["gene_id"]))
+            official = [g for g in ordered if str(g.get("symbol", "")).casefold() == symbol.casefold()]
+            if not ordered:
+                records.append(ResolverRecord(query=q, status=MatchStatus.NO_MATCH))
+            elif len(official) == 1 and looked_up == [symbol]:
+                # The input is a current official symbol: HGNC/MGI symbols are unique in
+                # a species, so it wins over genes that list it only as an alias.
                 records.append(
-                    LookupRecord(
+                    ResolverRecord(query=q, status=MatchStatus.RESOLVED, values=values(official[0]))
+                )
+            elif len(ordered) == 1:
+                records.append(
+                    ResolverRecord(
                         query=q,
-                        error="Ambiguous NCBI gene symbol; review candidates: "
-                        + json.dumps(candidates, sort_keys=True),
+                        status=MatchStatus.FUZZY_UNIQUE,
+                        values=values(ordered[0]),
+                        requires_review=True,
+                        candidates=[Candidate(values=values(ordered[0]))],
                     )
                 )
-                continue
-            gene = matches[0] if matches else None
-            if gene is None:
-                records.append(LookupRecord(query=q, found=False))
-                continue
-            records.append(
-                LookupRecord(
-                    query=q,
-                    found=True,
-                    values={
-                        vocab.GENE_ID: int(gene["gene_id"]),
-                        vocab.GENE_SYMBOL: gene.get("symbol"),
-                        vocab.GENE_NAME: gene.get("description"),
-                        vocab.GENE_ORGANISM: gene.get("taxname"),
-                    },
+            else:
+                records.append(
+                    ResolverRecord(
+                        query=q,
+                        status=MatchStatus.AMBIGUOUS,
+                        requires_review=True,
+                        candidates=[Candidate(values=values(g)) for g in ordered],
+                    )
                 )
-            )
         return records
 
     async def describe_gene(
