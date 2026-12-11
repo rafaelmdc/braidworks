@@ -35,6 +35,7 @@ class Reference:
     citation: str
     attribution: str
     requirement: str  # citation_requirement(license): cite_requested / ... / restricted
+    bibtex: str = ""  # a ready BibTeX entry from the source's provenance, if it has one
 
     def render(self) -> str:
         """A one-line human citation, phrased per the license requirement."""
@@ -53,7 +54,7 @@ class Reference:
         return f"{who}{src} (licensed {lic}; {note}).{cite}"
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        out = {
             "weaver_id": self.weaver_id,
             "source_url": self.source_url,
             "license": self.license,
@@ -61,6 +62,9 @@ class Reference:
             "attribution": self.attribution,
             "requirement": self.requirement,
         }
+        if self.bibtex:
+            out["bibtex"] = self.bibtex
+        return out
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> Reference:
@@ -71,6 +75,7 @@ class Reference:
             citation=data.get("citation", ""),
             attribution=data.get("attribution", ""),
             requirement=data.get("requirement", ""),
+            bibtex=data.get("bibtex", ""),
         )
 
 
@@ -93,6 +98,7 @@ def references_for(weaver_ids: Iterable[str], registry: BraidRegistry) -> tuple[
             citation=p.citation,
             attribution=p.attribution,
             requirement=citation_requirement(p.license),
+            bibtex=p.bibtex,
         )
     return tuple(refs[wid] for wid in sorted(refs))
 
@@ -106,3 +112,44 @@ def format_references(refs: Iterable[Reference]) -> str:
     """Render references as a plain-text bullet bibliography ('' if none)."""
     lines = [f"- {r.render()}" for r in refs]
     return "\n".join(lines)
+
+
+_BIBTEX_ESCAPES = {c: "\\" + c for c in "&%$#_{}"} | {
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+    "\\": r"\textbackslash{}",
+}
+
+
+def _bibtex_escape(value: str) -> str:
+    return "".join(_BIBTEX_ESCAPES.get(c, c) for c in value)
+
+
+def _fallback_entry(ref: Reference, accessed: str) -> str:
+    fields = [("title", _bibtex_escape(ref.attribution or ref.weaver_id))]
+    if ref.source_url:
+        fields.append(("howpublished", "\\url{" + ref.source_url + "}"))
+    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/"):
+        if ref.citation.startswith(prefix):
+            fields.append(("doi", ref.citation[len(prefix) :]))
+            break
+    fields.append(("note", f"Accessed {_bibtex_escape(accessed)}"))
+    body = ",\n".join(f"  {name} = {{{value}}}" for name, value in fields)
+    return f"@misc{{{ref.weaver_id},\n{body},\n}}"
+
+
+def references_bibtex(refs: Iterable[Reference], *, braidworks_version: str, accessed: str) -> str:
+    """Render references as a BibTeX file: one entry per source, then Braidworks itself.
+
+    A source's own entry (from its provenance) is used as written; otherwise a ``@misc``
+    entry is built from its attribution, URL and DOI. The key is the weaver id.
+    """
+    entries = [r.bibtex.strip() or _fallback_entry(r, accessed) for r in refs]
+    entries.append(
+        "@software{braidworks,\n"
+        "  title = {Braidworks},\n"
+        f"  version = {{{_bibtex_escape(braidworks_version)}}},\n"
+        "  url = {https://github.com/rafaelmdc/braidworks},\n"
+        "}"
+    )
+    return "\n\n".join(entries) + "\n"
