@@ -74,7 +74,7 @@ serve-stop:  ## Stop a running `make serve` (frees the port; PORT=.. to override
 WEAVER_LINT_PATHS := $(foreach d,$(WEAVER_DIRS),$(d)src $(d)tests)
 LINT_PATHS = braidworks-core/src braidworks-core/tests weaverkit/src weaverkit/tests \
 	braidworks-arq/src braidworks-arq/tests \
-	tools/agentlog.py tools/check_artifacts.py tools/check_links.py tools/check_quickstart.py tools/stage_release.py tools/benchmark_weaver_work.py tools/benchmark_backends.py tools/benchmark_names.py tools/benchmark_gene_symbols.py tools/benchmark_drift.py tools/live_log.py tools/benchmark_source_cost.py tools/gen_python_api.py tools/gen_cli_docs.py tools/changelog.py tools/ablation tools/mkdocs tools/tests \
+	tools/agentlog.py tools/check_artifacts.py tools/check_links.py tools/check_quickstart.py tools/stage_release.py tools/benchmark_weaver_work.py tools/benchmark_backends.py tools/benchmark_names.py tools/benchmark_gene_symbols.py tools/benchmark_drift.py tools/live_log.py tools/benchmark_source_cost.py tools/benchmark_silent.py tools/silent_inject.py tools/silent_run.py tools/gen_python_api.py tools/gen_cli_docs.py tools/changelog.py tools/ablation tools/mkdocs tools/tests \
 	$(WEAVER_LINT_PATHS)
 
 RUFF_VERSION := 0.16.10

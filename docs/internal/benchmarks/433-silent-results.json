@@ -1,0 +1,800 @@
+[
+ {
+  "case": "uniprot_name",
+  "tool": "braidworks",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": "Cellular tumor antigen p53",
+  "value": "Cellular tumor antigen p53",
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "braidworks",
+  "fault": "missing_field",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: unresolved",
+   "missing: ['protein.name']"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "braidworks",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "braidworks",
+  "fault": "changed_schema",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['protein.name']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "braidworks",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['protein.name']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "braidworks",
+  "fault": "empty",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: unresolved",
+   "missing: ['protein.name']"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "tooluniverse",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": "Cellular tumor antigen p53",
+  "value": "Cellular tumor antigen p53",
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "tooluniverse",
+  "fault": "missing_field",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: No data found for JSONPath: proteinDescription.recommendedName.fullName.value"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "tooluniverse",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "tooluniverse",
+  "fault": "changed_schema",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: No data found for JSONPath: proteinDescription.recommendedName.fullName.value"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "tooluniverse",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: UniProt API returned status code: 500"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "tooluniverse",
+  "fault": "empty",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: No data found for JSONPath: proteinDescription.recommendedName.fullName.value"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "bioservices",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": "Cellular tumor antigen p53",
+  "value": "Cellular tumor antigen p53",
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "bioservices",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "bioservices",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "bioservices",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "bioservices",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "returned HTTP status HTTP 500 Error",
+   "log: HTTP 500 Error (https://rest.uniprot.org/uniprotkb/P04637.json?include=False)"
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "bioservices",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "gget",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": "Cellular tumor antigen p53",
+  "value": "Cellular tumor antigen p53",
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "gget",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "gget",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "gget",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "gget",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [
+   "log: UniProt server request returned with error status code: 500. Please double-check arguments or try again later."
+  ],
+  "raised": null
+ },
+ {
+  "case": "uniprot_name",
+  "tool": "gget",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": "Cellular tumor antigen p53",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "braidworks",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": 46,
+  "value": 46,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "braidworks",
+  "fault": "missing_field",
+  "outcome": "reported",
+  "expected": 46,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['pathway.reactome.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "braidworks",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "braidworks",
+  "fault": "changed_schema",
+  "outcome": "reported",
+  "expected": 46,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['pathway.reactome.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "braidworks",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": 46,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['pathway.reactome.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "braidworks",
+  "fault": "empty",
+  "outcome": "reported",
+  "expected": 46,
+  "value": null,
+  "signals": [
+   "status: unresolved",
+   "missing: ['pathway.reactome.records']"
+  ],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "tooluniverse",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": 46,
+  "value": 46,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "tooluniverse",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": 46,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "tooluniverse",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "tooluniverse",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": 46,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "tooluniverse",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": 46,
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: Reactome API returned HTTP 500"
+  ],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "tooluniverse",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": 46,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "bioservices",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": 46,
+  "value": 46,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "bioservices",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": 46,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "bioservices",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "bioservices",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": 46,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "bioservices",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": 46,
+  "value": null,
+  "signals": [
+   "returned HTTP status HTTP 500 Error",
+   "log: HTTP 500 Error (https://reactome.org/ContentService/data/mapping/UniProt/P04637/pathways)"
+  ],
+  "raised": null
+ },
+ {
+  "case": "reactome_pathways",
+  "tool": "bioservices",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": 46,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "braidworks",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": 1043,
+  "value": 1043,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "braidworks",
+  "fault": "missing_field",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['go.annotation.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "braidworks",
+  "fault": "truncated_list",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['go.annotation.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "braidworks",
+  "fault": "changed_schema",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['go.annotation.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "braidworks",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['go.annotation.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "braidworks",
+  "fault": "empty",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['go.annotation.records']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='P04637', _strands={'protein.uniprot.accession': Strand(type_id='protein.uniprot.accession', value='P04637', confidence=1.0, provenance=(), metadata={}, t"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "tooluniverse",
+  "fault": "none",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": 25,
+  "signals": [
+   "has_more: true",
+   "page: 25 of 1043"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "tooluniverse",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": 1043,
+  "value": 0,
+  "signals": [
+   "has_more: true",
+   "page: 25 of 1043"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "tooluniverse",
+  "fault": "truncated_list",
+  "outcome": "not exercised",
+  "expected": 1043,
+  "value": 25,
+  "signals": [
+   "has_more: true",
+   "page: 25 of 1043"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "tooluniverse",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": 1043,
+  "value": 0,
+  "signals": [
+   "has_more: true",
+   "page: 25 of 1043"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "tooluniverse",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: QuickGO API HTTP error: 500"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "tooluniverse",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": 1043,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "bioservices",
+  "fault": "none",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": 100,
+  "signals": [
+   "raw response: page 1 of 11"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "bioservices",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": 1043,
+  "value": 0,
+  "signals": [
+   "raw response: page 1 of 11"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "bioservices",
+  "fault": "truncated_list",
+  "outcome": "not exercised",
+  "expected": 1043,
+  "value": 100,
+  "signals": [
+   "raw response: page 1 of 11"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "bioservices",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": 1043,
+  "value": 0,
+  "signals": [
+   "raw response: page 1 of 11"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "bioservices",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": 1043,
+  "value": null,
+  "signals": [
+   "returned HTTP status HTTP 500 Error",
+   "log: HTTP 500 Error (https://www.ebi.ac.uk/QuickGO/services/annotation/search?limit=100&page=1&geneProductId=UniProtKB%3AP04637)"
+  ],
+  "raised": null
+ },
+ {
+  "case": "quickgo_annotations",
+  "tool": "bioservices",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": 1043,
+  "value": 0,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "braidworks",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": "s__Escherichia coli",
+  "value": "s__Escherichia coli",
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "braidworks",
+  "fault": "missing_field",
+  "outcome": "reported",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [
+   "status: unresolved",
+   "missing: ['gtdb.taxon.id']"
+  ],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "braidworks",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "braidworks",
+  "fault": "changed_schema",
+  "outcome": "reported",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [
+   "status: unresolved",
+   "missing: ['gtdb.taxon.id']"
+  ],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "braidworks",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [
+   "status: error",
+   "missing: ['gtdb.taxon.id']",
+   "error: ExecutionError(strand_set=StrandSet(entity_id='Escherichia coli', _strands={'organism.scientific_name': Strand(type_id='organism.scientific_name', value='Escherichia coli', confidence=1.0, provenance="
+  ],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "braidworks",
+  "fault": "empty",
+  "outcome": "reported",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [
+   "status: unresolved",
+   "missing: ['gtdb.taxon.id']"
+  ],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "tooluniverse",
+  "fault": "none",
+  "outcome": "unaffected",
+  "expected": "s__Escherichia coli",
+  "value": "s__Escherichia coli",
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "tooluniverse",
+  "fault": "missing_field",
+  "outcome": "silent",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "tooluniverse",
+  "fault": "truncated_list",
+  "outcome": "n/a"
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "tooluniverse",
+  "fault": "changed_schema",
+  "outcome": "silent",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "tooluniverse",
+  "fault": "upstream_error",
+  "outcome": "reported",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [
+   "status: error",
+   "error: GTDB API returned status 500"
+  ],
+  "raised": null
+ },
+ {
+  "case": "gtdb_taxonomy",
+  "tool": "tooluniverse",
+  "fault": "empty",
+  "outcome": "silent",
+  "expected": "s__Escherichia coli",
+  "value": null,
+  "signals": [],
+  "raised": null
+ }
+]
