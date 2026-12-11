@@ -1,6 +1,6 @@
 [project]
 name = "braidworks"
-version = "0.1.3"
+version = "0.1.4"
 description = "Braidworks with every public source and the browser: pip install braidworks."
 readme = "README.md"
 license = "MIT"
@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 # Installs no code of its own: core, the toolkit with the browser server, and every
 # source package except the teaching example (braidworks-example).
 dependencies = [
-    "braidworks-core>=0.39.0",
+    "braidworks-core[excel]>=0.40.0",
     "weaverkit[serve]>=0.17.4",
     "braidworks-agora>=0.3.1",
     "braidworks-alphafold>=0.2.1",
