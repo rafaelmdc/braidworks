@@ -19,10 +19,10 @@ comes from running the other tools: a cell says what the paper or docs state.
 | **Microbial sources** | ✓ NCBI Taxonomy, GTDB, BacDive, Disbiome, GMrepo, FAPROTAX, AGORA | ? none named | ◐ NCBI Taxonomy only | ◐ viruses only; `gget ref` excludes bacteria | ◐ general sources that include microbes (KEGG, ENA); none for microbes | ✗ no BioMart for Ensembl Bacteria | ✓ BacDive, Disbiome, GMrepo, GTDB (tools in 1.6.2; its online source list omits them) | ✗ none |
 | **Interface** | Python, CLI, browser app | REST (TRAPI), web | web, REST | Python, CLI; R through reticulate | Python, CLI | R | Python, MCP, CLI, HTTP | MCP, CLI |
 | **Standard identifiers** | ✗ own key names (Bioregistry and Biolink: #442) | ✓ Biolink types and CURIEs | ◐ identifiers.org URIs in its RDF; its own ontology for relations | ? | ? | ? | ? | ? native ids (PMID, NCT, MONDO) |
-| **Reports incomplete results** | ✓ lists carry their full size ("25 of 321"); fields not found are listed per input; each input has a status | ◐ more than 1,000 input ids: "the rest will be omitted" | ◐ a `limit` parameter; the `full` report includes ids not converted | ◐ a warning when Open Targets results are cut; missing values come back empty | ◐ HTTP errors are raised; truncation not reported | ✗ ids with no mapping are left out of the result | ? | ✓ `complete: false`, a status per section, the upstream total |
+| **Reports incomplete results** | ✓ lists carry their full size ("25 of 321"); fields not found are listed per input; each input has a status. Reported 17 of 17 injected upstream faults (#433) | ◐ more than 1,000 input ids: "the rest will be omitted" | ◐ a `limit` parameter; the `full` report includes ids not converted | ◐ a warning when Open Targets results are cut; missing values come back empty. Reported 1 of 4 injected faults (#433) | ◐ HTTP errors are raised; truncation not reported. Reported 3 of 12 injected faults (#433) | ✗ ids with no mapping are left out of the result | ◐ HTTP errors and its own page totals; reported 7 of 16 injected faults, silent on the rest (#433) | ✓ `complete: false`, a status per section, the upstream total |
 | **Can pin a data snapshot** | ◐ local data stays at the release you installed; a saved run records each source's version and won't continue if one changed; a remote API can't be pinned | ◐ pins an API's description, not its data | ✗ updated weekly in place | ◐ an Ensembl release for `gget ref` and `gget search` | ✗ | ✓ an Ensembl archive release | ✗ caches results; doesn't pin data | ◐ an endpoint version where the source has one (gnomAD r4) |
 | **Detects upstream changes** | ✓ tests every source live each week and logs the result (#436); checks answers against a pinned set (#407) | ◐ SmartAPI checks each API is up | ◐ rebuilds when a source file changes; checks the new file's size | ✓ tests each module twice a week | ◐ tests per service; how often is not stated | ? | ◐ a `tu test` command; scheduled live runs not stated | ◐ a health command and live checks run by hand |
-| **Cost of adding a source** | a spec file, a generated package, and two functions per backend (#434) | a SmartAPI description with x-bte annotations, no code | a config file and a script or SPARQL query, by pull request | a Python module written by hand | a Python class written by hand | any BioMart server through `useMart`; nothing else | a JSON spec or a Python class; it can also generate one from a description | Rust, by the maintainers; no outside pull requests |
+| **Cost of adding a source** | a spec file, a generated package, and two functions per backend: a median of 160 lines by hand for a first version (#434) | a SmartAPI description with x-bte annotations, no code | a config file and a script or SPARQL query, by pull request | a Python module written by hand | a Python class written by hand | any BioMart server through `useMart`; nothing else | a JSON spec or a Python class; it can also generate one from a description | Rust, by the maintainers; no outside pull requests |
 
 ## What it shows
 
@@ -39,7 +39,13 @@ comes from running the other tools: a cell says what the paper or docs state.
   remote APIs. Braidworks plans over fewer sources and can run most of them offline.
 - **Reporting incomplete results is rare.** Only BioMCP reports it as fully as
   Braidworks. biomaRt drops ids it can't map, and BioThings Explorer drops inputs past
-  1,000. #433 measures what each tool does when an upstream response is cut or broken.
+  1,000. With faults injected into the upstream (#433), Braidworks reported all 17;
+  ToolUniverse, BioServices and gget reported HTTP errors but, when the response
+  still looked valid (a field missing or renamed, an empty result), said nothing in 21
+  of 24 cases.
+- **A source is cheap to add.** A first version took a median of 160 lines written by
+  hand, the rest generated from its spec; six sources were added in one evening
+  (#434). Keeping them working cost more: a median of 734 lines each today.
 - **Agent tools have the most sources.** ToolUniverse lists 2,700+ tools, BioMCP 72
   sources. Neither plans routes between identifiers; the agent chains the calls.
 - **Braidworks doesn't yet use standard identifiers.** BioThings Explorer uses Biolink
@@ -66,6 +72,5 @@ is from its API (`/config/dataset`) on 2026-12-10.
 ## Before the paper
 
 - Recheck the table against the versions current at submission.
-- Fill in the numbers from #433 (silent failures) and #434 (cost of adding a source).
 - The "?" cells are things the docs don't say. Running the tool would settle some of
-  them; #433 does that for incomplete results.
+  them, as #433 did for incomplete results.
