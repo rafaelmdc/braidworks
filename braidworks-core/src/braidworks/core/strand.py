@@ -102,14 +102,19 @@ class StepOutcome:
     backend: str
     status: str
     produced: tuple[str, ...] = ()
+    # The answering backend's version (release, dump date or checksum) when it ran.
+    fingerprint: str | None = None
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        data = {
             "capability_id": self.capability_id,
             "backend": self.backend,
             "status": self.status,
             "produced": list(self.produced),
         }
+        if self.fingerprint is not None:
+            data["fingerprint"] = self.fingerprint
+        return data
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> StepOutcome:
@@ -118,6 +123,7 @@ class StepOutcome:
             backend=data.get("backend", ""),
             status=data["status"],
             produced=tuple(data.get("produced", ())),
+            fingerprint=data.get("fingerprint"),
         )
 
 

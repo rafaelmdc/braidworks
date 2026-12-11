@@ -108,6 +108,40 @@ def references_for_braid(braid: Braid, registry: BraidRegistry) -> tuple[Referen
     return references_for((step.weaver_id for step in braid.steps), registry)
 
 
+@dataclass(frozen=True)
+class UsedSource:
+    """One source that answered in a run, through one backend, at one version."""
+
+    weaver_id: str
+    backend: str
+    fingerprint: str | None
+
+
+# A step "used" a source when it ran and answered, found or not found. An "ok" with no
+# backend means the value was already present, so no source was asked.
+_USED_STATUSES = frozenset({"ok", "no_match"})
+
+
+def used_sources(result: Any, braids: Iterable[Braid]) -> list[UsedSource]:
+    """The sources that answered at least one row of ``result``, sorted and deduped.
+
+    ``result`` is an ``ExecutionResult``; ``braids`` are the plans it ran, which map each
+    completion record's capability back to its weaver.
+    """
+    weaver_of = {step.capability_id: step.weaver_id for braid in braids for step in braid.steps}
+    sets = list(result.resolved)
+    sets += [ss for ss, _ in result.unresolved]
+    sets += [item.strand_set for item in result.review_queue]
+    sets += [error.strand_set for error in result.errors]
+    used: set[UsedSource] = set()
+    for ss in sets:
+        for outcome in ss.completion:
+            weaver_id = weaver_of.get(outcome.capability_id)
+            if weaver_id and outcome.backend and outcome.status in _USED_STATUSES:
+                used.add(UsedSource(weaver_id, outcome.backend, outcome.fingerprint))
+    return sorted(used, key=lambda u: (u.weaver_id, u.backend, u.fingerprint or ""))
+
+
 def format_references(refs: Iterable[Reference]) -> str:
     """Render references as a plain-text bullet bibliography ('' if none)."""
     lines = [f"- {r.render()}" for r in refs]

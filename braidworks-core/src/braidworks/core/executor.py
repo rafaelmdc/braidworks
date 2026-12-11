@@ -7,6 +7,7 @@ import json
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from enum import Enum
 from itertools import islice, product
 from math import prod
@@ -29,7 +30,7 @@ from braidworks.core.exceptions import (
     NoPlanError,
     ReviewRequired,
 )
-from braidworks.core.references import Reference, references_for_braid
+from braidworks.core.references import Reference, references_for, used_sources
 from braidworks.core.registry import BraidRegistry
 from braidworks.core.result import CandidateResult, WeaveResult, WeaveStatus
 from braidworks.core.runner import InProcessStepRunner, WeaveStepRunner, validate_batch_size
@@ -39,6 +40,11 @@ if TYPE_CHECKING:
     from braidworks.core.execution_state import ExecutionState
 
 logger = logging.getLogger(__name__)
+
+
+def _utc_now() -> str:
+    """Now in UTC, ISO 8601 with a "Z", to the second."""
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class ExpandMode(Enum):
@@ -278,10 +284,14 @@ class ExecutionResult:
     unresolved: list[tuple[StrandSet, WeaveResult]] = field(default_factory=list)
     review_queue: list[ReviewQueueItem] = field(default_factory=list)
     errors: list[ExecutionError] = field(default_factory=list)
-    # Citations for the sources this run drew on, ordered by weaver_id (issue #1).
-    # Derived from the executed braid's weavers; empty when none carry provenance.
+    # Citations for the sources that answered at least one row, ordered by weaver_id
+    # (issue #1, #439). Empty when none answered or none carry provenance.
     references: list[Reference] = field(default_factory=list)
     truncations: list[ExpansionTruncation] = field(default_factory=list)
+    # When the run started and last finished (UTC, ISO 8601 with "Z"); a resume keeps
+    # started_at and moves finished_at.
+    started_at: str | None = None
+    finished_at: str | None = None
 
     def total(self) -> int:
         """Count distinct terminal entities (fan-out leaves, not input roots).
@@ -334,6 +344,8 @@ class ExecutionResult:
             "references": [r.to_json() for r in self.references],
             "entity_refs": entity_refs,
             "truncations": [item.to_json() for item in self.truncations],
+            **({"started_at": self.started_at} if self.started_at else {}),
+            **({"finished_at": self.finished_at} if self.finished_at else {}),
         }
 
     @classmethod
@@ -350,6 +362,8 @@ class ExecutionResult:
             truncations=[
                 ExpansionTruncation.from_json(item) for item in data.get("truncations", [])
             ],
+            started_at=data.get("started_at"),
+            finished_at=data.get("finished_at"),
         )
         if "entity_refs" not in data:
             # Legacy snapshots did not preserve aliases. Keep them readable;
@@ -403,6 +417,7 @@ class LocalExecutor:
         from braidworks.core.cache import InMemoryStrandCache
 
         self._registry = registry
+        self._fingerprints: dict[tuple[str, str], str | None] = {}
         self._cache: StrandCache = cache if cache is not None else InMemoryStrandCache()
         # The seam: how a single weave-step batch actually executes. Default is
         # in-process (historical behavior); a distributed runner can be injected to
@@ -501,6 +516,16 @@ class LocalExecutor:
         }
         return ExecutionState(braid, strand_sets, settings, budget)
 
+    def _fingerprint(self, weaver_id: str, backend: str) -> str | None:
+        """The answering backend's version, asked once per (weaver, backend) per run."""
+        if not backend:
+            return None
+        key = (weaver_id, backend)
+        if key not in self._fingerprints:
+            weaver = self._registry.get_weaver(weaver_id)
+            self._fingerprints[key] = weaver.backend_fingerprint(backend) if weaver else None
+        return self._fingerprints[key]
+
     async def continue_state(
         self, state: ExecutionState, *, on_event=None, on_checkpoint=None
     ) -> ExecutionResult:
@@ -530,8 +555,11 @@ class LocalExecutor:
             if on_checkpoint is not None:
                 on_checkpoint(state)
 
+        self._fingerprints.clear()
         if not state.initialized:
-            state.result.references = list(references_for_braid(state.braid, self._registry))
+            # References follow what answered, set when the run finishes (#439).
+            state.result.references = []
+            state.result.started_at = _utc_now()
             for ss in state.inputs:
                 missing = state.braid.from_types - ss.available_types()
                 if missing:
@@ -614,6 +642,11 @@ class LocalExecutor:
                 checkpoint()
             state.stage = "done"
             checkpoint()
+        used = {u.weaver_id for u in used_sources(state.result, [state.braid])}
+        refs = {ref.weaver_id: ref for ref in state.result.references}  # from reroutes
+        refs.update({ref.weaver_id: ref for ref in references_for(used, self._registry)})
+        state.result.references = [refs[key] for key in sorted(refs)]
+        state.result.finished_at = _utc_now()
         return state.result
 
     async def _run_chunk(
@@ -1016,9 +1049,12 @@ class LocalExecutor:
         confidence floor. OK + review is entity-terminal under HALT.
         """
         cap_id = invocation.capability_id
+        fingerprint = self._fingerprint(invocation.weaver_id, r.backend_used)
 
         if r.status is WeaveStatus.NO_MATCH:
-            ss.completion.append(StepOutcome(cap_id, r.backend_used, "no_match"))
+            ss.completion.append(
+                StepOutcome(cap_id, r.backend_used, "no_match", fingerprint=fingerprint)
+            )
             representative.setdefault(entity_key(ss), r)
             return
 
@@ -1039,7 +1075,9 @@ class LocalExecutor:
                     category=classify_error(message),
                 )
             )
-            ss.completion.append(StepOutcome(cap_id, r.backend_used, "error"))
+            ss.completion.append(
+                StepOutcome(cap_id, r.backend_used, "error", fingerprint=fingerprint)
+            )
             # Branch-local: record the failed node and keep the entity live so its other
             # branches still run; a fully-blocked entity is rerouted after the chunk.
             errored.setdefault(entity_key(ss), set()).add((invocation.weaver_id, cap_id))
@@ -1083,6 +1121,7 @@ class LocalExecutor:
                     merge_policy,
                     expansion_budget,
                     result,
+                    fingerprint,
                 )
                 return
             result.review_queue.append(ReviewQueueItem(ss, r, remaining_steps))
@@ -1103,7 +1142,13 @@ class LocalExecutor:
 
         ss.merge_result(r, merge_policy)
         ss.completion.append(
-            StepOutcome(cap_id, r.backend_used, "ok", tuple(s.type_id for s in r.strands))
+            StepOutcome(
+                cap_id,
+                r.backend_used,
+                "ok",
+                tuple(s.type_id for s in r.strands),
+                fingerprint=fingerprint,
+            )
         )
         # A produced set-output strand is the authoritative fan dimension, so it must win
         # over any pre-existing value of that type — notably when a capability *consumes
@@ -1147,6 +1192,7 @@ class LocalExecutor:
         merge_policy: MergePolicy,
         expansion_budget: _ExpansionBudget,
         result: ExecutionResult,
+        fingerprint: str | None = None,
     ) -> None:
         """Resolve an AMBIGUOUS result's candidates per ``expand_policy``.
 
@@ -1162,7 +1208,13 @@ class LocalExecutor:
             for strand in best.strands:
                 ss.add_strand(strand, merge_policy)
             ss.completion.append(
-                StepOutcome(cap_id, r.backend_used, "ok", tuple(s.type_id for s in best.strands))
+                StepOutcome(
+                    cap_id,
+                    r.backend_used,
+                    "ok",
+                    tuple(s.type_id for s in best.strands),
+                    fingerprint=fingerprint,
+                )
             )
             if n > 1:
                 # Not a silent collapse: record that N-1 alternatives were discarded.
@@ -1181,7 +1233,13 @@ class LocalExecutor:
             for strand in cand.strands:
                 child.add_strand(strand, merge_policy)
             child.completion.append(
-                StepOutcome(cap_id, r.backend_used, "ok", tuple(s.type_id for s in cand.strands))
+                StepOutcome(
+                    cap_id,
+                    r.backend_used,
+                    "ok",
+                    tuple(s.type_id for s in cand.strands),
+                    fingerprint=fingerprint,
+                )
             )
             expansion_budget.identify(child)
             spawned.append(child)
