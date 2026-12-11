@@ -1,4 +1,4 @@
-# Excel in and out, with a sources sheet and BibTeX (#439)
+# Tables in and out (CSV, TSV, Excel), with sources and BibTeX (#439)
 
 ## Why
 
@@ -11,8 +11,14 @@ into a reference manager. The case study (#406) is the first table to ship this 
 
 ## Goals
 
-- Read an `.xlsx` file as input in Python, the CLI and the browser: the user picks the
-  sheet and the column (or columns), and says what type each column holds.
+- Read a `.csv`, `.tsv` or `.xlsx` file as input in Python, the CLI and the browser,
+  the same way for all three: the user picks the column (or columns), and the sheet for
+  `.xlsx`, and says what type each column holds. A header that already names types still
+  works without picking, as today. (Owner: "csv and xlsx and tsv should be able to pump
+  them all", 2026-12-11.)
+- Export in any of the three formats, choosing which parts to include: **Results**
+  (the table), **Sources** (route, versions, dates, references) and **Citations**
+  (`.bib`). Someone piping the table elsewhere gets only the table.
 - Write an `.xlsx` with two sheets: **Results** (the same columns as `to_csv`) and
   **Sources** (route, references, each source's backend and version or fingerprint, run
   date, Braidworks version).
@@ -118,17 +124,47 @@ Excel input and output had one sensible way each, given the code (below).
   sheet shows both. "Same bytes in all three interfaces" means: for the same result,
   the same workbook apart from the file's own metadata timestamps.
 
-### Excel input
+### Choosing what to export *(owner-approved interface, 2026-12-11)*
+
+Parts: `results`, `sources`, `bib`. Formats: `csv`, `tsv`, `xlsx` (and `json`, which
+already holds everything and is unchanged).
+
+| Format | results | sources | bib |
+|---|---|---|---|
+| csv / tsv | `out.csv` | `out.sources.csv` / `.tsv` beside it | `out.bib` beside it |
+| xlsx | sheet "Results" | sheet "Sources" in the same workbook | `out.bib` beside it |
+
+- One file results → that plain file. Several files → side by side on disk (Python,
+  CLI), or one `.zip` download in the browser.
+- **Defaults follow where the output goes:** printing to the terminal or a pipe gives
+  the table only (today's behaviour); saving a file gives every part, switchable off.
+- Python: `result.to_csv()` / `to_csv(sep="\t")` are unchanged (table only).
+  New `result.save(path, include=("results", "sources", "bib"))`, format from the
+  extension, returns the list of paths written. `result.to_excel(path=None)` and
+  `result.to_bibtex(path=None)` stay as single-file building blocks.
+- CLI: `--format csv|tsv` to stdout: table only. `--out PATH` saves (format from the
+  extension, or `--format`), default all parts; `--include results[,sources][,bib]`
+  narrows it. `--format xlsx` needs `--out`.
+- Browser: the download panel has a format choice (CSV, TSV, Excel, JSON) and three
+  ticks (Results, Sources, Citations), all ticked; one file → that file, more → a zip.
+
+```
+Download   Format: (•) CSV  ( ) TSV  ( ) Excel  ( ) JSON
+           [x] Results   [x] Sources   [x] Citations (BibTeX)
+           [ Download ]   → results.zip   (results.csv when only Results is ticked)
+```
+
+### Table input (CSV, TSV, Excel)
 
 - Python: `bw.get(Path("ids.xlsx"), have=..., sheet="Sheet1", column="Gene")`, and a
-  `columns={"Gene": "gene.symbol", "Taxon": "ncbi.taxon.id"}` form for several columns.
-  Without `sheet`, the first sheet; without `column`/`columns`, the header row must name
-  types, as for CSV today.
-- CLI: `--in-file ids.xlsx --sheet NAME --column NAME[=TYPE]` (repeatable). A bare
-  `--column Gene` takes its type from `--have` / `--in-type`.
-- Browser: dropping an `.xlsx` sends it to a new endpoint that lists sheets and their
-  header rows; the page then shows a sheet picker and, for each column, a type picker
-  (pre-filled where the header already names a type). The run request carries a new
+  `columns={"Gene": "gene.symbol", "Taxon": "ncbi.taxon.id"}` form for several columns;
+  the same for `.csv` and `.tsv` (no `sheet`). Without `sheet`, the first sheet; without
+  `column`/`columns`, the header row must name types, as today.
+- CLI: `--in-file ids.xlsx|ids.csv|ids.tsv [--sheet NAME] --column NAME[=TYPE]`
+  (repeatable). A bare `--column Gene` takes its type from `--have` / `--in-type`.
+- Browser: dropping a `.csv`, `.tsv` or `.xlsx` shows its columns (and a sheet picker
+  for `.xlsx`, listed by a new endpoint), with a type picker per column, pre-filled
+  where the header already names a type. The run request carries a new
   `xlsx` batch format: the file (base64), the sheet, and the column → type choices,
   read by the same core reader. The generated CLI/Python code shows the equivalent
   `--in-file file.xlsx --sheet ... --column ...=...` call, and saved runs keep the
@@ -137,7 +173,8 @@ Excel input and output had one sensible way each, given the code (below).
   (taxon ids); **date cells as the text Excel displays for them** (`2-Sep`, `1-Mar`),
   using the cell's number format, so #438's date-symbol handling still offers the right
   gene; empty cells skipped as today; formulas read as their cached value.
-- One reader in core (`braidworks.core.inputs.read_excel_rows`) serves all three.
+- One reader in core serves all three formats and all three interfaces; Excel-only
+  rules (date cells, numbers) apply to `.xlsx` cells.
 
 ### Excel output
 
@@ -158,10 +195,8 @@ Excel input and output had one sensible way each, given the code (below).
   reproduce it. A source whose every call errored, or whose step was skipped because
   the value was already present, is not listed as used; errors stay in the Results
   sheet's status column.
-- CLI: `braidworks get ... --format xlsx --out results.xlsx` (xlsx requires `--out`),
-  and `--bib refs.bib` to write the BibTeX beside any format.
-- Browser: "Excel" and "BibTeX" join the download buttons; the server builds them with
-  the same functions (`result_table` adds `xlsx` as base64 and `bib` as text).
+- CLI and browser: see "Choosing what to export"; the server builds every file with the
+  same functions as Python.
 
 ### Case study
 
