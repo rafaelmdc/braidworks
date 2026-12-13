@@ -149,9 +149,13 @@ def test_results_view_has_filters_downloads_review_and_citations(recording_regis
     registry, _ = recording_registry
     page = render_lookup_page(registry)
     for element in (
-        'data-export="csv"',
-        'data-export="tsv"',
-        'data-export="json"',
+        # one download panel: a format and the parts to include (#439)
+        'id="exfmt"',
+        '<option value="xlsx">Excel</option>',
+        'class="expart" value="results"',
+        'class="expart" value="sources"',
+        'class="expart" value="bib"',
+        'id="exgo"',
         'id="counts"',
         'id="resume"',
         "/api/review",

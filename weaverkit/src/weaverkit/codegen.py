@@ -85,7 +85,16 @@ def cli_artifact(
     request = prepared.request
     options = request.options
     tokens = ["braidworks", "get"]
-    if batch is not None:
+    from_file = batch is not None and (batch.get("format") == "xlsx" or bool(batch.get("columns")))
+    if from_file:
+        # A spreadsheet or a picked column reads from the uploaded file itself.
+        fmt = batch.get("format", "csv")
+        tokens += ["--in-file", batch.get("name") or f"input.{fmt}"]
+        if batch.get("sheet"):
+            tokens += ["--sheet", batch["sheet"]]
+        for header, type_id in batch.get("columns", {}).items():
+            tokens += ["--column", f"{header}={type_id}"]
+    elif batch is not None:
         tokens += ["--in-file", "-"]
         if batch.get("format", "lines") == "lines":
             tokens += ["--in-type", batch["input_type"]]
@@ -140,7 +149,7 @@ def cli_artifact(
             if persistence.run_id:
                 tokens += ["--run-id", persistence.run_id]
     command = shlex.join(tokens)
-    if batch is not None:
+    if batch is not None and not from_file:
         command = "printf '%s' " + shlex.quote(batch["text"]) + " | " + command
     return command
 

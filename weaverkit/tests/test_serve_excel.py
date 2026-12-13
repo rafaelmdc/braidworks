@@ -1,0 +1,123 @@
+"""The browser takes CSV, TSV and Excel by column and downloads chosen parts (#439)."""
+
+import base64
+import io
+import zipfile
+
+from openpyxl import Workbook, load_workbook
+from test_serve_parameters import QUERY, SYMBOL, client_for
+
+pytest_plugins = ["test_serve_parameters"]
+
+
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode()
+
+
+def _workbook(sheets: dict[str, list[list]]) -> bytes:
+    wb = Workbook()
+    wb.remove(wb.active)
+    for name, rows in sheets.items():
+        ws = wb.create_sheet(name)
+        for row in rows:
+            ws.append(row)
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()
+
+
+def _run(client, batch):
+    body = {"batch": batch, "want": [SYMBOL], "params": {"resolve": {"organism": "9606"}}}
+    return client.post("/api/run", json=body).json()
+
+
+def _symbols(payload):
+    return [row.get(SYMBOL) for row in payload["rows"]]
+
+
+def test_layout_lists_sheets_and_headers(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    data = _workbook({"Data": [["Gene", "Notes"], ["TP53", "x"]], "Other": [["a"]]})
+    got = client.post("/api/table/layout", json={"data": _b64(data), "fmt": "xlsx"}).json()
+    assert got == {
+        "ok": True,
+        "sheets": [
+            {"name": "Data", "header": ["Gene", "Notes"]},
+            {"name": "Other", "header": ["a"]},
+        ],
+    }
+    csv_layout = client.post(
+        "/api/table/layout", json={"data": _b64(b"Gene,Notes\nTP53,x\n"), "fmt": "csv"}
+    ).json()
+    assert csv_layout["sheets"] == [{"name": "", "header": ["Gene", "Notes"]}]
+
+
+def test_xlsx_and_csv_batches_match_pasted_ids(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    pasted = _run(client, {"text": "TP53\nBRCA1", "format": "lines", "input_type": QUERY})
+    data = _workbook({"Notes": [["x"]], "Data": [["Gene", "Notes"], ["TP53", "a"], ["BRCA1", "b"]]})
+    xlsx = _run(
+        client,
+        {
+            "format": "xlsx",
+            "data": _b64(data),
+            "sheet": "Data",
+            "columns": {"Gene": QUERY},
+            "name": "genes.xlsx",
+        },
+    )
+    csv = _run(
+        client,
+        {
+            "format": "csv",
+            "text": "Gene,Notes\nTP53,a\nBRCA1,b\n",
+            "columns": {"Gene": QUERY},
+            "name": "genes.csv",
+        },
+    )
+    assert pasted["ok"] and xlsx["ok"] and csv["ok"]
+    assert _symbols(xlsx) == _symbols(pasted) == _symbols(csv)
+    body = {
+        "batch": {
+            "format": "xlsx",
+            "data": _b64(data),
+            "sheet": "Data",
+            "columns": {"Gene": QUERY},
+            "name": "genes.xlsx",
+        },
+        "want": [SYMBOL],
+    }
+    command = client.post("/api/code", json=body).json()["artifacts"]["cli_weave"]
+    assert "--in-file genes.xlsx" in command and "--sheet Data" in command
+    assert f"--column Gene={QUERY}" in command
+
+
+def test_export_gives_one_file_or_a_zip(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    payload = _run(client, {"text": "TP53", "format": "lines", "input_type": QUERY})
+    token = payload["export_token"]
+    one = client.post("/api/export", json={"token": token, "fmt": "csv", "include": ["results"]})
+    assert one.status_code == 200
+    assert one.headers["content-disposition"].endswith('filename="results.csv"')
+    assert one.text == payload["exports"]["csv"]
+    bundle = client.post(
+        "/api/export", json={"token": token, "fmt": "csv", "include": ["results", "sources", "bib"]}
+    )
+    assert bundle.headers["content-disposition"].endswith('filename="results.zip"')
+    names = sorted(zipfile.ZipFile(io.BytesIO(bundle.content)).namelist())
+    assert names == ["results.bib", "results.csv", "results.sources.csv"]
+    workbook = client.post(
+        "/api/export", json={"token": token, "fmt": "xlsx", "include": ["results", "sources"]}
+    )
+    assert load_workbook(io.BytesIO(workbook.content)).sheetnames == ["Results", "Sources"]
+
+
+def test_export_rejects_an_unknown_token_or_part(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    gone = client.post("/api/export", json={"token": "nope", "fmt": "csv", "include": ["results"]})
+    assert gone.status_code == 404
+    payload = _run(client, {"text": "TP53", "format": "lines", "input_type": QUERY})
+    bad = client.post(
+        "/api/export", json={"token": payload["export_token"], "fmt": "csv", "include": ["x"]}
+    )
+    assert bad.status_code == 400 and "results, sources, bib" in bad.json()["error"]

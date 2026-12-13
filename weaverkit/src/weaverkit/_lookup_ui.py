@@ -353,9 +353,10 @@ button.keypill:hover { border-color: var(--ink); }
         <div class="pop" id="pop-ids" role="dialog" aria-label="Your IDs" hidden>
           <label for="ids" class="note">One ID per line. Commas and semicolons also separate IDs; spaces do not, so names like Escherichia coli stay whole.</label>
           <textarea id="ids" rows="7" spellcheck="false" aria-label="Identifiers" placeholder="P04637&#10;BRCA1"></textarea>
-          <label class="drop" for="file"><b>Upload a list or a table</b><span class="note">A .txt file fills the box. A .csv or .tsv file whose header row names each column’s type is used as a table.</span></label>
-          <input type="file" id="file" accept=".txt,.csv,.tsv,text/plain,text/csv,text/tab-separated-values" hidden>
+          <label class="drop" for="file"><b>Upload a list or a table</b><span class="note">A .txt file fills the box. For a .csv, .tsv or Excel (.xlsx) file, choose the column that holds your IDs and say what they are.</span></label>
+          <input type="file" id="file" accept=".txt,.csv,.tsv,.xlsx,text/plain,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <span class="note" id="tablenote" hidden></span>
+          <div class="tablepick" id="tablepick" hidden></div>
           <div class="foot"><button type="button" class="btn small" id="cleartable" hidden>Use pasted IDs instead</button><span></span><button type="button" class="btn primary" data-close>Done</button></div>
         </div>
 
@@ -392,9 +393,11 @@ button.keypill:hover { border-color: var(--ink); }
         <h2>Results</h2>
         <div class="counts" id="counts"></div>
         <div class="downloads" aria-label="Download">
-          <button class="btn small" type="button" data-export="csv">CSV</button>
-          <button class="btn small" type="button" data-export="tsv">TSV</button>
-          <button class="btn small" type="button" data-export="json">JSON</button>
+          <label>Format <select id="exfmt"><option value="csv">CSV</option><option value="tsv">TSV</option><option value="xlsx">Excel</option><option value="json">JSON</option></select></label>
+          <label><input type="checkbox" class="expart" value="results" checked> Results</label>
+          <label><input type="checkbox" class="expart" value="sources" checked> Sources</label>
+          <label><input type="checkbox" class="expart" value="bib" checked> Citations (BibTeX)</label>
+          <button class="btn small" type="button" id="exgo">Download</button>
         </div>
       </div>
       <div class="resumebar" id="resumebar" hidden>
@@ -501,7 +504,7 @@ addEventListener("popstate", () => show(VIEWS[location.pathname] || "lookup", fa
 
 // ======================= look up: inputs =======================
 function ids() { return $("#ids").value.split(/[\n\r,;]+/).map(s => s.trim()).filter(Boolean); }
-function startTypes() { return state.table ? state.table.columns : [state.have]; }
+function startTypes() { return state.table ? Object.values(state.table.picks).filter(Boolean) : [state.have]; }
 // Passes from the start types to every type, over the catalogue's producer inputs.
 function hops(starts) {
   const h = {}; starts.forEach(s => { h[s] = 0; });
@@ -513,7 +516,7 @@ function hops(starts) {
 }
 function renderTokens() {
   if (state.table) {
-    $("#idcount").textContent = plural(state.table.rows, "table row");
+    $("#idcount").textContent = state.table.rows == null ? "a table" : plural(state.table.rows, "table row");
     $("#idpreview").textContent = state.table.name;
   } else {
     const list = ids();
@@ -521,7 +524,7 @@ function renderTokens() {
     $("#idpreview").textContent = list.length ? list.slice(0, 4).join(", ") + (list.length > 4 ? ", …" : "") : "paste or upload";
   }
   $("#as-word").textContent = state.table ? "with types from" : "as";
-  $("#tok-type").textContent = state.table ? "the table header" : (state.have || "choose a type");
+  $("#tok-type").textContent = state.table ? "the chosen columns" : (state.have || "choose a type");
   $("#tok-type").disabled = !!state.table;
   $("#through").innerHTML = state.traverse.map(token => { const r = FANS[token]; if (!r) return "";
     return `<span class="chip"><span class="dye" style="background:${dye(r.dom)}"></span>${esc(r.rel || r.cap)} <span class="muted" style="font-size:12px">${esc(srcLabel(r.w))}</span><button type="button" aria-label="Stop following ${esc(r.rel || r.cap)}" data-unthrough="${esc(token)}">${X}</button></span>`; }).join("");
@@ -659,7 +662,7 @@ function renderOptions() {
   $("#optionshead").textContent = `Options for this route (${fields.length}${set ? `, ${set} set` : ""})`;
 }
 function renderRun() {
-  const n = state.table ? state.table.rows : ids().length, k = state.want.length, btn = $("#run");
+  const n = state.table ? (state.table.rows ?? 1) : ids().length, k = state.want.length, btn = $("#run");
   btn.textContent = state.running ? "Running…" : k && n ? `Get ${plural(k, "field")} for ${plural(n, state.table ? "row" : "ID")}` : "Get fields";
   btn.disabled = state.running || !(k && n && state.routeOk);
   if (!state.running && !state.result && !state.failed) $("#progress").textContent = !n ? "Paste IDs to start." : !k ? "Add at least one field to return." : state.routeOk ? "Ready." : ($("#problem").textContent ? "" : "Checking the route…");
@@ -748,15 +751,24 @@ function renderResume() {
   $("#resumetext").textContent = decided ? `${decided} of ${plural(paused, "paused row")} decided. Resume to finish ${decided === 1 ? "it" : "them"}; undecided rows stay paused.` : `${plural(paused, "row")} paused for your choice.`;
   $("#resume").disabled = !decided || state.running;
 }
-function download(kind) {
-  const text = state.exports && state.exports[kind]; if (!text) return;
-  const type = { csv: "text/csv", tsv: "text/tab-separated-values", json: "application/json" }[kind];
-  const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: `braidworks-results.${kind}` });
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// One file downloads as itself; several come as one .zip (the server builds both).
+async function download() {
+  const fmt = $("#exfmt").value, include = [...document.querySelectorAll(".expart:checked")].map(x => x.value);
+  if (fmt === "json") { if (state.exports) saveBlob(new Blob([state.exports.json], { type: "application/json;charset=utf-8" }), "results.json"); return; }
+  if (!include.length) { $("#progress").textContent = "Tick at least one part to download."; return; }
+  const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: state.exportToken, fmt, include }) });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); $("#progress").textContent = e.error || "Download failed."; return; }
+  const name = (/filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "") || [, "results"])[1];
+  saveBlob(await r.blob(), name);
+}
+document.addEventListener("change", e => { if (e.target.id === "exfmt") document.querySelectorAll(".expart").forEach(x => { x.disabled = e.target.value === "json"; }); });
 function showOutcome(done) {
-  state.exports = done.exports; state.token = done.review_token || null; state.decisions = {};
+  state.exports = done.exports; state.exportToken = done.export_token || null; state.token = done.review_token || null; state.decisions = {};
   if (done.run) state.saved = { run_id: done.run.run_id, persistence: (state.saved && state.saved.run_id === done.run.run_id) ? state.saved.persistence : { ...requestBody().persistence, run_id: done.run.run_id } };
   else state.saved = null;
   renderRouteCard(done); renderResults(done.table);
@@ -787,7 +799,8 @@ function requestBody() {
     const kept = Object.fromEntries(Object.entries(values).filter(([, v]) => String(v).trim() !== ""));
     if (Object.keys(kept).length) params[cap] = kept;
   }
-  const batch = state.table ? { text: state.table.text, format: state.table.format } : { text: ids().join("\n"), format: "lines", input_type: state.have };
+  const t = state.table, picks = t ? Object.fromEntries(Object.entries(t.picks).filter(([, v]) => v)) : null;
+  const batch = t ? { text: t.text || "", data: t.data || null, format: t.format, sheet: t.sheet || null, columns: picks, name: t.name } : { text: ids().join("\n"), format: "lines", input_type: state.have };
   const v = id => $("#" + id).value.trim(), body = { have: {}, want: state.want, batch, params,
     policy: v("a-policy"), review_policy: v("a-review"), confidence_threshold: Number(v("a-conf") || 0),
     expand: v("a-expand"), k: Number(v("a-k") || 3), max_expansion: Number(v("a-max") || 10000) };
@@ -900,7 +913,7 @@ $("#resume").addEventListener("click", resume);
 $("#results").addEventListener("click", e => {
   const f = e.target.closest("[data-filter]");
   if (f) { state.filter = state.filter === f.dataset.filter ? null : f.dataset.filter; renderResults(state.result); return; }
-  const x = e.target.closest("[data-export]"); if (x) { download(x.dataset.export); return; }
+  if (e.target.closest("#exgo")) { download(); return; }
   const d = e.target.closest("[data-action]");
   if (d) {
     const decision = { key: d.dataset.key, action: d.dataset.action, candidate_index: d.dataset.index !== undefined ? Number(d.dataset.index) : null };
@@ -913,19 +926,42 @@ $("#results").addEventListener("click", e => {
   const [i, t] = m.dataset.more.split(/:(.+)/), value = state.result.rows[Number(i)][t];
   m.parentElement.innerHTML = value.map(valHTML).join("");
 });
+// A table's sheet (Excel) and, per column, the type its values are; a header that
+// already names a type is chosen for you. Columns left on "skip" are not read.
+function renderTablePick() {
+  const t = state.table, box = $("#tablepick");
+  if (!t) { box.hidden = true; box.innerHTML = ""; return; }
+  const sheet = t.sheets.find(x => x.name === t.sheet) || t.sheets[0], keys = LOOM.keys.map(k => k[0]);
+  const sheetSel = t.sheets.length > 1 ? `<label>Sheet <select id="tpsheet">${t.sheets.map(x => `<option${x.name === sheet.name ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>` : "";
+  const cols = sheet.header.filter(Boolean).map(h => `<label class="tpcol">${esc(h)} <select data-col="${esc(h)}"><option value="">skip</option>${keys.map(k => `<option${t.picks[h] === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`).join("");
+  box.innerHTML = sheetSel + `<span class="note">What does each column hold?</span>` + cols; box.hidden = false;
+}
+function pickDefaults(header) {
+  const keys = new Set(LOOM.keys.map(k => k[0]));
+  return Object.fromEntries(header.filter(Boolean).map(h => [h, keys.has(h) ? h : ""]));
+}
+$("#tablepick").addEventListener("change", e => {
+  const t = state.table; if (!t) return;
+  if (e.target.id === "tpsheet") { t.sheet = e.target.value; t.picks = pickDefaults(t.sheets.find(x => x.name === t.sheet).header); renderTablePick(); }
+  else if (e.target.dataset.col) t.picks[e.target.dataset.col] = e.target.value;
+  renderTokens(); renderRun(); plan();
+});
 $("#file").addEventListener("change", async e => {
   const file = e.target.files[0]; if (!file) return;
-  const text = await file.text(), name = file.name.toLowerCase();
-  if (name.endsWith(".csv") || name.endsWith(".tsv")) {
-    const sep = name.endsWith(".csv") ? "," : "\t", lines = text.split(/\r?\n/).filter(l => l.trim());
-    const columns = (lines[0] || "").split(sep).map(c => c.trim()).filter(Boolean);
-    state.table = { name: file.name, text, format: name.endsWith(".csv") ? "csv" : "tsv", columns, rows: Math.max(0, lines.length - 1) };
-    $("#tablenote").textContent = `${file.name}: ${plural(state.table.rows, "row")}; each column’s header names its type (${columns.join(", ")}).`;
-    $("#tablenote").hidden = $("#cleartable").hidden = false; $("#ids").disabled = true;
-  } else { $("#ids").value = text; }
-  e.target.value = ""; renderTokens(); renderRun(); plan();
+  const name = file.name.toLowerCase(), format = name.endsWith(".xlsx") ? "xlsx" : name.endsWith(".csv") ? "csv" : name.endsWith(".tsv") ? "tsv" : null;
+  if (!format) { $("#ids").value = await file.text(); e.target.value = ""; renderTokens(); renderRun(); plan(); return; }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const data = btoa(bin), text = format === "xlsx" ? "" : new TextDecoder().decode(bytes);
+  const layout = await (await fetch("/api/table/layout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, fmt: format }) })).json();
+  if (!layout.ok) { $("#tablenote").textContent = layout.error; $("#tablenote").hidden = false; e.target.value = ""; return; }
+  const rows = format === "xlsx" ? null : Math.max(0, text.split(/\r?\n/).filter(l => l.trim()).length - 1);
+  state.table = { name: file.name, format, text, data: format === "xlsx" ? data : null, sheets: layout.sheets, sheet: layout.sheets[0].name || null, picks: pickDefaults(layout.sheets[0].header), rows };
+  $("#tablenote").textContent = rows == null ? `${file.name}` : `${file.name}: ${plural(rows, "row")}`;
+  $("#tablenote").hidden = $("#cleartable").hidden = false; $("#ids").disabled = true;
+  e.target.value = ""; renderTablePick(); renderTokens(); renderRun(); plan();
 });
-$("#cleartable").addEventListener("click", () => { state.table = null; $("#tablenote").hidden = $("#cleartable").hidden = true; $("#ids").disabled = false; renderTokens(); renderRun(); plan(); });
+$("#cleartable").addEventListener("click", () => { state.table = null; $("#tablenote").hidden = $("#cleartable").hidden = true; $("#ids").disabled = false; renderTablePick(); renderTokens(); renderRun(); plan(); });
 
 // ======================= sources: the loom =======================
 const DOMAINS = [["all", "All"], ["org", "Organisms"], ["mic", "Microbiome"], ["dis", "Disease"], ["pro", "Genes & proteins"], ["str", "Structures"]];
