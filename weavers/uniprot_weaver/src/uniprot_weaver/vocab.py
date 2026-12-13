@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "uniprot"
-WEAVER_VERSION = "0.2.15"
+WEAVER_VERSION = "0.2.16"
 WEAVER_TITLE = "UniProt protein identity, exact sequence/annotation description and ID mapping"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,6 +25,7 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/nar/gkac1052",
     attribution="UniProt Consortium",
+    bibtex='@article{uniprot,\n  author = {{The UniProt Consortium}},\n  title = {UniProt: the Universal Protein Knowledgebase in 2023},\n  journal = {Nucleic Acids Research},\n  year = {2022},\n  volume = {51},\n  number = {D1},\n  pages = {D523–D531},\n  doi = {10.1093/nar/gkac1052},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkac1052},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

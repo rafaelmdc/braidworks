@@ -10,9 +10,23 @@ db_name = "string"
 weaver_id = "string"
 kind = "lookup"
 title = "STRING protein-protein interactions (accession -> partners + scores)"
-version = "0.3.1"
+version = "0.3.2"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkac1000"
+bibtex = '''
+@article{string,
+  author = {Szklarczyk, Damian and Kirsch, Rebecca and Koutrouli, Mikaela and Nastou, Katerina and Mehryary, Farrokh and Hachilif, Radja and Gable, Annika L and Fang, Tao and Doncheva, Nadezhda T and Pyysalo, Sampo and Bork, Peer and Jensen, Lars J and von Mering, Christian},
+  title = {The STRING database in 2023: protein–protein association networks and functional enrichment analyses for any sequenced genome of interest},
+  journal = {Nucleic Acids Research},
+  year = {2022},
+  volume = {51},
+  number = {D1},
+  pages = {D638–D646},
+  doi = {10.1093/nar/gkac1000},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkac1000},
+}
+'''
 attribution = "STRING (Szklarczyk et al.)"
 source_url = "https://string-db.org"
 fingerprint_source = "STRING stable 12.5 endpoint or explicit custom endpoint plus retrieval limit"

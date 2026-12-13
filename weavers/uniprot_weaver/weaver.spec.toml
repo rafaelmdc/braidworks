@@ -15,9 +15,23 @@ db_name = "uniprot"
 weaver_id = "uniprot"
 kind = "lookup"
 title = "UniProt protein identity, exact sequence/annotation description and ID mapping"
-version = "0.2.15"
+version = "0.2.16"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkac1052"
+bibtex = '''
+@article{uniprot,
+  author = {{The UniProt Consortium}},
+  title = {UniProt: the Universal Protein Knowledgebase in 2023},
+  journal = {Nucleic Acids Research},
+  year = {2022},
+  volume = {51},
+  number = {D1},
+  pages = {D523–D531},
+  doi = {10.1093/nar/gkac1052},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkac1052},
+}
+'''
 attribution = "UniProt Consortium"
 source_url = "https://www.uniprot.org"
 fingerprint_source = "UniProtKB REST API contract (rest.uniprot.org, JSON)"

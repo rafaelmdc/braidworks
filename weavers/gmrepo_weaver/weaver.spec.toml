@@ -21,9 +21,23 @@ db_name = "gmrepo"
 weaver_id = "gmrepo"
 kind = "lookup"
 title = "GMrepo gut-metagenome abundances (taxid -> prevalence + median relative abundance, global and per-phenotype)"
-version = "0.3.3"
+version = "0.3.4"
 license = "Open"
 citation = "https://doi.org/10.1093/nar/gkz764"
+bibtex = '''
+@article{gmrepo,
+  author = {Wu, Sicheng and Sun, Chuqing and Li, Yanze and Wang, Teng and Jia, Longhao and Lai, Senying and Yang, Yaling and Luo, Pengyu and Dai, Die and Yang, Yong-Qing and Luo, Qibin and Gao, Na L and Ning, Kang and He, Li-jie and Zhao, Xing-Ming and Chen, Wei-Hua},
+  title = {GMrepo: a database of curated and consistently annotated human gut metagenomes},
+  journal = {Nucleic Acids Research},
+  year = {2019},
+  volume = {48},
+  number = {D1},
+  pages = {D545–D553},
+  doi = {10.1093/nar/gkz764},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkz764},
+}
+'''
 attribution = "GMrepo (Wu et al., NAR 2020)"
 source_url = "https://gmrepo.humangut.info"
 fingerprint_source = "content hash (sha256) of the fetched GMrepo abundance tables, recorded at build time — GMrepo publishes no release tag"

@@ -15,7 +15,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "agora"
-WEAVER_VERSION = "0.3.1"
+WEAVER_VERSION = "0.3.2"
 WEAVER_TITLE = (
     "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
 )
@@ -26,6 +26,7 @@ PROVENANCE = Provenance(
     license="CC-BY-NC-4.0",
     citation="https://doi.org/10.1038/s41587-022-01628-0",
     attribution="AGORA2 / Virtual Metabolic Human (VMH), Heinken et al., Nat Biotechnol 2023 (data CC BY-NC 4.0)",
+    bibtex='@article{agora,\n  author = {Heinken, Almut and Hertel, Johannes and Acharya, Geeta and Ravcheev, Dmitry A. and Nyga, Malgorzata and Okpala, Onyedika Emmanuel and Hogan, Marcus and Magnúsdóttir, Stefanía and Martinelli, Filippo and Nap, Bram and Preciat, German and Edirisinghe, Janaka N. and Henry, Christopher S. and Fleming, Ronan M. T. and Thiele, Ines},\n  title = {Genome-scale metabolic reconstruction of 7,302 human microorganisms for personalized medicine},\n  journal = {Nature Biotechnology},\n  year = {2023},\n  volume = {41},\n  number = {9},\n  pages = {1320–1331},\n  doi = {10.1038/s41587-022-01628-0},\n  publisher = {Springer Science and Business Media LLC},\n  url = {https://doi.org/10.1038/s41587-022-01628-0},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

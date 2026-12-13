@@ -9,9 +9,23 @@ db_name = "bacdive"
 weaver_id = "bacdive"
 kind = "lookup"
 title = "BacDive type-strain phenotypes (scientific name -> microbe traits)"
-version = "0.2.3"
+version = "0.2.4"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkab961"
+bibtex = '''
+@article{bacdive,
+  author = {Reimer, Lorenz Christian and Sardà Carbasse, Joaquim and Koblitz, Julia and Ebeling, Christian and Podstawka, Adam and Overmann, Jörg},
+  title = {BacDive in 2022: the knowledge base for standardized bacterial and archaeal data},
+  journal = {Nucleic Acids Research},
+  year = {2021},
+  volume = {50},
+  number = {D1},
+  pages = {D741–D746},
+  doi = {10.1093/nar/gkab961},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkab961},
+}
+'''
 attribution = "BacDive (DSMZ)"
 source_url = "https://bacdive.dsmz.de"
 fingerprint_source = "BacDive API contract version (v2) — endpoints + record schema"

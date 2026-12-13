@@ -7,9 +7,20 @@ db_name = "ncbi"
 weaver_id = "ncbi"
 kind = "resolver"
 title = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
-version = "0.3.10"
+version = "0.3.11"
 license = "Public Domain"
-citation = ""
+citation = "https://doi.org/10.1093/nar/gkag1211"
+bibtex = '''
+@article{ncbi,
+  author = {Haro, Kurtis J and Bolton, Evan E and Fine, Anna M and Kelly, Christopher and Kim, Sunghwan and Landrum, Melissa and Lathrop, Stacy and Rangwala, Sanjida H and Ward, Minghong and Chan, Jessica and Klimke, William and Clough, Emily and Soboleva, Alexandra and Malheiro, Adriana and Murphy, Terence D and Phan, Lon and Pujar, Shashikant and Trawick, Barton W and Schneider, Valerie A and Pruitt, Kim D},
+  title = {Database resources of the National Center for Biotechnology Information in 2027},
+  journal = {Nucleic Acids Research},
+  year = {2026},
+  doi = {10.1093/nar/gkag1211},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkag1211},
+}
+'''
 attribution = "NCBI Taxonomy"
 source_url = "https://www.ncbi.nlm.nih.gov/taxonomy"
 fingerprint_source = "taxonomy_build_version recorded at DB build (local) / API contract (api)"

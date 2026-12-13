@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "quickgo"
-WEAVER_VERSION = "0.3.1"
+WEAVER_VERSION = "0.3.2"
 WEAVER_TITLE = "Gene Ontology annotations (accession -> GO terms by aspect)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,6 +25,7 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/bioinformatics/btp536",
     attribution="Gene Ontology / EMBL-EBI QuickGO",
+    bibtex='@article{quickgo,\n  author = {Binns, David and Dimmer, Emily and Huntley, Rachael and Barrell, Daniel and O’Donovan, Claire and Apweiler, Rolf},\n  title = {QuickGO: a web-based tool for Gene Ontology searching},\n  journal = {Bioinformatics},\n  year = {2009},\n  volume = {25},\n  number = {22},\n  pages = {3045–3046},\n  doi = {10.1093/bioinformatics/btp536},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/bioinformatics/btp536},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

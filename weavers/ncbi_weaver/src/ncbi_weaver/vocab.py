@@ -65,15 +65,16 @@ LINEAGE_OUTPUTS = frozenset({LINEAGE, SPECIES_ID})
 TAXID_CORE_OUTPUTS = frozenset({SCIENTIFIC_NAME, TAXON_RANK, PARENT_ID})
 
 WEAVER_ID = "ncbi"
-WEAVER_VERSION = "0.3.10"
+WEAVER_VERSION = "0.3.11"
 WEAVER_TITLE = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
 PROVENANCE = Provenance(
     source_url="https://www.ncbi.nlm.nih.gov/taxonomy",
     license="Public Domain",
-    citation="",
+    citation="https://doi.org/10.1093/nar/gkag1211",
     attribution="NCBI Taxonomy",
+    bibtex='@article{ncbi,\n  author = {Haro, Kurtis J and Bolton, Evan E and Fine, Anna M and Kelly, Christopher and Kim, Sunghwan and Landrum, Melissa and Lathrop, Stacy and Rangwala, Sanjida H and Ward, Minghong and Chan, Jessica and Klimke, William and Clough, Emily and Soboleva, Alexandra and Malheiro, Adriana and Murphy, Terence D and Phan, Lon and Pujar, Shashikant and Trawick, Barton W and Schneider, Valerie A and Pruitt, Kim D},\n  title = {Database resources of the National Center for Biotechnology Information in 2027},\n  journal = {Nucleic Acids Research},\n  year = {2026},\n  doi = {10.1093/nar/gkag1211},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkag1211},\n}',
 )
 
 RESOLVE_NAME = "ncbi.resolve_name"
