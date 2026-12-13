@@ -127,9 +127,9 @@ def test_oversized_list_cell_goes_to_long_values_sheet():
     column = results[0].index("go.terms")
     assert results[1][column] == '(1043 items, see sheet "Long values")'
     long_values = _sheet(data, "Long values")
-    assert long_values[0] == ["input", "row", "column", "value"]
+    assert long_values[0] == ["input", "row", "column", "item", "part", "value"]
     assert len(long_values) == 1 + 1043
-    assert long_values[1] == ["P04637", "1", "go.terms", terms[0]]
+    assert long_values[1] == ["P04637", "1", "go.terms", "1", "1", terms[0]]
 
 
 def test_round_trip_back_into_get(result):
@@ -183,3 +183,54 @@ def test_to_excel_returns_bytes_or_writes(result, tmp_path):
     assert data[:2] == b"PK"
     assert result.to_excel(tmp_path / "a.xlsx") is None
     assert load_workbook(tmp_path / "a.xlsx").sheetnames == ["Results", "Sources"]
+
+
+def _single_value_result(value: str):
+    from braidworks.core.capability import Capability, OutputGroup
+    from braidworks.core.registry import BraidRegistry
+    from tests.helpers import ScriptedWeaver
+
+    cap = Capability(
+        id="describe_protein",
+        consumes=frozenset({"protein.uniprot.accession"}),
+        produces=frozenset({"protein.sequence"}),
+        output_groups=(OutputGroup(id="g", outputs=frozenset({"protein.sequence"})),),
+        backends=("api",),
+    )
+
+    def resolve(ss, backend, requested):
+        return WeaveResult(
+            "describe_protein",
+            "1.0.0",
+            backend,
+            frozenset({"g"}),
+            status=WeaveStatus.OK,
+            strands=(Strand("protein.sequence", value),),
+        )
+
+    reg = BraidRegistry()
+    reg.register(ScriptedWeaver(resolve, capability=cap, weaver_id="uniprot"))
+    with bw.Session(registry=reg) as session:
+        return session.get(["Q8WZ42"], have="protein.uniprot.accession", want="protein.sequence")
+
+
+def test_a_single_value_over_the_cell_limit_is_split_not_cut():
+    sequence = "M" * 34_350  # titin's length
+    data = workbook_bytes(_single_value_result(sequence))
+    results = _sheet(data, "Results")
+    assert results[1][results[0].index("protein.sequence")] == '(1 item, see sheet "Long values")'
+    long_values = _sheet(data, "Long values")
+    assert long_values[0] == ["input", "row", "column", "item", "part", "value"]
+    parts = [r for r in long_values[1:]]
+    assert [r[4] for r in parts] == ["1", "2"]
+    assert all(len(r[5]) <= 32_767 for r in parts)
+    assert "".join(r[5] for r in parts) == sequence
+
+
+def test_control_characters_and_leading_equals_stay_text():
+    data = workbook_bytes(_single_value_result('=HYPERLINK("x")\x01\x0bend'))
+    ws = load_workbook(io.BytesIO(data))["Results"]
+    column = [c.value for c in ws[1]].index("protein.sequence") + 1
+    cell = ws.cell(row=2, column=column)
+    assert cell.data_type == "s"
+    assert cell.value == '=HYPERLINK("x")end'

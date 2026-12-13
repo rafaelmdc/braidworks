@@ -121,3 +121,12 @@ def test_export_rejects_an_unknown_token_or_part(monkeypatch, recording_registry
         "/api/export", json={"token": payload["export_token"], "fmt": "csv", "include": ["x"]}
     )
     assert bad.status_code == 400 and "results, sources, bib" in bad.json()["error"]
+
+
+def test_a_file_that_is_not_a_workbook_gets_a_plain_message(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    layout = client.post("/api/table/layout", json={"data": _b64(b"<html></html>"), "fmt": "xlsx"})
+    assert layout.status_code == 400
+    assert "not an .xlsx workbook" in layout.json()["error"]
+    run = _run(client, {"format": "xlsx", "data": _b64(b"<html></html>"), "columns": {"Gene": QUERY}})
+    assert not run["ok"] and "not an .xlsx workbook" in run["error"]

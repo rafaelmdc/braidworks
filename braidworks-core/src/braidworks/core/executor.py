@@ -777,11 +777,23 @@ class LocalExecutor:
                 if entity_key(ss) in terminal:
                     continue
                 if kind == "skipped":
-                    ss.completion.append(StepOutcome(invocation.capability_id, "", "skipped"))
+                    ss.completion.append(
+                        StepOutcome(
+                            invocation.capability_id, "", "skipped", weaver_id=invocation.weaver_id
+                        )
+                    )
                     continue
                 if kind == "satisfied":
                     produced = tuple(sorted(invocation.output_types & ss.available_types()))
-                    ss.completion.append(StepOutcome(invocation.capability_id, "", "ok", produced))
+                    ss.completion.append(
+                        StepOutcome(
+                            invocation.capability_id,
+                            "",
+                            "ok",
+                            produced,
+                            weaver_id=invocation.weaver_id,
+                        )
+                    )
                     continue
                 review_count = len(result.review_queue)
                 pending = tuple(inv for si, inv, _ in ordered if si > step_index) + remaining_steps
@@ -1050,10 +1062,13 @@ class LocalExecutor:
         """
         cap_id = invocation.capability_id
         fingerprint = self._fingerprint(invocation.weaver_id, r.backend_used)
+        weaver_id = invocation.weaver_id
 
         if r.status is WeaveStatus.NO_MATCH:
             ss.completion.append(
-                StepOutcome(cap_id, r.backend_used, "no_match", fingerprint=fingerprint)
+                StepOutcome(
+                    cap_id, r.backend_used, "no_match", fingerprint=fingerprint, weaver_id=weaver_id
+                )
             )
             representative.setdefault(entity_key(ss), r)
             return
@@ -1076,7 +1091,9 @@ class LocalExecutor:
                 )
             )
             ss.completion.append(
-                StepOutcome(cap_id, r.backend_used, "error", fingerprint=fingerprint)
+                StepOutcome(
+                    cap_id, r.backend_used, "error", fingerprint=fingerprint, weaver_id=weaver_id
+                )
             )
             # Branch-local: record the failed node and keep the entity live so its other
             # branches still run; a fully-blocked entity is rerouted after the chunk.
@@ -1122,6 +1139,7 @@ class LocalExecutor:
                     expansion_budget,
                     result,
                     fingerprint,
+                    weaver_id,
                 )
                 return
             result.review_queue.append(ReviewQueueItem(ss, r, remaining_steps))
@@ -1148,6 +1166,7 @@ class LocalExecutor:
                 "ok",
                 tuple(s.type_id for s in r.strands),
                 fingerprint=fingerprint,
+                weaver_id=weaver_id,
             )
         )
         # A produced set-output strand is the authoritative fan dimension, so it must win
@@ -1193,6 +1212,7 @@ class LocalExecutor:
         expansion_budget: _ExpansionBudget,
         result: ExecutionResult,
         fingerprint: str | None = None,
+        weaver_id: str = "",
     ) -> None:
         """Resolve an AMBIGUOUS result's candidates per ``expand_policy``.
 
@@ -1214,6 +1234,7 @@ class LocalExecutor:
                     "ok",
                     tuple(s.type_id for s in best.strands),
                     fingerprint=fingerprint,
+                    weaver_id=weaver_id,
                 )
             )
             if n > 1:
@@ -1239,6 +1260,7 @@ class LocalExecutor:
                     "ok",
                     tuple(s.type_id for s in cand.strands),
                     fingerprint=fingerprint,
+                    weaver_id=weaver_id,
                 )
             )
             expansion_budget.identify(child)

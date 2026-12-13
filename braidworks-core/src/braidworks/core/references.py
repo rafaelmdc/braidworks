@@ -136,7 +136,8 @@ def used_sources(result: Any, braids: Iterable[Braid]) -> list[UsedSource]:
     used: set[UsedSource] = set()
     for ss in sets:
         for outcome in ss.completion:
-            weaver_id = weaver_of.get(outcome.capability_id)
+            # Records name their weaver; older records fall back to the braid's map.
+            weaver_id = outcome.weaver_id or weaver_of.get(outcome.capability_id)
             if weaver_id and outcome.backend and outcome.status in _USED_STATUSES:
                 used.add(UsedSource(weaver_id, outcome.backend, outcome.fingerprint))
     return sorted(used, key=lambda u: (u.weaver_id, u.backend, u.fingerprint or ""))

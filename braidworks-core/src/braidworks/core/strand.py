@@ -104,6 +104,8 @@ class StepOutcome:
     produced: tuple[str, ...] = ()
     # The answering backend's version (release, dump date or checksum) when it ran.
     fingerprint: str | None = None
+    # The weaver that ran the step: capability ids are not unique across weavers.
+    weaver_id: str = ""
 
     def to_json(self) -> dict[str, Any]:
         data = {
@@ -114,6 +116,8 @@ class StepOutcome:
         }
         if self.fingerprint is not None:
             data["fingerprint"] = self.fingerprint
+        if self.weaver_id:
+            data["weaver_id"] = self.weaver_id
         return data
 
     @classmethod
@@ -124,6 +128,7 @@ class StepOutcome:
             status=data["status"],
             produced=tuple(data.get("produced", ())),
             fingerprint=data.get("fingerprint"),
+            weaver_id=data.get("weaver_id", ""),
         )
 
 

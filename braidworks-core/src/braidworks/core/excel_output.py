@@ -98,6 +98,23 @@ def _delimited(rows: list[list[str]], delimiter: str) -> str:
     return buffer.getvalue()
 
 
+def _pieces(text: str) -> list[str]:
+    """``text`` cut into pieces that each fit one Excel cell."""
+    return [text[i : i + EXCEL_CELL_LIMIT] for i in range(0, len(text), EXCEL_CELL_LIMIT)] or [""]
+
+
+def _append(sheet, values: list) -> None:
+    """Add a row whose cells are text: control characters Excel rejects are dropped,
+    and a value starting with "=" stays text instead of becoming a formula."""
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+
+    cleaned = [ILLEGAL_CHARACTERS_RE.sub("", v) if isinstance(v, str) else v for v in values]
+    sheet.append(cleaned)
+    for cell in sheet[sheet.max_row]:
+        if isinstance(cell.value, str):
+            cell.data_type = "s"
+
+
 def workbook_bytes(
     result: Result, *, include_results: bool = True, include_sources: bool = True
 ) -> bytes:
@@ -116,7 +133,7 @@ def workbook_bytes(
     if include_results:
         sheet = workbook.create_sheet("Results")
         columns = _export_columns(result.rows, result.want)
-        sheet.append(columns)
+        _append(sheet, columns)
         long_values: list[list[str]] = []
         for row in result.rows:
             flat = _export_row(row, columns)
@@ -126,13 +143,16 @@ def workbook_bytes(
                 text = _cell(value)
                 if len(text) > EXCEL_CELL_LIMIT:
                     items = list(value) if isinstance(value, (list, tuple)) else [value]
+                    where = [str(row.get("input", "")), str(row.get("row", "")), column]
                     long_values += [
-                        [str(row.get("input", "")), str(row.get("row", "")), column, _cell(item)]
-                        for item in items
+                        [*where, str(number), str(part), piece]
+                        for number, item in enumerate(items, start=1)
+                        for part, piece in enumerate(_pieces(_cell(item)), start=1)
                     ]
-                    text = f'({len(items)} items, see sheet "{LONG_VALUES}")'
+                    noun = "item" if len(items) == 1 else "items"
+                    text = f'({len(items)} {noun}, see sheet "{LONG_VALUES}")'
                 cells.append(text if text else None)
-            sheet.append(cells)
+            _append(sheet, cells)
         for cell in sheet[1]:
             cell.font = Font(bold=True)
         sheet.freeze_panes = "A2"
@@ -142,15 +162,15 @@ def workbook_bytes(
                     cell.number_format = "@"
         if long_values:
             extra = workbook.create_sheet(LONG_VALUES)
-            extra.append(["input", "row", "column", "value"])
+            _append(extra, ["input", "row", "column", "item", "part", "value"])
             for line in long_values:
-                extra.append(line)
+                _append(extra, line)
             for cell in extra[1]:
                 cell.font = Font(bold=True)
     if include_sources:
         sheet = workbook.create_sheet("Sources")
         for line in sources_rows(result):
-            sheet.append(line)
+            _append(sheet, line)
     finished = result.raw.finished_at
     if finished:
         # openpyxl writes naive datetimes as UTC

@@ -142,3 +142,12 @@ def test_sheet_and_column_only_apply_to_a_file():
 
     with pytest.raises(TypeError, match="only apply to a file"):
         _session._input_rows(["a"], "x", sheet="S")
+
+
+def test_a_file_that_is_not_a_workbook_is_a_plain_error(tmp_path):
+    fake = tmp_path / "export.xlsx"
+    fake.write_text("<html>not a workbook</html>")
+    with pytest.raises(ValueError, match="not an .xlsx workbook"):
+        read_table_rows(fake, columns=GENE)
+    with pytest.raises(ValueError, match="not an .xlsx workbook"):
+        table_layout(b"not a zip", fmt="xlsx")

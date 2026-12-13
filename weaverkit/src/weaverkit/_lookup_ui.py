@@ -953,7 +953,8 @@ $("#file").addEventListener("change", async e => {
   const bytes = new Uint8Array(await file.arrayBuffer());
   let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   const data = btoa(bin), text = format === "xlsx" ? "" : new TextDecoder().decode(bytes);
-  const layout = await (await fetch("/api/table/layout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, fmt: format }) })).json();
+  const reply = await fetch("/api/table/layout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, fmt: format }) });
+  const layout = await reply.json().catch(() => ({ ok: false, error: `Could not read ${file.name}.` }));
   if (!layout.ok) { $("#tablenote").textContent = layout.error; $("#tablenote").hidden = false; e.target.value = ""; return; }
   const rows = format === "xlsx" ? null : Math.max(0, text.split(/\r?\n/).filter(l => l.trim()).length - 1);
   state.table = { name: file.name, format, text, data: format === "xlsx" ? data : null, sheets: layout.sheets, sheet: layout.sheets[0].name || null, picks: pickDefaults(layout.sheets[0].header), rows };

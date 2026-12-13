@@ -138,8 +138,18 @@ def _load(source: str | PathLike | bytes, *, data_only: bool):
         raise ImportError(
             "reading .xlsx needs openpyxl: pip install 'braidworks-core[excel]'"
         ) from exc
+    from zipfile import BadZipFile
+
+    from openpyxl.utils.exceptions import InvalidFileException
+
     handle = io.BytesIO(source) if isinstance(source, bytes) else source
-    return load_workbook(handle, read_only=True, data_only=data_only)
+    try:
+        return load_workbook(handle, read_only=True, data_only=data_only)
+    except (BadZipFile, InvalidFileException, KeyError) as exc:
+        raise ValueError(
+            "this file is not an .xlsx workbook (is it encrypted, an old .xls, or another "
+            "format saved with an .xlsx name?)"
+        ) from exc
 
 
 def _sheet(workbook, name: str | None):
