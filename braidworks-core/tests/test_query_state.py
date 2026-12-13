@@ -6,6 +6,7 @@ import pytest
 from braidworks.core import QueryOptions, QueryRequest, execute_query, prepare_query
 from braidworks.core.executor import ExpandPolicy
 from braidworks.core.query_state import QueryExecutionState, continue_query
+from helpers import outcome_json
 from test_error_tolerance import _input as reroute_input
 from test_error_tolerance import _reroute_registry
 from test_query import _input as mixed_input
@@ -48,7 +49,7 @@ async def test_restore_at_every_query_checkpoint(scenario):
         state = QueryExecutionState.from_json(snapshot)
         assert state.to_json() == snapshot
         actual = await continue_query(registry, state)
-        assert actual.to_json() == expected.to_json()
+        assert outcome_json(actual) == outcome_json(expected)
         assert actual.total() == expected.total()
         assert len(actual.fatal_errors()) == len(expected.fatal_errors())
 
@@ -99,5 +100,5 @@ async def test_terminal_failures_review_and_duplicates_restore(status):
     )
     for snapshot in snapshots:
         actual = await continue_query(registry, QueryExecutionState.from_json(snapshot))
-        assert actual.to_json() == expected.to_json()
+        assert outcome_json(actual) == outcome_json(expected)
         assert actual.total() == 2

@@ -19,7 +19,7 @@ from braidworks.core.persistent_query import continue_run, start_run
 from braidworks.core.query_state import QueryExecutionState
 from braidworks.core.review import ReviewDecision, apply_review_decisions
 from braidworks.core.run_store import SQLiteRunStore
-from helpers import ScriptedWeaver, simple_capability
+from helpers import ScriptedWeaver, outcome_json, simple_capability
 from test_traverse import GENE, ORTHOLOGS, SYMBOL, _ortholog_result, _orthologs_cap
 
 
@@ -195,7 +195,7 @@ async def test_review_in_repeated_traversal_never_restarts_completed_fan(tmp_pat
         from braidworks.core.query_state import continue_query
 
         await continue_query(registry, state)
-        assert state.result.to_json() == finished.state.result.to_json()
+        assert outcome_json(state.result) == outcome_json(finished.state.result)
 
 
 async def test_invalid_decisions_are_atomic_and_leave_run_unclaimed(tmp_path):

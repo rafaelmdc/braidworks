@@ -245,3 +245,12 @@ def single_step_braid(
         from_types=frozenset({input_type}),
         to_types=frozenset(output_types),
     )
+
+
+def outcome_json(result) -> dict:
+    """``result.to_json()`` without when it ran: two runs of the same work finish at
+    different times, and the run times (#439) are not part of what was found."""
+    data = result.to_json()
+    data.pop("started_at", None)
+    data.pop("finished_at", None)
+    return data

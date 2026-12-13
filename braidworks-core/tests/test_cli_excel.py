@@ -8,7 +8,6 @@ import braidworks as bw
 import pytest
 from braidworks.core import cli
 from openpyxl import Workbook, load_workbook
-
 from tests.test_api import _registry
 
 WANT = "protein.name,structure.pdb.ids"
@@ -82,8 +81,14 @@ def test_column_picks_from_a_csv_with_a_plain_header(tmp_path, capsys):
     source = tmp_path / "in.csv"
     source.write_text("Query,Notes\nP1,x\nMISS,y\n")
     code = _get(
-        "--in-file", str(source), "--column", "Query=protein.query", "--want", WANT,
-        "--format", "csv",
+        "--in-file",
+        str(source),
+        "--column",
+        "Query=protein.query",
+        "--want",
+        WANT,
+        "--format",
+        "csv",
     )
     assert code == 0
     assert capsys.readouterr().out == _expected().to_csv()
@@ -99,8 +104,18 @@ def test_bare_column_takes_in_type_and_sheet_picks_a_sheet(tmp_path, capsys):
     path = tmp_path / "in.xlsx"
     wb.save(path)
     code = _get(
-        "--in-file", str(path), "--sheet", "Data", "--column", "Query",
-        "--in-type", "protein.query", "--want", WANT, "--format", "csv",
+        "--in-file",
+        str(path),
+        "--sheet",
+        "Data",
+        "--column",
+        "Query",
+        "--in-type",
+        "protein.query",
+        "--want",
+        WANT,
+        "--format",
+        "csv",
     )
     assert code == 0
     assert capsys.readouterr().out == _expected().to_csv()
@@ -114,8 +129,14 @@ def test_formula_warning_goes_to_stderr(tmp_path, capsys):
     path = tmp_path / "f.xlsx"
     wb.save(path)
     code = _get(
-        "--in-file", str(path), "--column", "Query=protein.query", "--want", WANT,
-        "--format", "csv",
+        "--in-file",
+        str(path),
+        "--column",
+        "Query=protein.query",
+        "--want",
+        WANT,
+        "--format",
+        "csv",
     )
     assert code == 0
     assert "formula cells in Sheet have no saved value (A3)" in capsys.readouterr().err

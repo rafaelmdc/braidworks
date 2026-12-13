@@ -6,6 +6,7 @@ import pytest
 from braidworks.core.execution_state import ExecutionState
 from braidworks.core.executor import ExpandPolicy, LocalExecutor, ReviewPolicy
 from braidworks.core.planner import Braider
+from helpers import outcome_json
 from test_error_tolerance import _input, _reroute_registry
 from test_traverse import _inputs
 from test_traverse import _registry as fan_registry
@@ -37,7 +38,7 @@ async def test_every_wave_chunk_and_reroute_snapshot_matches_uninterrupted(fan):
         state = ExecutionState.from_json(snapshot)
         assert state.to_json() == snapshot
         actual = await LocalExecutor(registry).continue_state(state)
-        assert actual.to_json() == expected.to_json()
+        assert outcome_json(actual) == outcome_json(expected)
         assert actual.total() == expected.total()
 
 
@@ -95,7 +96,7 @@ async def test_cancelled_unapplied_wave_cannot_be_snapshotted():
 
 
 async def test_selected_candidate_fanout_restores_every_boundary():
-    from helpers import ambiguous_result, name_strand_sets, single_step_braid
+    from helpers import ambiguous_result, name_strand_sets, outcome_json, single_step_braid
     from test_fanout import _cand, _setup
 
     registry, _, executor = _setup(
@@ -111,5 +112,5 @@ async def test_selected_candidate_fanout_restores_every_boundary():
     )
     for snapshot in snapshots:
         actual = await LocalExecutor(registry).continue_state(ExecutionState.from_json(snapshot))
-        assert actual.to_json() == expected.to_json()
+        assert outcome_json(actual) == outcome_json(expected)
         assert actual.total() == 4
