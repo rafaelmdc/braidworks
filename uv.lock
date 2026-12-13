@@ -1360,7 +1360,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.20.0"
+version = "0.21.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },
@@ -1368,6 +1368,7 @@ dependencies = [
 
 [package.optional-dependencies]
 serve = [
+    { name = "braidworks-core", extra = ["excel"] },
     { name = "fastapi" },
     { name = "uvicorn" },
 ]
@@ -1380,6 +1381,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "braidworks-core", editable = "braidworks-core" },
+    { name = "braidworks-core", extras = ["excel"], marker = "extra == 'serve'", editable = "braidworks-core" },
     { name = "fastapi", marker = "extra == 'serve'", specifier = ">=0.110" },
     { name = "httpx", marker = "extra == 'test'", specifier = ">=0.27" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },

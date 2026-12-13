@@ -59,6 +59,12 @@ def check_manifest(manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
     # the same: change the spec and re-stamp it.
     regen = "fix: edit weaver.spec.toml then regenerate vocab.py (`weaverkit new --force`)"
 
+    declared_bibtex = manifest.provenance.bibtex if manifest.provenance else ""
+    if declared_bibtex.strip() != spec.bibtex:
+        problems.append(
+            f"manifest provenance bibtex differs from the spec's [weaver].bibtex — {regen}"
+        )
+
     if manifest.weaver_id != spec.resolved_weaver_id:
         problems.append(
             f"manifest weaver_id {manifest.weaver_id!r} != spec weaver_id "

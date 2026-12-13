@@ -121,6 +121,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         f"    license={spec.license!r},",
         f"    citation={spec.citation!r},",
         f"    attribution={spec.attribution!r},",
+        *([f"    bibtex={spec.bibtex!r},"] if spec.bibtex else []),
         ")",
         "",
         "# What each consumed/produced type means — from the spec's [types] table, else",

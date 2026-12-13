@@ -76,6 +76,11 @@ def _provenance_warnings(spec: WeaverSpec) -> list[str]:
             f"license {spec.license!r} requires attribution but [weaver].citation is empty "
             "— add the DOI / reference so a braid can credit this source"
         )
+    if not spec.bibtex:
+        warnings.append(
+            "add a BibTeX entry ([weaver].bibtex) so exported results can cite this source "
+            "in full; without one, exports build a short @misc from the citation"
+        )
     return warnings
 
 

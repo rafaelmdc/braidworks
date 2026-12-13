@@ -18,6 +18,7 @@ once, so write a draft and let it guide you. The fields:
 | `kind` | no | `"lookup"` (default, clean id→data) or `"resolver"` (fuzzy/ambiguous + candidates). |
 | `api_key` | no | `"none"` (default) / `"optional"` / `"required"` — drives the API backend stub. |
 | `citation`, `attribution` | no | DOI/reference and provider credit, emitted through manifest provenance. Fill them when source attribution requires them. |
+| `bibtex` | no | One BibTeX entry for the paper `citation` names, keyed by the weaver id (`@article{<weaver_id>, ...}`), with the same DOI. Exports write it to the `.bib` file; without it they build a short `@misc` from `citation`. `verify` checks the key and the DOI, and warns when it is missing. |
 
 **`[[capability]]`** (one or more) — `id`, `consumes` (registered shared keys),
 optional `backends` / `max_batch_size` / `cost`, optional `always_computed_groups`
