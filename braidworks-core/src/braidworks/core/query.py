@@ -214,6 +214,11 @@ def absorb_result(result: ExecutionResult, part: ExecutionResult) -> None:
         getattr(result, bucket).extend(getattr(part, bucket))
     refs = {ref.weaver_id: ref for ref in result.references + part.references}
     result.references = [refs[key] for key in sorted(refs)]
+    # A query's run spans all its plans: the earliest start, the latest finish (#439).
+    starts = [t for t in (result.started_at, part.started_at) if t]
+    ends = [t for t in (result.finished_at, part.finished_at) if t]
+    result.started_at = min(starts) if starts else None
+    result.finished_at = max(ends) if ends else None
 
 
 async def execute_query(
