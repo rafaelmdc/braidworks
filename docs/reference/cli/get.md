@@ -20,6 +20,9 @@ inputs:
   --in-file PATH        batch input: a CSV/TSV with type-id columns, or (with --in-type) one value
                         per line. Use '-' for stdin.
   --in-type TYPE        treat --in-file as one VALUE per line of this strand type.
+  --sheet NAME          the sheet of an .xlsx --in-file to read (default: the first).
+  --column NAME[=TYPE]  a column of --in-file to read, and its type (a bare NAME takes --in-type);
+                        repeatable. Without --column the header row must name types.
 
 what to retrieve:
   --want TYPE[,TYPE…]   target strand types.
@@ -33,8 +36,12 @@ what to retrieve:
                         `braidworks weavers` for each capability's parameters.
 
 output:
-  --format {human,json,jsonl,tsv,csv}
-                        output format (default: human).
+  --format {human,json,jsonl,tsv,csv,xlsx}
+                        output format (default: human). xlsx needs --out.
+  --out PATH            save to files instead of printing: PATH's extension (.csv, .tsv, .xlsx) or
+                        --format picks the format. Saves every part unless --include narrows it.
+  --include PARTS       parts to save with --out, comma-separated: results (the table), sources
+                        (route, versions, dates, references), bib (BibTeX). Default: all three.
   --references          print source citations for the route to stderr.
 
 Advanced: sources and routing:
