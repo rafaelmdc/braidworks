@@ -64,6 +64,21 @@ or row (a row's own value wins). It matters only when a step starts from that fi
 and it never sets a source option: `--have ncbi.taxon.id=9606` does **not** restrict
 gene symbols to human, `--param organism=9606` does.
 
+## Read a column from a spreadsheet
+
+Point `--in-file` at a `.csv`, `.tsv` or Excel `.xlsx` file and name the column that
+holds your IDs, with its field:
+
+```bash
+uv run braidworks get --in-file samples.xlsx --sheet Genes \
+    --column Gene=protein.query --want protein.name --format csv
+```
+
+`--column` repeats for several columns; a bare `--column Gene` takes its field from
+`--in-type`. Without `--sheet`, the first sheet is read. Gene symbols Excel turned into
+dates are read as Excel shows them (`2-Sep`), and formula cells Excel never calculated
+are reported on stderr.
+
 ## Choose the export
 
 | Consumer | Format |
@@ -71,6 +86,18 @@ gene symbols to human, `--param organism=9606` does.
 | Spreadsheet or pandas | `--format csv` or `--format tsv` |
 | Structured analysis (with provenance and candidates) | `--format json` |
 | Line-by-line processing | `--format jsonl` |
+
+To keep where the data came from, save to files instead of printing:
+
+```bash
+uv run braidworks get --in-file samples.csv --column Gene=protein.query \
+    --want protein.name --out results.xlsx            # Results + Sources sheets, results.bib
+uv run braidworks get ... --out results.csv --include results   # just the table
+```
+
+`--out` writes every part unless `--include` narrows it: `results` (the table), `sources`
+(route, versions, dates, references) and `bib` (BibTeX). The format comes from the file
+name, or from `--format csv|tsv|xlsx`.
 
 Data go to stdout; progress, the summary line and diagnostics go to stderr. Every
 format keeps unresolved, review and error rows. Before using the table, check each

@@ -59,8 +59,24 @@ and parameters fail before any source is called, with suggestions. Other options
 
 ## Query a batch from a file
 
-Pass a `pathlib.Path` to a CSV or TSV whose header names the field of each column.
-A file with one value per line works too when you say what the values are with `have`:
+Pass a `pathlib.Path` to a `.csv`, `.tsv` or Excel `.xlsx` file. Say which column holds
+your IDs with `column=` and what they are with `have=`; pick an Excel sheet with
+`sheet=` (the first sheet otherwise):
+
+```python
+from pathlib import Path
+
+result = bw.get(Path("samples.xlsx"), sheet="Genes", column="Gene",
+                have="protein.query", want="protein.name", organism="9606")
+result = bw.get(Path("samples.csv"),
+                columns={"Gene": "protein.query", "Taxon": "ncbi.taxon.id"},
+                want="protein.name")
+```
+
+Gene symbols that Excel turned into dates (`2-Sep`, `1-Mar`) are read as Excel shows
+them, so name resolution can still recognise them. A file whose header row already
+names each column's field needs no `column=`, and a file with one value per line works
+when you say what the values are with `have`:
 
 ```python
 from pathlib import Path
@@ -148,8 +164,23 @@ It displays as `25+`; a partial list whose true size is known displays as
 ```python
 frame = result.to_pandas()                       # one row per input
 long = result.to_pandas(explode="go.term")       # one row per GO term
-result.to_csv("results.csv")                     # or sep="\t" for TSV
+result.to_csv("results.csv")                     # the table only; sep="\t" for TSV
+result.save("results.csv")                       # table + where it came from + citations
+result.save("results.xlsx", include=["results"]) # just the table, as Excel
 ```
+
+`save` writes the parts you choose, as `.csv`, `.tsv` or `.xlsx`:
+
+| Part | What it holds | File |
+|---|---|---|
+| `results` | the table | `results.csv` (or a "Results" sheet) |
+| `sources` | when the run started and finished, the route, each source that answered with its version, the references | `results.sources.csv` (or a "Sources" sheet) |
+| `bib` | a BibTeX entry for each source that answered, and for Braidworks | `results.bib` |
+
+In Excel every value is text, so gene symbols such as SEPTIN2 and MARCH1 stay as
+written. A list too long for one Excel cell goes to a "Long values" sheet, one row per
+item. `result.to_excel()` and `result.to_bibtex()` give one file each. Excel files need
+openpyxl, which `pip install braidworks` installs.
 
 Exports add a `<field>.total` column after each list field, holding its true size
 (empty when unknown or when the row has no value). `to_pandas` needs pandas: a checkout's
@@ -159,9 +190,13 @@ the packages are on PyPI.
 ## Cite the sources
 
 ```python
-print(result.cite())    # plain-text reference list for the sources this result used
-result.references       # the same, as objects with license and citation fields
+print(result.cite())          # plain-text reference list for the sources that answered
+result.references             # the same, as objects with license and citation fields
+result.to_bibtex("refs.bib")  # the same as BibTeX, for a reference manager
 ```
+
+A source is cited when it answered at least one row, found or not found; a source on
+the route that never answered, or only failed, is not.
 
 ## Control the registry and executor
 

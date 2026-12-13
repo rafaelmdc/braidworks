@@ -61,9 +61,11 @@ list has a **Follow each … in Look up** button that sets this up for you.
 Open the IDs card and click **Upload a list or a table**:
 
 - A `.txt` file with one ID per line fills the box.
-- A `.csv` or `.tsv` file whose header row names each column's type is used as a table:
-  rows can start from different types, empty cells are absent inputs, and the type
-  button reads **the table header**. Click **Use pasted IDs instead** to go back.
+- A `.csv`, `.tsv` or Excel `.xlsx` file is used as a table. Choose the sheet (Excel),
+  then for each column the field it holds; columns left on **skip** are not read, and a
+  header that already names a field is chosen for you. Rows can start from different
+  fields, empty cells are absent inputs, and gene symbols Excel turned into dates are
+  read as Excel shows them. Click **Use pasted IDs instead** to go back.
 
 Duplicate rows stay separate rows. Batches follow the same rules as the
 [command line](process-a-batch.md).
@@ -85,9 +87,12 @@ run the query again, or save a resumable run (below) to keep paused rows on disk
 
 - Click a status count, such as **1 unresolved**, to show only those rows; click it
   again to show all.
-- Click **CSV**, **TSV** or **JSON** to download the table. The files are exactly what
-  `result.to_csv()`, `result.to_csv(sep="\t")` and `result.to_json()` give in Python, and
-  what `braidworks get --format csv|tsv|json` prints, for the same query.
+- To download, choose a format (CSV, TSV, Excel or JSON) and tick the parts: **Results**
+  (the table), **Sources** (when it ran, the route, each source's version, the
+  references) and **Citations (BibTeX)**. One part downloads as that file; several come
+  as one `.zip`. Excel keeps Results and Sources as two sheets. The files are what
+  `result.save(...)` writes in Python and `braidworks get --out ... --include ...` on the
+  command line, for the same query.
 - **Sources to cite** lists each source the results drew on, with its licence and
   citation.
 - **How this was answered** shows the route that ran, step by step, with how many rows
