@@ -71,6 +71,7 @@ nav:
           - how-to/process-a-batch.md
           - how-to/work-in-python.md
           - how-to/use-the-browser.md
+          - how-to/use-with-agents.md
       - Work with results:
           - how-to/find-a-field.md
           - how-to/follow-related-entities.md
@@ -97,6 +98,7 @@ nav:
           - reference/cli/table.md
           - reference/cli/run.md
           - reference/cli/serve.md
+          - reference/cli/mcp.md
           - reference/cli/demo.md
           - reference/cli/doctor.md
           - reference/cli/keys.md
