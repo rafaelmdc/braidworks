@@ -41,7 +41,9 @@ def check_core_requirement(project: Path, config: dict) -> None:
         if dependency.startswith("braidworks-core")
     ]
     assert len(requirements) == 1, (project, "declare exactly one core dependency")
-    match = re.fullmatch(r"braidworks-core>=([0-9]+\.[0-9]+\.[0-9]+)", requirements[0])
+    match = re.fullmatch(
+        r"braidworks-core(?:\[[a-z0-9_,-]+\])?>=([0-9]+\.[0-9]+\.[0-9]+)", requirements[0]
+    )
     assert match, (project, "declare a core floor without a ceiling", requirements)
     declared = tuple(map(int, match.group(1).split(".")))
     required = (0, 1, 8)  # WeaverManifest.title / always_computed_groups
