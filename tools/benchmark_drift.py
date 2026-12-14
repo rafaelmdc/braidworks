@@ -48,13 +48,15 @@ def run(names: list[str], *, db: str | None, api: bool) -> bytes:
 
 def _taxids(lineage: str) -> list[int]:
     """The taxon ids of a lineage cell, in order (each entry is a JSON object)."""
-    return [int(t) for t in re.findall(r'"taxid":\s*(\d+)', lineage or "")]
+    return [int(t) for t in re.findall(r'"taxid":\s*"?(?:[A-Za-z.]+:)?(\d+)', lineage or "")]
 
 
 def read_crate(path: Path) -> dict:
     """A run's answers and its record (source version, packages, date) from its crate."""
     with zipfile.ZipFile(path) as crate:
         graph = json.loads(crate.read("ro-crate-metadata.json"))["@graph"]
+        if "results.csv" not in crate.namelist():
+            raise SystemExit(f"{path}: no results.csv; save the run's results as CSV in the crate")
         table = crate.read("results.csv").decode("utf-8")
     entities = {e["@id"]: e for e in graph}
     action = next(e for e in graph if e.get("@type") == "CreateAction")
@@ -67,7 +69,7 @@ def read_crate(path: Path) -> dict:
         statuses[row["status"]] += 1
         answers[row["input"]] = {
             "status": row["status"],
-            "taxid": row["ncbi.taxon.id"] or None if resolved else None,
+            "taxid": row["ncbi.taxon.id"].rsplit(":", 1)[-1] or None if resolved else None,
             "name": row["organism.scientific_name"] or None if resolved else None,
             "rank": row["ncbi.taxon.rank"] or None if resolved else None,
             "lineage": _taxids(row["ncbi.taxon.lineage"]) if resolved else None,

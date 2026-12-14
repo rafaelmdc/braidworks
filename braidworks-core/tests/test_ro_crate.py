@@ -146,3 +146,40 @@ def test_a_public_domain_source_links_the_public_domain_mark():
 
     assert _license_entity("Public Domain")["@id"].startswith("https://creativecommons.org/")
     assert _license_entity("Open")["@id"] == "#license-Open"
+
+
+def test_two_data_versions_of_one_source_both_appear(result, monkeypatch):
+    from braidworks.core import ro_crate
+    from braidworks.core.references import UsedSource
+
+    twice = [UsedSource("uniprot", "api", "v1"), UsedSource("uniprot", "api", "v2")]
+    monkeypatch.setattr(ro_crate, "used_sources", lambda raw, route: twice)
+    graph = _graph(_unzip(result.to_crate()))
+    versions = sorted(e["version"] for e in graph.values() if e.get("name") == "uniprot")
+    assert versions == ["v1", "v2"]
+    action = next(e for e in graph.values() if e.get("@type") == "CreateAction")
+    tools = _ids(action["instrument"])
+    assert len(tools) == len(set(tools))
+
+
+def test_a_run_where_every_row_failed_is_marked_failed(result):
+    result.rows = [{**row, "status": "error"} for row in result.rows]
+    graph = _graph(_unzip(result.to_crate()))
+    action = next(e for e in graph.values() if e.get("@type") == "CreateAction")
+    assert action["actionStatus"] == "http://schema.org/FailedActionStatus"
+
+
+def test_save_as_crate_needs_a_zip_and_a_table_format(result, tmp_path):
+    with pytest.raises(ValueError, match=".zip"):
+        result.save(tmp_path / "run.xlsx", crate=True)
+    with pytest.raises(ValueError):
+        result.save(tmp_path / "run.zip", crate=True, fmt="json")
+
+
+def test_doi_ends_cleanly_and_unknown_version_gets_no_pypi_link():
+    from braidworks.core.ro_crate import _citation_entity, _software
+
+    cited = _citation_entity("x", 'See "https://doi.org/10.1093/nar/gkac1052".')
+    assert cited["@id"] == "https://doi.org/10.1093/nar/gkac1052"
+    assert cited["name"] == "Publication to cite"
+    assert not _software("braidworks-core", "unknown")["@id"].startswith("https://pypi.org")

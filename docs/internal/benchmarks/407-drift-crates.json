@@ -109,8 +109,8 @@
     "taxon id": [
      [
       "Cordulegaster sarracenia",
-      "NCBITaxon:3906548",
-      "NCBITaxon:3123090"
+      "3906548",
+      "3123090"
      ]
     ],
     "rank": [
@@ -235,8 +235,8 @@
     "taxon id": [
      [
       "Cordulegaster sarracenia",
-      "NCBITaxon:3123090",
-      "NCBITaxon:3906548"
+      "3123090",
+      "3906548"
      ]
     ],
     "rank": [

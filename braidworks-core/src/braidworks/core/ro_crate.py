@@ -33,7 +33,7 @@ LICENSES_PAGE = (
     "#licences-and-citation"
 )
 WEAVER_ENTRY_POINTS = "braidworks.weavers"
-_DOI = re.compile(r"10\.\d{4,9}/\S+[^\s.,;)]")
+_DOI = re.compile(r"10\.\d{4,9}/[^\s\"'<>\]]+[^\s.,;:)\]\"'<>]")
 # Licences that are not SPDX identifiers get a local entity instead of an SPDX link.
 _NOT_SPDX = {"Public Domain", "Open"}
 
@@ -68,8 +68,9 @@ def _ref(entity_id: str) -> dict[str, str]:
     return {"@id": entity_id}
 
 
-def _slug(text: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-") or "x"
+def _slug(*parts: str) -> str:
+    """A local id from ``parts``; ``~`` joins them and is never inside a part."""
+    return "~".join(re.sub(r"[^A-Za-z0-9._-]+", "-", p).strip("-") or "x" for p in parts)
 
 
 def _file_entity(name: str, data: bytes) -> dict[str, Any]:
@@ -97,8 +98,11 @@ def _package_versions() -> dict[str, tuple[str, str]]:
 
 
 def _software(name: str, version: str) -> dict[str, Any]:
+    known = version not in ("", "unknown")
     return {
-        "@id": f"https://pypi.org/project/{name}/{version}/",
+        "@id": f"https://pypi.org/project/{name}/{version}/"
+        if known
+        else f"#software-{_slug(name)}",
         "@type": "SoftwareApplication",
         "name": name,
         "version": version,
@@ -139,7 +143,7 @@ def _citation_entity(weaver_id: str, citation: str) -> dict[str, Any]:
         return {
             "@id": f"https://doi.org/{doi.group(0)}",
             "@type": "ScholarlyArticle",
-            "name": f"Publication to cite for {weaver_id}",
+            "name": "Publication to cite",
         }
     return {"@id": f"#citation-{_slug(weaver_id)}", "@type": "CreativeWork", "name": citation}
 
@@ -160,15 +164,20 @@ def crate_metadata(result: Result, files: dict[str, bytes]) -> dict[str, Any]:
     parts = [add(_file_entity(name, data)) for name, data in sorted(files.items())]
 
     tools = [add(_software("braidworks-core", braidworks_version()))]
+    seen_tools = {tools[0]["@id"]}
     packages = _package_versions()
     references = {ref.weaver_id: ref for ref in raw.references}
     sources = []
     for used in used_sources(raw, result.route):
         if used.weaver_id in packages:
-            tools.append(add(_software(*packages[used.weaver_id])))
+            tool = add(_software(*packages[used.weaver_id]))
+            if tool["@id"] not in seen_tools:
+                seen_tools.add(tool["@id"])
+                tools.append(tool)
         ref = references.get(used.weaver_id)
         source: dict[str, Any] = {
-            "@id": f"#source-{_slug(used.weaver_id)}-{_slug(used.backend)}",
+            "@id": "#source-"
+            + _slug(used.weaver_id, used.backend, used.fingerprint or "not-recorded"),
             "@type": "Dataset",
             "name": used.weaver_id,
             "description": f"{used.weaver_id} data, read through its {used.backend} backend.",
@@ -213,7 +222,7 @@ def crate_metadata(result: Result, files: dict[str, bytes]) -> dict[str, Any]:
         "result": _one(parts),
         "actionStatus": (
             "http://schema.org/FailedActionStatus"
-            if raw.errors and not result.rows
+            if result.rows and all(row.get("status") == "error" for row in result.rows)
             else "http://schema.org/CompletedActionStatus"
         ),
     }

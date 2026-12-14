@@ -438,6 +438,8 @@ class Result:
 
         if crate:
             target = Path(path)
+            if target.suffix.lower() != ".zip":
+                raise ValueError(f"an RO-Crate is saved as a .zip, not {target.name!r}")
             target.write_bytes(self.to_crate(include=include, fmt=fmt or "csv"))
             return [target]
         files = export_files(self, path, include=list(include), fmt=fmt, curies=curies)
