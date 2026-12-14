@@ -516,7 +516,7 @@ function hops(starts) {
 }
 function renderTokens() {
   if (state.table) {
-    $("#idcount").textContent = state.table.rows == null ? "a table" : plural(state.table.rows, "table row");
+    $("#idcount").textContent = plural(state.table.rows, "table row");
     $("#idpreview").textContent = state.table.name;
   } else {
     const list = ids();
@@ -662,7 +662,7 @@ function renderOptions() {
   $("#optionshead").textContent = `Options for this route (${fields.length}${set ? `, ${set} set` : ""})`;
 }
 function renderRun() {
-  const n = state.table ? (state.table.rows ?? 1) : ids().length, k = state.want.length, btn = $("#run");
+  const n = state.table ? state.table.rows : ids().length, k = state.want.length, btn = $("#run");
   btn.textContent = state.running ? "Running…" : k && n ? `Get ${plural(k, "field")} for ${plural(n, state.table ? "row" : "ID")}` : "Get fields";
   btn.disabled = state.running || !(k && n && state.routeOk);
   if (!state.running && !state.result && !state.failed) $("#progress").textContent = !n ? "Paste IDs to start." : !k ? "Add at least one field to return." : state.routeOk ? "Ready." : ($("#problem").textContent ? "" : "Checking the route…");
@@ -934,16 +934,20 @@ function renderTablePick() {
   const sheet = t.sheets.find(x => x.name === t.sheet) || t.sheets[0], keys = LOOM.keys.map(k => k[0]);
   const sheetSel = t.sheets.length > 1 ? `<label>Sheet <select id="tpsheet">${t.sheets.map(x => `<option${x.name === sheet.name ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>` : "";
   const cols = sheet.header.filter(Boolean).map(h => `<label class="tpcol">${esc(h)} <select data-col="${esc(h)}"><option value="">skip</option>${keys.map(k => `<option${t.picks[h] === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`).join("");
-  box.innerHTML = sheetSel + `<span class="note">What does each column hold?</span>` + cols; box.hidden = false;
+  const unsaved = Object.entries(sheet.unsaved || {}).filter(([h]) => t.picks[h]);
+  const warn = unsaved.map(([h, cells]) => `<span class="note">${esc(h)}: ${plural(cells.length, "formula cell")} with no saved value (${esc(cells.slice(0, 5).join(", "))}${cells.length > 5 ? ", …" : ""}) will be read as blank. Open and save the file in Excel to keep them.</span>`).join("");
+  box.innerHTML = sheetSel + `<span class="note">What does each column hold?</span>` + cols + warn; box.hidden = false;
 }
+function tableNote() { const t = state.table; $("#tablenote").textContent = `${t.name}${t.sheet ? ` (${t.sheet})` : ""}: ${plural(t.rows, "row")}`; }
 function pickDefaults(header) {
   const keys = new Set(LOOM.keys.map(k => k[0]));
   return Object.fromEntries(header.filter(Boolean).map(h => [h, keys.has(h) ? h : ""]));
 }
 $("#tablepick").addEventListener("change", e => {
   const t = state.table; if (!t) return;
-  if (e.target.id === "tpsheet") { t.sheet = e.target.value; t.picks = pickDefaults(t.sheets.find(x => x.name === t.sheet).header); renderTablePick(); }
+  if (e.target.id === "tpsheet") { const sh = t.sheets.find(x => x.name === e.target.value); t.sheet = sh.name; t.rows = sh.rows; t.picks = pickDefaults(sh.header); tableNote(); }
   else if (e.target.dataset.col) t.picks[e.target.dataset.col] = e.target.value;
+  renderTablePick();
   renderTokens(); renderRun(); plan();
 });
 $("#file").addEventListener("change", async e => {
@@ -956,9 +960,8 @@ $("#file").addEventListener("change", async e => {
   const reply = await fetch("/api/table/layout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, fmt: format }) });
   const layout = await reply.json().catch(() => ({ ok: false, error: `Could not read ${file.name}.` }));
   if (!layout.ok) { $("#tablenote").textContent = layout.error; $("#tablenote").hidden = false; e.target.value = ""; return; }
-  const rows = format === "xlsx" ? null : Math.max(0, text.split(/\r?\n/).filter(l => l.trim()).length - 1);
-  state.table = { name: file.name, format, text, data: format === "xlsx" ? data : null, sheets: layout.sheets, sheet: layout.sheets[0].name || null, picks: pickDefaults(layout.sheets[0].header), rows };
-  $("#tablenote").textContent = rows == null ? `${file.name}` : `${file.name}: ${plural(rows, "row")}`;
+  state.table = { name: file.name, format, text, data: format === "xlsx" ? data : null, sheets: layout.sheets, sheet: layout.sheets[0].name || null, picks: pickDefaults(layout.sheets[0].header), rows: layout.sheets[0].rows };
+  tableNote();
   $("#tablenote").hidden = $("#cleartable").hidden = false; $("#ids").disabled = true;
   e.target.value = ""; renderTablePick(); renderTokens(); renderRun(); plan();
 });

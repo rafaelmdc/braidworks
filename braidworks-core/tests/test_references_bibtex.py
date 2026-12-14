@@ -14,7 +14,7 @@ def test_entry_from_provenance_is_used_verbatim():
     )
     text = references_bibtex([ref], braidworks_version="0.40.0", accessed="2026-12-11")
     assert "@article{reactome," in text
-    assert text.index("@article{reactome") < text.index("@software{braidworks")
+    assert text.index("@article{reactome") < text.index("@misc{braidworks")
 
 
 def test_fallback_misc_escapes_and_keeps_doi():
@@ -29,7 +29,20 @@ def test_fallback_misc_escapes_and_keeps_doi():
     text = references_bibtex([ref], braidworks_version="0.40.0", accessed="2026-12-11")
     assert "@misc{wikidata," in text
     assert r"Wikimedia \& friends\_100\%" in text
-    assert "note = {Accessed 2026-12-11}" in text
+    assert "Accessed 2026-12-11}" in text
+
+
+def test_fallback_keeps_a_citation_that_is_not_a_doi_link():
+    ref = Reference("w", "", "CC0-1.0", "Smith J. Some paper. 2020.", "W", "cite_requested")
+    text = references_bibtex([ref], braidworks_version="1", accessed="d")
+    assert "note = {Smith J. Some paper. 2020. Accessed d}" in text
+    assert "doi =" not in text
+
+
+def test_braidworks_entry_is_misc():
+    text = references_bibtex([], braidworks_version="0.40.0", accessed="d")
+    assert text.startswith("@misc{braidworks,")
+    assert "@software" not in text
 
 
 def test_fallback_misc_puts_a_doi_in_the_doi_field():
@@ -49,4 +62,4 @@ def test_reference_bibtex_round_trips_and_ends_with_newline():
     assert "bibtex" not in Reference("a", "", "", "", "", "").to_json()
     text = references_bibtex([ref], braidworks_version="1", accessed="d")
     assert text.endswith("}\n")
-    assert "@misc{a,}\n\n@software{braidworks," in text
+    assert "@misc{a,}\n\n@misc{braidworks," in text

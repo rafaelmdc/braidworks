@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from braidworks.core.table_input import read_table_rows, table_layout
+from braidworks.core.table_input import read_table_rows, table_layout, table_sheets
 from openpyxl import Workbook
 
 GENE = {"Gene": "gene.symbol"}
@@ -151,3 +151,40 @@ def test_a_file_that_is_not_a_workbook_is_a_plain_error(tmp_path):
         read_table_rows(fake, columns=GENE)
     with pytest.raises(ValueError, match="not an .xlsx workbook"):
         table_layout(b"not a zip", fmt="xlsx")
+
+
+def test_workbooks_are_closed_after_reading(tmp_path, monkeypatch):
+    import openpyxl
+
+    path = _xlsx(tmp_path / "g.xlsx", {"S": [["Gene"], ["TP53"]]})
+    opened = []
+    real = openpyxl.load_workbook
+
+    def spy(*args, **kwargs):
+        wb = real(*args, **kwargs)
+        opened.append(wb)
+        closes = []
+        original = wb.close
+        wb.close = lambda: (closes.append(1), original())[1]
+        wb._test_closes = closes
+        return wb
+
+    monkeypatch.setattr(openpyxl, "load_workbook", spy)
+    read_table_rows(path, columns=GENE)
+    table_layout(path)
+    table_sheets(path)
+    assert opened and all(wb._test_closes for wb in opened)
+
+
+def test_sheets_count_rows_and_list_unsaved_formulas_per_column(tmp_path):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "S"
+    for row in [["Gene", "Taxon"], ["TP53", "=1+1"], ["", ""], ["BRCA1", "9606"]]:
+        ws.append(row)
+    wb.save(tmp_path / "f.xlsx")
+    (sheet,) = table_sheets(tmp_path / "f.xlsx")
+    assert (sheet.name, sheet.header, sheet.rows) == ("S", ["Gene", "Taxon"], 2)
+    assert sheet.unsaved == {"Taxon": ["B2"]}
+    (csv_sheet,) = table_sheets(b"Gene\nTP53\n\nBRCA1\n", fmt="csv")
+    assert (csv_sheet.name, csv_sheet.rows, csv_sheet.unsaved) == ("", 2, {})

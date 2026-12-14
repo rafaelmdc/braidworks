@@ -42,14 +42,24 @@ def test_layout_lists_sheets_and_headers(monkeypatch, recording_registry):
     assert got == {
         "ok": True,
         "sheets": [
-            {"name": "Data", "header": ["Gene", "Notes"]},
-            {"name": "Other", "header": ["a"]},
+            {"name": "Data", "header": ["Gene", "Notes"], "rows": 1, "unsaved": {}},
+            {"name": "Other", "header": ["a"], "rows": 0, "unsaved": {}},
         ],
     }
     csv_layout = client.post(
         "/api/table/layout", json={"data": _b64(b"Gene,Notes\nTP53,x\n"), "fmt": "csv"}
     ).json()
-    assert csv_layout["sheets"] == [{"name": "", "header": ["Gene", "Notes"]}]
+    assert csv_layout["sheets"] == [
+        {"name": "", "header": ["Gene", "Notes"], "rows": 1, "unsaved": {}}
+    ]
+
+
+def test_layout_names_formula_cells_with_no_saved_value(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    data = _workbook({"Data": [["Gene", "Calc"], ["TP53", "=1+1"], ["BRCA1", "=2+2"]]})
+    got = client.post("/api/table/layout", json={"data": _b64(data), "fmt": "xlsx"}).json()
+    assert got["sheets"][0]["unsaved"] == {"Calc": ["B2", "B3"]}
+    assert got["sheets"][0]["rows"] == 2
 
 
 def test_xlsx_and_csv_batches_match_pasted_ids(monkeypatch, recording_registry):
@@ -90,6 +100,21 @@ def test_xlsx_and_csv_batches_match_pasted_ids(monkeypatch, recording_registry):
     command = client.post("/api/code", json=body).json()["artifacts"]["cli_weave"]
     assert "--in-file genes.xlsx" in command and "--sheet Data" in command
     assert f"--column Gene={QUERY}" in command
+    python = client.post("/api/code", json=body).json()["artifacts"]["python"]
+    assert "Path('genes.xlsx')" in python and "sheet='Data'" in python
+    assert f"columns={{'Gene': '{QUERY}'}}" in python
+    assert "'TP53'" not in python  # read from the file, not written out
+
+
+def test_xlsx_with_typed_header_and_null_columns_gives_code(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    data = _workbook({"Data": [[QUERY], ["TP53"]]})
+    batch = {"format": "xlsx", "data": _b64(data), "columns": None, "name": "g.xlsx"}
+    got = client.post("/api/code", json={"batch": batch, "want": [SYMBOL]}).json()
+    assert got["ok"], got
+    assert "--column" not in got["artifacts"]["cli_weave"]
+    assert "--in-file g.xlsx" in got["artifacts"]["cli_weave"]
+    assert "Path('g.xlsx')" in got["artifacts"]["python"]
 
 
 def test_export_gives_one_file_or_a_zip(monkeypatch, recording_registry):
@@ -128,5 +153,7 @@ def test_a_file_that_is_not_a_workbook_gets_a_plain_message(monkeypatch, recordi
     layout = client.post("/api/table/layout", json={"data": _b64(b"<html></html>"), "fmt": "xlsx"})
     assert layout.status_code == 400
     assert "not an .xlsx workbook" in layout.json()["error"]
-    run = _run(client, {"format": "xlsx", "data": _b64(b"<html></html>"), "columns": {"Gene": QUERY}})
+    run = _run(
+        client, {"format": "xlsx", "data": _b64(b"<html></html>"), "columns": {"Gene": QUERY}}
+    )
     assert not run["ok"] and "not an .xlsx workbook" in run["error"]

@@ -145,7 +145,7 @@ def test_to_bibtex_has_one_entry_per_used_source_plus_braidworks(result):
     assert used
     for weaver_id in used:
         assert f"{{{weaver_id}," in text
-    assert "@software{braidworks," in text
+    assert "@misc{braidworks," in text
     assert f"Accessed {result.raw.finished_at[:10]}" in text
 
 

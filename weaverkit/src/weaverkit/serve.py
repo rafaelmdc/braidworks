@@ -178,7 +178,7 @@ def _code_response(registry, have, want, traverse, batch, options, prepared=None
             "artifacts": {
                 "cli_weave": cli_artifact(prepared, have, batch=batch, persistence=persistence),
                 "cli_path": path_artifact(prepared, have, batch=batch),
-                "python": python_artifact(prepared, persistence=persistence),
+                "python": python_artifact(prepared, have, batch=batch, persistence=persistence),
                 "braid": recipe,
             },
         }
@@ -1001,13 +1001,19 @@ def create_app(
 
     @app.post("/api/table/layout")
     def api_table_layout(req: LayoutRequest):
-        from braidworks.core.table_input import table_layout
+        from braidworks.core.table_input import table_sheets
 
         try:
-            sheets = table_layout(base64.b64decode(req.data), fmt=req.fmt)
+            sheets = table_sheets(base64.b64decode(req.data), fmt=req.fmt)
         except (ValueError, OSError, KeyError) as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
-        return {"ok": True, "sheets": [{"name": n, "header": h} for n, h in sheets]}
+        return {
+            "ok": True,
+            "sheets": [
+                {"name": x.name, "header": x.header, "rows": x.rows, "unsaved": x.unsaved}
+                for x in sheets
+            ],
+        }
 
     @app.post("/api/export")
     def api_export(req: ExportRequest):

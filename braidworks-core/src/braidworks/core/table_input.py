@@ -12,6 +12,7 @@ import csv
 import io
 import re
 from collections.abc import Iterable, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from os import PathLike
@@ -152,6 +153,46 @@ def _load(source: str | PathLike | bytes, *, data_only: bool):
         ) from exc
 
 
+@contextmanager
+def _open_both(source: str | PathLike | bytes):
+    """The workbook's saved values and its formulas, closed afterwards.
+
+    Read-only workbooks keep their file open until closed, which locks it on Windows.
+    """
+    values = _load(source, data_only=True)
+    try:
+        formulas = _load(source, data_only=False)
+        try:
+            yield values, formulas
+        finally:
+            formulas.close()
+    finally:
+        values.close()
+
+
+def _scan(ws, raw) -> tuple[list[str], list[list[str]], list[tuple[int, str]]]:
+    """Header, data rows, and (column index, cell) of formulas never calculated."""
+    header: list[str] | None = None
+    records: list[list[str]] = []
+    unsaved: list[tuple[int, str]] = []
+    for value_row, formula_row in zip(ws.iter_rows(), raw.iter_rows()):
+        texts = [_cell_text(c.value, getattr(c, "number_format", "General")) for c in value_row]
+        for index, (cell, source_cell) in enumerate(zip(value_row, formula_row)):
+            if (
+                cell.value is None
+                and isinstance(source_cell.value, str)
+                and source_cell.value.startswith("=")
+            ):
+                unsaved.append((index, source_cell.coordinate))
+        if header is None:
+            if any(texts):
+                header = texts
+                unsaved.clear()  # a formula above or in the header is not data
+            continue
+        records.append(texts)
+    return header or [], records, unsaved
+
+
 def _sheet(workbook, name: str | None):
     if name is None:
         return workbook.worksheets[0]
@@ -166,27 +207,10 @@ def _workbook(
     columns: Mapping[str, str] | None,
     input_type: str | None,
 ) -> TableRows:
-    values = _load(source, data_only=True)
-    formulas = _load(source, data_only=False)
-    ws, raw = _sheet(values, sheet), _sheet(formulas, sheet)
-    header: list[str] | None = None
-    records: list[list[str]] = []
-    unsaved: list[tuple[int, str]] = []  # (column index, cell) for formulas never calculated
-    for value_row, formula_row in zip(ws.iter_rows(), raw.iter_rows()):
-        texts = [_cell_text(c.value, getattr(c, "number_format", "General")) for c in value_row]
-        for index, (cell, source_cell) in enumerate(zip(value_row, formula_row)):
-            if (
-                cell.value is None
-                and isinstance(source_cell.value, str)
-                and source_cell.value.startswith("=")
-            ):
-                unsaved.append((index, source_cell.coordinate))
-        if header is None:
-            if any(texts):
-                header = texts
-            continue
-        records.append(texts)
-    header = header or []
+    with _open_both(source) as (values, formulas):
+        ws = _sheet(values, sheet)
+        title = ws.title
+        header, records, unsaved = _scan(ws, _sheet(formulas, sheet))
     if not columns:
         if input_type:
             raise ValueError(
@@ -203,7 +227,7 @@ def _workbook(
     warnings = []
     if blanks:
         warnings.append(
-            f"{len(blanks)} formula cells in {ws.title} have no saved value "
+            f"{len(blanks)} formula cells in {title} have no saved value "
             f"({', '.join(blanks)}); they were read as blank"
         )
     return TableRows(rows, warnings)
@@ -234,25 +258,39 @@ def read_table_rows(
     return _delimited(source, "," if kind == "csv" else "\t", columns, input_type)
 
 
+@dataclass(frozen=True)
+class SheetLayout:
+    """One sheet (``name`` is ``""`` for CSV/TSV): its header, how many data rows it has,
+    and per header the formula cells Excel never calculated (read as blank)."""
+
+    name: str
+    header: list[str]
+    rows: int
+    unsaved: dict[str, list[str]] = field(default_factory=dict)
+
+
+def table_sheets(source: str | PathLike | bytes, fmt: Format | None = None) -> list[SheetLayout]:
+    """Each sheet's header, row count and unsaved formula cells, for choosing columns."""
+    kind = _format_of(source, fmt)
+    if kind != "xlsx":
+        reader = csv.reader(io.StringIO(_text(source)), delimiter="," if kind == "csv" else "\t")
+        lines = [[_clean(c) for c in line] for line in reader if any(c.strip() for c in line)]
+        return [SheetLayout("", lines[0] if lines else [], max(0, len(lines) - 1))]
+    sheets = []
+    with _open_both(source) as (values, formulas):
+        for ws in values.worksheets:
+            header, records, unsaved = _scan(ws, formulas[ws.title])
+            blanks: dict[str, list[str]] = {}
+            for index, coordinate in unsaved:
+                if index < len(header) and header[index]:
+                    blanks.setdefault(header[index], []).append(coordinate)
+            rows = sum(1 for record in records if any(record))
+            sheets.append(SheetLayout(ws.title, header, rows, blanks))
+    return sheets
+
+
 def table_layout(
     source: str | PathLike | bytes, fmt: Format | None = None
 ) -> list[tuple[str, list[str]]]:
     """Each sheet's name (``""`` for CSV/TSV) and header row, for choosing columns."""
-    kind = _format_of(source, fmt)
-    if kind != "xlsx":
-        reader = csv.reader(io.StringIO(_text(source)), delimiter="," if kind == "csv" else "\t")
-        header = next(
-            ([_clean(c) for c in line] for line in reader if any(c.strip() for c in line)), []
-        )
-        return [("", header)]
-    workbook = _load(source, data_only=True)
-    layout = []
-    for ws in workbook.worksheets:
-        header: list[str] = []
-        for row in ws.iter_rows():
-            texts = [_cell_text(c.value, getattr(c, "number_format", "General")) for c in row]
-            if any(texts):
-                header = texts
-                break
-        layout.append((ws.title, header))
-    return layout
+    return [(sheet.name, sheet.header) for sheet in table_sheets(source, fmt)]

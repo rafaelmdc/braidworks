@@ -164,11 +164,16 @@ def _fallback_entry(ref: Reference, accessed: str) -> str:
     fields = [("title", _bibtex_escape(ref.attribution or ref.weaver_id))]
     if ref.source_url:
         fields.append(("howpublished", "\\url{" + ref.source_url + "}"))
+    note = f"Accessed {_bibtex_escape(accessed)}"
+    citation = ref.citation.strip()
     for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/"):
-        if ref.citation.startswith(prefix):
-            fields.append(("doi", ref.citation[len(prefix) :]))
+        if citation.startswith(prefix):
+            fields.append(("doi", citation[len(prefix) :]))
             break
-    fields.append(("note", f"Accessed {_bibtex_escape(accessed)}"))
+    else:
+        if citation:  # a reference that is not a DOI link is kept as written
+            note = f"{_bibtex_escape(citation)} {note}"
+    fields.append(("note", note))
     body = ",\n".join(f"  {name} = {{{value}}}" for name, value in fields)
     return f"@misc{{{ref.weaver_id},\n{body},\n}}"
 
@@ -181,7 +186,7 @@ def references_bibtex(refs: Iterable[Reference], *, braidworks_version: str, acc
     """
     entries = [r.bibtex.strip() or _fallback_entry(r, accessed) for r in refs]
     entries.append(
-        "@software{braidworks,\n"
+        "@misc{braidworks,\n"
         "  title = {Braidworks},\n"
         f"  version = {{{_bibtex_escape(braidworks_version)}}},\n"
         "  url = {https://github.com/rafaelmdc/braidworks},\n"

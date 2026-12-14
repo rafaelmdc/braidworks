@@ -6,7 +6,22 @@ from braidworks.core.executor import ExpandMode
 from braidworks.core.query import PreparedQuery
 
 
-def python_artifact(prepared: PreparedQuery, *, persistence=None) -> str:
+def _from_file(batch: dict | None) -> bool:
+    """A spreadsheet, or a CSV/TSV with picked columns, is read from the uploaded file."""
+    return batch is not None and (batch.get("format") == "xlsx" or bool(batch.get("columns")))
+
+
+def _file_name(batch: dict) -> str:
+    return batch.get("name") or f"input.{batch.get('format', 'csv')}"
+
+
+def python_artifact(
+    prepared: PreparedQuery,
+    have: dict | None = None,
+    *,
+    batch: dict | None = None,
+    persistence=None,
+) -> str:
     """The query as the ``bw.Session(...).get(...)`` code the Python tutorials teach.
 
     The script needs only braidworks and the sources; it prints the summary and writes
@@ -26,7 +41,14 @@ def python_artifact(prepared: PreparedQuery, *, persistence=None) -> str:
         session_args.append(f"runs={persistence.run_db!r}")
 
     get_args = []
-    if len(types) == 1 and all(len(row) == 1 for row in rows):
+    if _from_file(batch) and not have:
+        # Read the uploaded file itself, as the browser did; it sits next to the script.
+        get_args.append(f"Path({_file_name(batch)!r})")
+        if batch.get("sheet"):
+            get_args.append(f"sheet={batch['sheet']!r}")
+        if batch.get("columns"):
+            get_args.append(f"columns={dict(batch['columns'])!r}")
+    elif len(types) == 1 and all(len(row) == 1 for row in rows):
         (have,) = types
         get_args.append(repr([row[have] for row in rows]))
         get_args.append(f"have={have!r}")
@@ -68,8 +90,9 @@ def python_artifact(prepared: PreparedQuery, *, persistence=None) -> str:
     get_args.extend(f"{name}={value!r}" for name, value in loose.items())
 
     body = "".join(f"        {arg},\n" for arg in get_args)
+    imports = "from pathlib import Path\n\n" if get_args and get_args[0].startswith("Path(") else ""
     return (
-        "import braidworks as bw\n\n"
+        f"{imports}import braidworks as bw\n\n"
         f"with bw.Session({', '.join(session_args)}) as s:\n"
         "    result = s.get(\n"
         f"{body}"
@@ -85,14 +108,13 @@ def cli_artifact(
     request = prepared.request
     options = request.options
     tokens = ["braidworks", "get"]
-    from_file = batch is not None and (batch.get("format") == "xlsx" or bool(batch.get("columns")))
+    from_file = _from_file(batch)
     if from_file:
         # A spreadsheet or a picked column reads from the uploaded file itself.
-        fmt = batch.get("format", "csv")
-        tokens += ["--in-file", batch.get("name") or f"input.{fmt}"]
+        tokens += ["--in-file", _file_name(batch)]
         if batch.get("sheet"):
             tokens += ["--sheet", batch["sheet"]]
-        for header, type_id in batch.get("columns", {}).items():
+        for header, type_id in (batch.get("columns") or {}).items():
             tokens += ["--column", f"{header}={type_id}"]
     elif batch is not None:
         tokens += ["--in-file", "-"]
