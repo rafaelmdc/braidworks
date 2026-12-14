@@ -300,6 +300,38 @@ class Provenance:
 
 
 @dataclass(frozen=True)
+class TypeStandard:
+    """A type's place in a shared identifier standard: its CURIE prefix and category.
+
+    Domain-neutral strings, copied from the toolkit's key table into each weaver's
+    manifest. ``prefix`` is empty for a type with no registered prefix; ``text`` marks
+    free text or names, which are never prefixed.
+    """
+
+    prefix: str = ""
+    category: str = ""
+    text: bool = False
+
+    def to_json(self) -> dict[str, Any]:
+        data: dict[str, Any] = {}
+        if self.prefix:
+            data["prefix"] = self.prefix
+        if self.category:
+            data["category"] = self.category
+        if self.text:
+            data["text"] = True
+        return data
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> TypeStandard:
+        return cls(
+            prefix=data.get("prefix", ""),
+            category=data.get("category", ""),
+            text=bool(data.get("text", False)),
+        )
+
+
+@dataclass(frozen=True)
 class WeaverManifest:
     """Static declaration of a weaver's capabilities. Read before instantiation."""
 
@@ -317,6 +349,9 @@ class WeaverManifest:
     # empty for weavers generated before descriptions existed. Excluded from the hash
     # (a dict is unhashable) but part of equality.
     type_descriptions: dict[str, str] = field(default_factory=dict, hash=False)
+    # Each type's identifier standard (CURIE prefix, category), from the toolkit's key
+    # table. Optional: empty for weavers generated before standards existed.
+    type_standards: dict[str, TypeStandard] = field(default_factory=dict, hash=False)
 
     def capability(self, capability_id: str) -> Capability | None:
         for c in self.capabilities:
@@ -336,6 +371,11 @@ class WeaverManifest:
             data["title"] = self.title
         if self.type_descriptions:
             data["type_descriptions"] = dict(sorted(self.type_descriptions.items()))
+        if self.type_standards:
+            data["type_standards"] = {
+                type_id: standard.to_json()
+                for type_id, standard in sorted(self.type_standards.items())
+            }
         return data
 
     @classmethod
@@ -348,4 +388,8 @@ class WeaverManifest:
             provenance=Provenance.from_json(prov) if prov is not None else None,
             title=data.get("title", ""),
             type_descriptions=dict(data.get("type_descriptions", {})),
+            type_standards={
+                type_id: TypeStandard.from_json(value)
+                for type_id, value in data.get("type_standards", {}).items()
+            },
         )
