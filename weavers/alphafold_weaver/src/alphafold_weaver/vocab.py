@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "alphafold"
-WEAVER_VERSION = "0.2.3"
+WEAVER_VERSION = "0.2.4"
 WEAVER_TITLE = "AlphaFold predicted structure (accession -> model + confidence)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -48,10 +48,20 @@ TYPE_DESCRIPTIONS = {
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
     "protein.uniprot.accession": TypeStandard(
-        prefix="UniProtKB", category="biolink:Protein", text=False
+        prefix="UniProtKB", category="biolink:Protein", text=False, reason=""
     ),
-    "structure.alphafold.entry_id": TypeStandard(prefix="", category="", text=False),
-    "structure.alphafold.model_id": TypeStandard(prefix="", category="", text=False),
+    "structure.alphafold.entry_id": TypeStandard(
+        prefix="",
+        category="",
+        text=False,
+        reason="Bioregistry has no AlphaFold DB prefix yet; a candidate to propose.",
+    ),
+    "structure.alphafold.model_id": TypeStandard(
+        prefix="",
+        category="",
+        text=False,
+        reason="Bioregistry has no AlphaFold DB prefix yet; a candidate to propose.",
+    ),
 }
 
 

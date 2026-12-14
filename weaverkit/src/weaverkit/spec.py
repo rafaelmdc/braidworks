@@ -316,11 +316,12 @@ def _declared_standard(value: Any) -> KeyStandard | None:
     if not isinstance(value, dict):
         return None
     prefix, reason = str(value.get("prefix", "")), str(value.get("reason", ""))
+    category = str(value.get("category", ""))
     if value.get("text"):
-        return KeyStandard("text")
-    if not (prefix or reason):
+        return KeyStandard("text", prefix, category, reason)
+    if not (prefix or reason or category):
         return None
-    return KeyStandard("identifier", prefix, str(value.get("category", "")), reason)
+    return KeyStandard("identifier", prefix, category, reason)
 
 
 def type_standards(spec: WeaverSpec) -> dict[str, TypeStandard]:
@@ -660,8 +661,20 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
                 'Bioregistry one, e.g. { description = "...", prefix = "CHEBI" }), '
                 "text = true, or a reason it has none"
             )
-        elif standard is not None and standard.prefix and standard.reason:
+        elif standard is None:
+            pass
+        elif standard.kind == "text" and (standard.prefix or standard.category or standard.reason):
+            problems.append(
+                f"[keys] {key!r}: text = true takes no prefix, category or reason; remove "
+                "them, or drop text = true if the key holds identifiers"
+            )
+        elif standard.prefix and standard.reason:
             problems.append(f"[keys] {key!r}: give a prefix or a reason it has none, not both")
+        elif standard.kind == "identifier" and not (standard.prefix or standard.reason):
+            problems.append(
+                f"[keys] {key!r} gives a category but no prefix: add its prefix, or a reason "
+                "it has none"
+            )
 
     # --- [types] descriptions -------------------------------------------------
     used = _spec_types(spec)

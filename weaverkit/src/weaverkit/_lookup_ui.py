@@ -934,7 +934,7 @@ $("#results").addEventListener("click", e => {
     renderResults(state.result); return;
   }
   const m = e.target.closest("[data-more]"); if (!m) return;
-  const [i, t] = m.dataset.more.split(/:(.+)/), value = state.result.rows[Number(i)][t];
+  const [i, t] = m.dataset.more.split(/:(.+)/), value = asCurie(t, state.result.rows[Number(i)][t]);
   m.parentElement.innerHTML = value.map(valHTML).join("");
 });
 // A table's sheet (Excel) and, per column, the type its values are; a header that

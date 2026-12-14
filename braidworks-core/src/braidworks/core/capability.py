@@ -305,12 +305,14 @@ class TypeStandard:
 
     Domain-neutral strings, copied from the toolkit's key table into each weaver's
     manifest. ``prefix`` is empty for a type with no registered prefix; ``text`` marks
-    free text or names, which are never prefixed.
+    free text or names, which are never prefixed. ``reason`` says why an identifier
+    type has no prefix.
     """
 
     prefix: str = ""
     category: str = ""
     text: bool = False
+    reason: str = ""
 
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {}
@@ -320,6 +322,8 @@ class TypeStandard:
             data["category"] = self.category
         if self.text:
             data["text"] = True
+        if self.reason:
+            data["reason"] = self.reason
         return data
 
     @classmethod
@@ -328,6 +332,7 @@ class TypeStandard:
             prefix=data.get("prefix", ""),
             category=data.get("category", ""),
             text=bool(data.get("text", False)),
+            reason=data.get("reason", ""),
         )
 
 

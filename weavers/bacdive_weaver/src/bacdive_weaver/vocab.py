@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "bacdive"
-WEAVER_VERSION = "0.2.5"
+WEAVER_VERSION = "0.2.6"
 WEAVER_TITLE = "BacDive type-strain phenotypes (scientific name -> microbe traits)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -51,12 +51,19 @@ TYPE_DESCRIPTIONS = {
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    "culture.collection.id": TypeStandard(prefix="", category="biolink:OrganismTaxon", text=False),
-    "genome.accession": TypeStandard(prefix="ncbi.assembly", category="biolink:Genome", text=False),
-    "microbe.bacdive.strain_id": TypeStandard(
-        prefix="bacdive", category="biolink:OrganismTaxon", text=False
+    "culture.collection.id": TypeStandard(
+        prefix="",
+        category="biolink:OrganismTaxon",
+        text=False,
+        reason="Values span many culture collections (DSM, ATCC, JCM ...), each with its own prefix, so one key cannot name one.",
     ),
-    "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
+    "genome.accession": TypeStandard(
+        prefix="ncbi.assembly", category="biolink:Genome", text=False, reason=""
+    ),
+    "microbe.bacdive.strain_id": TypeStandard(
+        prefix="bacdive", category="biolink:OrganismTaxon", text=False, reason=""
+    ),
+    "organism.scientific_name": TypeStandard(prefix="", category="", text=True, reason=""),
 }
 
 

@@ -17,6 +17,7 @@ STANDARDS = {
     "structure.pdb.ids": TypeStandard(prefix="pdb"),
     "protein.name": TypeStandard(text=True),
     "protein.query": TypeStandard(text=True),
+    "protein.uniprot.accession": TypeStandard(reason="Test key with no registered prefix."),
 }
 
 
@@ -82,3 +83,9 @@ def test_cli_keys_shows_prefix(_cli_registry, capsys):
     assert cli.main(["keys"]) == 0
     out = capsys.readouterr().out
     assert "structure.pdb.ids" in out and "prefix: pdb" in out
+
+
+def test_cli_keys_says_why_a_key_has_no_prefix(_cli_registry, capsys):
+    assert cli.main(["keys"]) == 0
+    out = capsys.readouterr().out
+    assert "prefix: none registered (Test key with no registered prefix.)" in out
