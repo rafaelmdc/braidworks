@@ -6,6 +6,7 @@ import pytest
 from braidworks.core import QueryOptions, QueryRequest, execute_query, prepare_query
 from braidworks.core.persistent_query import continue_run, start_run
 from braidworks.core.run_store import RunConflict, SQLiteRunStore
+from helpers import outcome_json
 from test_query import _input, _registry
 
 
@@ -21,7 +22,7 @@ async def test_persistent_result_matches_memory_and_completed_resume_does_no_cal
         registry, prepared, store, on_saved=lambda cp: saved.append(cp.to_json())
     )
     assert checkpoint.status == "complete"
-    assert checkpoint.state.result.to_json() == expected.to_json()
+    assert outcome_json(checkpoint.state.result) == outcome_json(expected)
     assert len(saved) > 2
     calls = registry.get_weaver("a").batch_calls
     resumed = await continue_run(registry, SQLiteRunStore(store.path), checkpoint.run_id)

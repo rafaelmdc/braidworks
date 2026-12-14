@@ -15,7 +15,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "bacdive"
-WEAVER_VERSION = "0.2.3"
+WEAVER_VERSION = "0.2.4"
 WEAVER_TITLE = "BacDive type-strain phenotypes (scientific name -> microbe traits)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -24,6 +24,7 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/nar/gkab961",
     attribution="BacDive (DSMZ)",
+    bibtex='@article{bacdive,\n  author = {Reimer, Lorenz Christian and Sardà Carbasse, Joaquim and Koblitz, Julia and Ebeling, Christian and Podstawka, Adam and Overmann, Jörg},\n  title = {BacDive in 2022: the knowledge base for standardized bacterial and archaeal data},\n  journal = {Nucleic Acids Research},\n  year = {2021},\n  volume = {50},\n  number = {D1},\n  pages = {D741–D746},\n  doi = {10.1093/nar/gkab961},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkab961},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

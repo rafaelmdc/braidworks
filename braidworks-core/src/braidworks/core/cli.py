@@ -184,6 +184,41 @@ def _open_input(path: str) -> io.TextIOBase:
         raise SystemExit(f"error: cannot read --in-file {path}: {exc.strerror or exc}") from exc
 
 
+def _column_map(columns: list[str] | None, in_type: str | None) -> dict[str, str] | None:
+    """``--column NAME[=TYPE]`` flags as ``{header: type}``; a bare NAME takes --in-type."""
+    if not columns:
+        return None
+    mapping = {}
+    for item in columns:
+        name, sep, type_id = item.partition("=")
+        if not sep:
+            if not in_type:
+                raise SystemExit(
+                    f"error: --column {name} needs a type: --column {name}=TYPE or --in-type TYPE"
+                )
+            type_id = in_type
+        mapping[name.strip()] = type_id.strip()
+    return mapping
+
+
+def _rows_from_table(
+    path: str, in_type: str | None, sheet: str | None, columns: list[str] | None
+) -> list[dict[str, str]]:
+    """Read --in-file through the CSV/TSV/Excel reader, by --column and --sheet."""
+    from braidworks.core.table_input import read_table_rows
+
+    mapping = _column_map(columns, in_type)
+    try:
+        table = read_table_rows(
+            path, sheet=sheet, columns=mapping, input_type=None if mapping else in_type
+        )
+    except (ValueError, OSError) as exc:
+        raise SystemExit(f"error: {path}: {exc}") from exc
+    for warning in table.warnings:
+        _err(f"warning: {warning}")
+    return table.rows
+
+
 def _rows_from_file(path: str, in_type: str | None) -> list[dict[str, str]]:
     """Read a batch input file into a list of ``{type_id: value}`` rows.
 
@@ -257,7 +292,11 @@ def _collect_inputs(args: argparse.Namespace) -> list[StrandSet]:
             merged = {**constants, id_type: value}
             sets.append(StrandSet.from_strands(value, [Strand(t, v) for t, v in merged.items()]))
     elif args.in_file:
-        rows = _rows_from_file(args.in_file, args.in_type)
+        sheet, columns = getattr(args, "sheet", None), getattr(args, "column", None)
+        if columns or sheet or args.in_file.lower().endswith(".xlsx"):
+            rows = _rows_from_table(args.in_file, args.in_type, sheet, columns)
+        else:
+            rows = _rows_from_file(args.in_file, args.in_type)
         if not rows:
             _err(f"warning: no input rows read from {args.in_file}")
         for row in rows:
@@ -559,6 +598,12 @@ def _cmd_resume(args):
 
 
 def _cmd_weave(args: argparse.Namespace) -> int:
+    if not args.out and args.format == "xlsx":
+        _err("error: --format xlsx needs --out PATH")
+        return 2
+    if not args.out and args.include:
+        _err("error: --include needs --out PATH")
+        return 2
     registry = _load_registry(args.only)
     want = _split_types(args.want)
     sets = _collect_inputs(args)
@@ -619,7 +664,21 @@ def _cmd_weave(args: argparse.Namespace) -> int:
     if not _archive_finish(args, archive, records, result.to_json()):
         return 1
 
-    _emit_result(outcome, args.format)
+    if args.out:
+        fmt = args.format if args.format in ("csv", "tsv", "xlsx") else None
+        try:
+            written = outcome.save(
+                args.out,
+                include=_split_types(args.include or "") or ("results", "sources", "bib"),
+                fmt=fmt,
+            )
+        except (ValueError, OSError) as exc:
+            _err(f"error: {exc}")
+            return 1
+        _err("saved: " + ", ".join(str(path) for path in written))
+        _err("→ " + outcome.summary())
+    else:
+        _emit_result(outcome, args.format)
     if args.references:
         refs = format_references(result.references)
         if refs:
@@ -1181,15 +1240,40 @@ def _add_input_flags(p, *, ids: bool = False) -> None:
         metavar="TYPE",
         help="treat --in-file as one VALUE per line of this strand type.",
     )
+    p.add_argument(
+        "--sheet",
+        metavar="NAME",
+        help="the sheet of an .xlsx --in-file to read (default: the first).",
+    )
+    p.add_argument(
+        "--column",
+        action="append",
+        metavar="NAME[=TYPE]",
+        help="a column of --in-file to read, and its type (a bare NAME takes --in-type); "
+        "repeatable. Without --column the header row must name types.",
+    )
 
 
-def _add_format_flag(p) -> None:
+def _add_format_flag(p, *, files: bool = False) -> None:
     p.add_argument(
         "--format",
-        choices=["human", "json", "jsonl", "tsv", "csv"],
+        choices=["human", "json", "jsonl", "tsv", "csv", *(["xlsx"] if files else [])],
         default="human",
-        help="output format (default: human).",
+        help="output format (default: human)." + (" xlsx needs --out." if files else ""),
     )
+    if files:
+        p.add_argument(
+            "--out",
+            metavar="PATH",
+            help="save to files instead of printing: PATH's extension (.csv, .tsv, .xlsx) "
+            "or --format picks the format. Saves every part unless --include narrows it.",
+        )
+        p.add_argument(
+            "--include",
+            metavar="PARTS",
+            help="parts to save with --out, comma-separated: results (the table), sources "
+            "(route, versions, dates, references), bib (BibTeX). Default: all three.",
+        )
 
 
 def _add_only_flag(p) -> None:
@@ -1333,7 +1417,7 @@ def build_parser() -> argparse.ArgumentParser:
         "step. See `braidworks weavers` for each capability's parameters.",
     )
     output = w.add_argument_group("output")
-    _add_format_flag(output)
+    _add_format_flag(output, files=True)
     output.add_argument(
         "--references", action="store_true", help="print source citations for the route to stderr."
     )

@@ -10,9 +10,23 @@ db_name = "alphafold"
 weaver_id = "alphafold"
 kind = "lookup"
 title = "AlphaFold predicted structure (accession -> model + confidence)"
-version = "0.2.1"
+version = "0.2.2"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkab1061"
+bibtex = '''
+@article{alphafold,
+  author = {Varadi, Mihaly and Anyango, Stephen and Deshpande, Mandar and Nair, Sreenath and Natassia, Cindy and Yordanova, Galabina and Yuan, David and Stroe, Oana and Wood, Gemma and Laydon, Agata and Žídek, Augustin and Green, Tim and Tunyasuvunakool, Kathryn and Petersen, Stig and Jumper, John and Clancy, Ellen and Green, Richard and Vora, Ankur and Lutfi, Mira and Figurnov, Michael and Cowie, Andrew and Hobbs, Nicole and Kohli, Pushmeet and Kleywegt, Gerard and Birney, Ewan and Hassabis, Demis and Velankar, Sameer},
+  title = {AlphaFold Protein Structure Database: massively expanding the structural coverage of protein-sequence space with high-accuracy models},
+  journal = {Nucleic Acids Research},
+  year = {2021},
+  volume = {50},
+  number = {D1},
+  pages = {D439–D444},
+  doi = {10.1093/nar/gkab1061},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkab1061},
+}
+'''
 attribution = "AlphaFold DB (Google DeepMind & EMBL-EBI)"
 source_url = "https://alphafold.ebi.ac.uk"
 fingerprint_source = "AlphaFold DB REST API contract (alphafold.ebi.ac.uk/api/prediction)"

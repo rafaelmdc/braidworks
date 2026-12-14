@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "string"
-WEAVER_VERSION = "0.3.1"
+WEAVER_VERSION = "0.3.2"
 WEAVER_TITLE = "STRING protein-protein interactions (accession -> partners + scores)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,6 +25,7 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/nar/gkac1000",
     attribution="STRING (Szklarczyk et al.)",
+    bibtex='@article{string,\n  author = {Szklarczyk, Damian and Kirsch, Rebecca and Koutrouli, Mikaela and Nastou, Katerina and Mehryary, Farrokh and Hachilif, Radja and Gable, Annika L and Fang, Tao and Doncheva, Nadezhda T and Pyysalo, Sampo and Bork, Peer and Jensen, Lars J and von Mering, Christian},\n  title = {The STRING database in 2023: protein–protein association networks and functional enrichment analyses for any sequenced genome of interest},\n  journal = {Nucleic Acids Research},\n  year = {2022},\n  volume = {51},\n  number = {D1},\n  pages = {D638–D646},\n  doi = {10.1093/nar/gkac1000},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkac1000},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

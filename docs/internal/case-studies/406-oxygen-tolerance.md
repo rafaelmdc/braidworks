@@ -19,21 +19,27 @@ MONDO groups the diseases.
 
 | | Oxygen-tolerant species enriched | Strict anaerobes enriched | Odds ratio | Fisher p |
 |---|---|---|---|---|
-| Disbiome (literature reports) | 16 / 19 (84%) | 60 / 134 (45%) | 6.6 | 0.0013 |
-| GMrepo (metagenome abundances) | 5 / 6 (83%) | 54 / 96 (56%) | 3.9 | 0.4 |
+| Disbiome (literature reports) | 16 / 19 (84%) | 67 / 147 (46%) | 6.4 | 0.0026 |
+| GMrepo (metagenome abundances) | 5 / 6 (83%) | 57 / 101 (56%) | 3.9 | 0.4 |
 
 - **Reproduced** in Disbiome. GMrepo points the same way but has too few oxygen-tolerant
   species with enough samples to be significant on its own.
 - **By MONDO disease group** (panel B), the gap is largest for digestive diseases
-  (92% vs 40% of reports elevated) and absent for nervous system diseases (67% vs 64%).
-- **Coverage.** 835 of 916 names resolved (371 genera, 349 species, 82 families). BacDive
-  oxygen tolerance exists for 179 of them (species only); 177 species have both an oxygen
-  class and faecal reports. 125 of 198 disease names map to MONDO by name; MONDO has
+  (89% vs 41% of reports elevated) and absent for nervous system diseases (67% vs 65%).
+- **Coverage.** 857 of 916 names resolved (372 species, 371 genera, 82 families, 11
+  orders). GTDB splits 158 of the NCBI taxa across several GTDB species and pauses them
+  for a choice; the notebook takes the GTDB species with the most genomes and resumes.
+  58 names stay paused because NCBI has more than one match. BacDive oxygen tolerance
+  exists for 193 of them (species only); 191 species have both an oxygen class and
+  faecal reports. 125 of 199 disease names map to MONDO by name; MONDO has
   MedDRA cross-references (Disbiome's disease codes) almost only for rare diseases.
-- One run, 2026-12-09: the main query took 501 s cold and 40 s with a warm lookup cache
-  (after #514; before it, a warm rerun took as long as a cold one). The record is in
-  [oxygen-tolerance-environment.json](oxygen-tolerance-environment.json) and the
-  per-species table in [oxygen-tolerance-species.csv](oxygen-tolerance-species.csv).
+- One run, 2026-12-14: the main query took 427 s cold and 166 s with a warm lookup
+  cache. The record is in
+  [oxygen-tolerance-environment.json](oxygen-tolerance-environment.json), the
+  per-species table in [oxygen-tolerance-species.csv](oxygen-tolerance-species.csv), and
+  the full result as Excel, with a Sources sheet, in
+  [oxygen-tolerance-full.xlsx](oxygen-tolerance-full.xlsx), with its citations in
+  [oxygen-tolerance-full.bib](oxygen-tolerance-full.bib).
 
 ## Bugs the case study found (all fixed)
 

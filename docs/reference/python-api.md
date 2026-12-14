@@ -14,7 +14,7 @@ Weaver authors use `braidworks.weaver`; `braidworks.core` is the full engine.
 ### `bw.get`
 
 ```python
-def get(ids: Any, *, have: str | None = None, want: str | Iterable[str] | None = None, sources: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, **parameters: Any) -> Result
+def get(ids: Any, *, have: str | None = None, sheet: str | None = None, column: str | None = None, columns: Mapping[str, str] | None = None, want: str | Iterable[str] | None = None, sources: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, **parameters: Any) -> Result
 ```
 
 Look up `want` for each of `ids` across the installed sources.
@@ -31,8 +31,11 @@ result.to_pandas()
 
 **Args:**
 
-- `ids`: One value, a list of values (typed by `have`), a list of `{type: value}` rows, a `{type: [values]}` mapping, a DataFrame with type-named columns, or a `pathlib.Path` to a CSV/TSV (or, with `have`, one value per line).
+- `ids`: One value, a list of values (typed by `have`), a list of `{type: value}` rows, a `{type: [values]}` mapping, a DataFrame with type-named columns, or a `pathlib.Path` to a `.csv`, `.tsv` or `.xlsx` (or, with `have`, a text file of one value per line).
 - `have`: What plain values are, e.g. `"protein.query"`. Required for plain values.
+- `sheet`: The Excel sheet to read (default: the first).
+- `column`: The file's column holding the IDs; `have` says what they are.
+- `columns`: Several columns at once, `{"Gene": "gene.symbol", ...}`. Without `column`/`columns` the file's header must name types.
 - `want`: The type(s) to retrieve, as a list or `"a,b"`.
 - `sources`: Restrict to these source ids. Uses a one-off session when set.
 - `expand`: `"none"` (default), `"all"` or `"top:5"` to follow set outputs. With `"none"` a requested list (e.g. `want="go.term"`) comes back whole in one row; `"all"` gives one row per member.
@@ -50,7 +53,7 @@ result.to_pandas()
 ### `bw.async_get`
 
 ```python
-async def async_get(ids: Any, *, have: str | None = None, want: str | Iterable[str] | None = None, sources: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, **parameters: Any) -> Result
+async def async_get(ids: Any, *, have: str | None = None, sheet: str | None = None, column: str | None = None, columns: Mapping[str, str] | None = None, want: str | Iterable[str] | None = None, sources: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, **parameters: Any) -> Result
 ```
 
 Awaitable `get`.
@@ -136,7 +139,7 @@ Close every source's network client; the session cannot be used afterwards.
 #### `Session.get`
 
 ```python
-def get(ids: Any, *, have: str | None = None, want: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, run_id: str | None = None, **parameters: Any) -> Result
+def get(ids: Any, *, have: str | None = None, sheet: str | None = None, column: str | None = None, columns: Mapping[str, str] | None = None, want: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, run_id: str | None = None, **parameters: Any) -> Result
 ```
 
 Look up `want` for each of `ids`; see `braidworks.get`.
@@ -148,7 +151,7 @@ one is generated. `result.run_id` reports it.
 #### `Session.async_get`
 
 ```python
-async def async_get(ids: Any, *, have: str | None = None, want: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, run_id: str | None = None, **parameters: Any) -> Result
+async def async_get(ids: Any, *, have: str | None = None, sheet: str | None = None, column: str | None = None, columns: Mapping[str, str] | None = None, want: str | Iterable[str] | None = None, expand: str | None = None, for_each: str | Iterable[str] | None = None, review: str = 'halt', min_confidence: float = 0.0, max_expansion: int = 10000, params: Mapping[str, Any] | None = None, run_id: str | None = None, **parameters: Any) -> Result
 ```
 
 Awaitable `get`, for code already running in an event loop.
@@ -306,6 +309,38 @@ The rows as CSV (or TSV with `sep="\t"`).
 
 Returns the text, or with `path` writes it there and returns `None` (as
 pandas does, so a notebook cell that saves a file prints nothing).
+
+#### `Result.save`
+
+```python
+def save(path: str | PathLike, *, include: Iterable[str] = ('results', 'sources', 'bib'), fmt: str | None = None) -> list[Path]
+```
+
+Save the result as files; returns the paths written.
+
+The format comes from `path`'s extension (`.csv`, `.tsv`, `.xlsx`) or
+`fmt`. `include` picks the parts: `results` (the table), `sources`
+(when it ran, the route, each source's version, the references) and `bib`
+(BibTeX citations). `out.csv` writes `out.csv`, `out.sources.csv` and
+`out.bib`; `out.xlsx` keeps the table and the sources as two sheets.
+
+#### `Result.to_excel`
+
+```python
+def to_excel(path: str | PathLike | None = None) -> bytes | None
+```
+
+The result as an `.xlsx` (Results and Sources sheets).
+
+Returns the bytes, or with `path` writes them there and returns `None`.
+
+#### `Result.to_bibtex`
+
+```python
+def to_bibtex(path: str | PathLike | None = None) -> str | None
+```
+
+Citations for the sources that answered, plus Braidworks, as BibTeX.
 
 #### `Result.to_pandas`
 

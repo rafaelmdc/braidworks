@@ -218,6 +218,8 @@ class WeaverSpec:
     # flow into the runtime WeaverManifest.provenance so a braid can cite its sources.
     citation: str = ""
     attribution: str = ""
+    # One BibTeX entry for the paper ``citation`` names, keyed by the weaver id (#439).
+    bibtex: str = ""
     bulk: BulkSpec | None = None
     golden: tuple[GoldenSpec, ...] = field(default_factory=tuple)
     # Optional ``[types]`` table: per-weaver descriptions that override the key
@@ -270,6 +272,7 @@ class WeaverSpec:
                 api_key=str(weaver.get("api_key", "none")),
                 citation=str(weaver.get("citation", "")),
                 attribution=str(weaver.get("attribution", "")),
+                bibtex=str(weaver.get("bibtex", "")).strip(),
                 bulk=bulk,
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
@@ -325,6 +328,51 @@ def load_spec(path: str | Path) -> WeaverSpec:
     except tomllib.TOMLDecodeError as exc:
         raise SpecError(f"{path} is not valid TOML: {exc}") from None
     return WeaverSpec.from_dict(data)
+
+
+_BIBTEX_HEAD = re.compile(r"\s*@(\w+)\s*\{\s*([^,\s{}]+)\s*,")
+_BIBTEX_DOI = re.compile(r"\bdoi\s*=\s*[{\"]\s*([^}\"]+?)\s*[}\"]", re.IGNORECASE)
+_CITATION_DOI = re.compile(r"(?:doi\.org/|doi:\s*)(10\.\S+)", re.IGNORECASE)
+
+
+def _bibtex_entry(text: str) -> tuple[str, str] | None:
+    """``(type, key)`` when ``text`` is exactly one balanced BibTeX entry, else None."""
+    head = _BIBTEX_HEAD.match(text)
+    if not head:
+        return None
+    depth = 0
+    start = text.index("{", head.start())
+    for index in range(start, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return (head.group(1), head.group(2)) if not text[index + 1 :].strip() else None
+    return None
+
+
+def bibtex_problems(spec: WeaverSpec) -> list[str]:
+    """Errors in ``[weaver].bibtex``: one entry, keyed by the weaver id, the citation's DOI."""
+    if not spec.bibtex:
+        return []
+    entry = _bibtex_entry(spec.bibtex)
+    if entry is None:
+        return ["[weaver].bibtex must be one BibTeX entry: @type{key, field = {...}, ...}"]
+    problems = []
+    key = entry[1]
+    if key != spec.resolved_weaver_id:
+        problems.append(
+            f"[weaver].bibtex key {key!r} must be the weaver id {spec.resolved_weaver_id!r}"
+        )
+    doi = _BIBTEX_DOI.search(spec.bibtex)
+    cited = _CITATION_DOI.search(spec.citation)
+    if doi and cited and doi.group(1).lower() != cited.group(1).rstrip(".").lower():
+        problems.append(
+            f"[weaver].bibtex doi {doi.group(1)} differs from the DOI in [weaver].citation "
+            f"({cited.group(1)})"
+        )
+    return problems
 
 
 def validate_spec(spec: WeaverSpec) -> list[str]:
@@ -570,4 +618,5 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
             )
         elif not text.strip():
             problems.append(f"[types] description for {type_id!r} is empty")
+    problems += bibtex_problems(spec)
     return problems

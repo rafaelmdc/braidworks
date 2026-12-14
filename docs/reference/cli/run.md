@@ -20,6 +20,9 @@ options:
   --in-file PATH        batch input: a CSV/TSV with type-id columns, or (with --in-type) one value
                         per line. Use '-' for stdin.
   --in-type TYPE        treat --in-file as one VALUE per line of this strand type.
+  --sheet NAME          the sheet of an .xlsx --in-file to read (default: the first).
+  --column NAME[=TYPE]  a column of --in-file to read, and its type (a bare NAME takes --in-type);
+                        repeatable. Without --column the header row must name types.
   --want TYPE[,TYPE…]   restrict outputs (default: all the capability produces).
   --param NAME=VALUE    a capability parameter (repeatable).
   --format {human,json,jsonl,tsv,csv}

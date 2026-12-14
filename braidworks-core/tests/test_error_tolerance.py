@@ -142,7 +142,8 @@ async def test_reroutes_around_failed_node():
     assert [s.capability_id for s in braid.steps] == ["direct"]  # cheapest path chosen first
 
     res = await LocalExecutor(reg).execute(braid, _input())
-    assert [ref.weaver_id for ref in res.references] == ["w_direct", "w_s1", "w_s2"]
+    # w_direct only errored, so it is not cited; the reroute's sources answered (#439)
+    assert [ref.weaver_id for ref in res.references] == ["w_s1", "w_s2"]
 
     # the direct node failed, but the weave rerouted a->x->c and reached the target
     assert len(res.resolved) == 1

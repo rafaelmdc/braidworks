@@ -17,9 +17,22 @@ db_name = "mondo"
 weaver_id = "mondo"
 kind = "lookup"
 title = "MONDO disease ontology (MeSH/MedDRA id or disease name -> unified MONDO id + is-a ancestors)"
-version = "0.2.11"
+version = "0.2.12"
 license = "CC-BY-4.0"
-citation = "https://doi.org/10.1101/2022.04.13.22273750"
+citation = "https://doi.org/10.1093/genetics/iyaf215"
+bibtex = '''
+@article{mondo,
+  author = {Vasilevsky, Nicole A and Toro, Sabrina and Matentzoglu, Nicolas and Flack, Joseph E and Mullen, Kathleen R and Hegde, Harshad and Gehrke, Sarah and Whetzel, Patricia L and Shwetar, Yousif and Harris, Nomi L and Ngu, Mee S and Alyea, Gioconda L and Kane, Megan S and Roncaglia, Paola and Sid, Eric and Thaxton, Courtney L and Wood, Valerie and Abraham, Roshini S and Achatz, Maria Isabel and Ajuyah, Pamela and Amberger, Joanna S and Babb, Lawrence and Baker, Jasmine and Balhoff, James P and Berg, Jonathan S and Bhalla, Amol and Bofill-De Ros, Xavier and Braun, Ian R and Broeren, Eleanor C and Byer, Blake K and Byrne, Alicia B and Callahan, Tiffany J and Carmody, Leigh C and Chan, Lauren E and Clause, Amanda R and Cohen, Julie S and DeLuca, Marcello and Deuitch, Natalie T and Flowers, May and Fraser, Jamie and Fujiwara, Toyofumi and Gitau, Vanessa and Goldstein, Jennifer L and Gration, Dylan and Groza, Tudor and Gyori, Benjamin M and Hankey, William and Hilton, Jason A and Himmelstein, Daniel S and Hong, Stephanie S and Hoyt, Charles T and Huether, Robert and Hurwitz, Eric and Jacobsen, Julius O B and Kikuchi, Atsuo and Köhler, Sebastian and Korn, Daniel R and Lagorce, David and Laraway, Bryan J and Li, Jane Y and Malheiro, Adriana J and McLaughlin, James and Meldal, Birgit H M and Mohan, Shruthi and Moxon, Sierra A T and Munoz-Torres, Monica C and Nelson, Tristan H and Nicholas, Frank W and Ochoa, David and Olson, Daniel and Oprea, Tudor I and Oskotsky, Tomiko T and Osumi-Sutherland, David and Paris, Kelley and Parkinson, Helen E and Pendlington, Zoë M and Peng, Xiao P and Pizzino, Amy and Plon, Sharon E and Powell, Bradford C and Ratliff, Julie C and Rehm, Heidi L and Remennik, Lyubov and Riggs, Erin R and Roberts, Sean and Robinson, Peter N and Ross, Justyne E and Schaper, Kevin and Schilder, Brian M and Schmidt, Johanna L and Sharp, Elliott W and Similuk, Morgan N and Smedley, Damian and Sneddon, Tam P and Sparks, Rachel and Stefancsik, Ray and Stupp, Gregory S and Sundar, Shilpa and Takatsuki, Terue and Tammen, Imke and Tshering, Kezang C and Unni, Deepak R and Valasek, Eloise and Vanderver, Adeline and Wagner, Alex H and Webb, Ryan F and Welter, Danielle and Yaya-Stupp, Doron and Zankl, Andreas and Zhang, Xingmin Aaron and McMurry, Julie A and Chute, Christopher G and Hamosh, Ada and Mungall, Christopher J and Haendel, Melissa A},
+  title = {Mondo: integrating disease terminology across communities},
+  journal = {GENETICS},
+  year = {2025},
+  volume = {232},
+  number = {4},
+  doi = {10.1093/genetics/iyaf215},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/genetics/iyaf215},
+}
+'''
 attribution = "Mondo Disease Ontology (Vasilevsky et al., Monarch Initiative)"
 source_url = "https://mondo.monarchinitiative.org"
 fingerprint_source = "original OBO hash, observed data-version or honest unversioned content identity"

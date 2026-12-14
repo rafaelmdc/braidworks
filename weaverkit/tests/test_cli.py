@@ -38,9 +38,11 @@ def test_provenance_warning_attribution_license_missing_citation():
 
 
 def test_provenance_no_warning_when_complete():
-    spec = _spec(license="CC-BY-4.0", citation="https://doi.org/10.1093/nar/xyz")
+    # Complete provenance includes a BibTeX entry since #439.
+    entry = "@article{madin, doi = {10.1093/nar/xyz}}"
+    spec = _spec(license="CC-BY-4.0", citation="https://doi.org/10.1093/nar/xyz", bibtex=entry)
     assert _provenance_warnings(spec) == []
-    assert _provenance_warnings(_spec(license="CC0-1.0", citation="")) == []
+    assert _provenance_warnings(_spec(license="CC0-1.0", citation="", bibtex=entry)) == []
 
 
 def _write_pyproject(tmp_path, version):
@@ -314,7 +316,9 @@ def _refs_registry():
                         id="c",
                         consumes=frozenset({"protein.query"}),
                         produces=frozenset({"protein.uniprot.accession"}),
-                        output_groups=(OutputGroup(id="g", outputs=frozenset({"protein.uniprot.accession"})),),
+                        output_groups=(
+                            OutputGroup(id="g", outputs=frozenset({"protein.uniprot.accession"})),
+                        ),
                         backends=("api",),
                     ),
                 ),

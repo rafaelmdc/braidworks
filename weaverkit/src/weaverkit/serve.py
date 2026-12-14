@@ -21,6 +21,7 @@ import them lazily and fail with a clear install hint if missing.
 """
 
 import asyncio
+import base64
 import errno
 import io
 import os
@@ -28,6 +29,7 @@ import secrets
 import socket
 import sqlite3
 import sys
+import zipfile
 from collections import OrderedDict
 from dataclasses import replace
 
@@ -176,7 +178,7 @@ def _code_response(registry, have, want, traverse, batch, options, prepared=None
             "artifacts": {
                 "cli_weave": cli_artifact(prepared, have, batch=batch, persistence=persistence),
                 "cli_path": path_artifact(prepared, have, batch=batch),
-                "python": python_artifact(prepared, persistence=persistence),
+                "python": python_artifact(prepared, have, batch=batch, persistence=persistence),
                 "braid": recipe,
             },
         }
@@ -325,16 +327,27 @@ def batch_code_response(registry, have, want, traverse, batch, **options):
 
 def batch_inputs(have, batch):
     fmt = batch.get("format", "lines")
-    if fmt not in {"lines", "csv", "tsv"}:
-        raise ValueError("batch format must be lines, csv or tsv")
+    if fmt not in {"lines", "csv", "tsv", "xlsx"}:
+        raise ValueError("batch format must be lines, csv, tsv or xlsx")
     input_type = batch.get("input_type") if fmt == "lines" else None
     if fmt == "lines" and not input_type:
         raise ValueError("choose a type for one-value-per-line inputs")
-    rows = read_input_rows(
-        io.StringIO(batch.get("text", "")),
-        input_type=input_type,
-        delimiter="," if fmt == "csv" else "\t",
-    )
+    columns = batch.get("columns") or None
+    if fmt == "xlsx" or columns:
+        from braidworks.core.table_input import read_table_rows
+
+        source = (
+            base64.b64decode(batch.get("data") or "")
+            if fmt == "xlsx"
+            else batch.get("text", "").encode("utf-8")
+        )
+        rows = read_table_rows(source, fmt=fmt, sheet=batch.get("sheet"), columns=columns).rows
+    else:
+        rows = read_input_rows(
+            io.StringIO(batch.get("text", "")),
+            input_type=input_type,
+            delimiter="," if fmt == "csv" else "\t",
+        )
     if not rows:
         raise ValueError("batch contains no input rows")
     sets = []
@@ -363,6 +376,37 @@ def _checkpoint_events(on_event, saved=None):
             )
 
     return checkpoint
+
+
+# Finished results, kept so the page can download them in any format and parts.
+# Bounded like the paused results below: the oldest is dropped.
+_EXPORTS: OrderedDict[str, object] = OrderedDict()
+EXPORTS_LIMIT = 32
+
+
+def _keep_for_export(outcome) -> str:
+    token = secrets.token_urlsafe(16)
+    _EXPORTS[token] = outcome
+    while len(_EXPORTS) > EXPORTS_LIMIT:
+        _EXPORTS.popitem(last=False)
+    return token
+
+
+def export_response(token: str, fmt: str, include: list[str]):
+    """``(filename, bytes)`` for a kept result: one file as itself, several as a zip."""
+    from braidworks.core.excel_output import export_files
+
+    outcome = _EXPORTS.get(token)
+    if outcome is None:
+        raise KeyError("this result is no longer kept; run it again to download")
+    files = export_files(outcome, f"results.{fmt}", include=include, fmt=fmt)
+    if len(files) == 1:
+        return next(iter(files.items()))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as bundle:
+        for name, data in sorted(files.items()):
+            bundle.writestr(name, data)
+    return "results.zip", buffer.getvalue()
 
 
 # Results with rows paused for review, kept so the page can resume them with the
@@ -425,6 +469,7 @@ def result_table(outcome) -> dict:
             "references": document["references"],
             "review": json.loads(json.dumps(_review_items(outcome), ensure_ascii=False)),
         },
+        "export_token": _keep_for_export(outcome),
         "exports": {
             "csv": outcome.to_csv(),
             "tsv": outcome.to_csv(sep="\t"),
@@ -808,7 +853,7 @@ def create_app(
 
     try:
         from fastapi import FastAPI
-        from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+        from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
         from pydantic import BaseModel, Field
     except ImportError as exc:  # pragma: no cover - exercised only without the extra
         raise RuntimeError(_SERVE_EXTRA_HINT) from exc
@@ -823,9 +868,22 @@ def create_app(
         traverse: list[str] = Field(default_factory=list)
 
     class BatchInput(BaseModel):
-        text: str
+        text: str = ""
         format: str = "lines"
         input_type: str | None = None
+        data: str | None = None  # base64 file bytes, for "xlsx"
+        sheet: str | None = None
+        columns: dict[str, str] | None = None  # header -> type
+        name: str | None = None  # the uploaded file's name, for the code view
+
+    class LayoutRequest(BaseModel):
+        data: str
+        fmt: str
+
+    class ExportRequest(BaseModel):
+        token: str
+        fmt: str
+        include: list[str] = Field(default_factory=lambda: ["results", "sources", "bib"])
 
     class RunRequest(BaseModel):
         batch: BatchInput | None = None
@@ -939,6 +997,43 @@ def create_app(
             max_expansion=req.max_expansion,
             review_policy=req.review_policy,
             confidence_threshold=req.confidence_threshold,
+        )
+
+    @app.post("/api/table/layout")
+    def api_table_layout(req: LayoutRequest):
+        from braidworks.core.table_input import table_sheets
+
+        try:
+            sheets = table_sheets(base64.b64decode(req.data), fmt=req.fmt)
+        except (ValueError, OSError, KeyError) as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return {
+            "ok": True,
+            "sheets": [
+                {"name": x.name, "header": x.header, "rows": x.rows, "unsaved": x.unsaved}
+                for x in sheets
+            ],
+        }
+
+    @app.post("/api/export")
+    def api_export(req: ExportRequest):
+        try:
+            name, data = export_response(req.token, req.fmt, req.include)
+        except KeyError as exc:
+            return JSONResponse({"ok": False, "error": str(exc.args[0])}, status_code=404)
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        types = {
+            "csv": "text/csv",
+            "tsv": "text/tab-separated-values",
+            "bib": "application/x-bibtex",
+            "zip": "application/zip",
+            "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }
+        return Response(
+            content=data,
+            media_type=types.get(name.rsplit(".", 1)[-1], "application/octet-stream"),
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
 
     @app.post("/api/code")

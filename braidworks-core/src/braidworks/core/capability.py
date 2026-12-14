@@ -270,17 +270,23 @@ class Provenance:
     license: str = ""
     citation: str = ""
     attribution: str = ""
+    bibtex: str = ""
 
     def is_empty(self) -> bool:
-        return not (self.source_url or self.license or self.citation or self.attribution)
+        return not (
+            self.source_url or self.license or self.citation or self.attribution or self.bibtex
+        )
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        out = {
             "source_url": self.source_url,
             "license": self.license,
             "citation": self.citation,
             "attribution": self.attribution,
         }
+        if self.bibtex:
+            out["bibtex"] = self.bibtex
+        return out
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> Provenance:
@@ -289,6 +295,7 @@ class Provenance:
             license=data.get("license", ""),
             citation=data.get("citation", ""),
             attribution=data.get("attribution", ""),
+            bibtex=data.get("bibtex", ""),
         )
 
 

@@ -11,9 +11,23 @@ db_name = "agora"
 weaver_id = "agora"
 kind = "lookup"
 title = "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
-version = "0.3.1"
+version = "0.3.2"
 license = "CC-BY-NC-4.0"
 citation = "https://doi.org/10.1038/s41587-022-01628-0"
+bibtex = '''
+@article{agora,
+  author = {Heinken, Almut and Hertel, Johannes and Acharya, Geeta and Ravcheev, Dmitry A. and Nyga, Malgorzata and Okpala, Onyedika Emmanuel and Hogan, Marcus and Magnúsdóttir, Stefanía and Martinelli, Filippo and Nap, Bram and Preciat, German and Edirisinghe, Janaka N. and Henry, Christopher S. and Fleming, Ronan M. T. and Thiele, Ines},
+  title = {Genome-scale metabolic reconstruction of 7,302 human microorganisms for personalized medicine},
+  journal = {Nature Biotechnology},
+  year = {2023},
+  volume = {41},
+  number = {9},
+  pages = {1320–1331},
+  doi = {10.1038/s41587-022-01628-0},
+  publisher = {Springer Science and Business Media LLC},
+  url = {https://doi.org/10.1038/s41587-022-01628-0},
+}
+'''
 attribution = "AGORA2 / Virtual Metabolic Human (VMH), Heinken et al., Nat Biotechnol 2023 (data CC BY-NC 4.0)"
 source_url = "https://www.vmh.life"
 fingerprint_source = "AGORA2 release tag for the bundled crosswalk (v2.01); reaction DB: content hash of the parsed SBML archive"

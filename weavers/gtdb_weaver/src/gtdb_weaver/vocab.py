@@ -15,7 +15,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "gtdb"
-WEAVER_VERSION = "0.2.15"
+WEAVER_VERSION = "0.2.16"
 WEAVER_TITLE = "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -24,6 +24,7 @@ PROVENANCE = Provenance(
     license="CC-BY-SA-4.0",
     citation="https://doi.org/10.1093/nar/gkab776",
     attribution="GTDB (Genome Taxonomy Database), Parks et al.",
+    bibtex='@article{gtdb,\n  author = {Parks, Donovan H and Chuvochina, Maria and Rinke, Christian and Mussig, Aaron J and Chaumeil, Pierre-Alain and Hugenholtz, Philip},\n  title = {GTDB: an ongoing census of bacterial and archaeal diversity through a phylogenetically consistent, rank normalized and complete genome-based taxonomy},\n  journal = {Nucleic Acids Research},\n  year = {2021},\n  volume = {50},\n  number = {D1},\n  pages = {D785–D794},\n  doi = {10.1093/nar/gkab776},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkab776},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

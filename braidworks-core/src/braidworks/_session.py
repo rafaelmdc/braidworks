@@ -15,6 +15,7 @@ import asyncio
 import atexit
 import math
 import threading
+import warnings
 from collections.abc import Callable, Coroutine, Iterable, Mapping
 from dataclasses import replace
 from os import PathLike
@@ -44,6 +45,7 @@ from braidworks.core.registry import BraidRegistry
 from braidworks.core.review import ReviewDecision, apply_review_decisions
 from braidworks.core.run_store import RunCheckpoint, SQLiteRunStore, run_status
 from braidworks.core.strand import Strand, StrandSet
+from braidworks.core.table_input import read_table_rows
 
 T = TypeVar("T")
 
@@ -63,15 +65,36 @@ def _clean(row: Mapping[str, Any]) -> dict[str, str]:
     return {str(k).strip(): str(v).strip() for k, v in row.items() if not _is_blank(v)}
 
 
-def _input_rows(ids: Any, have: str | None) -> tuple[list[dict[str, str]], bool]:
+def _input_rows(
+    ids: Any,
+    have: str | None,
+    *,
+    sheet: str | None = None,
+    column: str | None = None,
+    columns: Mapping[str, str] | None = None,
+) -> tuple[list[dict[str, str]], bool]:
     """Normalize ``ids`` to typed rows; returns ``(rows, typed)``.
 
     ``typed`` is True when the rows named their own types (mapping, DataFrame, file
-    with a header) and False when they are plain values typed by ``have``.
+    with a header) and False when they are plain values typed by ``have``. A file is
+    a ``.csv``, ``.tsv`` or ``.xlsx``: ``column=`` picks the column ``have`` types,
+    ``columns={header: type}`` picks several, and ``sheet=`` an Excel sheet.
     """
     if isinstance(ids, PathLike):
+        if column is not None:
+            if have is None:
+                raise ValueError("column= needs have= to say what the column holds")
+            columns = {column: have}
+        suffix = Path(ids).suffix.lower()
+        if columns or sheet is not None or suffix == ".xlsx":
+            table = read_table_rows(ids, sheet=sheet, columns=columns, input_type=have)
+            for warning in table.warnings:
+                warnings.warn(warning, stacklevel=4)
+            return table.rows, bool(columns) or have is None
         with open(ids, encoding="utf-8", newline="") as handle:
             return read_input_rows(handle, input_type=have), have is None
+    if sheet is not None or column is not None or columns is not None:
+        raise TypeError("sheet=, column= and columns= only apply to a file (a pathlib.Path)")
     if isinstance(ids, (str, int)):
         ids = [ids]
     if hasattr(ids, "to_dict") and hasattr(ids, "columns"):  # a pandas DataFrame
@@ -240,6 +263,9 @@ class Session:
         ids: Any,
         *,
         have: str | None,
+        sheet: str | None = None,
+        column: str | None = None,
+        columns: Mapping[str, str] | None = None,
         want: str | Iterable[str] | None,
         expand: str | None,
         for_each: str | Iterable[str] | None,
@@ -255,7 +281,7 @@ class Session:
             raise ValueError(
                 "get() needs want= naming the type(s) to retrieve (see braidworks keys)"
             )
-        rows, typed = _input_rows(ids, have)
+        rows, typed = _input_rows(ids, have, sheet=sheet, column=column, columns=columns)
         if typed and have is not None and not isinstance(ids, PathLike):
             raise ValueError(
                 "have= types a plain list of IDs; these rows already name their types "
@@ -430,6 +456,9 @@ class Session:
         ids: Any,
         *,
         have: str | None = None,
+        sheet: str | None = None,
+        column: str | None = None,
+        columns: Mapping[str, str] | None = None,
         want: str | Iterable[str] | None = None,
         expand: str | None = None,
         for_each: str | Iterable[str] | None = None,
@@ -449,6 +478,9 @@ class Session:
         prepared, want_types = self._prepare(
             ids,
             have=have,
+            sheet=sheet,
+            column=column,
+            columns=columns,
             want=want,
             expand=expand,
             for_each=for_each,
@@ -467,6 +499,9 @@ class Session:
         ids: Any,
         *,
         have: str | None = None,
+        sheet: str | None = None,
+        column: str | None = None,
+        columns: Mapping[str, str] | None = None,
         want: str | Iterable[str] | None = None,
         expand: str | None = None,
         for_each: str | Iterable[str] | None = None,
@@ -481,6 +516,9 @@ class Session:
         prepared, want_types = self._prepare(
             ids,
             have=have,
+            sheet=sheet,
+            column=column,
+            columns=columns,
             want=want,
             expand=expand,
             for_each=for_each,
@@ -586,6 +624,9 @@ def get(
     ids: Any,
     *,
     have: str | None = None,
+    sheet: str | None = None,
+    column: str | None = None,
+    columns: Mapping[str, str] | None = None,
     want: str | Iterable[str] | None = None,
     sources: str | Iterable[str] | None = None,
     expand: str | None = None,
@@ -609,9 +650,13 @@ def get(
     Args:
         ids: One value, a list of values (typed by ``have``), a list of
             ``{type: value}`` rows, a ``{type: [values]}`` mapping, a DataFrame with
-            type-named columns, or a ``pathlib.Path`` to a CSV/TSV (or, with ``have``,
-            one value per line).
+            type-named columns, or a ``pathlib.Path`` to a ``.csv``, ``.tsv`` or
+            ``.xlsx`` (or, with ``have``, a text file of one value per line).
         have: What plain values are, e.g. ``"protein.query"``. Required for plain values.
+        sheet: The Excel sheet to read (default: the first).
+        column: The file's column holding the IDs; ``have`` says what they are.
+        columns: Several columns at once, ``{"Gene": "gene.symbol", ...}``. Without
+            ``column``/``columns`` the file's header must name types.
         want: The type(s) to retrieve, as a list or ``"a,b"``.
         sources: Restrict to these source ids. Uses a one-off session when set.
         expand: ``"none"`` (default), ``"all"`` or ``"top:5"`` to follow set outputs.
@@ -631,6 +676,9 @@ def get(
     """
     options = dict(
         have=have,
+        sheet=sheet,
+        column=column,
+        columns=columns,
         want=want,
         expand=expand,
         for_each=for_each,
@@ -650,6 +698,9 @@ async def async_get(
     ids: Any,
     *,
     have: str | None = None,
+    sheet: str | None = None,
+    column: str | None = None,
+    columns: Mapping[str, str] | None = None,
     want: str | Iterable[str] | None = None,
     sources: str | Iterable[str] | None = None,
     expand: str | None = None,
@@ -663,6 +714,9 @@ async def async_get(
     """Awaitable :func:`get`."""
     options = dict(
         have=have,
+        sheet=sheet,
+        column=column,
+        columns=columns,
         want=want,
         expand=expand,
         for_each=for_each,

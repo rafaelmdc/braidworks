@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "disbiome"
-WEAVER_VERSION = "0.4.2"
+WEAVER_VERSION = "0.4.3"
 WEAVER_TITLE = "Disbiome microbe–disease associations (taxid -> diseases + direction)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,6 +25,7 @@ PROVENANCE = Provenance(
     license="Open",
     citation="https://doi.org/10.1186/s12866-018-1197-5",
     attribution="Disbiome (Janssens et al., 2018)",
+    bibtex='@article{disbiome,\n  author = {Janssens, Yorick and Nielandt, Joachim and Bronselaer, Antoon and Debunne, Nathan and Verbeke, Frederick and Wynendaele, Evelien and Van Immerseel, Filip and Vandewynckel, Yves-Paul and De Tré, Guy and De Spiegeleer, Bart},\n  title = {Disbiome database: linking the microbiome to disease},\n  journal = {BMC Microbiology},\n  year = {2018},\n  volume = {18},\n  number = {1},\n  doi = {10.1186/s12866-018-1197-5},\n  publisher = {Springer Science and Business Media LLC},\n  url = {https://doi.org/10.1186/s12866-018-1197-5},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else

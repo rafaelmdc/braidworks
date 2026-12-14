@@ -10,9 +10,20 @@ db_name = "pdbe"
 weaver_id = "pdbe"
 kind = "lookup"
 title = "PDB experimental structures via PDBe (accession -> structures)"
-version = "0.2.1"
+version = "0.2.2"
 license = "CC0-1.0"
 citation = "https://doi.org/10.1093/nar/gkz990"
+bibtex = '''
+@article{pdbe,
+  author = {Armstrong, David R and Berrisford, John M and Conroy, Matthew J and Gutmanas, Aleksandras and Anyango, Stephen and Choudhary, Preeti and Clark, Alice R and Dana, Jose M and Deshpande, Mandar and Dunlop, Roisin and Gane, Paul and Gáborová, Romana and Gupta, Deepti and Haslam, Pauline and Koča, Jaroslav and Mak, Lora and Mir, Saqib and Mukhopadhyay, Abhik and Nadzirin, Nurul and Nair, Sreenath and Paysan-Lafosse, Typhaine and Pravda, Lukas and Sehnal, David and Salih, Osman and Smart, Oliver and Tolchard, James and Varadi, Mihaly and Svobodova-Vařeková, Radka and Zaki, Hossam and Kleywegt, Gerard J and Velankar, Sameer},
+  title = {PDBe: improved findability of macromolecular structure data in the PDB},
+  journal = {Nucleic Acids Research},
+  year = {2019},
+  doi = {10.1093/nar/gkz990},
+  publisher = {Oxford University Press (OUP)},
+  url = {https://doi.org/10.1093/nar/gkz990},
+}
+'''
 attribution = "wwPDB / EMBL-EBI PDBe"
 source_url = "https://www.ebi.ac.uk/pdbe"
 fingerprint_source = "effective PDBe endpoint plus positive display limit (unversioned live contents)"

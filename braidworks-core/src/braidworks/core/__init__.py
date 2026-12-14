@@ -111,6 +111,7 @@ from braidworks.core.records import (
 from braidworks.core.references import (
     Reference,
     format_references,
+    references_bibtex,
     references_for,
     references_for_braid,
 )
@@ -253,6 +254,7 @@ __all__ = [
     "map_resolver",
     "md5_file",
     "prepare_query",
+    "references_bibtex",
     "references_for",
     "references_for_braid",
     "relationship_name",

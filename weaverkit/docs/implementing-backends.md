@@ -97,11 +97,11 @@ define your own):
 
 ```python
 @dataclass
-class LookupRecord:          # from braidworks.core
-    query: dict[str, Any]         # the input you were given (echo it back)
-    found: bool = False           # True on a hit
+class LookupRecord:  # from braidworks.core
+    query: dict[str, Any]  # the input you were given (echo it back)
+    found: bool = False  # True on a hit
     values: dict[str, Any] = ...  # produced type_id -> value (hits only)
-    error: str | None = None      # per-entity failure message (data problems != exceptions)
+    error: str | None = None  # per-entity failure message (data problems != exceptions)
 ```
 
 ---
@@ -233,7 +233,8 @@ date, a checksum); derive the fingerprint from that.
 ```python
 def fingerprint(self) -> str:
     # local bulk file: tie to the release recorded at build time
-    return f"madin-local-{self._release_tag}"     # e.g. "madin-local-v1.2.0"
+    return f"madin-local-{self._release_tag}"  # e.g. "madin-local-v1.2.0"
+
 
 def fingerprint(self) -> str:
     # live API with no version surface: name the contract, not "live"-of-now
@@ -301,7 +302,7 @@ async def fetch(self, capability_id, queries, *, requested_outputs, groups_to_co
     records: list[MadinRecord] = []
     for q in queries:
         taxid = q.get("ncbi.taxon.id")
-        row = self._lookup(taxid)            # your DB access
+        row = self._lookup(taxid)  # your DB access
         if row is None:
             records.append(MadinRecord(query=q, found=False))
             continue
@@ -361,9 +362,9 @@ try:
     payload = resp.json()
 except httpx.HTTPStatusError as exc:
     if is_not_found_status(exc.response.status_code):
-        return LookupRecord(query=q, found=False)        # a normal miss
-    return LookupRecord(query=q, error=f"... {exc}")     # 5xx etc. is a real error
-except httpx.HTTPError as exc:                            # network/timeout
+        return LookupRecord(query=q, found=False)  # a normal miss
+    return LookupRecord(query=q, error=f"... {exc}")  # 5xx etc. is a real error
+except httpx.HTTPError as exc:  # network/timeout
     return LookupRecord(query=q, error=f"... {exc}")
 ```
 
@@ -396,9 +397,9 @@ limit) and may have cut the list, say so with the value itself:
 ```python
 from braidworks import Listing
 
-values["structure.pdb.ids"] = Listing(ids, total=hit_count)          # source reports N
-values["go.term"] = Listing(terms, total=None, complete=False)       # stopped early
-values["pathway.reactome.names"] = names                             # the whole list
+values["structure.pdb.ids"] = Listing(ids, total=hit_count)  # source reports N
+values["go.term"] = Listing(terms, total=None, complete=False)  # stopped early
+values["pathway.reactome.names"] = names  # the whole list
 ```
 
 Clients show "25 of 321" / "25+". Never silently drop items, and never put list

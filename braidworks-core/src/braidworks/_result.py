@@ -11,8 +11,9 @@ import csv
 import html
 import io
 import json
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from os import PathLike
+from pathlib import Path
 from typing import Any
 
 from braidworks.core.braid import Braid
@@ -390,6 +391,49 @@ class Result:
             return text
         with open(path, "w", encoding="utf-8", newline="") as handle:
             handle.write(text)
+        return None
+
+    def save(
+        self,
+        path: str | PathLike,
+        *,
+        include: Iterable[str] = ("results", "sources", "bib"),
+        fmt: str | None = None,
+    ) -> list[Path]:
+        """Save the result as files; returns the paths written.
+
+        The format comes from ``path``'s extension (``.csv``, ``.tsv``, ``.xlsx``) or
+        ``fmt``. ``include`` picks the parts: ``results`` (the table), ``sources``
+        (when it ran, the route, each source's version, the references) and ``bib``
+        (BibTeX citations). ``out.csv`` writes ``out.csv``, ``out.sources.csv`` and
+        ``out.bib``; ``out.xlsx`` keeps the table and the sources as two sheets.
+        """
+        from braidworks.core.excel_output import export_files, write_files
+
+        files = export_files(self, path, include=list(include), fmt=fmt)
+        return write_files(Path(path).parent, files)
+
+    def to_excel(self, path: str | PathLike | None = None) -> bytes | None:
+        """The result as an ``.xlsx`` (Results and Sources sheets).
+
+        Returns the bytes, or with ``path`` writes them there and returns ``None``.
+        """
+        from braidworks.core.excel_output import workbook_bytes
+
+        data = workbook_bytes(self)
+        if path is None:
+            return data
+        Path(path).write_bytes(data)
+        return None
+
+    def to_bibtex(self, path: str | PathLike | None = None) -> str | None:
+        """Citations for the sources that answered, plus Braidworks, as BibTeX."""
+        from braidworks.core.excel_output import bibtex_text
+
+        text = bibtex_text(self)
+        if path is None:
+            return text
+        Path(path).write_text(text, encoding="utf-8")
         return None
 
     def to_pandas(self, *, explode: str | None = None):

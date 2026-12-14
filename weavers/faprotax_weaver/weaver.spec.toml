@@ -10,9 +10,23 @@ db_name = "faprotax"
 weaver_id = "faprotax"
 kind = "lookup"
 title = "FAPROTAX ecological function (organism lineage -> functional groups)"
-version = "0.1.7"
+version = "0.1.8"
 license = "Open"
 citation = "https://doi.org/10.1126/science.aaf4507"
+bibtex = '''
+@article{faprotax,
+  author = {Louca, Stilianos and Parfrey, Laura Wegener and Doebeli, Michael},
+  title = {Decoupling function and taxonomy in the global ocean microbiome},
+  journal = {Science},
+  year = {2016},
+  volume = {353},
+  number = {6305},
+  pages = {1272–1277},
+  doi = {10.1126/science.aaf4507},
+  publisher = {American Association for the Advancement of Science (AAAS)},
+  url = {https://doi.org/10.1126/science.aaf4507},
+}
+'''
 attribution = "FAPROTAX (Louca, Parfrey & Doebeli 2016); DB (c) Stilianos Louca"
 source_url = "https://pages.uoregon.edu/slouca/LoucaLab/archive/FAPROTAX/"
 fingerprint_source = "bundled FAPROTAX.txt version (# Version: 1.2.12)"

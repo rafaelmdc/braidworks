@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "gmrepo"
-WEAVER_VERSION = "0.3.3"
+WEAVER_VERSION = "0.3.4"
 WEAVER_TITLE = "GMrepo gut-metagenome abundances (taxid -> prevalence + median relative abundance, global and per-phenotype)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,6 +25,7 @@ PROVENANCE = Provenance(
     license="Open",
     citation="https://doi.org/10.1093/nar/gkz764",
     attribution="GMrepo (Wu et al., NAR 2020)",
+    bibtex='@article{gmrepo,\n  author = {Wu, Sicheng and Sun, Chuqing and Li, Yanze and Wang, Teng and Jia, Longhao and Lai, Senying and Yang, Yaling and Luo, Pengyu and Dai, Die and Yang, Yong-Qing and Luo, Qibin and Gao, Na L and Ning, Kang and He, Li-jie and Zhao, Xing-Ming and Chen, Wei-Hua},\n  title = {GMrepo: a database of curated and consistently annotated human gut metagenomes},\n  journal = {Nucleic Acids Research},\n  year = {2019},\n  volume = {48},\n  number = {D1},\n  pages = {D545–D553},\n  doi = {10.1093/nar/gkz764},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkz764},\n}',
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
