@@ -119,3 +119,42 @@ def test_cli_writes_a_report(monkeypatch, tmp_path):
     argv = ["get", "P1", "--have", "protein.query", "--want", ",".join(WANT)]
     assert cli.main([*argv, "--report", str(out)]) == 0
     assert "2. Run results" in out.read_text()
+
+
+def test_a_step_name_is_not_doubled():
+    from braidworks.core.report import _step_rows
+
+    class Fake:
+        route = []
+        _records = [{"completion": [{"weaver_id": "ncbi", "capability_id": "ncbi.resolve_name",
+                                     "status": "ok", "backend": "local"}]}]  # fmt: skip
+        review = []
+
+        class raw:
+            errors = []
+            step_seconds = {}
+
+    assert _step_rows(Fake())[0]["step"] == "ncbi.resolve_name"
+
+
+def test_report_rebuilds_from_a_saved_run_without_network(tmp_path, monkeypatch):
+    import socket
+
+    store = tmp_path / "runs.sqlite"
+    with bw.Session(registry=_registry(), runs=store) as s:
+        first = s.get(["P1", "P2"], have="protein.query", want=WANT)
+        run_id = first.run_id
+        expected = report_facts(first)
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("the report must not use the network")
+
+    monkeypatch.setattr(socket, "create_connection", no_network)
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+    with bw.Session(registry=_registry(), runs=store) as s:
+        again = s.resume(run_id)
+        facts = report_facts(again)
+        html = again.to_report()
+    assert facts["outcomes"] == expected["outcomes"]
+    assert [x["found"] for x in facts["steps"]] == [x["found"] for x in expected["steps"]]
+    assert "2. Run results" in html

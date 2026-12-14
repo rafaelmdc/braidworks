@@ -191,9 +191,11 @@ def _step_rows(result: Result) -> list[dict[str, Any]]:
                 counts[key]["error"] += 1
     rows = []
     for key, c in counts.items():
+        weaver, _, capability = key.partition(".")
         rows.append(
             {
-                "step": key,
+                # a capability id may already start with its weaver's id (ncbi.resolve_name)
+                "step": capability if capability.startswith(f"{weaver}.") else key,
                 "backend": ", ".join(b for b, _ in backends[key].most_common()) or "",
                 "asked": c["ok"] + c["no_match"] + c["review"] + c["error"],
                 "found": c["ok"],

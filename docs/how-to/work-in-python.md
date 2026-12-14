@@ -198,6 +198,19 @@ run in a form other tools read (RO-Crate 1.3, Process Run Crate 0.6): what was a
 when it ran, the Braidworks and source package versions, and each source's data version,
 licence and citation. Identifiers inside are written as CURIEs.
 
+For a report a person can read, write the run as one HTML page:
+
+```python
+result.to_report("run.html")       # or fmt="md" for Markdown
+```
+
+It gives the query, the outcome per input and per step (with how long each step took),
+how complete each field is, a summary of the values, the limitations, the sources with
+their versions, licences and citations, a methods paragraph ready to paste into a
+paper, and every row. It works offline and carries the CSV, BibTeX and RO-Crate inside
+it. A saved run gives the same report later: `session.resume(run_id).to_report(...)`
+calls no source.
+
 Exports add a `<field>.total` column after each list field, holding its true size
 (empty when unknown or when the row has no value). `to_pandas` needs pandas: a checkout's
 `uv sync --all-extras` installs it, and so will `pip install 'braidworks[pandas]'` once

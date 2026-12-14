@@ -362,6 +362,20 @@ It holds the chosen parts, with identifiers as CURIEs, and
 package, and each source's version, licence and citation. `fmt` (`csv`,
 `tsv` or `xlsx`) is the table's format. Returns the bytes, or writes `path`.
 
+#### `Result.to_report`
+
+```python
+def to_report(path: str | PathLike | None = None, *, fmt: str = 'html') -> str | None
+```
+
+The run as a report for people: one self-contained HTML page, or Markdown.
+
+It gives the query, the outcome per input and per step, how complete each field
+is, a summary of the values, limitations, the sources with their versions,
+licences and citations, a methods paragraph, and the results per input. The HTML
+works offline and embeds the CSV, BibTeX and RO-Crate. Returns the text, or
+writes `path`.
+
 #### `Result.to_bibtex`
 
 ```python
