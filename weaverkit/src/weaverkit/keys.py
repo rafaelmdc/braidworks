@@ -9,6 +9,10 @@ unconnectable type. To add a genuinely new bridge key, add it here in the same P
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from braidworks.core.capability import TypeStandard
+
 # type_id -> one-line description (what it identifies / who produces it).
 SHARED_KEYS: dict[str, str] = {
     "microbe.agora.reconstruction_id": "Release-qualified AGORA reconstruction ID; list_reconstructions produces and describe_reconstruction consumes it.",
@@ -287,3 +291,107 @@ def is_known_output(type_id: str) -> bool:
     is neither a shared key nor catalogued is a naming-drift risk worth flagging.
     """
     return type_id in SHARED_KEYS or type_id in OUTPUT_KEYS
+
+
+@dataclass(frozen=True)
+class KeyStandard:
+    """Where a key sits in the shared identifier standards (#442).
+
+    ``kind`` is ``"identifier"`` (a registered id space), ``"text"`` (a name or free
+    text) or ``"value"`` (a structured or measured value). An identifier's ``prefix``
+    is its CURIE prefix in the Biolink form when the Biolink model has one, else
+    Bioregistry's preferred prefix; ``category`` is a Biolink class. An identifier with
+    no registered prefix says why in ``reason``.
+    """
+
+    kind: str
+    prefix: str = ""
+    category: str = ""
+    reason: str = ""
+
+    def as_type_standard(self) -> TypeStandard | None:
+        """The domain-neutral form a manifest carries (``None`` for plain values)."""
+        if self.kind == "value":
+            return None
+        return TypeStandard(prefix=self.prefix, category=self.category, text=self.kind == "text")
+
+
+def _id(prefix: str, category: str = "") -> KeyStandard:
+    return KeyStandard("identifier", prefix, category)
+
+
+def _no_prefix(reason: str, category: str = "") -> KeyStandard:
+    return KeyStandard("identifier", "", category, reason)
+
+
+_TEXT = KeyStandard("text")
+_VALUE = KeyStandard("value")
+_TAXON = "biolink:OrganismTaxon"
+
+# Every shared key, and every output key that holds identifiers. Checked against
+# Bioregistry and the Biolink model by tests/test_key_standards.py.
+KEY_STANDARDS: dict[str, KeyStandard] = {
+    "microbe.agora.reconstruction_id": _no_prefix(
+        "AGORA reconstructions have no registered identifier space."
+    ),
+    "microbe.bacdive.strain_id": _id("bacdive", _TAXON),
+    "organism.name": _TEXT,
+    "ncbi.taxon.id": _id("NCBITaxon", _TAXON),
+    "ncbi.taxon.species_id": _id("NCBITaxon", _TAXON),
+    "ncbi.taxon.parent_id": _id("NCBITaxon", _TAXON),
+    "organism.scientific_name": _TEXT,
+    "ncbi.taxon.lineage": _VALUE,
+    "ncbi.taxon.rank": _TEXT,
+    "gtdb.taxon.id": _id("gtdb", _TAXON),
+    "wikidata.qid": _id("WIKIDATA"),
+    "wikipedia.title": _TEXT,
+    "protein.query": _TEXT,
+    "protein.uniprot.accession": _id("UniProtKB", "biolink:Protein"),
+    "string.id": _id("string", "biolink:Protein"),
+    "gene.ncbi.id": _id("NCBIGene", "biolink:Gene"),
+    "gene.ensembl.id": _id("ENSEMBL", "biolink:Gene"),
+    "gene.symbol": _TEXT,
+    "gene.hgnc.id": _id("HGNC", "biolink:Gene"),
+    "protein.ensembl.id": _id("ENSEMBL", "biolink:Protein"),
+    "refseq.protein.id": _id("refseq", "biolink:Protein"),
+    "nucleotide.insdc.accession": _id("insdc", "biolink:NucleicAcidEntity"),
+    "go.term": _id("GO"),
+    "enzyme.ec": _id("EC", "biolink:MolecularActivity"),
+    "chem.chebi.id": _id("CHEBI", "biolink:ChemicalEntity"),
+    "reaction.reactome.id": _id("REACT", "biolink:MolecularActivity"),
+    "reaction.vmh.id": _id("vmh.reaction", "biolink:MolecularActivity"),
+    "reaction.rhea.id": _id("RHEA", "biolink:MolecularActivity"),
+    "pathway.reactome.id": _id("REACT", "biolink:Pathway"),
+    "pathway.kegg.id": _id("KEGG.PATHWAY", "biolink:Pathway"),
+    "protein.interpro.id": _id("interpro", "biolink:ProteinFamily"),
+    "protein.pfam.id": _id("PFAM", "biolink:ProteinFamily"),
+    "pdb.id": _id("pdb"),
+    "structure.pdb.ids": _id("pdb"),
+    "culture.collection.id": _no_prefix(
+        "Values span many culture collections (DSM, ATCC, JCM ...), each with its own "
+        "prefix, so one key cannot name one.",
+        _TAXON,
+    ),
+    "metagenome.run_id": _id("insdc.run"),
+    "genome.accession": _id("ncbi.assembly", "biolink:Genome"),
+    "structure.alphafold.model_id": _no_prefix(
+        "Bioregistry has no AlphaFold DB prefix yet; a candidate to propose."
+    ),
+    "structure.alphafold.entry_id": _no_prefix(
+        "Bioregistry has no AlphaFold DB prefix yet; a candidate to propose."
+    ),
+    "disease.mesh.id": _id("MESH", "biolink:Disease"),
+    "disease.disbiome.id": _no_prefix(
+        "Disbiome's disease ids are internal to Disbiome and not registered.", "biolink:Disease"
+    ),
+    "disease.meddra.id": _id("MEDDRA", "biolink:Disease"),
+    "disease.name": _TEXT,
+    "disease.mondo.id": _id("MONDO", "biolink:Disease"),
+    "orthodb.group": _id("orthodb", "biolink:GeneFamily"),
+    "eggnog.group": _no_prefix(
+        "Bioregistry marks eggNOG's prefix as deprecated and names no replacement.",
+        "biolink:GeneFamily",
+    ),
+    "chembl.id": _id("CHEMBL.TARGET", "biolink:Protein"),
+    "drugbank.id": _id("DRUGBANK", "biolink:Protein"),
+}
