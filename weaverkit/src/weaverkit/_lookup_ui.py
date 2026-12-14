@@ -398,6 +398,7 @@ button.keypill:hover { border-color: var(--ink); }
           <label><input type="checkbox" class="expart" value="sources" checked> Sources</label>
           <label><input type="checkbox" class="expart" value="bib" checked> Citations (BibTeX)</label>
           <label title="Write identifiers with their standard prefix, as Translator and BioThings tools exchange them"><input type="checkbox" id="excurie"> IDs as CURIEs (NCBITaxon:9606)</label>
+          <label title="One .zip with the parts and a standard description of the run (RO-Crate): the query, when it ran, each source's version, licence and citation. IDs are written as CURIEs."><input type="checkbox" id="excrate"> As an RO-Crate</label>
           <button class="btn small" type="button" id="exgo">Download</button>
         </div>
       </div>
@@ -768,10 +769,11 @@ function saveBlob(blob, name) {
 // One file downloads as itself; several come as one .zip (the server builds both).
 async function download() {
   const fmt = $("#exfmt").value, include = [...document.querySelectorAll(".expart:checked")].map(x => x.value);
-  const curies = !!state.curies;
-  if (fmt === "json" && !curies) { if (state.exports) saveBlob(new Blob([state.exports.json], { type: "application/json;charset=utf-8" }), "results.json"); return; }
+  const curies = !!state.curies, crate = $("#excrate").checked;
+  if (crate && fmt === "json") { $("#progress").textContent = "An RO-Crate holds CSV, TSV or Excel files; pick one of those."; return; }
+  if (fmt === "json" && !curies && !crate) { if (state.exports) saveBlob(new Blob([state.exports.json], { type: "application/json;charset=utf-8" }), "results.json"); return; }
   if (fmt !== "json" && !include.length) { $("#progress").textContent = "Tick at least one part to download."; return; }
-  const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: state.exportToken, fmt, include, curies }) });
+  const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: state.exportToken, fmt, include, curies, crate }) });
   if (!r.ok) { const e = await r.json().catch(() => ({})); $("#progress").textContent = e.error || "Download failed."; return; }
   const name = (/filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "") || [, "results"])[1];
   saveBlob(await r.blob(), name);

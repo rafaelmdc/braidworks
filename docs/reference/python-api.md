@@ -325,7 +325,7 @@ pandas does, so a notebook cell that saves a file prints nothing).
 #### `Result.save`
 
 ```python
-def save(path: str | PathLike, *, include: Iterable[str] = ('results', 'sources', 'bib'), fmt: str | None = None, curies: bool = False) -> list[Path]
+def save(path: str | PathLike, *, include: Iterable[str] = ('results', 'sources', 'bib'), fmt: str | None = None, curies: bool = False, crate: bool = False) -> list[Path]
 ```
 
 Save the result as files; returns the paths written.
@@ -336,6 +336,9 @@ The format comes from `path`'s extension (`.csv`, `.tsv`, `.xlsx`) or
 (BibTeX citations). `out.csv` writes `out.csv`, `out.sources.csv` and
 `out.bib`; `out.xlsx` keeps the table and the sources as two sheets.
 
+`crate=True` writes the chosen parts as one RO-Crate `.zip` at `path`
+instead (see `to_crate`); `fmt` then sets the table's format inside it.
+
 #### `Result.to_excel`
 
 ```python
@@ -345,6 +348,19 @@ def to_excel(path: str | PathLike | None = None, *, curies: bool = False) -> byt
 The result as an `.xlsx` (Results and Sources sheets).
 
 Returns the bytes, or with `path` writes them there and returns `None`.
+
+#### `Result.to_crate`
+
+```python
+def to_crate(path: str | PathLike | None = None, *, include: Iterable[str] = ('results', 'sources', 'bib'), fmt: str = 'csv') -> bytes | None
+```
+
+The run as an RO-Crate `.zip` (RO-Crate 1.3, Process Run Crate 0.6).
+
+It holds the chosen parts, with identifiers as CURIEs, and
+`ro-crate-metadata.json`: the query, when it ran, Braidworks and each source
+package, and each source's version, licence and citation. `fmt` (`csv`,
+`tsv` or `xlsx`) is the table's format. Returns the bytes, or writes `path`.
 
 #### `Result.to_bibtex`
 

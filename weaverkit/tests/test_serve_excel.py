@@ -172,3 +172,13 @@ def test_export_and_payload_carry_curies(monkeypatch, recording_registry):
     as_json = client.post("/api/export", json={**body, "fmt": "json", "curies": True})
     assert as_json.headers["content-disposition"].endswith('filename="results.json"')
     assert as_json.json()["rows"][0][SYMBOL].startswith("SYM:")
+
+
+def test_export_can_be_an_ro_crate(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    payload = _run(client, {"text": "TP53", "format": "lines", "input_type": QUERY})
+    body = {"token": payload["export_token"], "fmt": "csv", "include": ["results"], "crate": True}
+    crate = client.post("/api/export", json=body)
+    assert crate.headers["content-disposition"].endswith('filename="results.crate.zip"')
+    names = sorted(zipfile.ZipFile(io.BytesIO(crate.content)).namelist())
+    assert names == ["results.csv", "ro-crate-metadata.json"]

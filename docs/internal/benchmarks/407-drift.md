@@ -49,11 +49,15 @@ first live run also hit transient errors that did not recur.
 ```bash
 UV_NO_SYNC=1 uv run ncbi-weaver build-db --download --dump bench/taxdump.tar.gz --db bench/ncbi.sqlite
 UV_NO_SYNC=1 uv run python tools/benchmark_drift.py run --names docs/internal/benchmarks/407-drift-names.json \
-  --label snapshot-YYYY-MM-DD --db bench/ncbi.sqlite --out bench/snapshot.json
+  --db bench/ncbi.sqlite --out bench/snapshot-YYYY-MM-DD.crate.zip
 UV_NO_SYNC=1 uv run python tools/benchmark_drift.py run --names docs/internal/benchmarks/407-drift-names.json \
-  --label live-YYYY-MM-DD --api --out bench/live.json
-UV_NO_SYNC=1 uv run python tools/benchmark_drift.py compare bench/*.json --out drift.json
+  --api --out bench/live-YYYY-MM-DD.crate.zip
+UV_NO_SYNC=1 uv run python tools/benchmark_drift.py compare bench/*.crate.zip --out drift.json
 ```
+
+Each run is saved as an RO-Crate (#443), and `compare` reads nothing else: the answers
+come from the crate's results table, and the source version, package versions and date
+from its `ro-crate-metadata.json`, which the RO-Crate validator accepts.
 
 The 10,000 names are [407-drift-names.json](407-drift-names.json) (the first 10,000 of
 #402's seeded sample). The run metadata and per-pair counts are in

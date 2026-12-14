@@ -97,6 +97,10 @@ run the query again, or save a resumable run (below) to keep paused rows on disk
   command line, for the same query.
 - Tick **IDs as CURIEs** to show and download identifiers with their standard prefix
   (`NCBITaxon:9606`); see [standard identifiers](../reference/standard-identifiers.md).
+- Tick **As an RO-Crate** to download the chosen parts as one `.zip` with a standard
+  description of the run: what was asked, when, and each source's version, licence and
+  citation. It is what `result.to_crate()` writes in Python and `--crate` on the command
+  line.
 - **Sources to cite** lists each source the results drew on, with its licence and
   citation.
 - **How this was answered** shows the route that ran, step by step, with how many rows

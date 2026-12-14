@@ -185,6 +185,19 @@ openpyxl, which `pip install braidworks` installs.
 Add `curies=True` to any of these to write identifiers as CURIEs (`NCBITaxon:9606`,
 `UniProtKB:P04637`); see [standard identifiers](../reference/standard-identifiers.md).
 
+To share a run with its full record, write it as an [RO-Crate](https://www.researchobject.org/ro-crate/),
+the standard package for research outputs:
+
+```python
+result.to_crate("run.zip")                       # results.csv, sources, BibTeX + metadata
+result.save("run.zip", crate=True, fmt="xlsx")   # the same, with the table as Excel
+```
+
+The `.zip` holds the files you chose plus `ro-crate-metadata.json`, which describes the
+run in a form other tools read (RO-Crate 1.3, Process Run Crate 0.6): what was asked,
+when it ran, the Braidworks and source package versions, and each source's data version,
+licence and citation. Identifiers inside are written as CURIEs.
+
 Exports add a `<field>.total` column after each list field, holding its true size
 (empty when unknown or when the row has no value). `to_pandas` needs pandas: a checkout's
 `uv sync --all-extras` installs it, and so will `pip install 'braidworks[pandas]'` once

@@ -393,13 +393,20 @@ def _keep_for_export(outcome) -> str:
     return token
 
 
-def export_response(token: str, fmt: str, include: list[str], curies: bool = False):
-    """``(filename, bytes)`` for a kept result: one file as itself, several as a zip."""
+def export_response(
+    token: str, fmt: str, include: list[str], curies: bool = False, *, crate: bool = False
+):
+    """``(filename, bytes)`` for a kept result: one file as itself, several as a zip,
+    or with ``crate`` the chosen parts as an RO-Crate zip (identifiers as CURIEs)."""
     from braidworks.core.excel_output import export_files
 
     outcome = _EXPORTS.get(token)
     if outcome is None:
         raise KeyError("this result is no longer kept; run it again to download")
+    if crate:
+        if fmt == "json":
+            raise ValueError("an RO-Crate holds CSV, TSV or Excel files; pick one of those")
+        return "results.crate.zip", outcome.to_crate(include=include, fmt=fmt)
     if fmt == "json":
         text = json.dumps(outcome.to_json(curies=curies), ensure_ascii=False, indent=2)
         return "results.json", text.encode("utf-8")
@@ -895,6 +902,7 @@ def create_app(
         fmt: str
         include: list[str] = Field(default_factory=lambda: ["results", "sources", "bib"])
         curies: bool = False
+        crate: bool = False
 
     class RunRequest(BaseModel):
         batch: BatchInput | None = None
@@ -1029,7 +1037,9 @@ def create_app(
     @app.post("/api/export")
     def api_export(req: ExportRequest):
         try:
-            name, data = export_response(req.token, req.fmt, req.include, req.curies)
+            name, data = export_response(
+                req.token, req.fmt, req.include, req.curies, crate=req.crate
+            )
         except KeyError as exc:
             return JSONResponse({"ok": False, "error": str(exc.args[0])}, status_code=404)
         except ValueError as exc:
