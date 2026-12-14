@@ -44,6 +44,8 @@ output:
                         they are).
   --include PARTS       parts to save with --out, comma-separated: results (the table), sources
                         (route, versions, dates, references), bib (BibTeX). Default: all three.
+  --crate               with --out, save the parts as one RO-Crate .zip at PATH (identifiers as
+                        CURIEs); --format sets the table's format inside it (default csv).
   --references          print source citations for the route to stderr.
 
 Advanced: sources and routing:

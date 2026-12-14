@@ -610,6 +610,9 @@ def _cmd_weave(args: argparse.Namespace) -> int:
     if not args.out and args.include:
         _err("error: --include needs --out PATH")
         return 2
+    if not args.out and getattr(args, "crate", False):
+        _err("error: --crate needs --out PATH")
+        return 2
     registry = _load_registry(args.only)
     want = _split_types(args.want)
     sets = _collect_inputs(args)
@@ -678,6 +681,7 @@ def _cmd_weave(args: argparse.Namespace) -> int:
                 include=_split_types(args.include or "") or ("results", "sources", "bib"),
                 fmt=fmt,
                 curies=getattr(args, "curies", False),
+                crate=getattr(args, "crate", False),
             )
         except (ValueError, OSError) as exc:
             _err(f"error: {exc}")
@@ -1306,6 +1310,12 @@ def _add_format_flag(p, *, files: bool = False) -> None:
             metavar="PARTS",
             help="parts to save with --out, comma-separated: results (the table), sources "
             "(route, versions, dates, references), bib (BibTeX). Default: all three.",
+        )
+        p.add_argument(
+            "--crate",
+            action="store_true",
+            help="with --out, save the parts as one RO-Crate .zip at PATH (identifiers as "
+            "CURIEs); --format sets the table's format inside it (default csv).",
         )
 
 

@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-core"
-version = "0.42.0"
+version = "0.43.0"
 description = "Core abstractions for Braidworks: strands, weavers, registry, braider, executor."
 readme = "README.md"
 license = "MIT"
@@ -19,7 +19,14 @@ braidworks = "braidworks.core.cli:main"
 [project.optional-dependencies]
 pandas = ["pandas>=2.0"]
 excel = ["openpyxl>=3.1"]
-test = ["pytest>=8.0", "pytest-asyncio>=0.23", "httpx>=0.27", "pandas>=2.0", "openpyxl>=3.1"]
+test = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",
+    "pandas>=2.0",
+    "openpyxl>=3.1",
+    "roc-validator>=0.14",
+]
 
 [build-system]
 requires = ["hatchling"]

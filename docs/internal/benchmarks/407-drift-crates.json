@@ -1,0 +1,256 @@
+{
+ "runs": {
+  "live-2026-12-14": {
+   "crate": "live-2026-12-14.crate.zip",
+   "date": "2026-12-14T21:05:24+00:00",
+   "source_fingerprint": "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e",
+   "packages": {
+    "braidworks-core": "0.43.0",
+    "braidworks-ncbi": "0.3.12"
+   },
+   "statuses": {
+    "resolved": 10000
+   },
+   "run": "Braidworks run: organism.name -> ncbi.taxon.id, organism.scientific_name, ncbi.taxon.rank, ncbi.taxon.lineage"
+  },
+  "snapshot-2026-11-05": {
+   "crate": "snapshot-2026-11-05.crate.zip",
+   "date": "2026-12-14T21:05:10+00:00",
+   "source_fingerprint": "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+   "packages": {
+    "braidworks-core": "0.43.0",
+    "braidworks-ncbi": "0.3.12"
+   },
+   "statuses": {
+    "resolved": 10000
+   },
+   "run": "Braidworks run: organism.name -> ncbi.taxon.id, organism.scientific_name, ncbi.taxon.rank, ncbi.taxon.lineage"
+  },
+  "snapshot-2026-12-09": {
+   "crate": "snapshot-2026-12-09.crate.zip",
+   "date": "2026-12-14T21:05:19+00:00",
+   "source_fingerprint": "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b",
+   "packages": {
+    "braidworks-core": "0.43.0",
+    "braidworks-ncbi": "0.3.12"
+   },
+   "statuses": {
+    "resolved": 10000
+   },
+   "run": "Braidworks run: organism.name -> ncbi.taxon.id, organism.scientific_name, ncbi.taxon.rank, ncbi.taxon.lineage"
+  }
+ },
+ "pairs": {
+  "live-2026-12-14 vs snapshot-2026-11-05": {
+   "names": 10000,
+   "counts": {
+    "identical": 9987,
+    "lineage": 13,
+    "any change": 13,
+    "name": 5,
+    "taxon id": 1,
+    "rank": 1
+   },
+   "examples": {
+    "lineage": [
+     [
+      "Aegla longirostri complex sp. UFSM BC10",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Arcobacter sp. AF1441",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cladocopium sp. T83840-1",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. IBE-JGZ-700",
+      "\u2026",
+      "\u2026"
+     ]
+    ],
+    "name": [
+     [
+      "Cladocopium sp. T83840-1",
+      "Cladocopium proximale",
+      "Cladocopium sp. T83840-1"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "Zoraena sarracenia",
+      "Cordulegaster sarracenia"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "Geastrum villopannosum",
+      "Geastrum sp. T74864-3"
+     ],
+     [
+      "Grateloupia californica",
+      "Phyllymenia californica",
+      "Grateloupia californica"
+     ],
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris cystiformans SNI-TA23-BJ45",
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45"
+     ]
+    ],
+    "taxon id": [
+     [
+      "Cordulegaster sarracenia",
+      "3906548",
+      "3123090"
+     ]
+    ],
+    "rank": [
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "strain",
+      "species"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e",
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3"
+   ]
+  },
+  "live-2026-12-14 vs snapshot-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 9994,
+    "lineage": 6,
+    "any change": 6
+   },
+   "examples": {
+    "lineage": [
+     [
+      "Aegla longirostri complex sp. UFSM BC10",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Arcobacter sp. AF1441",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Dolichoderus thoracicus complex sp. ZB46104",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Dolichoderus thoracicus complex sp. ZB46256",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Dolichoderus thoracicus complex sp. ZB46581",
+      "\u2026",
+      "\u2026"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "ncbi_weaver-api-9670832b23f296fe36ade424710af6cd4e193c8648da4b6220bc5d0aefe4da2e",
+    "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b"
+   ]
+  },
+  "snapshot-2026-11-05 vs snapshot-2026-12-09": {
+   "names": 10000,
+   "counts": {
+    "identical": 9993,
+    "name": 5,
+    "lineage": 7,
+    "any change": 7,
+    "taxon id": 1,
+    "rank": 1
+   },
+   "examples": {
+    "name": [
+     [
+      "Cladocopium sp. T83840-1",
+      "Cladocopium sp. T83840-1",
+      "Cladocopium proximale"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "Cordulegaster sarracenia",
+      "Zoraena sarracenia"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "Geastrum sp. T74864-3",
+      "Geastrum villopannosum"
+     ],
+     [
+      "Grateloupia californica",
+      "Grateloupia californica",
+      "Phyllymenia californica"
+     ],
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "Pseudoacaryochloris cystiformans SNI-TA23-BJ45"
+     ]
+    ],
+    "lineage": [
+     [
+      "Cladocopium sp. T83840-1",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cordulegaster sarracenia",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. IBE-JGZ-700",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Cryptocephalus sp. JGZ-2021-7",
+      "\u2026",
+      "\u2026"
+     ],
+     [
+      "Geastrum sp. T74864-3",
+      "\u2026",
+      "\u2026"
+     ]
+    ],
+    "taxon id": [
+     [
+      "Cordulegaster sarracenia",
+      "3123090",
+      "3906548"
+     ]
+    ],
+    "rank": [
+     [
+      "Pseudoacaryochloris sp. SNI-TA23-BJ45",
+      "species",
+      "strain"
+     ]
+    ]
+   },
+   "fingerprints": [
+    "local-generation-e2dc17bb2c6db37423b4ea8f614d2eb9163845b6dd3a14dfea7346a151af2dd3",
+    "local-generation-77adef6f16e769eb1959a8299c06c760af41a98f0fec7128ee663fa04fa3317b"
+   ]
+  }
+ }
+}

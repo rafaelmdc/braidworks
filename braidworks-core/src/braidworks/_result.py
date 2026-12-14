@@ -421,6 +421,7 @@ class Result:
         include: Iterable[str] = ("results", "sources", "bib"),
         fmt: str | None = None,
         curies: bool = False,
+        crate: bool = False,
     ) -> list[Path]:
         """Save the result as files; returns the paths written.
 
@@ -429,9 +430,18 @@ class Result:
         (when it ran, the route, each source's version, the references) and ``bib``
         (BibTeX citations). ``out.csv`` writes ``out.csv``, ``out.sources.csv`` and
         ``out.bib``; ``out.xlsx`` keeps the table and the sources as two sheets.
+
+        ``crate=True`` writes the chosen parts as one RO-Crate ``.zip`` at ``path``
+        instead (see :meth:`to_crate`); ``fmt`` then sets the table's format inside it.
         """
         from braidworks.core.excel_output import export_files, write_files
 
+        if crate:
+            target = Path(path)
+            if target.suffix.lower() != ".zip":
+                raise ValueError(f"an RO-Crate is saved as a .zip, not {target.name!r}")
+            target.write_bytes(self.to_crate(include=include, fmt=fmt or "csv"))
+            return [target]
         files = export_files(self, path, include=list(include), fmt=fmt, curies=curies)
         return write_files(Path(path).parent, files)
 
@@ -443,6 +453,28 @@ class Result:
         from braidworks.core.excel_output import workbook_bytes
 
         data = workbook_bytes(self, curies=curies)
+        if path is None:
+            return data
+        Path(path).write_bytes(data)
+        return None
+
+    def to_crate(
+        self,
+        path: str | PathLike | None = None,
+        *,
+        include: Iterable[str] = ("results", "sources", "bib"),
+        fmt: str = "csv",
+    ) -> bytes | None:
+        """The run as an RO-Crate ``.zip`` (RO-Crate 1.3, Process Run Crate 0.6).
+
+        It holds the chosen parts, with identifiers as CURIEs, and
+        ``ro-crate-metadata.json``: the query, when it ran, Braidworks and each source
+        package, and each source's version, licence and citation. ``fmt`` (``csv``,
+        ``tsv`` or ``xlsx``) is the table's format. Returns the bytes, or writes ``path``.
+        """
+        from braidworks.core.ro_crate import crate_zip
+
+        data = crate_zip(self, include=list(include), fmt=fmt)
         if path is None:
             return data
         Path(path).write_bytes(data)
