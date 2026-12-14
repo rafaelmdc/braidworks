@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -30,15 +31,22 @@ INSTRUCTIONS = (
     "which is not a failure. Cite the references returned with the data."
 )
 
+LIST_ITEMS = 50  # items kept per list field; list_sizes gives the real size
+REVIEW_ITEMS = 20  # review items in one answer
+CANDIDATES = 5  # candidates kept per review item
+FIND_LIMIT = 50
+
 HOW_TO_READ = {
     "status": (
-        "resolved: matched, values are answers. review: several candidates, see 'review', "
-        "do not pick one silently. unresolved: no match. error: a source failed."
+        "resolved: matched, values are answers, but check 'missing': some fields can still "
+        "be empty. review: several candidates, see 'review' (joined by row), do not pick "
+        "one silently. unresolved: no match. error: a source failed."
     ),
     "missing": "Requested fields with no value for that row; why_missing says why.",
     "list_sizes": (
-        "For list fields: returned is how many items are in values, total is how many the "
-        "source reports (null if unknown), complete is false when the list was cut short."
+        f"For list fields: returned is how many items are in values (at most {LIST_ITEMS} "
+        "here), total is how many the source reports (null if unknown), complete is false "
+        "when the list is shorter than the total."
     ),
     "references": "Cite these sources when using the data; licence says the terms.",
 }
@@ -57,40 +65,68 @@ def _list_sizes(record: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return sizes
 
 
+def _row_entry(row: dict[str, Any], want: list[str], record: dict[str, Any]) -> dict[str, Any]:
+    values: dict[str, Any] = {}
+    sizes = _list_sizes(record)
+    for type_id in want:
+        value = row.get(type_id)
+        if value in (None, "", []):
+            continue
+        if isinstance(value, list) and len(value) > LIST_ITEMS:
+            known = sizes.get(type_id, {})
+            sizes[type_id] = {
+                "returned": LIST_ITEMS,
+                "total": known.get("total") or len(value),
+                "complete": False,
+            }
+            value = value[:LIST_ITEMS]
+        values[type_id] = value
+    entry: dict[str, Any] = {
+        "input": row["input"],
+        "row": row.get("row"),
+        "status": row["status"],
+        "values": values,
+        "missing": row.get("missing", []),
+    }
+    if row.get("why_missing"):
+        entry["why_missing"] = row["why_missing"]
+    if sizes:
+        entry["list_sizes"] = sizes
+    return entry
+
+
 def get_answer(result: Any, *, max_rows: int) -> dict[str, Any]:
-    """A compact, agent-sized answer for a :class:`braidworks.Result`."""
+    """A compact, agent-sized answer for a :class:`braidworks.Result`: rows, lists and
+    review items are capped, and each cap says how much it left out."""
     rows = result.export_rows(curies=True)
     records = {record.get("source_row"): record for record in result._records}
     counts = {"resolved": 0, "review": 0, "unresolved": 0, "error": 0}
     for row in rows:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
-    shown = []
-    for row in rows[:max_rows]:
-        entry: dict[str, Any] = {
-            "input": row["input"],
-            "status": row["status"],
-            "values": {t: row.get(t) for t in result.want if row.get(t) not in (None, "", [])},
-            "missing": row.get("missing", []),
-        }
-        if row.get("why_missing"):
-            entry["why_missing"] = row["why_missing"]
-        sizes = _list_sizes(records.get(row.get("row"), {}))
-        if sizes:
-            entry["list_sizes"] = sizes
-        shown.append(entry)
     errors = Counter(
         (error.message or "no message")[:200] for error in result.raw.errors if not error.recovered
     )
+    review = list(result.review)
     return {
         "summary": result.summary(),
         "counts": counts,
-        "rows": shown,
-        "rows_total": len(rows),
-        "truncated": len(rows) > len(shown),
-        "review": [
-            {"input": item.input, "step": item.step, "candidates": item.candidates}
-            for item in result.review
+        "rows": [
+            _row_entry(row, list(result.want), records.get(row.get("row"), {}))
+            for row in rows[:max_rows]
         ],
+        "rows_total": len(rows),
+        "truncated": len(rows) > max_rows,
+        "review": [
+            {
+                "input": item.input,
+                "row": item.row,
+                "step": item.step,
+                "candidates": item.candidates[:CANDIDATES],
+                "candidates_total": len(item.candidates),
+            }
+            for item in review[:REVIEW_ITEMS]
+        ],
+        "review_total": len(review),
         "errors": [{"message": m, "count": c} for m, c in errors.most_common(10)],
         "references": [
             {"source": ref.weaver_id, "licence": ref.license, "cite": ref.render()}
@@ -101,9 +137,17 @@ def get_answer(result: Any, *, max_rows: int) -> dict[str, Any]:
 
 
 def build_server(
-    *, registry: BraidRegistry | None = None, backend: str = "local_first"
+    *,
+    sources: list[str] | None = None,
+    registry_factory: Callable[[], BraidRegistry] | None = None,
+    backend: str = "local_first",
 ) -> MCPServer:
-    """The MCP server, over the installed sources (or ``registry``)."""
+    """The MCP server over the installed sources (``sources`` limits them).
+
+    Each tool call opens its own session with a fresh set of sources and closes it, so a
+    call never reuses sources a previous call closed. ``registry_factory`` builds that
+    set instead of discovery (tests, embedding).
+    """
     from mcp.server.mcpserver import MCPServer
 
     import braidworks as bw
@@ -118,7 +162,8 @@ def build_server(
     )
 
     def session() -> bw.Session:
-        return bw.Session(registry=registry, backend=backend)
+        registry = registry_factory() if registry_factory is not None else None
+        return bw.Session(sources=sources, registry=registry, backend=backend)
 
     async def answer(work: Any) -> dict[str, Any]:
         """Run ``work`` off the event loop; a bad request becomes a clear tool error."""
@@ -162,7 +207,7 @@ def build_server(
     async def find(text: str, limit: int = 10) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             with session() as s:
-                matches = s.find(text, limit=limit).to_json()
+                matches = s.find(text, limit=min(max(limit, 1), FIND_LIMIT)).to_json()
             return {
                 "matches": [
                     {
@@ -206,7 +251,7 @@ def build_server(
         name="sources",
         description="List the installed sources with their version and whether they are ready.",
     )
-    async def sources() -> dict[str, Any]:
+    async def list_sources() -> dict[str, Any]:
         def run() -> dict[str, Any]:
             with session() as s:
                 found = s.sources()
@@ -230,9 +275,4 @@ def build_server(
 
 def main(*, only: list[str] | None = None, backend: str = "local_first") -> None:
     """Run the server over stdio (``braidworks mcp``)."""
-    registry = None
-    if only:
-        from braidworks.core.discovery import build_registry_from_entry_points
-
-        registry = build_registry_from_entry_points(only=frozenset(only))
-    build_server(registry=registry, backend=backend).run("stdio")
+    build_server(sources=only, backend=backend).run("stdio")
