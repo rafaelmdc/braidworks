@@ -106,7 +106,18 @@ def _software(name: str, version: str) -> dict[str, Any]:
     }
 
 
+# A licence named in words: the standard page for it, where there is one.
+_LICENSE_PAGES = {"Public Domain": "https://creativecommons.org/publicdomain/mark/1.0/"}
+
+
 def _license_entity(license_id: str) -> dict[str, Any]:
+    if license_id in _LICENSE_PAGES:
+        return {
+            "@id": _LICENSE_PAGES[license_id],
+            "@type": "CreativeWork",
+            "name": license_id,
+            "description": "Public Domain Mark: the work is free of known copyright.",
+        }
     if is_known_license(license_id) and license_id not in _NOT_SPDX:
         return {
             "@id": f"https://spdx.org/licenses/{license_id}",

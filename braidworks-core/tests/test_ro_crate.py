@@ -139,3 +139,10 @@ def test_crate_passes_the_ro_crate_validator(result, tmp_path):
             if "publisher" not in str(i.message) and "agent" not in str(i.message)
         ]
         assert issues == [], severity
+
+
+def test_a_public_domain_source_links_the_public_domain_mark():
+    from braidworks.core.ro_crate import _license_entity
+
+    assert _license_entity("Public Domain")["@id"].startswith("https://creativecommons.org/")
+    assert _license_entity("Open")["@id"] == "#license-Open"

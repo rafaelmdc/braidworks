@@ -9,6 +9,7 @@ Datasets API. Each run records the source fingerprint Braidworks reports for it.
 | A, A′ | snapshot built from NCBI's dump of 2026-11-05 (run twice) | `local-generation-e2dc17bb…` |
 | B | snapshot built from NCBI's dump of 2026-12-09 | `local-generation-77adef6f…` |
 | C | live API, 2026-12-09 | `ncbi_weaver-api-96708…` |
+| D | live API, 2026-12-14, saved as an RO-Crate | `ncbi_weaver-api-96708…` |
 
 | Comparison | Identical | Changed |
 |---|---|---|
@@ -16,6 +17,7 @@ Datasets API. Each run records the source fingerprint Braidworks reports for it.
 | A vs B: snapshots five weeks apart | 9,993 | 7 |
 | A vs C: old snapshot vs live API | 9,993 | 7 (the same 7) |
 | B vs C: same-day snapshot vs live API | **10,000** | 0 |
+| B vs D: snapshot vs live API five days later | 9,994 | 6 |
 
 - **A pinned snapshot gives the same answer every time,** and its fingerprint is tied to
   the dump's checksum, so a rerun can be checked against the record.
@@ -24,7 +26,18 @@ Datasets API. Each run records the source fingerprint Braidworks reports for it.
 - **What the record captures, and what it does not.** A snapshot's fingerprint pins the
   data. The live API's fingerprint names the endpoint, not the data: a run next month
   would carry the same fingerprint over different answers. Only the date tells live runs
-  apart, so a reproducible analysis should pin a snapshot.
+  apart, so a reproducible analysis should pin a snapshot. Run D shows it: five days
+  after C, the live API gave 6 different lineages (*Arcobacter* sp. AF1441, an *Aegla*
+  and four *Dolichoderus* specimens) under the same fingerprint as C.
+
+**From RO-Crates (#443).** On 2026-12-14 the two snapshots (A, B) and the live API (D)
+were run again and each saved as an RO-Crate; `compare` read only the crates. The
+snapshot comparison came out exactly as before (A vs B: the same 7 names), and the crates
+record each run's source version, package versions (`braidworks-core` 0.43.0,
+`braidworks-ncbi` 0.3.12) and start time. The counts are in
+[407-drift-crates.json](407-drift-crates.json); each crate is 1.2 MB and passes the
+RO-Crate validator (Process Run Crate 0.6), so they are rebuilt with the commands below
+rather than kept in the repository.
 
 The 7 changes between the 2026-11-05 and 2026-12-09 dumps:
 
