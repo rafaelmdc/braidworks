@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -292,6 +293,9 @@ class ExecutionResult:
     # started_at and moves finished_at.
     started_at: str | None = None
     finished_at: str | None = None
+    # Seconds each step took, "weaver.capability" -> first call to last answer (#445);
+    # a resume adds to it.
+    step_seconds: dict[str, float] = field(default_factory=dict)
 
     def total(self) -> int:
         """Count distinct terminal entities (fan-out leaves, not input roots).
@@ -346,6 +350,7 @@ class ExecutionResult:
             "truncations": [item.to_json() for item in self.truncations],
             **({"started_at": self.started_at} if self.started_at else {}),
             **({"finished_at": self.finished_at} if self.finished_at else {}),
+            **({"step_seconds": dict(self.step_seconds)} if self.step_seconds else {}),
         }
 
     @classmethod
@@ -364,6 +369,7 @@ class ExecutionResult:
             ],
             started_at=data.get("started_at"),
             finished_at=data.get("finished_at"),
+            step_seconds=dict(data.get("step_seconds", {})),
         )
         if "entity_refs" not in data:
             # Legacy snapshots did not preserve aliases. Keep them readable;
@@ -418,6 +424,7 @@ class LocalExecutor:
 
         self._registry = registry
         self._fingerprints: dict[tuple[str, str], str | None] = {}
+        self._step_spans: dict[str, list[float]] = {}
         self._cache: StrandCache = cache if cache is not None else InMemoryStrandCache()
         # The seam: how a single weave-step batch actually executes. Default is
         # in-process (historical behavior); a distributed runner can be injected to
@@ -556,6 +563,7 @@ class LocalExecutor:
                 on_checkpoint(state)
 
         self._fingerprints.clear()
+        self._step_spans = {}
         if not state.initialized:
             # References follow what answered, set when the run finishes (#439).
             state.result.references = []
@@ -647,6 +655,9 @@ class LocalExecutor:
         refs.update({ref.weaver_id: ref for ref in references_for(used, self._registry)})
         state.result.references = [refs[key] for key in sorted(refs)]
         state.result.finished_at = _utc_now()
+        for step, (start, end) in self._step_spans.items():
+            spent = state.result.step_seconds.get(step, 0.0) + (end - start)
+            state.result.step_seconds[step] = round(spent, 3)
         return state.result
 
     async def _run_chunk(
@@ -1010,7 +1021,9 @@ class LocalExecutor:
         else:
             sub_batches = [entities[i : i + size] for i in range(0, len(entities), size)]
         out: list[WeaveResult] = []
+        step = f"{invocation.weaver_id}.{invocation.capability_id}"
         for sb in sub_batches:
+            started = time.monotonic()
             batch = await self._runner.run_step(
                 invocation.weaver_id,
                 invocation.capability_id,
@@ -1024,6 +1037,8 @@ class LocalExecutor:
                 len(batch),
                 context=f"{invocation.weaver_id}.{invocation.capability_id} [{backend}] runner",
             )
+            span = self._step_spans.setdefault(step, [started, started])
+            span[0], span[1] = min(span[0], started), max(span[1], time.monotonic())
             out.extend(batch)
         return out
 

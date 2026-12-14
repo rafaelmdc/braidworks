@@ -46,6 +46,8 @@ output:
                         (route, versions, dates, references), bib (BibTeX). Default: all three.
   --crate               with --out, save the parts as one RO-Crate .zip at PATH (identifiers as
                         CURIEs); --format sets the table's format inside it (default csv).
+  --report PATH         also write a report of the run: PATH.html (self-contained, works offline)
+                        or PATH.md.
   --references          print source citations for the route to stderr.
 
 Advanced: sources and routing:

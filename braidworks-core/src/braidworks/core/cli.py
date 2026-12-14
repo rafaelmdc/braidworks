@@ -36,6 +36,7 @@ import sqlite3
 import sys
 import warnings
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from braidworks.core.archive import begin_archive, write_archive
@@ -690,6 +691,14 @@ def _cmd_weave(args: argparse.Namespace) -> int:
         _err("→ " + outcome.summary())
     else:
         _emit_result(outcome, args.format, curies=getattr(args, "curies", False))
+    if getattr(args, "report", None):
+        target = Path(args.report)
+        try:
+            outcome.to_report(target, fmt="md" if target.suffix.lower() == ".md" else "html")
+        except (ValueError, OSError) as exc:
+            _err(f"error: could not write the report: {exc}")
+            return 1
+        _err(f"report: {target}")
     if args.references:
         refs = format_references(result.references)
         if refs:
@@ -1316,6 +1325,12 @@ def _add_format_flag(p, *, files: bool = False) -> None:
             action="store_true",
             help="with --out, save the parts as one RO-Crate .zip at PATH (identifiers as "
             "CURIEs); --format sets the table's format inside it (default csv).",
+        )
+        p.add_argument(
+            "--report",
+            metavar="PATH",
+            help="also write a report of the run: PATH.html (self-contained, works offline) "
+            "or PATH.md.",
         )
 
 

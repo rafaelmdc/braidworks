@@ -39,7 +39,10 @@ MONDO groups the diseases.
   per-species table in [oxygen-tolerance-species.csv](oxygen-tolerance-species.csv), and
   the full result as Excel, with a Sources sheet, in
   [oxygen-tolerance-full.xlsx](oxygen-tolerance-full.xlsx), with its citations in
-  [oxygen-tolerance-full.bib](oxygen-tolerance-full.bib).
+  [oxygen-tolerance-full.bib](oxygen-tolerance-full.bib). The run's report (#445),
+  with the outcome per step, the errors by message, a summary of each field and a
+  methods paragraph, is [oxygen-tolerance-report.html](oxygen-tolerance-report.html); it
+  opens offline and carries the RO-Crate.
 
 ## Bugs the case study found (all fixed)
 

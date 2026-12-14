@@ -101,6 +101,9 @@ run the query again, or save a resumable run (below) to keep paused rows on disk
   description of the run: what was asked, when, and each source's version, licence and
   citation. It is what `result.to_crate()` writes in Python and `--crate` on the command
   line.
+- **Report** downloads a report of the run as one HTML page: what was asked, what came
+  back, the sources and a methods paragraph. It is what `result.to_report()` writes in
+  Python and `--report` on the command line.
 - **Sources to cite** lists each source the results drew on, with its licence and
   citation.
 - **How this was answered** shows the route that ran, step by step, with how many rows

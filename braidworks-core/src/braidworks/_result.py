@@ -480,6 +480,25 @@ class Result:
         Path(path).write_bytes(data)
         return None
 
+    def to_report(self, path: str | PathLike | None = None, *, fmt: str = "html") -> str | None:
+        """The run as a report for people: one self-contained HTML page, or Markdown.
+
+        It gives the query, the outcome per input and per step, how complete each field
+        is, a summary of the values, limitations, the sources with their versions,
+        licences and citations, a methods paragraph, and the results per input. The HTML
+        works offline and embeds the CSV, BibTeX and RO-Crate. Returns the text, or
+        writes ``path``.
+        """
+        from braidworks.core.report import render_html, render_markdown
+
+        if fmt not in ("html", "md"):
+            raise ValueError(f"cannot write a report as {fmt!r}; formats: html, md")
+        text = render_html(self) if fmt == "html" else render_markdown(self)
+        if path is None:
+            return text
+        Path(path).write_text(text, encoding="utf-8")
+        return None
+
     def to_bibtex(self, path: str | PathLike | None = None) -> str | None:
         """Citations for the sources that answered, plus Braidworks, as BibTeX."""
         from braidworks.core.excel_output import bibtex_text

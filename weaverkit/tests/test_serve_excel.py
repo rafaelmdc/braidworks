@@ -182,3 +182,14 @@ def test_export_can_be_an_ro_crate(monkeypatch, recording_registry):
     assert crate.headers["content-disposition"].endswith('filename="results.crate.zip"')
     names = sorted(zipfile.ZipFile(io.BytesIO(crate.content)).namelist())
     assert names == ["results.csv", "ro-crate-metadata.json"]
+
+
+def test_report_downloads_as_html(monkeypatch, recording_registry):
+    client = client_for(monkeypatch, recording_registry[0])
+    payload = _run(client, {"text": "TP53", "format": "lines", "input_type": QUERY})
+    got = client.post("/api/report", json={"token": payload["export_token"]})
+    assert got.status_code == 200
+    assert got.headers["content-disposition"].endswith('filename="report.html"')
+    assert "2. Run results" in got.text
+    gone = client.post("/api/report", json={"token": "nope"})
+    assert gone.status_code == 404

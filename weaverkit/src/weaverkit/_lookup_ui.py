@@ -400,6 +400,7 @@ button.keypill:hover { border-color: var(--ink); }
           <label title="Write identifiers with their standard prefix, as Translator and BioThings tools exchange them"><input type="checkbox" id="excurie"> IDs as CURIEs (NCBITaxon:9606)</label>
           <label title="One .zip with the parts and a standard description of the run (RO-Crate): the query, when it ran, each source's version, licence and citation. IDs are written as CURIEs."><input type="checkbox" id="excrate"> As an RO-Crate</label>
           <button class="btn small" type="button" id="exgo">Download</button>
+          <button class="btn small" type="button" id="exreport" title="A report of the run for people: what was asked, what came back, the sources and a methods paragraph. One HTML file that works offline.">Report</button>
         </div>
       </div>
       <div class="resumebar" id="resumebar" hidden>
@@ -766,6 +767,12 @@ function saveBlob(blob, name) {
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// The run's report: one self-contained HTML file, built by the server.
+async function downloadReport() {
+  const r = await fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: state.exportToken }) });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); $("#progress").textContent = e.error || "Report failed."; return; }
+  saveBlob(await r.blob(), "report.html");
+}
 // One file downloads as itself; several come as one .zip (the server builds both).
 async function download() {
   const fmt = $("#exfmt").value, include = [...document.querySelectorAll(".expart:checked")].map(x => x.value);
@@ -927,6 +934,7 @@ $("#results").addEventListener("click", e => {
   const f = e.target.closest("[data-filter]");
   if (f) { state.filter = state.filter === f.dataset.filter ? null : f.dataset.filter; renderResults(state.result); return; }
   if (e.target.closest("#exgo")) { download(); return; }
+  if (e.target.closest("#exreport")) { downloadReport(); return; }
   const d = e.target.closest("[data-action]");
   if (d) {
     const decision = { key: d.dataset.key, action: d.dataset.action, candidate_index: d.dataset.index !== undefined ? Number(d.dataset.index) : null };

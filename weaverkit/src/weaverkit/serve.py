@@ -904,6 +904,9 @@ def create_app(
         curies: bool = False
         crate: bool = False
 
+    class ReportRequest(BaseModel):
+        token: str
+
     class RunRequest(BaseModel):
         batch: BatchInput | None = None
         persistence: dict | None = None
@@ -1056,6 +1059,20 @@ def create_app(
             content=data,
             media_type=types.get(name.rsplit(".", 1)[-1], "application/octet-stream"),
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
+
+    @app.post("/api/report")
+    def api_report(req: ReportRequest):
+        outcome = _EXPORTS.get(req.token)
+        if outcome is None:
+            return JSONResponse(
+                {"ok": False, "error": "this result is no longer kept; run it again"},
+                status_code=404,
+            )
+        return Response(
+            content=outcome.to_report().encode("utf-8"),
+            media_type="text/html",
+            headers={"Content-Disposition": 'attachment; filename="report.html"'},
         )
 
     @app.post("/api/code")

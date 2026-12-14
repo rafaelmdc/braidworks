@@ -219,6 +219,8 @@ def absorb_result(result: ExecutionResult, part: ExecutionResult) -> None:
     ends = [t for t in (result.finished_at, part.finished_at) if t]
     result.started_at = min(starts) if starts else None
     result.finished_at = max(ends) if ends else None
+    for step, seconds in part.step_seconds.items():
+        result.step_seconds[step] = round(result.step_seconds.get(step, 0.0) + seconds, 3)
 
 
 async def execute_query(

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Braidworks run report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECECE8}
+a{color:#1A4F7A}a:hover{color:#0F3352}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-family:'Source Sans 3',sans-serif;font-size:13.5px}
+.t th,.t td{padding:5px 8px;text-align:left;vertical-align:top}
+.t thead th{font-weight:600;border-top:1.5px solid #111;border-bottom:1px solid #111}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:1.5px solid #111}
+code{font-family:'Source Code Pro',monospace;font-size:12.5px}
+h2{font-size:21px;font-weight:600;margin:0}
+h3{font-size:16.5px;font-weight:600;font-style:italic;margin:0}
+p{margin:0;text-align:justify;hyphens:auto}
+@media print{body{background:#fff}article{padding:0!important;max-width:none!important}section{break-before:page}.noprint{display:none!important}a[href^="http"]::after{content:" <" attr(href) ">";font-size:11px;color:#555}}
+.cap{font-family:'Source Sans 3',sans-serif;font-size:13px;line-height:1.45;color:#333;text-align:left}
+</style>
+</helmet>
+<div style="padding:40px 16px 80px">
+<article style="max-width:760px;margin:0 auto;background:#fff;padding:64px 72px;font-family:'Source Serif 4',Georgia,serif;font-size:16px;line-height:1.6;color:#141414;display:flex;flex-direction:column;gap:22px">
+
+<header style="display:flex;flex-direction:column;gap:12px;margin-bottom:8px">
+<p style="font-family:'Source Sans 3',sans-serif;font-size:13px;color:#555;text-align:left">Braidworks run report, 14 December 2026</p>
+<h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:600">organism.name → taxon, lineage, oxygen tolerance, disease associations</h1>
+<p style="font-family:'Source Sans 3',sans-serif;font-size:13px;color:#555;text-align:left">Input: <code>species.csv</code>, column <code>name</code>, 916 values. Run <code>a41f2c</code>, 21:04:12–21:12:00 UTC.</p>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #111;border-bottom:1px solid #111;padding:16px 0">
+<p style="font-family:'Source Sans 3',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#555;text-align:left">Summary</p>
+<p>916 names were submitted. 857 (93.6%) were matched to one NCBI taxon, 58 (6.3%) matched more than one taxon and await review, and 1 (0.1%) was not matched. No step returned an error. Among the 857 matched names, taxon and lineage are complete (100%), disease associations are present for 351 (41.0%) and oxygen tolerance for 193 (22.5%).</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>1. Query</h2>
+<p>The input consisted of 916 values of type <code>organism.name</code>. Four fields were requested. Table 1 lists each field with the source that supplies it.</p>
+<p class="cap"><strong>Table 1.</strong> Requested fields.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:26%">Field</th><th scope="col" style="width:22%">Source</th><th scope="col" style="width:52%">Description</th></tr></thead>
+<tbody>
+<tr><td>Taxon</td><td>NCBI Taxonomy</td><td>NCBI taxon identifier (<code>NCBITaxon</code>)</td></tr>
+<tr><td>Lineage</td><td>NCBI Taxonomy</td><td>Ranks from domain to species</td></tr>
+<tr><td>Oxygen tolerance</td><td>BacDive</td><td>Oxygen tolerance class of the type strain</td></tr>
+<tr><td>Disease associations</td><td>Disbiome</td><td>Diseases with a reported change in abundance (<code>MONDO</code>)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>2. Run results</h2>
+<p>The run took 7 min 48 s. Table 2 gives the outcome for each input. Names with more than one candidate taxon were paused at the first step and not passed to later steps.</p>
+<p class="cap"><strong>Table 2.</strong> Outcome per input.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Outcome</th><th scope="col" style="width:14%;text-align:right">Inputs</th><th scope="col" style="width:12%;text-align:right">%</th><th scope="col" style="width:44%">Definition</th></tr></thead>
+<tbody>
+<tr><td>Matched</td><td style="text-align:right">857</td><td style="text-align:right">93.6</td><td>One taxon; all steps ran</td></tr>
+<tr><td>Needs review</td><td style="text-align:right">58</td><td style="text-align:right">6.3</td><td>More than one candidate taxon</td></tr>
+<tr><td>Not matched</td><td style="text-align:right">1</td><td style="text-align:right">0.1</td><td>No candidate taxon</td></tr>
+<tr><td>Error</td><td style="text-align:right">0</td><td style="text-align:right">0.0</td><td>A source did not answer</td></tr>
+</tbody>
+</table>
+<p>Table 3 lists the steps in the order they ran. Found: the source returned a value. Nothing found: the source answered and holds no record for the input. Review: more than one candidate.</p>
+<p class="cap"><strong>Table 3.</strong> Results per step.</p>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Step</th><th scope="col" style="width:12%;text-align:right">Asked</th><th scope="col" style="width:12%;text-align:right">Found</th><th scope="col" style="width:14%;text-align:right">Nothing found</th><th scope="col" style="width:12%;text-align:right">Review</th><th scope="col" style="width:10%;text-align:right">Errors</th><th scope="col" style="width:10%;text-align:right">Time</th></tr></thead>
+<tbody>
+<tr><td>NCBI Taxonomy, match name (local)</td><td style="text-align:right">916</td><td style="text-align:right">857</td><td style="text-align:right">1</td><td style="text-align:right">58</td><td style="text-align:right">0</td><td style="text-align:right">4 s</td></tr>
+<tr><td>BacDive, oxygen tolerance (api)</td><td style="text-align:right">857</td><td style="text-align:right">193</td><td style="text-align:right">664</td><td style="text-align:right">0</td><td style="text-align:right">0</td><td style="text-align:right">5 min 12 s</td></tr>
+<tr><td>Disbiome, diseases (api)</td><td style="text-align:right">857</td><td style="text-align:right">351</td><td style="text-align:right">506</td><td style="text-align:right">0</td><td style="text-align:right">0</td><td style="text-align:right">2 min 32 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>Figure 1 shows the completeness of each requested field among the 857 matched inputs.</p>
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px">
+<svg viewBox="0 0 616 150" role="img" aria-label="Bar chart: share of 857 matched inputs with a value. Taxon 100%, lineage 100%, disease associations 41%, oxygen tolerance 22.5%." style="width:100%;height:auto;font-family:'Source Sans 3',sans-serif;font-size:12px">
+<g fill="#222"><text x="150" y="22" text-anchor="end">Taxon</text><text x="150" y="52" text-anchor="end">Lineage</text><text x="150" y="82" text-anchor="end">Disease associations</text><text x="150" y="112" text-anchor="end">Oxygen tolerance</text></g>
+<rect x="160" y="10" width="400" height="16" fill="#1A4F7A"></rect><rect x="160" y="40" width="400" height="16" fill="#1A4F7A"></rect>
+<rect x="160" y="70" width="164" height="16" fill="#1A4F7A"></rect><rect x="324" y="70" width="236" height="16" fill="#D3DEE8"></rect>
+<rect x="160" y="100" width="90" height="16" fill="#1A4F7A"></rect><rect x="250" y="100" width="310" height="16" fill="#D3DEE8"></rect>
+<g fill="#222"><text x="566" y="22">857</text><text x="566" y="52">857</text><text x="566" y="82">351</text><text x="566" y="112">193</text></g>
+<line x1="160" y1="128" x2="560" y2="128" stroke="#888"></line>
+<g fill="#555" text-anchor="middle"><text x="160" y="144">0</text><text x="360" y="144">50%</text><text x="560" y="144">100%</text></g>
+</svg>
+<figcaption class="cap"><strong>Figure 1.</strong> Inputs with a value per field (n = 857 matched inputs). Dark: value present. Light: source holds no record. Inputs awaiting review are not included.</figcaption>
+</figure>
+<p>Two warning types were recorded (Table 4). Values not affected by a warning are kept.</p>
+<p class="cap"><strong>Table 4.</strong> Warnings.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:52%">Warning</th><th scope="col" style="width:30%">Step</th><th scope="col" style="width:18%;text-align:right">Inputs</th></tr></thead>
+<tbody>
+<tr><td>Source record names a different species; value not used</td><td>BacDive</td><td style="text-align:right">16</td></tr>
+<tr><td>Source returned part of a list; marked incomplete</td><td>Disbiome</td><td style="text-align:right">2</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>3. Data summary</h2>
+<p>Values in this section are computed over the 857 matched inputs.</p>
+<h3>3.1 Lineage</h3>
+<p>Domains: Bacteria 812, Archaea 31, Eukaryota 14. Table 5 lists the phyla with the most inputs and their largest classes.</p>
+<p class="cap"><strong>Table 5.</strong> Inputs per phylum (top 4 of 13).</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:38%">Phylum</th><th scope="col" style="width:14%;text-align:right">Inputs</th><th scope="col" style="width:48%">Largest classes</th></tr></thead>
+<tbody>
+<tr><td>Bacillota</td><td style="text-align:right">341</td><td>Clostridia 203, Bacilli 96, Negativicutes 42</td></tr>
+<tr><td>Pseudomonadota</td><td style="text-align:right">228</td><td>Gammaproteobacteria 151, Betaproteobacteria 44</td></tr>
+<tr><td>Bacteroidota</td><td style="text-align:right">131</td><td>Bacteroidia 128</td></tr>
+<tr><td>Actinomycetota</td><td style="text-align:right">112</td><td>Actinomycetes 77, Coriobacteriia 35</td></tr>
+<tr><td>Other (9 phyla)</td><td style="text-align:right">45</td><td><br></td></tr>
+</tbody>
+</table>
+<h3>3.2 Oxygen tolerance</h3>
+<p>193 inputs have a value. Obligate anaerobe 98 (50.8%), aerobe 44 (22.8%), facultative anaerobe 35 (18.1%), microaerophile 16 (8.3%).</p>
+<h3>3.3 Disease associations</h3>
+<p>351 inputs have at least one association: median 3 per input, range 1–41. Most frequent: Crohn disease (<a href="https://bioregistry.io/MONDO:0005011">MONDO:0005011</a>, 112 inputs), ulcerative colitis (<a href="https://bioregistry.io/MONDO:0005101">MONDO:0005101</a>, 98), diabetes mellitus (<a href="https://bioregistry.io/MONDO:0005015">MONDO:0005015</a>, 61).</p>
+<h3>3.4 Other fields</h3>
+<p>Fields beyond the first 8 are summarised in Table 6. This run requested 4 fields, so the table is shown here as an example of its layout.</p>
+<p class="cap"><strong>Table 6.</strong> Remaining fields.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:34%">Field</th><th scope="col" style="width:20%;text-align:right">Inputs with a value</th><th scope="col" style="width:18%;text-align:right">Distinct values</th><th scope="col" style="width:28%">Most common</th></tr></thead>
+<tbody>
+<tr><td>[FIELD]</td><td style="text-align:right">[N]</td><td style="text-align:right">[N]</td><td>[VALUE] ([N])</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>4. Limitations</h2>
+<p>58 inputs await a choice of taxon and are excluded from Section 3. Their candidates are listed in Appendix A.</p>
+<p>A missing value means the source holds no record for the input. It is not a lookup failure; failures are counted as errors in Table 3.</p>
+<p>2 lists are incomplete: the source returned fewer items than it reports. They are marked in the data with the number returned and the total (for example, 25 of 321).</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>5. Provenance</h2>
+<p>The route in Figure 2 was planned from the requested fields. NCBI Taxonomy was read from a local snapshot; a rerun against the same snapshot returns the same values. BacDive and Disbiome were read from their web services; their values can change between runs. Table 7 gives the version of each source and Table 8 the software and settings.</p>
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:'Source Sans 3',sans-serif;font-size:13px">
+<span style="border:1px solid #555;padding:4px 8px">organism.name</span><span aria-hidden="true">→</span>
+<span style="border:1px solid #555;padding:4px 8px">NCBI Taxonomy: match name</span><span aria-hidden="true">→</span>
+<span style="border:1px solid #555;padding:4px 8px">BacDive: oxygen tolerance</span><span aria-hidden="true">→</span>
+<span style="border:1px solid #555;padding:4px 8px">Disbiome: diseases</span>
+</div>
+<figcaption class="cap"><strong>Figure 2.</strong> Route of the run. Results per step are in Table 3.</figcaption>
+</figure>
+<p class="cap"><strong>Table 7.</strong> Sources read.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:22%">Source</th><th scope="col" style="width:38%">Version read</th><th scope="col" style="width:16%">Licence</th><th scope="col" style="width:24%">Reference</th></tr></thead>
+<tbody>
+<tr><td>NCBI Taxonomy</td><td>Local snapshot, dump of 9 Dec 2026 (<code>77adef6f</code>)</td><td>Public domain</td><td>[1]</td></tr>
+<tr><td>BacDive</td><td>Web service, 14 Dec 2026</td><td>CC BY 4.0</td><td>[2]</td></tr>
+<tr><td>Disbiome</td><td>Web service, 14 Dec 2026</td><td>Open</td><td>[3]</td></tr>
+</tbody>
+</table>
+<p class="cap"><strong>Table 8.</strong> Software and settings.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Setting</th><th scope="col" style="width:60%">Value</th></tr></thead>
+<tbody>
+<tr><td>Braidworks</td><td><code>braidworks-core</code> 0.43.0</td></tr>
+<tr><td>Source packages</td><td><code>braidworks-ncbi</code> 0.3.12, <code>braidworks-bacdive</code> 0.2.6, <code>braidworks-disbiome</code> 0.4.5</td></tr>
+<tr><td>Backends</td><td>NCBI: local. BacDive, Disbiome: web service</td></tr>
+<tr><td>Inputs with several candidates</td><td>Paused for review</td></tr>
+<tr><td>Cache</td><td>Off</td></tr>
+<tr><td>Python</td><td>3.12.8, Linux</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>6. Methods text</h2>
+<p style="background:#F5F5F2;padding:16px 18px">Organism names (n = 916) were matched to NCBI Taxonomy identifiers with Braidworks 0.43.0 [4] on 14 December 2026, using a local snapshot of NCBI Taxonomy built from the dump of 9 December 2026 [1]. Oxygen tolerance was retrieved from BacDive [2] and disease associations from Disbiome [3] through their web services on the same day. 857 names were matched to one taxon; 58 matched more than one taxon and were left for review. The run record is provided as an RO-Crate (Supplementary File S1).</p>
+<p class="noprint" style="font-family:'Source Sans 3',sans-serif;font-size:14px;text-align:left"><a href="#ref">Copy text</a> · <a href="#ref">Download BibTeX</a></p>
+</section>
+
+<section id="ref" style="display:flex;flex-direction:column;gap:10px">
+<h2>References</h2>
+<ol style="margin:0;padding-left:28px;font-size:14.5px;display:flex;flex-direction:column;gap:6px">
+<li>Sayers EW, et al. Database resources of the National Center for Biotechnology Information in 2025. <i>Nucleic Acids Res.</i> 2025. <a href="https://doi.org/10.1093/nar/gkae979">doi:10.1093/nar/gkae979</a></li>
+<li>Reimer LC, et al. BacDive in 2022: the knowledge base for standardized bacterial and archaeal data. <i>Nucleic Acids Res.</i> 2022. <a href="https://doi.org/10.1093/nar/gkab961">doi:10.1093/nar/gkab961</a></li>
+<li>Janssens Y, et al. Disbiome database: linking the microbiome to disease. <i>BMC Microbiol.</i> 2018. <a href="https://doi.org/10.1186/s12866-018-1197-5">doi:10.1186/s12866-018-1197-5</a></li>
+<li>Braidworks, version 0.43.0 (software). <a href="https://github.com/rafaelmdc/braidworks">https://github.com/rafaelmdc/braidworks</a></li>
+</ol>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #111;padding-top:20px">
+<h2>Appendix A. Results per input</h2>
+<p>One row per input, 100 per page. Identifiers link to their record. The complete table is in the CSV file (Appendix B).</p>
+<div class="noprint" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:'Source Sans 3',sans-serif;font-size:14px">
+<label for="q">Search</label><input id="q" type="search" style="height:36px;padding:0 8px;border:1px solid #999;font:inherit;width:220px">
+<label for="st">Show</label><select id="st" style="height:36px;border:1px solid #999;font:inherit"><option>All (916)</option><option>Matched (857)</option><option>Needs review (58)</option><option>Not matched (1)</option></select>
+</div>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:26%">Input</th><th scope="col" style="width:24%">Taxon</th><th scope="col" style="width:18%">Oxygen tolerance</th><th scope="col" style="width:32%">Disease associations</th></tr></thead>
+<tbody>
+<tr><td><i>Faecalibacterium prausnitzii</i></td><td><a href="https://bioregistry.io/NCBITaxon:853"><code>NCBITaxon:853</code></a></td><td>obligate anaerobe</td><td>Crohn disease, ulcerative colitis (+12)</td></tr>
+<tr><td><i>Escherichia coli</i></td><td><a href="https://bioregistry.io/NCBITaxon:562"><code>NCBITaxon:562</code></a></td><td>facultative anaerobe</td><td>Crohn disease, colorectal cancer (+39)</td></tr>
+<tr><td>Bacteroides</td><td>Review: <code>NCBITaxon:816</code>, <code>NCBITaxon:2316020</code></td><td><br></td><td><br></td></tr>
+<tr><td><i>Mediterraneibacter torques</i></td><td><a href="https://bioregistry.io/NCBITaxon:33039"><code>NCBITaxon:33039</code></a></td><td>Not used (warning, Table 4)</td><td>ulcerative colitis</td></tr>
+</tbody>
+</table>
+</div>
+<p class="noprint" style="font-family:'Source Sans 3',sans-serif;font-size:14px;text-align:left">Rows 1–100 of 916 · <a href="#ref">Next page</a></p>
+<h2 style="margin-top:12px">Appendix B. Files</h2>
+<p>Data: <a href="#ref">CSV</a>, <a href="#ref">Excel</a>. References: <a href="#ref">BibTeX</a>. Run record: <a href="#ref">RO-Crate</a> (RO-Crate 1.3, Process Run Crate 0.6).</p>
+</section>
+
+</article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":5200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
