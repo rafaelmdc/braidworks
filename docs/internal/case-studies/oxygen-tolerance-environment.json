@@ -1,29 +1,29 @@
 {
-  "date_utc": "2026-12-09T21:47:35+00:00",
+  "date_utc": "2026-12-14T16:17:03+00:00",
   "python": "3.13.16",
   "platform": "Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
-  "braidworks-core": "0.39.3",
-  "braidworks-ncbi": "0.3.6",
-  "braidworks-bacdive": "0.2.3",
-  "braidworks-faprotax": "0.1.7",
-  "braidworks-gtdb": "0.2.14",
-  "braidworks-disbiome": "0.4.2",
-  "braidworks-gmrepo": "0.3.3",
-  "braidworks-mondo": "0.2.11",
+  "braidworks-core": "0.40.0",
+  "braidworks-ncbi": "0.3.11",
+  "braidworks-bacdive": "0.2.4",
+  "braidworks-faprotax": "0.1.8",
+  "braidworks-gtdb": "0.2.16",
+  "braidworks-disbiome": "0.4.3",
+  "braidworks-gmrepo": "0.3.4",
+  "braidworks-mondo": "0.2.12",
   "timings_s": {
-    "cold": 501.0,
-    "warm": 40.0
+    "cold": 426.8,
+    "warm": 166.2
   },
   "coverage": {
     "names": 916,
-    "resolved": 835,
-    "microbe.trait.oxygen_tolerance": 179,
-    "microbe.ecology.functional_groups": 339,
-    "gtdb.lineage": 218,
-    "microbe.disease.associations": 786,
-    "species_compared": 177,
-    "gmrepo_species": 102,
-    "mondo_mapped": "125/198"
+    "resolved": 857,
+    "microbe.trait.oxygen_tolerance": 193,
+    "microbe.ecology.functional_groups": 344,
+    "gtdb.lineage": 315,
+    "microbe.disease.associations": 810,
+    "species_compared": 191,
+    "gmrepo_species": 107,
+    "mondo_mapped": "125/199"
   },
   "disbiome": {
     "tolerant": [
@@ -31,11 +31,11 @@
       3
     ],
     "anaerobe": [
-      60,
-      74
+      67,
+      80
     ],
-    "odds_ratio": 6.5777777777777775,
-    "p": 0.0012890774645174029
+    "odds_ratio": 6.3681592039801,
+    "p": 0.002571069761318819
   },
   "gmrepo": {
     "tolerant": [
@@ -43,33 +43,33 @@
       1
     ],
     "anaerobe": [
-      54,
-      42
+      57,
+      44
     ],
-    "odds_ratio": 3.888888888888889,
-    "p": 0.3968488714071095
+    "odds_ratio": 3.8596491228070176,
+    "p": 0.3974630029564404
   },
   "groups": [
     {
       "group": "Digestive system",
       "tolerant": [
-        24,
-        26
+        25,
+        28
       ],
       "anaerobe": [
-        86,
-        217
+        100,
+        246
       ]
     },
     {
       "group": "Immune system",
       "tolerant": [
         8,
-        9
+        10
       ],
       "anaerobe": [
-        64,
-        145
+        80,
+        169
       ]
     },
     {
@@ -79,19 +79,19 @@
         6
       ],
       "anaerobe": [
-        89,
-        138
+        102,
+        158
       ]
     },
     {
       "group": "Metabolic",
       "tolerant": [
-        5,
-        6
+        6,
+        8
       ],
       "anaerobe": [
-        21,
-        54
+        27,
+        62
       ]
     },
     {
@@ -101,8 +101,8 @@
         6
       ],
       "anaerobe": [
-        35,
-        56
+        38,
+        61
       ]
     },
     {
@@ -112,8 +112,8 @@
         30
       ],
       "anaerobe": [
-        95,
-        217
+        105,
+        241
       ]
     }
   ]
