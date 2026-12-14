@@ -31,6 +31,7 @@ from weaverkit.spec import (
     WeaverSpec,
     load_spec,
     type_descriptions,
+    type_standards,
     undescribed_types,
     validate_spec,
 )
@@ -63,6 +64,7 @@ __all__ = [
     "run_golden",
     "scaffold",
     "type_descriptions",
+    "type_standards",
     "uncatalogued_outputs",
     "undescribed_types",
     "validate_files",

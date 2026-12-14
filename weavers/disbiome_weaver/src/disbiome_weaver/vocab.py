@@ -12,11 +12,12 @@ from braidworks.core import (
     OutputGroup,
     Parameter,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "disbiome"
-WEAVER_VERSION = "0.4.3"
+WEAVER_VERSION = "0.4.4"
 WEAVER_TITLE = "Disbiome microbe–disease associations (taxid -> diseases + direction)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,7 +26,7 @@ PROVENANCE = Provenance(
     license="Open",
     citation="https://doi.org/10.1186/s12866-018-1197-5",
     attribution="Disbiome (Janssens et al., 2018)",
-    bibtex='@article{disbiome,\n  author = {Janssens, Yorick and Nielandt, Joachim and Bronselaer, Antoon and Debunne, Nathan and Verbeke, Frederick and Wynendaele, Evelien and Van Immerseel, Filip and Vandewynckel, Yves-Paul and De Tré, Guy and De Spiegeleer, Bart},\n  title = {Disbiome database: linking the microbiome to disease},\n  journal = {BMC Microbiology},\n  year = {2018},\n  volume = {18},\n  number = {1},\n  doi = {10.1186/s12866-018-1197-5},\n  publisher = {Springer Science and Business Media LLC},\n  url = {https://doi.org/10.1186/s12866-018-1197-5},\n}',
+    bibtex="@article{disbiome,\n  author = {Janssens, Yorick and Nielandt, Joachim and Bronselaer, Antoon and Debunne, Nathan and Verbeke, Frederick and Wynendaele, Evelien and Van Immerseel, Filip and Vandewynckel, Yves-Paul and De Tré, Guy and De Spiegeleer, Bart},\n  title = {Disbiome database: linking the microbiome to disease},\n  journal = {BMC Microbiology},\n  year = {2018},\n  volume = {18},\n  number = {1},\n  doi = {10.1186/s12866-018-1197-5},\n  publisher = {Springer Science and Business Media LLC},\n  url = {https://doi.org/10.1186/s12866-018-1197-5},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -46,6 +47,17 @@ TYPE_DESCRIPTIONS = {
     "ncbi.taxon.species_id": "The species-rank taxid for an organism (a strain/subspecies climbs to its species) — the join key for species-level datasets.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "disease.disbiome.id": TypeStandard(prefix="", category="biolink:Disease", text=False),
+    "disease.meddra.id": TypeStandard(prefix="MEDDRA", category="biolink:Disease", text=False),
+    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "ncbi.taxon.species_id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False
+    ),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -55,6 +67,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="disbiome.list_diseases",

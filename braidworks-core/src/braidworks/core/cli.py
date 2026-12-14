@@ -34,6 +34,7 @@ import json
 import os
 import sqlite3
 import sys
+import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -374,9 +375,14 @@ def _emit_rows(
         _human(rows, want)
 
 
-def _emit_result(outcome, fmt: str) -> None:
+def _emit_result(outcome, fmt: str, *, curies: bool = False) -> None:
     """Print a :class:`braidworks.Result` exactly as Python exports it, plus its summary."""
-    _emit_rows(outcome.rows, outcome.want, fmt, outcome.to_json())
+    if curies:
+        _emit_rows(
+            outcome.export_rows(curies=True), outcome.want, fmt, outcome.to_json(curies=True)
+        )
+    else:
+        _emit_rows(outcome.rows, outcome.want, fmt, outcome.to_json())
     sys.stdout.flush()  # the table first, then its summary, even when both go to one file
     _err("→ " + outcome.summary())
 
@@ -671,6 +677,7 @@ def _cmd_weave(args: argparse.Namespace) -> int:
                 args.out,
                 include=_split_types(args.include or "") or ("results", "sources", "bib"),
                 fmt=fmt,
+                curies=getattr(args, "curies", False),
             )
         except (ValueError, OSError) as exc:
             _err(f"error: {exc}")
@@ -678,7 +685,7 @@ def _cmd_weave(args: argparse.Namespace) -> int:
         _err("saved: " + ", ".join(str(path) for path in written))
         _err("→ " + outcome.summary())
     else:
-        _emit_result(outcome, args.format)
+        _emit_result(outcome, args.format, curies=getattr(args, "curies", False))
     if args.references:
         refs = format_references(result.references)
         if refs:
@@ -895,11 +902,29 @@ def _cmd_keys(args: argparse.Namespace) -> int:
     if args.consumes:
         keys = [k for k in keys if k == args.consumes]
 
+    from braidworks.core.catalog import type_standards
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        standards = type_standards(registry)
+
+    def standard_text(key: str) -> str:
+        st = standards.get(key)
+        if st is None:
+            return ""
+        if st.text:
+            return "text"
+        parts = [f"prefix: {st.prefix or 'none registered'}"]
+        if st.category:
+            parts.append(f"category: {st.category}")
+        return ", ".join(parts)
+
     if args.format == "json":
         out = {
             k: {
                 "produced_by": sorted(producers.get(k, [])),
                 "consumed_by": sorted(consumers.get(k, [])),
+                **({"standard": standards[k].to_json()} if k in standards else {}),
             }
             for k in keys
         }
@@ -910,6 +935,8 @@ def _cmd_keys(args: argparse.Namespace) -> int:
         prod = ", ".join(sorted(producers.get(k, []))) or "—"
         cons = ", ".join(sorted(consumers.get(k, []))) or "—"
         print(f"{k}\n    produced by: {prod}\n    consumed by: {cons}")
+        if standard_text(k):
+            print(f"    {standard_text(k)}")
     return 0
 
 
@@ -1267,6 +1294,11 @@ def _add_format_flag(p, *, files: bool = False) -> None:
             metavar="PATH",
             help="save to files instead of printing: PATH's extension (.csv, .tsv, .xlsx) "
             "or --format picks the format. Saves every part unless --include narrows it.",
+        )
+        p.add_argument(
+            "--curies",
+            action="store_true",
+            help="write identifiers as CURIEs, e.g. NCBITaxon:9606 (names and text stay as they are).",
         )
         p.add_argument(
             "--include",

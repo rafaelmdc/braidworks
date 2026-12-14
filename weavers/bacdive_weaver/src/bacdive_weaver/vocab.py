@@ -11,11 +11,12 @@ from braidworks.core import (
     Capability,
     OutputGroup,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "bacdive"
-WEAVER_VERSION = "0.2.4"
+WEAVER_VERSION = "0.2.5"
 WEAVER_TITLE = "BacDive type-strain phenotypes (scientific name -> microbe traits)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -24,7 +25,7 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/nar/gkab961",
     attribution="BacDive (DSMZ)",
-    bibtex='@article{bacdive,\n  author = {Reimer, Lorenz Christian and Sardà Carbasse, Joaquim and Koblitz, Julia and Ebeling, Christian and Podstawka, Adam and Overmann, Jörg},\n  title = {BacDive in 2022: the knowledge base for standardized bacterial and archaeal data},\n  journal = {Nucleic Acids Research},\n  year = {2021},\n  volume = {50},\n  number = {D1},\n  pages = {D741–D746},\n  doi = {10.1093/nar/gkab961},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkab961},\n}',
+    bibtex="@article{bacdive,\n  author = {Reimer, Lorenz Christian and Sardà Carbasse, Joaquim and Koblitz, Julia and Ebeling, Christian and Podstawka, Adam and Overmann, Jörg},\n  title = {BacDive in 2022: the knowledge base for standardized bacterial and archaeal data},\n  journal = {Nucleic Acids Research},\n  year = {2021},\n  volume = {50},\n  number = {D1},\n  pages = {D741–D746},\n  doi = {10.1093/nar/gkab961},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkab961},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -47,6 +48,17 @@ TYPE_DESCRIPTIONS = {
     "organism.scientific_name": "An organism's canonical scientific name — joins clade-keyed datasets.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "culture.collection.id": TypeStandard(prefix="", category="biolink:OrganismTaxon", text=False),
+    "genome.accession": TypeStandard(prefix="ncbi.assembly", category="biolink:Genome", text=False),
+    "microbe.bacdive.strain_id": TypeStandard(
+        prefix="bacdive", category="biolink:OrganismTaxon", text=False
+    ),
+    "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -56,6 +68,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="describe_traits",

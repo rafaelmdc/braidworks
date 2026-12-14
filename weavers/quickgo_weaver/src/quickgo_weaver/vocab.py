@@ -12,11 +12,12 @@ from braidworks.core import (
     OutputGroup,
     Parameter,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "quickgo"
-WEAVER_VERSION = "0.3.2"
+WEAVER_VERSION = "0.3.3"
 WEAVER_TITLE = "Gene Ontology annotations (accession -> GO terms by aspect)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,7 +26,7 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/bioinformatics/btp536",
     attribution="Gene Ontology / EMBL-EBI QuickGO",
-    bibtex='@article{quickgo,\n  author = {Binns, David and Dimmer, Emily and Huntley, Rachael and Barrell, Daniel and O’Donovan, Claire and Apweiler, Rolf},\n  title = {QuickGO: a web-based tool for Gene Ontology searching},\n  journal = {Bioinformatics},\n  year = {2009},\n  volume = {25},\n  number = {22},\n  pages = {3045–3046},\n  doi = {10.1093/bioinformatics/btp536},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/bioinformatics/btp536},\n}',
+    bibtex="@article{quickgo,\n  author = {Binns, David and Dimmer, Emily and Huntley, Rachael and Barrell, Daniel and O’Donovan, Claire and Apweiler, Rolf},\n  title = {QuickGO: a web-based tool for Gene Ontology searching},\n  journal = {Bioinformatics},\n  year = {2009},\n  volume = {25},\n  number = {22},\n  pages = {3045–3046},\n  doi = {10.1093/bioinformatics/btp536},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/bioinformatics/btp536},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -50,6 +51,15 @@ TYPE_DESCRIPTIONS = {
     "protein.uniprot.accession": "UniProt accession for one protein — the main protein join key.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "go.term": TypeStandard(prefix="GO", category="", text=False),
+    "protein.uniprot.accession": TypeStandard(
+        prefix="UniProtKB", category="biolink:Protein", text=False
+    ),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -59,6 +69,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="list_go_terms",

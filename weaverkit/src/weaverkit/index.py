@@ -19,7 +19,7 @@ import io
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from weaverkit.keys import OUTPUT_KEYS, SHARED_KEYS, is_known_output
+from weaverkit.keys import KEY_STANDARDS, OUTPUT_KEYS, SHARED_KEYS, is_known_output
 from weaverkit.spec import SpecError, WeaverSpec, load_spec
 
 SPEC_FILENAME = "weaver.spec.toml"
@@ -260,6 +260,17 @@ def _md_cell(value: str) -> str:
     return ", ".join(f"`{p}`" for p in parts) if parts else "—"
 
 
+def _standard_cell(key: str) -> str:
+    """The key's identifier standard: its prefix and Biolink class, "text", or "—"."""
+    standard = KEY_STANDARDS.get(key)
+    if standard is None or standard.kind == "value":
+        return "—"
+    if standard.kind == "text":
+        return "text"
+    prefix = f"`{standard.prefix}`" if standard.prefix else "no prefix"
+    return f"{prefix} · `{standard.category}`" if standard.category else prefix
+
+
 def render_keys_md(key_rows: list[KeyRow]) -> str:
     """Render the key map as a Markdown document, sectioned by role."""
     by_role: dict[str, list[KeyRow]] = {}
@@ -274,7 +285,9 @@ def render_keys_md(key_rows: list[KeyRow]) -> str:
         (
             "The inverse of [`weavers-index.tsv`](weavers-index.tsv): a row per **key**, "
             "showing which weaver produces it and which consume it. Key names and "
-            "descriptions come from `weaverkit/src/weaverkit/keys.py`."
+            "descriptions come from `weaverkit/src/weaverkit/keys.py`. **Standard** is the "
+            "key's CURIE prefix and Biolink class (see "
+            "[standard identifiers](standard-identifiers.md))."
         ),
         "",
     ]
@@ -283,11 +296,14 @@ def render_keys_md(key_rows: list[KeyRow]) -> str:
         if not section:
             continue
         lines += [f"## {heading}", "", lead, ""]
-        lines += ["| Key | Description | Produced by | Consumed by |", "| --- | --- | --- | --- |"]
+        lines += [
+            "| Key | Description | Standard | Produced by | Consumed by |",
+            "| --- | --- | --- | --- | --- |",
+        ]
         for row in section:
             desc = row.description or "—"
             lines.append(
-                f"| `{row.key}` | {desc} | "
+                f"| `{row.key}` | {desc} | {_standard_cell(row.key)} | "
                 f"{_md_cell(row.produced_by)} | {_md_cell(row.consumed_by)} |"
             )
         lines.append("")

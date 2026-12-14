@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import html
 import re
+import warnings
 from dataclasses import dataclass
 from typing import Any
 
+from braidworks.core.capability import TypeStandard
 from braidworks.core.registry import BraidRegistry
 
 _WORD = re.compile(r"[a-z0-9]+")
@@ -78,6 +80,28 @@ def field_catalog(registry: BraidRegistry) -> dict[str, FieldInfo]:
         )
         for type_id, found in sorted(sources.items())
     }
+
+
+def type_standards(registry: BraidRegistry) -> dict[str, TypeStandard]:
+    """Each type's identifier standard, merged across the installed sources.
+
+    The first source to declare a type wins; a source that disagrees is named in a
+    warning (sources built with the toolkit copy one shared table, so they agree).
+    """
+    merged: dict[str, TypeStandard] = {}
+    owner: dict[str, str] = {}
+    for manifest in registry.declared_manifests():
+        for type_id, standard in manifest.type_standards.items():
+            if type_id not in merged:
+                merged[type_id], owner[type_id] = standard, manifest.weaver_id
+            elif merged[type_id] != standard:
+                warnings.warn(
+                    f"{manifest.weaver_id} and {owner[type_id]} give {type_id} different "
+                    f"standards; using {owner[type_id]}'s",
+                    UserWarning,
+                    stacklevel=2,
+                )
+    return merged
 
 
 @dataclass(frozen=True)

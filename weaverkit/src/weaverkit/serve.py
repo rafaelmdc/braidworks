@@ -24,6 +24,7 @@ import asyncio
 import base64
 import errno
 import io
+import json
 import os
 import secrets
 import socket
@@ -392,14 +393,17 @@ def _keep_for_export(outcome) -> str:
     return token
 
 
-def export_response(token: str, fmt: str, include: list[str]):
+def export_response(token: str, fmt: str, include: list[str], curies: bool = False):
     """``(filename, bytes)`` for a kept result: one file as itself, several as a zip."""
     from braidworks.core.excel_output import export_files
 
     outcome = _EXPORTS.get(token)
     if outcome is None:
         raise KeyError("this result is no longer kept; run it again to download")
-    files = export_files(outcome, f"results.{fmt}", include=include, fmt=fmt)
+    if fmt == "json":
+        text = json.dumps(outcome.to_json(curies=curies), ensure_ascii=False, indent=2)
+        return "results.json", text.encode("utf-8")
+    files = export_files(outcome, f"results.{fmt}", include=include, fmt=fmt, curies=curies)
     if len(files) == 1:
         return next(iter(files.items()))
     buffer = io.BytesIO()
@@ -470,6 +474,12 @@ def result_table(outcome) -> dict:
             "review": json.loads(json.dumps(_review_items(outcome), ensure_ascii=False)),
         },
         "export_token": _keep_for_export(outcome),
+        # Prefixes for the page's "Write IDs as CURIEs" choice (identifiers only).
+        "prefixes": {
+            type_id: standard.prefix
+            for type_id, standard in sorted(outcome.standards.items())
+            if standard.prefix and not standard.text
+        },
         "exports": {
             "csv": outcome.to_csv(),
             "tsv": outcome.to_csv(sep="\t"),
@@ -884,6 +894,7 @@ def create_app(
         token: str
         fmt: str
         include: list[str] = Field(default_factory=lambda: ["results", "sources", "bib"])
+        curies: bool = False
 
     class RunRequest(BaseModel):
         batch: BatchInput | None = None
@@ -1018,7 +1029,7 @@ def create_app(
     @app.post("/api/export")
     def api_export(req: ExportRequest):
         try:
-            name, data = export_response(req.token, req.fmt, req.include)
+            name, data = export_response(req.token, req.fmt, req.include, req.curies)
         except KeyError as exc:
             return JSONResponse({"ok": False, "error": str(exc.args[0])}, status_code=404)
         except ValueError as exc:
@@ -1027,6 +1038,7 @@ def create_app(
             "csv": "text/csv",
             "tsv": "text/tab-separated-values",
             "bib": "application/x-bibtex",
+            "json": "application/json",
             "zip": "application/zip",
             "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         }

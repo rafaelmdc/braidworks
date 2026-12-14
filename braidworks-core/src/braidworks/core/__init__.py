@@ -19,6 +19,7 @@ from braidworks.core.capability import (
     OutputGroup,
     Parameter,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 from braidworks.core.concurrency import map_bounded
@@ -212,6 +213,7 @@ __all__ = [
     "StrandCache",
     "StrandCacheKey",
     "StrandSet",
+    "TypeStandard",
     "UnsupportedCapability",
     "WeaveResult",
     "WeaveStatus",

@@ -11,11 +11,12 @@ from braidworks.core import (
     Capability,
     OutputGroup,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "gtdb"
-WEAVER_VERSION = "0.2.16"
+WEAVER_VERSION = "0.2.17"
 WEAVER_TITLE = "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -24,7 +25,7 @@ PROVENANCE = Provenance(
     license="CC-BY-SA-4.0",
     citation="https://doi.org/10.1093/nar/gkab776",
     attribution="GTDB (Genome Taxonomy Database), Parks et al.",
-    bibtex='@article{gtdb,\n  author = {Parks, Donovan H and Chuvochina, Maria and Rinke, Christian and Mussig, Aaron J and Chaumeil, Pierre-Alain and Hugenholtz, Philip},\n  title = {GTDB: an ongoing census of bacterial and archaeal diversity through a phylogenetically consistent, rank normalized and complete genome-based taxonomy},\n  journal = {Nucleic Acids Research},\n  year = {2021},\n  volume = {50},\n  number = {D1},\n  pages = {D785–D794},\n  doi = {10.1093/nar/gkab776},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkab776},\n}',
+    bibtex="@article{gtdb,\n  author = {Parks, Donovan H and Chuvochina, Maria and Rinke, Christian and Mussig, Aaron J and Chaumeil, Pierre-Alain and Hugenholtz, Philip},\n  title = {GTDB: an ongoing census of bacterial and archaeal diversity through a phylogenetically consistent, rank normalized and complete genome-based taxonomy},\n  journal = {Nucleic Acids Research},\n  year = {2021},\n  volume = {50},\n  number = {D1},\n  pages = {D785–D794},\n  doi = {10.1093/nar/gkab776},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkab776},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -43,6 +44,15 @@ TYPE_DESCRIPTIONS = {
     "organism.scientific_name": "An organism's canonical scientific name — joins clade-keyed datasets.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "genome.accession": TypeStandard(prefix="ncbi.assembly", category="biolink:Genome", text=False),
+    "gtdb.taxon.id": TypeStandard(prefix="gtdb", category="biolink:OrganismTaxon", text=False),
+    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -52,6 +62,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="describe_gtdb_taxonomy",

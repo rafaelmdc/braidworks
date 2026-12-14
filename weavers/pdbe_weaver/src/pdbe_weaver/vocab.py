@@ -11,11 +11,12 @@ from braidworks.core import (
     Capability,
     OutputGroup,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "pdbe"
-WEAVER_VERSION = "0.2.2"
+WEAVER_VERSION = "0.2.3"
 WEAVER_TITLE = "PDB experimental structures via PDBe (accession -> structures)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -24,7 +25,7 @@ PROVENANCE = Provenance(
     license="CC0-1.0",
     citation="https://doi.org/10.1093/nar/gkz990",
     attribution="wwPDB / EMBL-EBI PDBe",
-    bibtex='@article{pdbe,\n  author = {Armstrong, David R and Berrisford, John M and Conroy, Matthew J and Gutmanas, Aleksandras and Anyango, Stephen and Choudhary, Preeti and Clark, Alice R and Dana, Jose M and Deshpande, Mandar and Dunlop, Roisin and Gane, Paul and Gáborová, Romana and Gupta, Deepti and Haslam, Pauline and Koča, Jaroslav and Mak, Lora and Mir, Saqib and Mukhopadhyay, Abhik and Nadzirin, Nurul and Nair, Sreenath and Paysan-Lafosse, Typhaine and Pravda, Lukas and Sehnal, David and Salih, Osman and Smart, Oliver and Tolchard, James and Varadi, Mihaly and Svobodova-Vařeková, Radka and Zaki, Hossam and Kleywegt, Gerard J and Velankar, Sameer},\n  title = {PDBe: improved findability of macromolecular structure data in the PDB},\n  journal = {Nucleic Acids Research},\n  year = {2019},\n  doi = {10.1093/nar/gkz990},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkz990},\n}',
+    bibtex="@article{pdbe,\n  author = {Armstrong, David R and Berrisford, John M and Conroy, Matthew J and Gutmanas, Aleksandras and Anyango, Stephen and Choudhary, Preeti and Clark, Alice R and Dana, Jose M and Deshpande, Mandar and Dunlop, Roisin and Gane, Paul and Gáborová, Romana and Gupta, Deepti and Haslam, Pauline and Koča, Jaroslav and Mak, Lora and Mir, Saqib and Mukhopadhyay, Abhik and Nadzirin, Nurul and Nair, Sreenath and Paysan-Lafosse, Typhaine and Pravda, Lukas and Sehnal, David and Salih, Osman and Smart, Oliver and Tolchard, James and Varadi, Mihaly and Svobodova-Vařeková, Radka and Zaki, Hossam and Kleywegt, Gerard J and Velankar, Sameer},\n  title = {PDBe: improved findability of macromolecular structure data in the PDB},\n  journal = {Nucleic Acids Research},\n  year = {2019},\n  doi = {10.1093/nar/gkz990},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkz990},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -48,6 +49,16 @@ TYPE_DESCRIPTIONS = {
     "structure.pdb.title": "The title of one PDB structure.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "pdb.id": TypeStandard(prefix="pdb", category="", text=False),
+    "protein.uniprot.accession": TypeStandard(
+        prefix="UniProtKB", category="biolink:Protein", text=False
+    ),
+    "structure.pdb.ids": TypeStandard(prefix="pdb", category="", text=False),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -57,6 +68,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="list_structures",

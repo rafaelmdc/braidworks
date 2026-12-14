@@ -157,3 +157,18 @@ def test_a_file_that_is_not_a_workbook_gets_a_plain_message(monkeypatch, recordi
         client, {"format": "xlsx", "data": _b64(b"<html></html>"), "columns": {"Gene": QUERY}}
     )
     assert not run["ok"] and "not an .xlsx workbook" in run["error"]
+
+
+def test_export_and_payload_carry_curies(monkeypatch, recording_registry):
+    from braidworks.core import TypeStandard, catalog
+
+    monkeypatch.setattr(catalog, "type_standards", lambda reg: {SYMBOL: TypeStandard("SYM")})
+    client = client_for(monkeypatch, recording_registry[0])
+    payload = _run(client, {"text": "TP53", "format": "lines", "input_type": QUERY})
+    assert payload["prefixes"] == {SYMBOL: "SYM"}
+    body = {"token": payload["export_token"], "fmt": "csv", "include": ["results"]}
+    assert "SYM:" not in client.post("/api/export", json=body).text
+    assert "SYM:" in client.post("/api/export", json={**body, "curies": True}).text
+    as_json = client.post("/api/export", json={**body, "fmt": "json", "curies": True})
+    assert as_json.headers["content-disposition"].endswith('filename="results.json"')
+    assert as_json.json()["rows"][0][SYMBOL].startswith("SYM:")

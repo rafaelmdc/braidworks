@@ -32,6 +32,7 @@ from weaverkit.spec import (
     WeaverSpec,
     load_spec,
     type_descriptions,
+    type_standards,
     undescribed_types,
     validate_spec,
 )
@@ -172,12 +173,30 @@ def check_manifest(manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
             f"manifest type descriptions differ from the spec/key registry for {changed} — {regen}"
         )
 
+    # Identifier standards follow the same rule: optional until vocab.py is
+    # regenerated, exact once present.
+    expected_standards = type_standards(spec)
+    if manifest.type_standards and dict(manifest.type_standards) != expected_standards:
+        changed = sorted(
+            t
+            for t in set(manifest.type_standards) | set(expected_standards)
+            if manifest.type_standards.get(t) != expected_standards.get(t)
+        )
+        problems.append(
+            f"manifest type standards differ from the spec/key table for {changed} — {regen}"
+        )
+
     return problems
 
 
 def description_warnings(manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
     """Advisory gaps in type descriptions (non-fatal, like provenance warnings)."""
     warnings = []
+    if not manifest.type_standards and type_standards(spec):
+        warnings.append(
+            "the manifest has no type standards (vocab.py predates them) — regenerate "
+            "vocab.py so results can be written as CURIEs"
+        )
     if not manifest.type_descriptions and type_descriptions(spec):
         warnings.append(
             "the manifest has no type descriptions (vocab.py predates them) — "

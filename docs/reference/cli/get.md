@@ -40,6 +40,8 @@ output:
                         output format (default: human). xlsx needs --out.
   --out PATH            save to files instead of printing: PATH's extension (.csv, .tsv, .xlsx) or
                         --format picks the format. Saves every part unless --include narrows it.
+  --curies              write identifiers as CURIEs, e.g. NCBITaxon:9606 (names and text stay as
+                        they are).
   --include PARTS       parts to save with --out, comma-separated: results (the table), sources
                         (route, versions, dates, references), bib (BibTeX). Default: all three.
   --references          print source citations for the route to stderr.

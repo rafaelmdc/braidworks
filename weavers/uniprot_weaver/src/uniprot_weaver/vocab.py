@@ -12,11 +12,12 @@ from braidworks.core import (
     OutputGroup,
     Parameter,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "uniprot"
-WEAVER_VERSION = "0.2.16"
+WEAVER_VERSION = "0.2.17"
 WEAVER_TITLE = "UniProt protein identity, exact sequence/annotation description and ID mapping"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -25,14 +26,14 @@ PROVENANCE = Provenance(
     license="CC-BY-4.0",
     citation="https://doi.org/10.1093/nar/gkac1052",
     attribution="UniProt Consortium",
-    bibtex='@article{uniprot,\n  author = {{The UniProt Consortium}},\n  title = {UniProt: the Universal Protein Knowledgebase in 2023},\n  journal = {Nucleic Acids Research},\n  year = {2022},\n  volume = {51},\n  number = {D1},\n  pages = {D523–D531},\n  doi = {10.1093/nar/gkac1052},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkac1052},\n}',
+    bibtex="@article{uniprot,\n  author = {{The UniProt Consortium}},\n  title = {UniProt: the Universal Protein Knowledgebase in 2023},\n  journal = {Nucleic Acids Research},\n  year = {2022},\n  volume = {51},\n  number = {D1},\n  pages = {D523–D531},\n  doi = {10.1093/nar/gkac1052},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkac1052},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
 # weaverkit's key registry. Lets users find fields by meaning.
 TYPE_DESCRIPTIONS = {
     "chembl.id": "This protein's ChEMBL target id.",
-    "drugbank.id": "This protein's DrugBank id.",
+    "drugbank.id": "DrugBank ids of the drugs that target this protein.",
     "eggnog.group": "This protein's eggNOG orthologous-group id.",
     "gene.ensembl.id": "Ensembl gene id for one gene.",
     "gene.hgnc.id": "HGNC id for one human gene.",
@@ -61,6 +62,33 @@ TYPE_DESCRIPTIONS = {
     "string.id": "Taxon-scoped STRING protein ID; produced by STRING interactions and UniProt mapping.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "chembl.id": TypeStandard(prefix="CHEMBL.TARGET", category="biolink:Protein", text=False),
+    "drugbank.id": TypeStandard(prefix="DRUGBANK", category="biolink:Drug", text=False),
+    "eggnog.group": TypeStandard(prefix="", category="biolink:GeneFamily", text=False),
+    "gene.ensembl.id": TypeStandard(prefix="ENSEMBL", category="biolink:Gene", text=False),
+    "gene.hgnc.id": TypeStandard(prefix="HGNC", category="biolink:Gene", text=False),
+    "gene.ncbi.id": TypeStandard(prefix="NCBIGene", category="biolink:Gene", text=False),
+    "gene.symbol": TypeStandard(prefix="", category="", text=True),
+    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "nucleotide.insdc.accession": TypeStandard(
+        prefix="insdc", category="biolink:NucleicAcidEntity", text=False
+    ),
+    "orthodb.group": TypeStandard(prefix="orthodb", category="biolink:GeneFamily", text=False),
+    "pathway.kegg.id": TypeStandard(prefix="KEGG.PATHWAY", category="biolink:Pathway", text=False),
+    "pathway.reactome.id": TypeStandard(prefix="REACT", category="biolink:Pathway", text=False),
+    "pdb.id": TypeStandard(prefix="pdb", category="", text=False),
+    "protein.ensembl.id": TypeStandard(prefix="ENSEMBL", category="biolink:Protein", text=False),
+    "protein.query": TypeStandard(prefix="", category="", text=True),
+    "protein.uniprot.accession": TypeStandard(
+        prefix="UniProtKB", category="biolink:Protein", text=False
+    ),
+    "refseq.protein.id": TypeStandard(prefix="refseq", category="biolink:Protein", text=False),
+    "string.id": TypeStandard(prefix="string", category="biolink:Protein", text=False),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -70,6 +98,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="resolve_protein",

@@ -397,6 +397,7 @@ button.keypill:hover { border-color: var(--ink); }
           <label><input type="checkbox" class="expart" value="results" checked> Results</label>
           <label><input type="checkbox" class="expart" value="sources" checked> Sources</label>
           <label><input type="checkbox" class="expart" value="bib" checked> Citations (BibTeX)</label>
+          <label title="Write identifiers with their standard prefix, as Translator and BioThings tools exchange them"><input type="checkbox" id="excurie"> IDs as CURIEs (NCBITaxon:9606)</label>
           <button class="btn small" type="button" id="exgo">Download</button>
         </div>
       </div>
@@ -679,6 +680,14 @@ function cell(value, size, key) {
   if (typeof value === "object") return `<td><code>${esc(JSON.stringify(value))}</code></td>`;
   return `<td>${esc(value)}</td>`;
 }
+// With "IDs as CURIEs" ticked, identifier columns show their standard prefix (the
+// server sends each column's prefix); a value that already has it is left alone.
+function asCurie(type, value) {
+  const prefix = state.curies && (state.prefixes || {})[type];
+  if (!prefix || value === null || value === undefined) return value;
+  const one = x => (typeof x === "string" || typeof x === "number") && String(x) !== "" && !String(x).toLowerCase().startsWith(prefix.toLowerCase() + ":") ? `${prefix}:${x}` : x;
+  return Array.isArray(value) ? value.map(one) : one(value);
+}
 function valHTML(x) { const t = shown(x); return / /.test(t) ? `<span>${esc(t)}</span>` : `<code>${esc(t)}</code>`; }
 function whyMissing(reasons) {
   if (!reasons) return "";
@@ -711,7 +720,7 @@ function renderResults(table) {
     const lead = `<td class="input">${esc(row.input)}${matched}</td>${parent ? `<td class="mono">${esc(row.parent || "")}</td>` : ""}<td><span class="status s-${esc(row.status)}">${esc(row.status === "review" ? "needs review" : row.status)}</span></td>`;
     const item = row.status === "review" ? reviewFor(table, row) : null;
     if (item) return `<tr class="review-row">${lead}${reviewCells(item, table.want.length + 1)}</tr>`;
-    return `<tr>${lead}${table.want.map(t => cell(row[t], (table.sizes[i] || {})[t], i + ":" + t)).join("")}<td class="missing">${esc((row.missing || []).join(", "))}${whyMissing(row.why_missing)}</td></tr>`;
+    return `<tr>${lead}${table.want.map(t => cell(asCurie(t, row[t]), (table.sizes[i] || {})[t], i + ":" + t)).join("")}<td class="missing">${esc((row.missing || []).join(", "))}${whyMissing(row.why_missing)}</td></tr>`;
   }).join("");
   $("#table").innerHTML = head + `<tbody>${body}</tbody>`;
   const refs = table.references || [];
@@ -759,16 +768,18 @@ function saveBlob(blob, name) {
 // One file downloads as itself; several come as one .zip (the server builds both).
 async function download() {
   const fmt = $("#exfmt").value, include = [...document.querySelectorAll(".expart:checked")].map(x => x.value);
-  if (fmt === "json") { if (state.exports) saveBlob(new Blob([state.exports.json], { type: "application/json;charset=utf-8" }), "results.json"); return; }
-  if (!include.length) { $("#progress").textContent = "Tick at least one part to download."; return; }
-  const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: state.exportToken, fmt, include }) });
+  const curies = !!state.curies;
+  if (fmt === "json" && !curies) { if (state.exports) saveBlob(new Blob([state.exports.json], { type: "application/json;charset=utf-8" }), "results.json"); return; }
+  if (fmt !== "json" && !include.length) { $("#progress").textContent = "Tick at least one part to download."; return; }
+  const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: state.exportToken, fmt, include, curies }) });
   if (!r.ok) { const e = await r.json().catch(() => ({})); $("#progress").textContent = e.error || "Download failed."; return; }
   const name = (/filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "") || [, "results"])[1];
   saveBlob(await r.blob(), name);
 }
+document.addEventListener("change", e => { if (e.target.id === "excurie") { state.curies = e.target.checked; if (state.result) renderResults(state.result); } });
 document.addEventListener("change", e => { if (e.target.id === "exfmt") document.querySelectorAll(".expart").forEach(x => { x.disabled = e.target.value === "json"; }); });
 function showOutcome(done) {
-  state.exports = done.exports; state.exportToken = done.export_token || null; state.token = done.review_token || null; state.decisions = {};
+  state.exports = done.exports; state.prefixes = done.prefixes || {}; state.exportToken = done.export_token || null; state.token = done.review_token || null; state.decisions = {};
   if (done.run) state.saved = { run_id: done.run.run_id, persistence: (state.saved && state.saved.run_id === done.run.run_id) ? state.saved.persistence : { ...requestBody().persistence, run_id: done.run.run_id } };
   else state.saved = null;
   renderRouteCard(done); renderResults(done.table);

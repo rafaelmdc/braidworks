@@ -11,11 +11,12 @@ from braidworks.core import (
     Capability,
     OutputGroup,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "agora"
-WEAVER_VERSION = "0.3.2"
+WEAVER_VERSION = "0.3.3"
 WEAVER_TITLE = (
     "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
 )
@@ -26,7 +27,7 @@ PROVENANCE = Provenance(
     license="CC-BY-NC-4.0",
     citation="https://doi.org/10.1038/s41587-022-01628-0",
     attribution="AGORA2 / Virtual Metabolic Human (VMH), Heinken et al., Nat Biotechnol 2023 (data CC BY-NC 4.0)",
-    bibtex='@article{agora,\n  author = {Heinken, Almut and Hertel, Johannes and Acharya, Geeta and Ravcheev, Dmitry A. and Nyga, Malgorzata and Okpala, Onyedika Emmanuel and Hogan, Marcus and Magnúsdóttir, Stefanía and Martinelli, Filippo and Nap, Bram and Preciat, German and Edirisinghe, Janaka N. and Henry, Christopher S. and Fleming, Ronan M. T. and Thiele, Ines},\n  title = {Genome-scale metabolic reconstruction of 7,302 human microorganisms for personalized medicine},\n  journal = {Nature Biotechnology},\n  year = {2023},\n  volume = {41},\n  number = {9},\n  pages = {1320–1331},\n  doi = {10.1038/s41587-022-01628-0},\n  publisher = {Springer Science and Business Media LLC},\n  url = {https://doi.org/10.1038/s41587-022-01628-0},\n}',
+    bibtex="@article{agora,\n  author = {Heinken, Almut and Hertel, Johannes and Acharya, Geeta and Ravcheev, Dmitry A. and Nyga, Malgorzata and Okpala, Onyedika Emmanuel and Hogan, Marcus and Magnúsdóttir, Stefanía and Martinelli, Filippo and Nap, Bram and Preciat, German and Edirisinghe, Janaka N. and Henry, Christopher S. and Fleming, Ronan M. T. and Thiele, Ines},\n  title = {Genome-scale metabolic reconstruction of 7,302 human microorganisms for personalized medicine},\n  journal = {Nature Biotechnology},\n  year = {2023},\n  volume = {41},\n  number = {9},\n  pages = {1320–1331},\n  doi = {10.1038/s41587-022-01628-0},\n  publisher = {Springer Science and Business Media LLC},\n  url = {https://doi.org/10.1038/s41587-022-01628-0},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -48,6 +49,17 @@ TYPE_DESCRIPTIONS = {
     "reaction.vmh.record": "VMH reaction annotation and observed model membership with database provenance.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "genome.accession": TypeStandard(prefix="ncbi.assembly", category="biolink:Genome", text=False),
+    "microbe.agora.reconstruction_id": TypeStandard(prefix="", category="", text=False),
+    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "reaction.vmh.id": TypeStandard(
+        prefix="vmh.reaction", category="biolink:MolecularActivity", text=False
+    ),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -57,6 +69,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="describe_metabolic_reconstruction",

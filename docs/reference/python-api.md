@@ -299,13 +299,25 @@ def summary() -> str
 
 One line of counts: inputs, resolved, unresolved, need review, errors.
 
+#### `Result.standards` (property)
+
+Each type's identifier standard (prefix, category), from the sources' manifests.
+
+#### `Result.export_rows`
+
+```python
+def export_rows(*, curies: bool = False) -> list[dict[str, Any]]
+```
+
+The rows, with identifiers written as CURIEs (`NCBITaxon:9606`) if asked.
+
 #### `Result.to_csv`
 
 ```python
-def to_csv(path: str | PathLike | None = None, *, sep: str = ',') -> str | None
+def to_csv(path: str | PathLike | None = None, *, sep: str = ',', curies: bool = False) -> str | None
 ```
 
-The rows as CSV (or TSV with `sep="\t"`).
+The rows as CSV (or TSV with `sep="\t"`); `curies` writes ids as CURIEs.
 
 Returns the text, or with `path` writes it there and returns `None` (as
 pandas does, so a notebook cell that saves a file prints nothing).
@@ -313,7 +325,7 @@ pandas does, so a notebook cell that saves a file prints nothing).
 #### `Result.save`
 
 ```python
-def save(path: str | PathLike, *, include: Iterable[str] = ('results', 'sources', 'bib'), fmt: str | None = None) -> list[Path]
+def save(path: str | PathLike, *, include: Iterable[str] = ('results', 'sources', 'bib'), fmt: str | None = None, curies: bool = False) -> list[Path]
 ```
 
 Save the result as files; returns the paths written.
@@ -327,7 +339,7 @@ The format comes from `path`'s extension (`.csv`, `.tsv`, `.xlsx`) or
 #### `Result.to_excel`
 
 ```python
-def to_excel(path: str | PathLike | None = None) -> bytes | None
+def to_excel(path: str | PathLike | None = None, *, curies: bool = False) -> bytes | None
 ```
 
 The result as an `.xlsx` (Results and Sources sheets).
@@ -345,7 +357,7 @@ Citations for the sources that answered, plus Braidworks, as BibTeX.
 #### `Result.to_pandas`
 
 ```python
-def to_pandas(*, explode: str | None = None)
+def to_pandas(*, explode: str | None = None, curies: bool = False)
 ```
 
 A pandas DataFrame of the rows; `explode` gives one row per list member.
@@ -353,7 +365,7 @@ A pandas DataFrame of the rows; `explode` gives one row per list member.
 #### `Result.to_json`
 
 ```python
-def to_json() -> dict[str, Any]
+def to_json(*, curies: bool = False) -> dict[str, Any]
 ```
 
 Summary, rows, references and the full engine result, as JSON-ready data.
