@@ -17,7 +17,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "disbiome"
-WEAVER_VERSION = "0.4.4"
+WEAVER_VERSION = "0.4.5"
 WEAVER_TITLE = "Disbiome microbe–disease associations (taxid -> diseases + direction)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -50,11 +50,20 @@ TYPE_DESCRIPTIONS = {
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    "disease.disbiome.id": TypeStandard(prefix="", category="biolink:Disease", text=False),
-    "disease.meddra.id": TypeStandard(prefix="MEDDRA", category="biolink:Disease", text=False),
-    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "disease.disbiome.id": TypeStandard(
+        prefix="",
+        category="biolink:Disease",
+        text=False,
+        reason="Disbiome's disease ids are internal to Disbiome and not registered.",
+    ),
+    "disease.meddra.id": TypeStandard(
+        prefix="MEDDRA", category="biolink:Disease", text=False, reason=""
+    ),
+    "ncbi.taxon.id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False, reason=""
+    ),
     "ncbi.taxon.species_id": TypeStandard(
-        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False, reason=""
     ),
 }
 

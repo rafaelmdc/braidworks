@@ -77,3 +77,9 @@ def test_curie_keeps_a_listings_size():
     assert (list(out), out.total) == (["pdb:1abc"], 5)
     partial = curie("pdb", Listing(["1abc"], total=None, complete=False))
     assert partial.complete is False
+
+
+def test_a_no_prefix_reason_travels_with_the_standard():
+    standard = TypeStandard(category="biolink:Disease", reason="Not registered.")
+    assert standard.to_json() == {"category": "biolink:Disease", "reason": "Not registered."}
+    assert TypeStandard.from_json(standard.to_json()) == standard

@@ -313,7 +313,9 @@ class KeyStandard:
         """The domain-neutral form a manifest carries (``None`` for plain values)."""
         if self.kind == "value":
             return None
-        return TypeStandard(prefix=self.prefix, category=self.category, text=self.kind == "text")
+        if self.kind == "text":
+            return TypeStandard(text=True)
+        return TypeStandard(prefix=self.prefix, category=self.category, reason=self.reason)
 
 
 def _id(prefix: str, category: str = "") -> KeyStandard:

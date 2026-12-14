@@ -234,7 +234,7 @@ provides-extras = ["pandas"]
 
 [[package]]
 name = "braidworks-agora"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "weavers/agora_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -260,7 +260,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-alphafold"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "weavers/alphafold_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -316,7 +316,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-bacdive"
-version = "0.2.5"
+version = "0.2.6"
 source = { editable = "weavers/bacdive_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -342,7 +342,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.41.0"
+version = "0.42.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -382,7 +382,7 @@ provides-extras = ["pandas", "excel", "test"]
 
 [[package]]
 name = "braidworks-disbiome"
-version = "0.4.4"
+version = "0.4.5"
 source = { editable = "weavers/disbiome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -660,7 +660,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-uniprot"
-version = "0.2.17"
+version = "0.2.18"
 source = { editable = "weavers/uniprot_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -2293,7 +2293,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.22.0"
+version = "0.23.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

@@ -17,7 +17,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "uniprot"
-WEAVER_VERSION = "0.2.17"
+WEAVER_VERSION = "0.2.18"
 WEAVER_TITLE = "UniProt protein identity, exact sequence/annotation description and ID mapping"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -65,28 +65,49 @@ TYPE_DESCRIPTIONS = {
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    "chembl.id": TypeStandard(prefix="CHEMBL.TARGET", category="biolink:Protein", text=False),
-    "drugbank.id": TypeStandard(prefix="DRUGBANK", category="biolink:Drug", text=False),
-    "eggnog.group": TypeStandard(prefix="", category="biolink:GeneFamily", text=False),
-    "gene.ensembl.id": TypeStandard(prefix="ENSEMBL", category="biolink:Gene", text=False),
-    "gene.hgnc.id": TypeStandard(prefix="HGNC", category="biolink:Gene", text=False),
-    "gene.ncbi.id": TypeStandard(prefix="NCBIGene", category="biolink:Gene", text=False),
-    "gene.symbol": TypeStandard(prefix="", category="", text=True),
-    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "chembl.id": TypeStandard(
+        prefix="CHEMBL.TARGET", category="biolink:Protein", text=False, reason=""
+    ),
+    "drugbank.id": TypeStandard(prefix="DRUGBANK", category="biolink:Drug", text=False, reason=""),
+    "eggnog.group": TypeStandard(
+        prefix="",
+        category="biolink:GeneFamily",
+        text=False,
+        reason="Bioregistry marks eggNOG's prefix as deprecated and names no replacement.",
+    ),
+    "gene.ensembl.id": TypeStandard(
+        prefix="ENSEMBL", category="biolink:Gene", text=False, reason=""
+    ),
+    "gene.hgnc.id": TypeStandard(prefix="HGNC", category="biolink:Gene", text=False, reason=""),
+    "gene.ncbi.id": TypeStandard(prefix="NCBIGene", category="biolink:Gene", text=False, reason=""),
+    "gene.symbol": TypeStandard(prefix="", category="", text=True, reason=""),
+    "ncbi.taxon.id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False, reason=""
+    ),
     "nucleotide.insdc.accession": TypeStandard(
-        prefix="insdc", category="biolink:NucleicAcidEntity", text=False
+        prefix="insdc", category="biolink:NucleicAcidEntity", text=False, reason=""
     ),
-    "orthodb.group": TypeStandard(prefix="orthodb", category="biolink:GeneFamily", text=False),
-    "pathway.kegg.id": TypeStandard(prefix="KEGG.PATHWAY", category="biolink:Pathway", text=False),
-    "pathway.reactome.id": TypeStandard(prefix="REACT", category="biolink:Pathway", text=False),
-    "pdb.id": TypeStandard(prefix="pdb", category="", text=False),
-    "protein.ensembl.id": TypeStandard(prefix="ENSEMBL", category="biolink:Protein", text=False),
-    "protein.query": TypeStandard(prefix="", category="", text=True),
+    "orthodb.group": TypeStandard(
+        prefix="orthodb", category="biolink:GeneFamily", text=False, reason=""
+    ),
+    "pathway.kegg.id": TypeStandard(
+        prefix="KEGG.PATHWAY", category="biolink:Pathway", text=False, reason=""
+    ),
+    "pathway.reactome.id": TypeStandard(
+        prefix="REACT", category="biolink:Pathway", text=False, reason=""
+    ),
+    "pdb.id": TypeStandard(prefix="pdb", category="", text=False, reason=""),
+    "protein.ensembl.id": TypeStandard(
+        prefix="ENSEMBL", category="biolink:Protein", text=False, reason=""
+    ),
+    "protein.query": TypeStandard(prefix="", category="", text=True, reason=""),
     "protein.uniprot.accession": TypeStandard(
-        prefix="UniProtKB", category="biolink:Protein", text=False
+        prefix="UniProtKB", category="biolink:Protein", text=False, reason=""
     ),
-    "refseq.protein.id": TypeStandard(prefix="refseq", category="biolink:Protein", text=False),
-    "string.id": TypeStandard(prefix="string", category="biolink:Protein", text=False),
+    "refseq.protein.id": TypeStandard(
+        prefix="refseq", category="biolink:Protein", text=False, reason=""
+    ),
+    "string.id": TypeStandard(prefix="string", category="biolink:Protein", text=False, reason=""),
 }
 
 

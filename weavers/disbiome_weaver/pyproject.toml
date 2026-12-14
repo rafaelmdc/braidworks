@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-disbiome"
-version = "0.4.4"
+version = "0.4.5"
 description = "Disbiome microbe–disease associations (taxid -> diseases + direction) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.41.0"]
+dependencies = ["braidworks-core>=0.42.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

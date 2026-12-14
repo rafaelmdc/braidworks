@@ -67,3 +67,16 @@ def test_scaffolded_vocab_carries_standards_and_conforms(tmp_path):
         **{**weaver.MANIFEST.__dict__, "type_standards": {NEW_KEY: TypeStandard(prefix="x")}}
     )
     assert any("standards" in p for p in check_manifest(changed, spec))
+
+
+def test_a_no_prefix_reason_reaches_the_manifest(tmp_path):
+    table = f'"{ID_KEY}" = {{ description = "x", reason = "Not registered anywhere." }}'
+    spec = _spec(tmp_path, consumes=ID_KEY, keys_table=table)
+    assert type_standards(spec)[ID_KEY].reason == "Not registered anywhere."
+
+
+def test_a_partial_declaration_is_a_problem_not_dropped(tmp_path):
+    for extra in ('category = "biolink:Drug"', 'text = true, prefix = "CHEMBL.COMPOUND"'):
+        table = f'"{ID_KEY}" = {{ description = "A ChEMBL id.", {extra} }}'
+        problems = validate_spec(_spec(tmp_path, consumes=ID_KEY, keys_table=table))
+        assert any(ID_KEY in p for p in problems), extra

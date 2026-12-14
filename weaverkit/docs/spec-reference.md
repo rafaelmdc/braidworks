@@ -81,6 +81,8 @@ written as CURIEs (`CHEBI:15377`): use an inline table with `description` plus
 `category` (a Biolink class, `biolink:ChemicalEntity`); or `text = true` for names and
 free text; or `reason` when the identifiers have no registered prefix. A new key whose
 name ends in `.id`, `.ids`, `.accession`, `.group` or `_id` must give one of these.
+`verify` rejects an entry that gives only a `category`, or `text = true` together with
+a prefix, category or reason, rather than dropping part of it.
 
 ```toml
 [keys]

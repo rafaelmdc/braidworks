@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "agora"
-WEAVER_VERSION = "0.3.3"
+WEAVER_VERSION = "0.3.4"
 WEAVER_TITLE = (
     "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
 )
@@ -52,11 +52,20 @@ TYPE_DESCRIPTIONS = {
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    "genome.accession": TypeStandard(prefix="ncbi.assembly", category="biolink:Genome", text=False),
-    "microbe.agora.reconstruction_id": TypeStandard(prefix="", category="", text=False),
-    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "genome.accession": TypeStandard(
+        prefix="ncbi.assembly", category="biolink:Genome", text=False, reason=""
+    ),
+    "microbe.agora.reconstruction_id": TypeStandard(
+        prefix="",
+        category="",
+        text=False,
+        reason="AGORA reconstructions have no registered identifier space.",
+    ),
+    "ncbi.taxon.id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False, reason=""
+    ),
     "reaction.vmh.id": TypeStandard(
-        prefix="vmh.reaction", category="biolink:MolecularActivity", text=False
+        prefix="vmh.reaction", category="biolink:MolecularActivity", text=False, reason=""
     ),
 }
 

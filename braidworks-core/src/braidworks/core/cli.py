@@ -914,7 +914,8 @@ def _cmd_keys(args: argparse.Namespace) -> int:
             return ""
         if st.text:
             return "text"
-        parts = [f"prefix: {st.prefix or 'none registered'}"]
+        missing = f"none registered ({st.reason})" if st.reason else "none registered"
+        parts = [f"prefix: {st.prefix or missing}"]
         if st.category:
             parts.append(f"category: {st.category}")
         return ", ".join(parts)
