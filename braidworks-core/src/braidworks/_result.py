@@ -380,13 +380,34 @@ class Result:
         return rows_summary(self.rows, len(self._prepared.request.inputs))
 
     # --- exporting -----------------------------------------------------------------
-    def to_csv(self, path: str | PathLike | None = None, *, sep: str = ",") -> str | None:
-        """The rows as CSV (or TSV with ``sep="\\t"``).
+    @property
+    def standards(self) -> dict[str, Any]:
+        """Each type's identifier standard (prefix, category), from the sources' manifests."""
+        registry = getattr(self._session, "_registry", None)
+        if registry is None:
+            return {}
+        from braidworks.core.catalog import type_standards
+
+        return type_standards(registry)
+
+    def export_rows(self, *, curies: bool = False) -> list[dict[str, Any]]:
+        """The rows, with identifiers written as CURIEs (``NCBITaxon:9606``) if asked."""
+        if not curies:
+            return self.rows
+        from braidworks.core.curie import curie_row
+
+        standards = self.standards
+        return [curie_row(row, standards) for row in self.rows]
+
+    def to_csv(
+        self, path: str | PathLike | None = None, *, sep: str = ",", curies: bool = False
+    ) -> str | None:
+        """The rows as CSV (or TSV with ``sep="\\t"``); ``curies`` writes ids as CURIEs.
 
         Returns the text, or with ``path`` writes it there and returns ``None`` (as
         pandas does, so a notebook cell that saves a file prints nothing).
         """
-        text = rows_csv(self.rows, self.want, sep=sep)
+        text = rows_csv(self.export_rows(curies=curies), self.want, sep=sep)
         if path is None:
             return text
         with open(path, "w", encoding="utf-8", newline="") as handle:
@@ -399,6 +420,7 @@ class Result:
         *,
         include: Iterable[str] = ("results", "sources", "bib"),
         fmt: str | None = None,
+        curies: bool = False,
     ) -> list[Path]:
         """Save the result as files; returns the paths written.
 
@@ -410,17 +432,17 @@ class Result:
         """
         from braidworks.core.excel_output import export_files, write_files
 
-        files = export_files(self, path, include=list(include), fmt=fmt)
+        files = export_files(self, path, include=list(include), fmt=fmt, curies=curies)
         return write_files(Path(path).parent, files)
 
-    def to_excel(self, path: str | PathLike | None = None) -> bytes | None:
+    def to_excel(self, path: str | PathLike | None = None, *, curies: bool = False) -> bytes | None:
         """The result as an ``.xlsx`` (Results and Sources sheets).
 
         Returns the bytes, or with ``path`` writes them there and returns ``None``.
         """
         from braidworks.core.excel_output import workbook_bytes
 
-        data = workbook_bytes(self)
+        data = workbook_bytes(self, curies=curies)
         if path is None:
             return data
         Path(path).write_bytes(data)
@@ -436,7 +458,7 @@ class Result:
         Path(path).write_text(text, encoding="utf-8")
         return None
 
-    def to_pandas(self, *, explode: str | None = None):
+    def to_pandas(self, *, explode: str | None = None, curies: bool = False):
         """A pandas DataFrame of the rows; ``explode`` gives one row per list member."""
         try:
             import pandas as pd
@@ -445,16 +467,17 @@ class Result:
                 "to_pandas() needs pandas: pip install 'braidworks-core[pandas]' "
                 "(or use result.rows / result.to_csv())"
             ) from exc
-        columns = _export_columns(self.rows, self.want)
-        frame = pd.DataFrame([_export_row(row, columns) for row in self.rows], columns=columns)
+        rows = self.export_rows(curies=curies)
+        columns = _export_columns(rows, self.want)
+        frame = pd.DataFrame([_export_row(row, columns) for row in rows], columns=columns)
         return frame.explode(explode, ignore_index=True) if explode else frame
 
-    def to_json(self) -> dict[str, Any]:
+    def to_json(self, *, curies: bool = False) -> dict[str, Any]:
         """Summary, rows, references and the full engine result, as JSON-ready data."""
         return {
             "summary": self.summary(),
             "want": list(self.want),
-            "rows": self.rows,
+            "rows": self.export_rows(curies=curies),
             "references": [reference.to_json() for reference in self.raw.references],
             "result": self.raw.to_json(),
         }

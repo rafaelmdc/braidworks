@@ -79,6 +79,14 @@ def sources_rows(result: Result) -> list[list[str]]:
                 ref.requirement if ref else "",
             ]
         )
+    standards = result.standards
+    described = [t for t in result.want if t in standards]
+    if described:
+        rows += [[], ["Columns"], ["Column", "Prefix", "Category"]]
+        for type_id in described:
+            standard = standards[type_id]
+            kind = "text" if standard.text else standard.category
+            rows.append([type_id, standard.prefix, kind])
     rows += [[], ["References"]]
     rows += [[ref.render()] for ref in raw.references]
     return rows
@@ -116,7 +124,11 @@ def _append(sheet, values: list) -> None:
 
 
 def workbook_bytes(
-    result: Result, *, include_results: bool = True, include_sources: bool = True
+    result: Result,
+    *,
+    include_results: bool = True,
+    include_sources: bool = True,
+    curies: bool = False,
 ) -> bytes:
     """An ``.xlsx`` with a "Results" sheet and/or a "Sources" sheet."""
     try:
@@ -132,10 +144,11 @@ def workbook_bytes(
     workbook.remove(workbook.active)
     if include_results:
         sheet = workbook.create_sheet("Results")
-        columns = _export_columns(result.rows, result.want)
+        rows = result.export_rows(curies=curies)
+        columns = _export_columns(rows, result.want)
         _append(sheet, columns)
         long_values: list[list[str]] = []
-        for row in result.rows:
+        for row in rows:
             flat = _export_row(row, columns)
             cells: list[str | None] = []
             for column in columns:
@@ -188,6 +201,7 @@ def export_files(
     *,
     include: Collection[str] = PARTS,
     fmt: str | None = None,
+    curies: bool = False,
 ) -> dict[str, bytes]:
     """The files an export writes, by name, without touching the disk."""
     parts = list(include)
@@ -205,12 +219,15 @@ def export_files(
     if kind == "xlsx":
         if "results" in parts or "sources" in parts:
             files[f"{stem}.xlsx"] = workbook_bytes(
-                result, include_results="results" in parts, include_sources="sources" in parts
+                result,
+                include_results="results" in parts,
+                include_sources="sources" in parts,
+                curies=curies,
             )
     else:
         delimiter = "," if kind == "csv" else "\t"
         if "results" in parts:
-            files[f"{stem}.{kind}"] = result.to_csv(sep=delimiter).encode("utf-8")
+            files[f"{stem}.{kind}"] = result.to_csv(sep=delimiter, curies=curies).encode("utf-8")
         if "sources" in parts:
             files[f"{stem}.sources.{kind}"] = _delimited(sources_rows(result), delimiter).encode(
                 "utf-8"
