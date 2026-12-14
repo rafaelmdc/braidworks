@@ -144,7 +144,10 @@ def test_crate_passes_the_ro_crate_validator(result, tmp_path):
 def test_a_public_domain_source_links_the_public_domain_mark():
     from braidworks.core.ro_crate import _license_entity
 
-    assert _license_entity("Public Domain")["@id"].startswith("https://creativecommons.org/")
+    assert (
+        _license_entity("Public Domain")["@id"]
+        == "https://creativecommons.org/publicdomain/mark/1.0/"
+    )
     assert _license_entity("Open")["@id"] == "#license-Open"
 
 
@@ -182,4 +185,4 @@ def test_doi_ends_cleanly_and_unknown_version_gets_no_pypi_link():
     cited = _citation_entity("x", 'See "https://doi.org/10.1093/nar/gkac1052".')
     assert cited["@id"] == "https://doi.org/10.1093/nar/gkac1052"
     assert cited["name"] == "Publication to cite"
-    assert not _software("braidworks-core", "unknown")["@id"].startswith("https://pypi.org")
+    assert _software("braidworks-core", "unknown")["@id"] == "#software-braidworks-core"
