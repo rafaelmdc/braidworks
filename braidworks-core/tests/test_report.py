@@ -122,19 +122,18 @@ def test_cli_writes_a_report(monkeypatch, tmp_path):
 
 
 def test_a_step_name_is_not_doubled():
+    from types import SimpleNamespace
+
     from braidworks.core.report import _step_rows
 
-    class Fake:
-        route = []
-        _records = [{"completion": [{"weaver_id": "ncbi", "capability_id": "ncbi.resolve_name",
-                                     "status": "ok", "backend": "local"}]}]  # fmt: skip
-        review = []
-
-        class raw:
-            errors = []
-            step_seconds = {}
-
-    assert _step_rows(Fake())[0]["step"] == "ncbi.resolve_name"
+    done = {"weaver_id": "ncbi", "capability_id": "ncbi.resolve_name", "status": "ok"}
+    fake = SimpleNamespace(
+        route=[],
+        _records=[{"completion": [{**done, "backend": "local"}]}],
+        review=[],
+        raw=SimpleNamespace(errors=[], step_seconds={}),
+    )
+    assert _step_rows(fake)[0]["step"] == "ncbi.resolve_name"
 
 
 def test_report_rebuilds_from_a_saved_run_without_network(tmp_path, monkeypatch):
