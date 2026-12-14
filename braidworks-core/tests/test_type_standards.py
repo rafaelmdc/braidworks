@@ -67,3 +67,13 @@ def test_curie_row_leaves_input_and_unprefixed_keys():
         "ncbi.taxon.id": "NCBITaxon:9606",
         "x": "y",
     }
+
+
+def test_curie_keeps_a_listings_size():
+    from braidworks.core.listing import Listing
+
+    out = curie("pdb", Listing(["1abc"], total=5))
+    assert isinstance(out, Listing)
+    assert (list(out), out.total) == (["pdb:1abc"], 5)
+    partial = curie("pdb", Listing(["1abc"], total=None, complete=False))
+    assert partial.complete is False

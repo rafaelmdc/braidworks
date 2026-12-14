@@ -75,7 +75,7 @@ Descriptive payload fields; nothing joins on them.
 | `disease.ontology.mapping.records` | Observed MONDO mapping relations and source evidence. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name` | — |
 | `disease.ontology.name` | The MONDO term name for this disease. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name`, `mondo:describe_disease` | — |
 | `disease.ontology.parents` | This disease's direct is-a parents in MONDO — a list of {mondo_id, name}. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name`, `mondo:describe_disease` | — |
-| `drugbank.id` | This protein's DrugBank id. | `DRUGBANK` · `biolink:Protein` | `uniprot:map_from_accession` | — |
+| `drugbank.id` | DrugBank ids of the drugs that target this protein. | `DRUGBANK` · `biolink:Drug` | `uniprot:map_from_accession` | — |
 | `eggnog.group` | This protein's eggNOG orthologous-group id. | no prefix · `biolink:GeneFamily` | `uniprot:map_from_accession` | — |
 | `gene.detail` | Full record of this gene — symbol, description, type, chromosomes, synonyms, xrefs. | — | `ncbi:ncbi.describe_gene` | — |
 | `gene.name` | The full name of this gene. | — | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene` | — |

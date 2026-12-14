@@ -33,7 +33,7 @@ PROVENANCE = Provenance(
 # weaverkit's key registry. Lets users find fields by meaning.
 TYPE_DESCRIPTIONS = {
     "chembl.id": "This protein's ChEMBL target id.",
-    "drugbank.id": "This protein's DrugBank id.",
+    "drugbank.id": "DrugBank ids of the drugs that target this protein.",
     "eggnog.group": "This protein's eggNOG orthologous-group id.",
     "gene.ensembl.id": "Ensembl gene id for one gene.",
     "gene.hgnc.id": "HGNC id for one human gene.",
@@ -66,7 +66,7 @@ TYPE_DESCRIPTIONS = {
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
     "chembl.id": TypeStandard(prefix="CHEMBL.TARGET", category="biolink:Protein", text=False),
-    "drugbank.id": TypeStandard(prefix="DRUGBANK", category="biolink:Protein", text=False),
+    "drugbank.id": TypeStandard(prefix="DRUGBANK", category="biolink:Drug", text=False),
     "eggnog.group": TypeStandard(prefix="", category="biolink:GeneFamily", text=False),
     "gene.ensembl.id": TypeStandard(prefix="ENSEMBL", category="biolink:Gene", text=False),
     "gene.hgnc.id": TypeStandard(prefix="HGNC", category="biolink:Gene", text=False),

@@ -231,7 +231,7 @@ OUTPUT_KEYS: dict[str, str] = {
     "orthodb.group": "This protein's OrthoDB orthologous-group id.",
     "eggnog.group": "This protein's eggNOG orthologous-group id.",
     "chembl.id": "This protein's ChEMBL target id.",
-    "drugbank.id": "This protein's DrugBank id.",
+    "drugbank.id": "DrugBank ids of the drugs that target this protein.",
     # protein-protein interaction outputs (string_weaver)
     "protein.interaction.partners": "Every protein this protein interacts with, most confident first.",
     "protein.interaction.count": "How many interaction partners this protein has in total (all of them, not only those listed).",
@@ -396,5 +396,5 @@ KEY_STANDARDS: dict[str, KeyStandard] = {
         "biolink:GeneFamily",
     ),
     "chembl.id": _id("CHEMBL.TARGET", "biolink:Protein"),
-    "drugbank.id": _id("DRUGBANK", "biolink:Protein"),
+    "drugbank.id": _id("DRUGBANK", "biolink:Drug"),
 }

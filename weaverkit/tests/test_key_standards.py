@@ -69,3 +69,7 @@ def test_key_index_shows_each_keys_standard():
     assert "| Standard |" in text
     assert "`NCBITaxon` · `biolink:OrganismTaxon`" in text
     assert "| `organism.name` |" in text
+
+
+def test_drugbank_ids_are_drugs():
+    assert KEY_STANDARDS["drugbank.id"].category == "biolink:Drug"

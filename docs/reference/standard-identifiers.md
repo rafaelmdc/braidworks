@@ -39,6 +39,9 @@ changed, and a value that already carries its prefix is left as it is.
 - Command line: `braidworks get ... --curies`.
 - Browser: tick **IDs as CURIEs** next to the downloads; the table on screen follows it.
 
+GTDB species names contain a space (`s__Escherichia coli`), so their CURIEs do too
+(`gtdb:s__Escherichia coli`); quote them where a tool splits on spaces.
+
 The Sources sheet or file lists each column's prefix and class, so a shared file says
 how to read its identifiers. `braidworks keys` prints them too.
 
