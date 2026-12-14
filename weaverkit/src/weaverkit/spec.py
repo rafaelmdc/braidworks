@@ -19,7 +19,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from weaverkit.keys import OUTPUT_KEYS, SHARED_KEYS, is_shared_key
+from braidworks.core import TypeStandard
+
+from weaverkit.keys import (
+    IDENTIFIER_ENDINGS,
+    KEY_STANDARDS,
+    OUTPUT_KEYS,
+    SHARED_KEYS,
+    KeyStandard,
+    is_shared_key,
+)
 
 _DB_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _KEY_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
@@ -229,6 +238,10 @@ class WeaverSpec:
     # descriptions. A consumed key must be registered in ``weaverkit.keys`` or declared
     # here, so a weaver built outside this repository can bring its own join keys.
     new_keys: dict[str, str] = field(default_factory=dict)
+    # The identifier standard a ``[keys]`` entry declares in its inline-table form
+    # (``{ description, prefix, category }``, ``{ description, text = true }`` or
+    # ``{ description, reason }``). Absent for the plain-string form.
+    new_key_standards: dict[str, KeyStandard] = field(default_factory=dict)
 
     @property
     def package(self) -> str:
@@ -277,7 +290,15 @@ class WeaverSpec:
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
                 type_overrides={str(k): str(v) for k, v in data.get("types", {}).items()},
-                new_keys={str(k): str(v) for k, v in data.get("keys", {}).items()},
+                new_keys={
+                    str(k): str(v.get("description", "") if isinstance(v, dict) else v)
+                    for k, v in data.get("keys", {}).items()
+                },
+                new_key_standards={
+                    str(k): standard
+                    for k, v in data.get("keys", {}).items()
+                    if (standard := _declared_standard(v)) is not None
+                },
             )
         except KeyError as exc:
             raise SpecError(f"spec missing required key: {exc}") from None
@@ -288,6 +309,30 @@ class WeaverSpec:
 def _spec_types(spec: WeaverSpec) -> set[str]:
     """Every type the spec's capabilities consume or produce."""
     return {t for cap in spec.capabilities for t in (*cap.consumes, *cap.produces)}
+
+
+def _declared_standard(value: Any) -> KeyStandard | None:
+    """The standard a ``[keys]`` inline table declares, if any."""
+    if not isinstance(value, dict):
+        return None
+    prefix, reason = str(value.get("prefix", "")), str(value.get("reason", ""))
+    if value.get("text"):
+        return KeyStandard("text")
+    if not (prefix or reason):
+        return None
+    return KeyStandard("identifier", prefix, str(value.get("category", "")), reason)
+
+
+def type_standards(spec: WeaverSpec) -> dict[str, TypeStandard]:
+    """Each used type's identifier standard: the spec's ``[keys]`` declaration for keys
+    it introduces, else weaverkit's key table. Plain values are omitted."""
+    standards = {}
+    for type_id in sorted(_spec_types(spec)):
+        declared = spec.new_key_standards.get(type_id) or KEY_STANDARDS.get(type_id)
+        standard = declared.as_type_standard() if declared is not None else None
+        if standard is not None:
+            standards[type_id] = standard
+    return standards
 
 
 def type_descriptions(spec: WeaverSpec) -> dict[str, str]:
@@ -608,6 +653,15 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
             problems.append(f"[keys] declares {key!r}, which no capability consumes or produces")
         if not text.strip():
             problems.append(f"[keys] {key!r} needs a description")
+        standard = spec.new_key_standards.get(key)
+        if standard is None and key.endswith(IDENTIFIER_ENDINGS):
+            problems.append(
+                f"[keys] {key!r} holds identifiers: give its prefix (the Biolink or "
+                'Bioregistry one, e.g. { description = "...", prefix = "CHEBI" }), '
+                "text = true, or a reason it has none"
+            )
+        elif standard is not None and standard.prefix and standard.reason:
+            problems.append(f"[keys] {key!r}: give a prefix or a reason it has none, not both")
 
     # --- [types] descriptions -------------------------------------------------
     used = _spec_types(spec)

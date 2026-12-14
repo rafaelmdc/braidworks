@@ -324,6 +324,9 @@ def _no_prefix(reason: str, category: str = "") -> KeyStandard:
     return KeyStandard("identifier", "", category, reason)
 
 
+# A key named like this holds identifiers, so a new one must declare its standard.
+IDENTIFIER_ENDINGS = (".id", ".ids", ".accession", ".group", "_id")
+
 _TEXT = KeyStandard("text")
 _VALUE = KeyStandard("value")
 _TAXON = "biolink:OrganismTaxon"

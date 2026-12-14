@@ -75,6 +75,19 @@ produced by a capability, and needs a description. Its description is used like 
 registry entry: it goes into `vocab.py` and the key index (`make index`). When a key is
 meant for many weavers, register it in `keys.py` instead.
 
+A key's entry can also say which identifier standard it follows, so results can be
+written as CURIEs (`CHEBI:15377`): use an inline table with `description` plus
+`prefix` (the Biolink prefix, else Bioregistry's preferred one) and optionally
+`category` (a Biolink class, `biolink:ChemicalEntity`); or `text = true` for names and
+free text; or `reason` when the identifiers have no registered prefix. A new key whose
+name ends in `.id`, `.ids`, `.accession`, `.group` or `_id` must give one of these.
+
+```toml
+[keys]
+"drug.chembl.id" = { description = "ChEMBL compound id.", prefix = "CHEMBL.COMPOUND", category = "biolink:Drug" }
+"drug.brand_name" = { description = "A drug's brand name.", text = true }
+```
+
 **`[[golden]]`** (optional for `verify`; `--strict` requires ≥1) — `capability`,
 `input` (keys ⊆ that capability's consumes), `expect` (keys ⊆ its produces). Under
 `--strict` each runs against a fixture (`build_<package>_fixture()`) or an

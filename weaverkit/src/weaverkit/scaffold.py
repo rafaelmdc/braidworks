@@ -28,7 +28,7 @@ import tomllib
 from pathlib import Path
 
 from weaverkit.capability_docs import END, START, render_capabilities
-from weaverkit.spec import WeaverSpec, type_descriptions, validate_spec
+from weaverkit.spec import WeaverSpec, type_descriptions, type_standards, validate_spec
 
 
 class ScaffoldError(Exception):
@@ -108,6 +108,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "    OutputGroup,",
         *(["    Parameter,"] if any(c.parameters for c in spec.capabilities) else []),
         "    Provenance,",
+        "    TypeStandard,",
         "    WeaverManifest,",
         ")",
         "",
@@ -130,6 +131,12 @@ def _vocab_source(spec: WeaverSpec) -> str:
         *(f"    {type_id!r}: {text!r}," for type_id, text in type_descriptions(spec).items()),
         "}",
         "",
+        "# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's",
+        "# key table or the spec's [keys]. Lets results be written as CURIEs.",
+        "TYPE_STANDARDS = {",
+        *(f"    {type_id!r}: {standard!r}," for type_id, standard in type_standards(spec).items()),
+        "}",
+        "",
         "",
         "def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:",
         '    """Declare every capability for the wired-in backends."""',
@@ -139,6 +146,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "        title=WEAVER_TITLE,",
         "        provenance=PROVENANCE,",
         "        type_descriptions=dict(TYPE_DESCRIPTIONS),",
+        "        type_standards=dict(TYPE_STANDARDS),",
         "        capabilities=(",
     ]
     for cap in spec.capabilities:
