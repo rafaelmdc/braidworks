@@ -65,7 +65,9 @@ Open the IDs card and click **Upload a list or a table**:
   then for each column the field it holds; columns left on **skip** are not read, and a
   header that already names a field is chosen for you. Rows can start from different
   fields, empty cells are absent inputs, and gene symbols Excel turned into dates are
-  read as Excel shows them. Click **Use pasted IDs instead** to go back.
+  read as Excel shows them. A formula cell Excel never calculated has no value to read:
+  the column picker names those cells, and they are read as blank unless you open and
+  save the file in Excel first. Click **Use pasted IDs instead** to go back.
 
 Duplicate rows stay separate rows. Batches follow the same rules as the
 [command line](process-a-batch.md).
