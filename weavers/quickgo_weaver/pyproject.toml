@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-quickgo"
-version = "0.3.2"
+version = "0.3.3"
 description = "Gene Ontology annotations (accession -> GO terms by aspect) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.40.0", "httpx>=0.27"]
+dependencies = ["braidworks-core>=0.41.0", "httpx>=0.27"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

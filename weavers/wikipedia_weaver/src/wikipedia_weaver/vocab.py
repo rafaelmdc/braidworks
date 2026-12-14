@@ -12,11 +12,12 @@ from braidworks.core import (
     OutputGroup,
     Parameter,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
 WEAVER_ID = "wikipedia"
-WEAVER_VERSION = "0.1.10"
+WEAVER_VERSION = "0.1.11"
 WEAVER_TITLE = "Wikipedia pageviews (enwiki article title -> recent pageview count)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -37,6 +38,12 @@ TYPE_DESCRIPTIONS = {
     "wikipedia.title": "English Wikipedia article title for one taxon — the pageviews join key.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    "wikipedia.title": TypeStandard(prefix="", category="", text=True),
+}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -46,6 +53,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="describe_pageviews",

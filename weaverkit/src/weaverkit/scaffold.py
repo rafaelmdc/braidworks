@@ -108,7 +108,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "    OutputGroup,",
         *(["    Parameter,"] if any(c.parameters for c in spec.capabilities) else []),
         "    Provenance,",
-        "    TypeStandard,",
+        *(["    TypeStandard,"] if type_standards(spec) else []),
         "    WeaverManifest,",
         ")",
         "",

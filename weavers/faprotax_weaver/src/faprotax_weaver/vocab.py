@@ -15,7 +15,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "faprotax"
-WEAVER_VERSION = "0.1.8"
+WEAVER_VERSION = "0.1.9"
 WEAVER_TITLE = "FAPROTAX ecological function (organism lineage -> functional groups)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -24,7 +24,7 @@ PROVENANCE = Provenance(
     license="Open",
     citation="https://doi.org/10.1126/science.aaf4507",
     attribution="FAPROTAX (Louca, Parfrey & Doebeli 2016); DB (c) Stilianos Louca",
-    bibtex='@article{faprotax,\n  author = {Louca, Stilianos and Parfrey, Laura Wegener and Doebeli, Michael},\n  title = {Decoupling function and taxonomy in the global ocean microbiome},\n  journal = {Science},\n  year = {2016},\n  volume = {353},\n  number = {6305},\n  pages = {1272–1277},\n  doi = {10.1126/science.aaf4507},\n  publisher = {American Association for the Advancement of Science (AAAS)},\n  url = {https://doi.org/10.1126/science.aaf4507},\n}',
+    bibtex="@article{faprotax,\n  author = {Louca, Stilianos and Parfrey, Laura Wegener and Doebeli, Michael},\n  title = {Decoupling function and taxonomy in the global ocean microbiome},\n  journal = {Science},\n  year = {2016},\n  volume = {353},\n  number = {6305},\n  pages = {1272–1277},\n  doi = {10.1126/science.aaf4507},\n  publisher = {American Association for the Advancement of Science (AAAS)},\n  url = {https://doi.org/10.1126/science.aaf4507},\n}",
 )
 
 # What each consumed/produced type means — from the spec's [types] table, else
@@ -35,6 +35,10 @@ TYPE_DESCRIPTIONS = {
     "ncbi.taxon.lineage": "An organism's ranked lineage, from species up to root.",
 }
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table or the spec's [keys]. Lets results be written as CURIEs.
+TYPE_STANDARDS = {}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -44,6 +48,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=(
             Capability(
                 id="describe_ecology",

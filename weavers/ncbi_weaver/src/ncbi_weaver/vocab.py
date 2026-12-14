@@ -11,6 +11,7 @@ from braidworks.core import (
     OutputGroup,
     Parameter,
     Provenance,
+    TypeStandard,
     WeaverManifest,
 )
 
@@ -65,7 +66,7 @@ LINEAGE_OUTPUTS = frozenset({LINEAGE, SPECIES_ID})
 TAXID_CORE_OUTPUTS = frozenset({SCIENTIFIC_NAME, TAXON_RANK, PARENT_ID})
 
 WEAVER_ID = "ncbi"
-WEAVER_VERSION = "0.3.11"
+WEAVER_VERSION = "0.3.12"
 WEAVER_TITLE = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -335,6 +336,22 @@ TYPE_DESCRIPTIONS = {
 }
 
 
+# Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
+# key table. Lets results be written as CURIEs.
+TYPE_STANDARDS = {
+    'gene.ncbi.id': TypeStandard(prefix='NCBIGene', category='biolink:Gene', text=False),
+    'gene.symbol': TypeStandard(prefix='', category='', text=True),
+    'genome.accession': TypeStandard(prefix='ncbi.assembly', category='biolink:Genome', text=False),
+    'ncbi.taxon.id': TypeStandard(prefix='NCBITaxon', category='biolink:OrganismTaxon', text=False),
+    'ncbi.taxon.parent_id': TypeStandard(prefix='NCBITaxon', category='biolink:OrganismTaxon', text=False),
+    'ncbi.taxon.rank': TypeStandard(prefix='', category='', text=True),
+    'ncbi.taxon.species_id': TypeStandard(prefix='NCBITaxon', category='biolink:OrganismTaxon', text=False),
+    'organism.name': TypeStandard(prefix='', category='', text=True),
+    'organism.scientific_name': TypeStandard(prefix='', category='', text=True),
+    'protein.query': TypeStandard(prefix='', category='', text=True),
+}
+
+
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """The NCBI weaver manifest, declaring each capability for the wired backends.
 
@@ -371,5 +388,6 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         title=WEAVER_TITLE,
         provenance=PROVENANCE,
         type_descriptions=dict(TYPE_DESCRIPTIONS),
+        type_standards=dict(TYPE_STANDARDS),
         capabilities=tuple(capabilities),
     )

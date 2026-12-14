@@ -180,7 +180,7 @@ wheels = [
 
 [[package]]
 name = "braidworks"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "braidworks-meta" }
 dependencies = [
     { name = "braidworks-agora" },
@@ -234,7 +234,7 @@ provides-extras = ["pandas"]
 
 [[package]]
 name = "braidworks-agora"
-version = "0.3.2"
+version = "0.3.3"
 source = { editable = "weavers/agora_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -260,7 +260,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-alphafold"
-version = "0.2.2"
+version = "0.2.3"
 source = { editable = "weavers/alphafold_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -316,7 +316,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-bacdive"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "weavers/bacdive_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -382,7 +382,7 @@ provides-extras = ["pandas", "excel", "test"]
 
 [[package]]
 name = "braidworks-disbiome"
-version = "0.4.3"
+version = "0.4.4"
 source = { editable = "weavers/disbiome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -406,7 +406,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-example"
-version = "1.0.8"
+version = "1.0.9"
 source = { editable = "weavers/example_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -430,7 +430,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-faprotax"
-version = "0.1.8"
+version = "0.1.9"
 source = { editable = "weavers/faprotax_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -454,7 +454,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gmrepo"
-version = "0.3.4"
+version = "0.3.5"
 source = { editable = "weavers/gmrepo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -478,7 +478,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gtdb"
-version = "0.2.16"
+version = "0.2.17"
 source = { editable = "weavers/gtdb_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -504,7 +504,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-mondo"
-version = "0.2.12"
+version = "0.2.13"
 source = { editable = "weavers/mondo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -528,7 +528,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.3.11"
+version = "0.3.12"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -556,7 +556,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-pdbe"
-version = "0.2.2"
+version = "0.2.3"
 source = { editable = "weavers/pdbe_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -582,7 +582,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-quickgo"
-version = "0.3.2"
+version = "0.3.3"
 source = { editable = "weavers/quickgo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -608,7 +608,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-reactome"
-version = "0.2.2"
+version = "0.2.3"
 source = { editable = "weavers/reactome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -634,7 +634,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-string"
-version = "0.3.2"
+version = "0.3.3"
 source = { editable = "weavers/string_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -660,7 +660,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-uniprot"
-version = "0.2.16"
+version = "0.2.17"
 source = { editable = "weavers/uniprot_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -686,7 +686,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikidata"
-version = "0.1.11"
+version = "0.1.12"
 source = { editable = "weavers/wikidata_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -712,7 +712,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikipedia"
-version = "0.1.10"
+version = "0.1.11"
 source = { editable = "weavers/wikipedia_weaver" }
 dependencies = [
     { name = "braidworks-core" },
