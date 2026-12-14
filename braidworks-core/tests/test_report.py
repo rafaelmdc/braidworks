@@ -207,3 +207,52 @@ def test_skipped_steps_are_counted_and_explained():
         raw=SimpleNamespace(errors=[], step_seconds={}),
     )
     assert _step_rows(fake)[0]["skipped"] == 1
+
+
+def test_a_failed_lookup_is_counted_once():
+    from types import SimpleNamespace
+
+    from braidworks.core.report import _step_rows
+
+    done = {"weaver_id": "w", "capability_id": "c", "backend": "api", "status": "error"}
+    error = SimpleNamespace(capability_id="c", recovered=False)
+    fake = SimpleNamespace(
+        route=[],
+        _records=[{"completion": [done]}],
+        review=[],
+        raw=SimpleNamespace(errors=[error], step_seconds={}),
+    )
+    step = _step_rows(fake)[0]
+    assert (step["asked"], step["errors"]) == (1, 1)
+
+
+def test_summary_mentions_step_errors_even_when_rows_were_matched():
+    from braidworks.core.report import summary_text
+
+    facts = {
+        "inputs": 2, "rows": 2, "matched": 2, "fields": [], "noun": "input",
+        "outcomes": {"resolved": 2, "review": 0, "unresolved": 0, "error": 0},
+        "steps": [{"errors": 3}],
+    }  # fmt: skip
+    text = summary_text(facts)
+    assert "No step returned an error" not in text
+    assert "3 lookups returned an error" in text
+
+
+def test_errors_are_listed_by_message():
+    from types import SimpleNamespace
+
+    from braidworks.core.report import _error_messages
+
+    raw = SimpleNamespace(
+        errors=[
+            SimpleNamespace(
+                message="needs a binomial name: Foo bar", recovered=False, capability_id="c"
+            ),
+            SimpleNamespace(
+                message="needs a binomial name: Foo bar", recovered=False, capability_id="c"
+            ),
+            SimpleNamespace(message="gone", recovered=True, capability_id="c"),
+        ]
+    )
+    assert _error_messages(raw) == [("needs a binomial name: Foo bar", 2)]

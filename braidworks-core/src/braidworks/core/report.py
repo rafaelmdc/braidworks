@@ -201,11 +201,8 @@ def _step_rows(result: Result) -> list[dict[str, Any]]:
     for item in result.review:
         key = next((k for k in counts if k.endswith(f".{item.step}")), item.step)
         counts.setdefault(key, Counter())["review"] += 1
-    for error in result.raw.errors:
-        if error.capability_id and not error.recovered:
-            key = next((k for k in counts if k.endswith(f".{error.capability_id}")), None)
-            if key:
-                counts[key]["error"] += 1
+    # Errors come from the rows' step records only: the run's error list describes the
+    # same failures again (sometimes once per branch), so adding it would count twice.
     rows = []
     for key, c in counts.items():
         weaver, _, capability = key.partition(".")
@@ -224,6 +221,14 @@ def _step_rows(result: Result) -> list[dict[str, Any]]:
             }
         )
     return rows
+
+
+def _error_messages(raw: Any) -> list[tuple[str, int]]:
+    """Errors that were not recovered, grouped by message (first 160 characters)."""
+    counts = Counter(
+        (error.message or "no message")[:160] for error in raw.errors if not error.recovered
+    )
+    return counts.most_common()
 
 
 def _producers(result: Result) -> dict[str, str]:
@@ -363,6 +368,7 @@ def report_facts(result: Result) -> dict[str, Any]:
         "steps": _step_rows(result),
         "fields": fields,
         "warnings": warnings.most_common(),
+        "errors": _error_messages(raw),
         "incomplete_lists": incomplete,
         "sources": sources,
         "references": reference_list,
@@ -400,11 +406,16 @@ def summary_text(f: dict[str, Any]) -> str:
         f"{o['review']} ({_pct(o['review'], n)}%) need review, and "
         f"{o['unresolved']} ({_pct(o['unresolved'], n)}%) {_were(o['unresolved'])} not matched."
     )
-    parts.append(
-        "No step returned an error."
-        if not o["error"]
-        else f"{_count(o['error'], noun)} ended with an error."
-    )
+    step_errors = sum(step.get("errors", 0) for step in f.get("steps", []))
+    if o["error"]:
+        parts.append(f"{_count(o['error'], noun)} ended with an error.")
+    elif step_errors:
+        parts.append(
+            f"No {noun} ended with an error, but {_count(step_errors, 'lookup')} "
+            f"returned an error and left a field empty (Table 3)."
+        )
+    else:
+        parts.append("No step returned an error.")
     filled = [
         f"{field['type']} {field['with_value']} ({_pct(field['with_value'], f['matched'])}%)"
         for field in f["fields"]
@@ -793,6 +804,16 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
                 [[_e(message), str(count)] for message, count in f["warnings"][:20]],
             )
         )
+    if f["errors"]:
+        te = next(tables)
+        parts.append(
+            f"<p>Table {te} lists the errors sources returned, grouped by message.</p>"
+            + _table(
+                f"<strong>Table {te}.</strong> Errors.",
+                [("Message", "82%", False), ("Lookups", "18%", True)],
+                [[_e(message), str(count)] for message, count in f["errors"][:20]],
+            )
+        )
     add("".join(parts) + "</section>")
 
     section3 = [
@@ -930,7 +951,7 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
     add(
         '<section class="page" style="border-top:1px solid #111;padding-top:20px">'
         f"<h2>Appendix A. Results per input</h2><p>One row per input, {PAGE_ROWS} per page. "
-        "Identifiers link to their record. The complete table is in the CSV file (Appendix B).</p>"
+        "Identifiers link to their record. The complete table is in the RO-Crate (Appendix B).</p>"
         f"{candidates}"
         '<div class="tools noprint"><label for="q">Search</label><input id="q" type="search">'
         f'<label for="st">Show</label><select id="st"><option value="">All ({n})</option>{options}</select>'
@@ -940,14 +961,14 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
         '<tbody id="rowsbody"></tbody></table></div>'
         f'<script type="application/json" id="rows">{payload}</script>'
     )
-    csv = result.to_csv(curies=True).encode("utf-8")
     crate = crate_zip(result)
     add(
-        "<h2>Appendix B. Files</h2><p>Data: "
-        f'<a download="results.csv" href="{_data_uri(csv, "text/csv")}">CSV</a>. References: '
-        f'<a download="results.bib" href="{_data_uri(bib, "application/x-bibtex")}">BibTeX</a>. '
-        f'Run record: <a download="results.crate.zip" href="{_data_uri(crate, "application/zip")}">'
-        "RO-Crate</a> (RO-Crate 1.3, Process Run Crate 0.6).</p></section>"
+        "<h2>Appendix B. Files</h2><p>The "
+        f'<a download="results.crate.zip" href="{_data_uri(crate, "application/zip")}">'
+        "RO-Crate</a> (RO-Crate 1.3, Process Run Crate 0.6) holds the data as CSV, the "
+        "sources and the references, with a description of the run. References only: "
+        f'<a download="results.bib" href="{_data_uri(bib, "application/x-bibtex")}">BibTeX</a>.'
+        "</p></section>"
     )
     return (
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
