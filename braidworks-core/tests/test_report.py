@@ -51,7 +51,7 @@ def test_summary_and_methods_follow_the_run_state(result):
     html = result.to_report()
     assert "4 inputs were submitted. 2 (50.0%) were matched" in html
     assert "1 (25.0%) need review" in html
-    assert "were left for review" in html
+    assert "left for review" in html
     assert "Braidworks, version" in html  # cited as software until a paper exists
 
 
@@ -157,3 +157,53 @@ def test_report_rebuilds_from_a_saved_run_without_network(tmp_path, monkeypatch)
     assert facts["outcomes"] == expected["outcomes"]
     assert [x["found"] for x in facts["steps"]] == [x["found"] for x in expected["steps"]]
     assert "2. Run results" in html
+
+
+def test_source_text_in_ranks_is_escaped():
+    from braidworks.core.report import profile_field
+
+    def lineage(a, b):
+        return [{"name": a, "rank": "<img src=x onerror=alert(1)>"}, {"name": b, "rank": "kind"}]
+
+    view = profile_field("x.lineage", [lineage("A", "a"), lineage("B", "b")], prefix="")
+    assert view["view"] == "hierarchy"
+    from braidworks.core import report
+
+    html = report._hierarchy_html(view, 1, set())
+    assert "<img" not in html and "&lt;img" in html
+
+
+def test_payload_cannot_open_a_tag(result):
+    from braidworks.core.report import _payload_json
+
+    text = _payload_json({"x": "<!--<script></script>"})
+    assert "<" not in text
+
+
+def test_one_input_reads_in_the_singular():
+    from braidworks.core.report import summary_text
+
+    facts = {
+        "inputs": 1, "rows": 1, "matched": 1, "fields": [], "noun": "input",
+        "outcomes": {"resolved": 1, "review": 0, "unresolved": 0, "error": 0},
+    }  # fmt: skip
+    assert summary_text(facts).startswith("1 input was submitted.")
+
+
+def test_methods_text_does_not_claim_review_choices(result):
+    assert "manual choice" not in result.to_report()
+
+
+def test_skipped_steps_are_counted_and_explained():
+    from types import SimpleNamespace
+
+    from braidworks.core.report import _step_rows
+
+    done = {"weaver_id": "w", "capability_id": "c", "backend": "api"}
+    fake = SimpleNamespace(
+        route=[],
+        _records=[{"completion": [{**done, "status": "skipped"}]}],
+        review=[],
+        raw=SimpleNamespace(errors=[], step_seconds={}),
+    )
+    assert _step_rows(fake)[0]["skipped"] == 1

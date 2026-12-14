@@ -31,7 +31,7 @@ DETAILED_FIELDS = 8  # fields beyond this go to the "Remaining fields" table
 CATEGORY_LIMIT = 20  # at most this many distinct values makes a field a category
 PAGE_ROWS = 100
 _OUTCOMES = (
-    ("resolved", "Matched", "One match; all steps ran"),
+    ("resolved", "Matched", "One match"),
     ("review", "Needs review", "More than one candidate"),
     ("unresolved", "Not matched", "No candidate"),
     ("error", "Error", "A source did not answer"),
@@ -39,6 +39,18 @@ _OUTCOMES = (
 
 
 # --- facts -----------------------------------------------------------------------------
+
+
+def _count(n: int, noun: str) -> str:
+    """``1 input`` / ``2 inputs``."""
+    return f"{n} {noun}{'' if n == 1 else 's'}"
+
+
+def _were(n: int) -> str:
+    return "was" if n == 1 else "were"
+
+
+_BACKEND_PHRASES = {"local": "a local copy", "api": "its web service"}
 
 
 def _pct(part: int, whole: int) -> str:
@@ -110,19 +122,24 @@ def _hierarchy(values: list[list[dict]]) -> dict[str, Any] | None:
         return next((e["name"] for e in path if e["rank"] == rank), None)
 
     first, second = levels[0], levels[1]
-    top = Counter(at(p, first) for p in paths if at(p, first))
-    seconds = Counter(at(p, second) for p in paths if at(p, second))
     third = levels[2] if len(levels) > 2 else None
-    groups = []
-    for name, count in seconds.most_common():
-        children: list[tuple[str, int]] = []
-        if third:
-            below = Counter(at(p, third) for p in paths if at(p, second) == name and at(p, third))
-            children = below.most_common(3)
-        groups.append((name, count, children))
+    top: Counter = Counter()
+    seconds: Counter = Counter()
+    below: dict[str, Counter] = {}
+    for p in paths:  # one pass over the paths
+        if (name := at(p, first)) is not None:
+            top[name] += 1
+        if (group := at(p, second)) is not None:
+            seconds[group] += 1
+            if third and (child := at(p, third)) is not None:
+                below.setdefault(group, Counter())[child] += 1
+    groups = [
+        (name, count, below.get(name, Counter()).most_common(3))
+        for name, count in seconds.most_common()
+    ]
     return {
         "view": "hierarchy",
-        "levels": levels,
+        "levels": [str(level) for level in levels],
         "top": top.most_common(),
         "groups": groups,
     }
@@ -202,6 +219,7 @@ def _step_rows(result: Result) -> list[dict[str, Any]]:
                 "nothing": c["no_match"],
                 "review": c["review"],
                 "errors": c["error"],
+                "skipped": c["skipped"],
                 "seconds": result.raw.step_seconds.get(key),
             }
         )
@@ -317,7 +335,6 @@ def report_facts(result: Result) -> dict[str, Any]:
         if ep.name in {u.weaver_id for u in used} and ep.dist is not None:
             packages[ep.dist.name] = ep.dist.version
     options = result._prepared.request.options
-    decided = len(getattr(result, "_decisions", {}) or {})
     return {
         "title": f"{', '.join(have) or 'inputs'} → {', '.join(want)}",
         "have": have,
@@ -327,7 +344,11 @@ def report_facts(result: Result) -> dict[str, Any]:
         "run_id": result.run_id,
         "started": raw.started_at,
         "finished": raw.finished_at,
-        "date": (finished or started).strftime("%-d %B %Y") if (finished or started) else "",
+        "date": f"{(finished or started).day} {(finished or started):%B %Y}"
+        if (finished or started)
+        else "",
+        "noun": "input" if len(rows) == inputs else "row",
+        "paused": options.review_policy.value == "halt",
         "seconds": seconds,
         "outcomes": outcomes,
         "matched": len(matched),
@@ -359,7 +380,6 @@ def report_facts(result: Result) -> dict[str, Any]:
             ("Inputs with several candidates", options.review_policy.value.replace("_", " ")),
             ("Python", f"{platform.python_version()}, {platform.system()}"),
         ],
-        "decided": decided,
         "standards": {t: s.prefix for t, s in standards.items() if s.prefix and not s.text},
         "exported": exported,
     }
@@ -369,22 +389,21 @@ def report_facts(result: Result) -> dict[str, Any]:
 
 
 def summary_text(f: dict[str, Any]) -> str:
-    o, n = f["outcomes"], f["rows"]
-    noun = "inputs" if n == f["inputs"] else "rows"
-    parts = [
-        f"{f['inputs']} inputs were submitted."
-        if noun == "inputs"
-        else f"{f['inputs']} inputs were submitted, giving {n} rows."
-    ]
+    o, n, noun = f["outcomes"], f["rows"], f.get("noun", "input")
+    parts = [f"{_count(f['inputs'], 'input')} {_were(f['inputs'])} submitted."]
+    if noun == "row":
+        parts[0] = (
+            f"{_count(f['inputs'], 'input')} {_were(f['inputs'])} submitted, giving {_count(n, 'row')}."
+        )
     parts.append(
-        f"{o['resolved']} ({_pct(o['resolved'], n)}%) were matched, "
+        f"{o['resolved']} ({_pct(o['resolved'], n)}%) {_were(o['resolved'])} matched, "
         f"{o['review']} ({_pct(o['review'], n)}%) need review, and "
-        f"{o['unresolved']} ({_pct(o['unresolved'], n)}%) were not matched."
+        f"{o['unresolved']} ({_pct(o['unresolved'], n)}%) {_were(o['unresolved'])} not matched."
     )
     parts.append(
         "No step returned an error."
         if not o["error"]
-        else f"{o['error']} {noun} ended with an error."
+        else f"{_count(o['error'], noun)} ended with an error."
     )
     filled = [
         f"{field['type']} {field['with_value']} ({_pct(field['with_value'], f['matched'])}%)"
@@ -392,7 +411,8 @@ def summary_text(f: dict[str, Any]) -> str:
     ]
     if f["matched"] and filled:
         parts.append(
-            f"Among the {f['matched']} matched {noun}, values were found for: {', '.join(filled)}."
+            f"Among the {_count(f['matched'], 'matched ' + noun)}, values were found for: "
+            f"{', '.join(filled)}."
         )
     return " ".join(parts)
 
@@ -415,7 +435,7 @@ def field_sentence(field: dict[str, Any]) -> str:
         )
     if view == "hierarchy":
         top = ", ".join(f"{name} {count}" for name, count in field["top"])
-        return f"{field['levels'][0].capitalize()}: {top}."
+        return f"{str(field['levels'][0]).capitalize()}: {top}."
     if view == "number":
         return (
             f"{n} inputs have a value: minimum {field['min']:g}, median "
@@ -425,55 +445,78 @@ def field_sentence(field: dict[str, Any]) -> str:
 
 
 def methods_text(f: dict[str, Any]) -> str:
-    o = f["outcomes"]
-    have = ", ".join(f["have"]) or "Inputs"
+    o, noun = f["outcomes"], f.get("noun", "input")
+    have = ", ".join(f["have"]) or "inputs"
     bw_ref = len(f["references"])
+    when = f" on {f['date']}" if f["date"] else ""
     text = [
         (
             f"Inputs of type {have} (n = {f['inputs']}) were processed with Braidworks "
-            f"{braidworks_version()} [{bw_ref}] on {f['date']}."
+            f"{braidworks_version()} [{bw_ref}]{when}."
         )
     ]
     by_source: dict[str, list[str]] = {}
     for field in f["requested"]:
         if field["source"]:
             by_source.setdefault(field["source"], []).append(field["type"])
+    reads: dict[str, list[str]] = {}  # one sentence per source, however many backends
     for source in f["sources"]:
+        phrase = _BACKEND_PHRASES.get(source["backend"], f"its {source['backend']} backend")
+        if source["backend"] == "local" and source["version"] != "not recorded":
+            phrase += f" (version {source['version']})"
+        reads.setdefault(source["weaver"], [])
+        if phrase not in reads[source["weaver"]]:
+            reads[source["weaver"]].append(phrase)
+    for source in {s["weaver"]: s for s in f["sources"]}.values():
         types = by_source.get(source["weaver"])
         if not types:
             continue
         ref = f" [{source['number']}]" if source["number"] else ""
-        how = (
-            f"a local copy (version {source['version'][:24]})"
-            if "local" in source["backend"]
-            else "its web service"
+        how = " and ".join(reads[source["weaver"]])
+        text.append(
+            f"{', '.join(types)} {_were(len(types))} retrieved from {source['name']}{ref} "
+            f"through {how}."
         )
-        text.append(f"{', '.join(types)} were retrieved from {source['name']}{ref} through {how}.")
-    text.append(f"{o['resolved']} inputs were matched.")
+    text.append(f"{_count(o['resolved'], noun)} {_were(o['resolved'])} matched.")
     if o["review"]:
-        text.append(f"{o['review']} matched more than one candidate and were left for review.")
-    if f["decided"]:
-        text.append(f"{f['decided']} were assigned by manual choice (Appendix A).")
+        text.append(
+            f"{o['review']} matched more than one candidate and {_were(o['review'])} left "
+            "for review."
+        )
     text.append("The run record is provided as an RO-Crate (Supplementary File S1).")
     return " ".join(text)
 
 
 def limitation_texts(f: dict[str, Any]) -> list[str]:
     out = []
-    if f["outcomes"]["review"]:
+    noun = f.get("noun", "input")
+    review = f["outcomes"]["review"]
+    if review:
         out.append(
-            f"{f['outcomes']['review']} inputs await a choice and are excluded from Section 3. "
-            "Their candidates are listed in Appendix A."
+            f"{_count(review, noun)} {'awaits' if review == 1 else 'await'} a choice and "
+            f"{'is' if review == 1 else 'are'} excluded from Section 3. Their candidates are "
+            "listed in Appendix A."
+        )
+    skipped = sum(step["skipped"] for step in f["steps"])
+    if skipped:
+        out.append(
+            f"Some steps were not run for {_count(skipped, noun)} because an earlier step "
+            "found nothing to pass on (Table 3, Not run). Their missing values say nothing "
+            "about those sources."
         )
     out.append(
-        "A missing value means the source holds no record for the input. It is not a "
+        "Otherwise a missing value means the source holds no record for the input. It is "
+        "not a lookup failure; failures are counted as errors in Table 3."
+        if skipped
+        else "A missing value means the source holds no record for the input. It is not a "
         "lookup failure; failures are counted as errors in Table 3."
     )
     if f["incomplete_lists"]:
+        n = f["incomplete_lists"]
         out.append(
-            f"{f['incomplete_lists']} lists are incomplete: the source returned fewer items "
-            "than it reports. They are marked in the data with the number returned and the "
-            "total."
+            f"{_count(n, 'list')} {'is' if n == 1 else 'are'} incomplete: the source returned "
+            "fewer items than it reports. They are marked in the data with the number "
+            "returned and the total."
         )
     return out
 
@@ -598,6 +641,36 @@ def _completeness_svg(f: dict[str, Any]) -> str:
     )
 
 
+def _payload_json(data: Any) -> str:
+    """JSON for a ``<script type="application/json">``: no ``<`` can open a tag."""
+    return json.dumps(data, ensure_ascii=False, default=str).replace("<", "\\u003c")
+
+
+def _hierarchy_html(field: dict[str, Any], number: int, prefixes: set[str]) -> str:
+    """A hierarchy field: its first level in a sentence, its second level in a table."""
+    levels = [str(level) for level in field["levels"]]
+    level2 = levels[1]
+    third = levels[2] if len(levels) > 2 else ""
+    shown = field["groups"][:10]
+    text = (
+        f"<p>{_e(field_sentence(field))} Table {number} lists each {_e(level2)} with the most "
+        "inputs" + (f" and its largest {_e(third)} values" if third else "") + ".</p>"
+    )
+    return text + _table(
+        f"<strong>Table {number}.</strong> Inputs per {_e(level2)} "
+        f"(top {len(shown)} of {len(field['groups'])}).",
+        [
+            (level2.capitalize(), "38%", False),
+            ("Inputs", "14%", True),
+            (f"Largest {third}".strip(), "48%", False),
+        ],
+        [
+            [_e(name), str(count), _e(", ".join(f"{c} {k}" for c, k in children))]
+            for name, count, children in shown
+        ],
+    )
+
+
 def _data_uri(data: bytes, mime: str) -> str:
     return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
 
@@ -643,12 +716,19 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
     )
 
     t2, t3 = next(tables), next(tables)
+    skipped = any(step["skipped"] for step in f["steps"])
     fig1 = next(figures)
     parts = [
         (
             f'<section class="page"><h2>2. Run results</h2><p>The run took {_duration(f["seconds"])}. '
-            f"Table {t2} gives the outcome for each input. Inputs with more than one candidate "
-            "were paused at that step and not passed to later steps.</p>"
+            f"Table {t2} gives the outcome for each input."
+            + (
+                " Inputs with more than one candidate were paused at that step and not "
+                "passed to later steps."
+                if f["paused"]
+                else ""
+            )
+            + "</p>"
         ),
         _table(
             f"<strong>Table {t2}.</strong> Outcome per input.",
@@ -668,13 +748,14 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
         _table(
             f"<strong>Table {t3}.</strong> Results per step.",
             [
-                ("Step", "32%", False),
-                ("Asked", "11%", True),
-                ("Found", "11%", True),
-                ("Nothing found", "14%", True),
-                ("Review", "11%", True),
-                ("Errors", "9%", True),
-                ("Time", "12%", True),
+                ("Step", "30%", False),
+                ("Asked", "10%", True),
+                ("Found", "10%", True),
+                ("Nothing found", "13%", True),
+                ("Review", "10%", True),
+                ("Errors", "8%", True),
+                *([("Not run", "9%", True)] if skipped else []),
+                ("Time", "10%", True),
             ],
             [
                 [
@@ -684,6 +765,7 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
                     str(s["nothing"]),
                     str(s["review"]),
                     str(s["errors"]),
+                    *([str(s["skipped"])] if skipped else []),
                     _duration(s["seconds"]),
                 ]
                 for s in f["steps"]
@@ -724,43 +806,13 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
         section3.append(f"<h3>3.{i} <code>{_e(field['type'])}</code></h3>")
         sentence = field_sentence(field)
         if field["view"] == "hierarchy":
-            tn = next(tables)
-            level2 = field["levels"][1]
-            shown = field["groups"][:10]
-            section3.append(
-                f"<p>{_e(sentence)} Table {tn} lists each {level2} with the most inputs"
-                + (
-                    f" and its largest {field['levels'][2]} values"
-                    if len(field["levels"]) > 2
-                    else ""
-                )
-                + ".</p>"
-            )
-            section3.append(
-                _table(
-                    f"<strong>Table {tn}.</strong> Inputs per {level2} "
-                    f"(top {len(shown)} of {len(field['groups'])}).",
-                    [
-                        (level2.capitalize(), "38%", False),
-                        ("Inputs", "14%", True),
-                        (
-                            "Largest " + (field["levels"][2] if len(field["levels"]) > 2 else ""),
-                            "48%",
-                            False,
-                        ),
-                    ],
-                    [
-                        [_e(name), str(count), _e(", ".join(f"{c} {k}" for c, k in children))]
-                        for name, count, children in shown
-                    ],
-                )
-            )
+            section3.append(_hierarchy_html(field, next(tables), prefixes))
+        elif field["view"] == "list" and field["prefix"]:
+            head, _, _ = sentence.partition(" Most frequent: ")
+            common = ", ".join(f"{_link_curie(v, prefixes)} ({c})" for v, c in field["common"])
+            section3.append(f"<p>{_e(head)} Most frequent: {common}.</p>")
         else:
-            text = _e(sentence)
-            if field["view"] == "list" and field["prefix"]:
-                for value, _ in field["common"]:
-                    text = text.replace(_e(value), _link_curie(value, prefixes), 1)
-            section3.append(f"<p>{text}</p>")
+            section3.append(f"<p>{_e(sentence)}</p>")
     if rest:
         tn = next(tables)
         section3.append(
@@ -837,23 +889,21 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
         '<section id="ref"><h2>References</h2><ol style="margin:0;padding-left:28px;font-size:14.5px">'
         + "".join(
             f'<li>{_e(text)} <a href="{_e(link)}">{_e(link)}</a></li>'
-            if link
-            else f"<li>{_e(text)}</li>"
+            if str(link).startswith(("https://", "http://"))
+            else f"<li>{_e(text)} {_e(link or '')}</li>".replace(" </li>", "</li>")
             for text, link in f["references"]
         )
         + "</ol></section>"
     )
 
     cols = ["input", "status", *f["want"]]
-    payload = json.dumps(
+    payload = _payload_json(
         {
             "cols": cols,
             "rows": [{c: row.get(c) for c in cols} for row in f["exported"]],
-            "prefixes": {t: p for t, p in f["standards"].items()},
-        },
-        ensure_ascii=False,
-        default=str,
-    ).replace("</", "<\\/")
+            "prefixes": dict(f["standards"].items()),
+        }
+    )
     options = "".join(
         f'<option value="{key}">{label} ({o[key]})</option>'
         for key, label, _ in _OUTCOMES
