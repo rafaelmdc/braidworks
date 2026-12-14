@@ -107,6 +107,7 @@ nav:
           - reference/cli/resume.md
       - reference/sources.md
       - reference/keys-index.md
+      - reference/standard-identifiers.md
       - reference/results.md
       - reference/browser.md
       - reference/failures.md

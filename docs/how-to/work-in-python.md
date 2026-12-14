@@ -182,6 +182,9 @@ written. A list too long for one Excel cell goes to a "Long values" sheet, one r
 item. `result.to_excel()` and `result.to_bibtex()` give one file each. Excel files need
 openpyxl, which `pip install braidworks` installs.
 
+Add `curies=True` to any of these to write identifiers as CURIEs (`NCBITaxon:9606`,
+`UniProtKB:P04637`); see [standard identifiers](../reference/standard-identifiers.md).
+
 Exports add a `<field>.total` column after each list field, holding its true size
 (empty when unknown or when the row has no value). `to_pandas` needs pandas: a checkout's
 `uv sync --all-extras` installs it, and so will `pip install 'braidworks[pandas]'` once

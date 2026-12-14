@@ -60,3 +60,12 @@ def test_category_is_a_biolink_class(key):
     category = KEY_STANDARDS[key].category
     assert category.startswith("biolink:"), key
     assert isinstance(getattr(biolink, category.removeprefix("biolink:"), None), type), key
+
+
+def test_key_index_shows_each_keys_standard():
+    from weaverkit.index import build_key_rows, render_keys_md
+
+    text = render_keys_md(build_key_rows([]))
+    assert "| Standard |" in text
+    assert "`NCBITaxon` · `biolink:OrganismTaxon`" in text
+    assert "| `organism.name` |" in text

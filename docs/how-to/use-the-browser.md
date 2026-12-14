@@ -95,6 +95,8 @@ run the query again, or save a resumable run (below) to keep paused rows on disk
   as one `.zip`. Excel keeps Results and Sources as two sheets. The files are what
   `result.save(...)` writes in Python and `braidworks get --out ... --include ...` on the
   command line, for the same query.
+- Tick **IDs as CURIEs** to show and download identifiers with their standard prefix
+  (`NCBITaxon:9606`); see [standard identifiers](../reference/standard-identifiers.md).
 - **Sources to cite** lists each source the results drew on, with its licence and
   citation.
 - **How this was answered** shows the route that ran, step by step, with how many rows
