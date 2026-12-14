@@ -65,8 +65,8 @@ def test_lists_are_profiled_and_incomplete_lists_flagged(result):
 
 def test_identifiers_are_curies_linked_through_bioregistry(result):
     html = result.to_report()
-    assert "pdb:ACC_P1-1" in html
-    assert "https://bioregistry.io/" in html
+    links = re.findall(r'href="([^"]+)"><code>pdb:ACC_P1-1</code>', html)
+    assert links == ["https://bioregistry.io/pdb:ACC_P1-1"]
 
 
 def test_embedded_files_include_the_crate_and_bibtex(result):
