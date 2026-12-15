@@ -137,9 +137,7 @@ class DecisionRecord:
     score: float | None = None
     warnings: list[WarningCode] = field(default_factory=list)
     notes: str | None = None
-    created_at: str = field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-ready representation for cache persistence."""

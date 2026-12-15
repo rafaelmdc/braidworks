@@ -18,13 +18,10 @@ import sqlite3
 from pathlib import Path
 
 from braidworks.core import BackendConfigurationError
-from braidworks.core.localdb import auto_consented, ensure_local_db
+from braidworks.core.localdb import auto_consented
 from braidworks.core.localdb import default_db_path as _core_default_db_path
-from braidworks.core.localdb import download as _download
 from braidworks.core.localdb import fetch_remote_md5 as _fetch_remote_md5
-from braidworks.core.localdb import md5_file as _md5_file
-from taxonomy_resolver.build import ProgressCallback, build_taxonomy_database
-from taxonomy_resolver.db import upsert_metadata
+from taxonomy_resolver.build import ProgressCallback
 
 _SOURCE_MD5_KEY = "source_dump_md5"
 
@@ -66,11 +63,17 @@ def db_is_valid(path: Path) -> bool:
         ).fetchone()
         if not row or not row[0]:
             return False
-        return con.execute("SELECT 1 FROM taxa LIMIT 1").fetchone() is not None
+        if con.execute("SELECT 1 FROM taxa LIMIT 1").fetchone() is None:
+            return False
     except sqlite3.Error:
         return False
     finally:
         con.close()
+    # Built by the standard local-data path, so it carries its ids (#446); a database
+    # from before reads as not set up and is rebuilt.
+    from braidworks.core.localdata import is_current
+
+    return is_current(path)
 
 
 def _consent_message(db_path: Path) -> str:
@@ -87,19 +90,6 @@ def _consent_message(db_path: Path) -> str:
     )
 
 
-def _verify_download(archive: Path, url: str) -> str:
-    """Verify the archive against NCBI's published MD5 (raise on mismatch); return its MD5."""
-    actual = _md5_file(archive)
-    expected = _fetch_remote_md5(url)
-    if expected is not None and actual != expected:
-        raise BackendConfigurationError(
-            f"taxdump checksum mismatch: expected {expected}, got {actual} (download corrupt?)"
-        )
-    if expected is not None:
-        logger.info("verified taxdump checksum (md5=%s)", actual)
-    return actual
-
-
 def _stored_source_md5(path: Path) -> str | None:
     """Read the source taxdump MD5 recorded when this DB was built, if any."""
     try:
@@ -107,6 +97,12 @@ def _stored_source_md5(path: Path) -> str | None:
     except sqlite3.Error:
         return None
     try:
+        from braidworks.core.localdata import read_metadata_from
+
+        meta = read_metadata_from(con) or {}
+        for record in meta.get("inputs", []):
+            if record.get("name") == "taxdump" and record.get("md5"):
+                return record["md5"]
         row = con.execute("SELECT value FROM metadata WHERE key = ?", (_SOURCE_MD5_KEY,)).fetchone()
         return row[0] if row and row[0] else None
     except sqlite3.Error:
@@ -134,22 +130,6 @@ def check_for_update(path: str | Path, *, url: str = DEFAULT_TAXDUMP_URL) -> boo
     return True
 
 
-def _build_taxonomy_db(tmp_db: Path, *, url: str, progress: ProgressCallback | None) -> None:
-    """Build callback for ``ensure_local_db``: download → verify → build → record MD5."""
-    logger.info("acquiring NCBI taxonomy DB -> %s (source: %s)", tmp_db, url)
-    archive = tmp_db.parent / "taxdump.tar.gz"
-    _download(url, archive, progress=progress, label="Downloading taxdump")
-    archive_md5 = _verify_download(archive, url)
-    summary = build_taxonomy_database(archive, tmp_db, progress_callback=progress)
-    if not all(summary.validation_checks.values()):
-        raise BackendConfigurationError(
-            f"built taxonomy DB failed validation: {summary.validation_checks}"
-        )
-    # Record the source digest so check_for_update() can later detect staleness.
-    upsert_metadata(tmp_db, {_SOURCE_MD5_KEY: archive_md5})
-    logger.info("taxonomy DB built: %s (build %s)", tmp_db, summary.taxonomy_build_version)
-
-
 def ensure_taxonomy_db(
     path: str | Path | None = None,
     *,
@@ -160,19 +140,24 @@ def ensure_taxonomy_db(
 ) -> Path:
     """Ensure a valid local taxonomy DB exists, returning its path.
 
-    Idempotent: a valid DB present (and ``refresh`` False) returns instantly.
-    Otherwise acquisition requires consent (``auto=True`` or
-    ``BRAIDWORKS_AUTO_DOWNLOAD``); without it an actionable error is raised. The
-    generic orchestration (lock, disk precheck, atomic publish) lives in
-    ``braidworks.core.localdb.ensure_local_db``.
+    A shim over the standard local-data path (``braidworks setup ncbi`` /
+    ``bw.setup("ncbi")``), kept so existing code works (#446; removal tracked in #539).
+    Acquisition needs consent (``auto=True`` or ``BRAIDWORKS_AUTO_DOWNLOAD``).
     """
+    from braidworks.core.localdata import setup
+
+    from .local_data import NcbiLocalData, builder_version
+
     db_path = Path(path) if path is not None else default_db_path()
-    return ensure_local_db(
-        db_path,
-        is_valid=db_is_valid,
-        build=lambda target: _build_taxonomy_db(target, url=url, progress=progress),
-        consent_message=_consent_message(db_path),
+    if (not db_is_valid(db_path) or refresh) and not auto_consented(auto):
+        raise BackendConfigurationError(_consent_message(db_path))
+    done = setup(
+        NcbiLocalData(),
+        path=db_path,
         auto=auto,
         refresh=refresh,
-        min_free_bytes=_MIN_FREE_BYTES,
+        urls={"taxdump": url} if url != DEFAULT_TAXDUMP_URL else None,
+        progress=progress,
+        builder_version=builder_version(),
     )
+    return done.path

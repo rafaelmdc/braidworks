@@ -146,6 +146,12 @@ def build_fixture_db(target: Path) -> None:
         organisms=_ORGANISMS,
         publications=_PUBLICATIONS,
     )
+    # Stamped like a real build, so the fixture is a valid local dataset (#446).
+    from braidworks.core.localdata import stamp
+
+    from .local_data import DISBIOME
+
+    stamp(target, DISBIOME, release="fixture")
 
 
 def fixture_db_path() -> Path:

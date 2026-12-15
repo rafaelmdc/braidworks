@@ -73,8 +73,10 @@ def run(args: argparse.Namespace) -> None:
         print(f"Taxonomy DB already present: {target}")
         status = check_for_update(target, url=args.url)
         if status is True:
-            print("A newer NCBI taxonomy release is available. "
-                  "Rebuild with: ncbi-weaver ensure --refresh")
+            print(
+                "A newer NCBI taxonomy release is available. "
+                "Rebuild with: ncbi-weaver ensure --refresh"
+            )
         elif status is False:
             print("It is current with the latest NCBI release.")
         return
@@ -91,9 +93,7 @@ def run(args: argparse.Namespace) -> None:
         raise SystemExit(1)
 
     printer = BuildProgressPrinter()
-    ensure_taxonomy_db(
-        target, auto=True, refresh=args.refresh, url=args.url, progress=printer
-    )
+    ensure_taxonomy_db(target, auto=True, refresh=args.refresh, url=args.url, progress=printer)
     printer.finish()
     print(f"Taxonomy DB ready: {target}")
 

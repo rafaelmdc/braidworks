@@ -29,6 +29,9 @@ ncbi-weaver = "taxonomy_tools.cli:main"
 [project.entry-points."braidworks.weavers"]
 ncbi = "ncbi_weaver.factory:build_ncbi_weaver"
 
+[project.entry-points."braidworks.local_data"]
+ncbi = "ncbi_weaver.local_data:local_data"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

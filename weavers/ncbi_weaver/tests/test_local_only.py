@@ -66,7 +66,9 @@ def test_local_only_with_local_data_answers_offline(tmp_path, no_network):
     registry = BraidRegistry()
     registry.register(build_ncbi_weaver(db_path=db, enable_api=True))
     with bw.Session(registry=registry, backend="local_only") as s:
-        result = s.get(["Faecalibacterium prausnitzii"], have="organism.name", want=["ncbi.taxon.id"])
+        result = s.get(
+            ["Faecalibacterium prausnitzii"], have="organism.name", want=["ncbi.taxon.id"]
+        )
     assert no_network == []
     assert result.rows[0]["status"] == "resolved"
     assert result.rows[0]["sources"] == "ncbi: local"

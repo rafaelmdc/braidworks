@@ -58,7 +58,9 @@ class _FakeNetwork:
     def __init__(self, tarball: bytes, md5_text: str | None = None) -> None:
         self.tarball = tarball
         self.md5_text = (
-            md5_text if md5_text is not None else f"{hashlib.md5(tarball).hexdigest()}  taxdump.tar.gz"
+            md5_text
+            if md5_text is not None
+            else f"{hashlib.md5(tarball).hexdigest()}  taxdump.tar.gz"
         )
         self.calls: list[str] = []
 
@@ -132,8 +134,13 @@ def test_md5_mismatch_raises_and_leaves_no_db(tmp_path, monkeypatch) -> None:
 
 
 def test_disk_precheck_raises_before_download(tmp_path, network, monkeypatch) -> None:
+    import dataclasses
+
+    from ncbi_weaver import local_data
+
+    # the free-space check is sized from the dataset's declared size (#446)
     monkeypatch.setattr(
-        setup_mod, "_MIN_FREE_BYTES", 10**18  # absurdly large requirement
+        local_data, "TAXONOMY", dataclasses.replace(local_data.TAXONOMY, size_bytes=10**18)
     )
     db_path = tmp_path / "taxonomy.sqlite"
     with pytest.raises(BackendConfigurationError, match="insufficient disk space"):

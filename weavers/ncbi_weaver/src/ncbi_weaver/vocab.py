@@ -75,7 +75,7 @@ PROVENANCE = Provenance(
     license="Public Domain",
     citation="https://doi.org/10.1093/nar/gkag1211",
     attribution="NCBI Taxonomy",
-    bibtex='@article{ncbi,\n  author = {Haro, Kurtis J and Bolton, Evan E and Fine, Anna M and Kelly, Christopher and Kim, Sunghwan and Landrum, Melissa and Lathrop, Stacy and Rangwala, Sanjida H and Ward, Minghong and Chan, Jessica and Klimke, William and Clough, Emily and Soboleva, Alexandra and Malheiro, Adriana and Murphy, Terence D and Phan, Lon and Pujar, Shashikant and Trawick, Barton W and Schneider, Valerie A and Pruitt, Kim D},\n  title = {Database resources of the National Center for Biotechnology Information in 2027},\n  journal = {Nucleic Acids Research},\n  year = {2026},\n  doi = {10.1093/nar/gkag1211},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkag1211},\n}',
+    bibtex="@article{ncbi,\n  author = {Haro, Kurtis J and Bolton, Evan E and Fine, Anna M and Kelly, Christopher and Kim, Sunghwan and Landrum, Melissa and Lathrop, Stacy and Rangwala, Sanjida H and Ward, Minghong and Chan, Jessica and Klimke, William and Clough, Emily and Soboleva, Alexandra and Malheiro, Adriana and Murphy, Terence D and Phan, Lon and Pujar, Shashikant and Trawick, Barton W and Schneider, Valerie A and Pruitt, Kim D},\n  title = {Database resources of the National Center for Biotechnology Information in 2027},\n  journal = {Nucleic Acids Research},\n  year = {2026},\n  doi = {10.1093/nar/gkag1211},\n  publisher = {Oxford University Press (OUP)},\n  url = {https://doi.org/10.1093/nar/gkag1211},\n}",
 )
 
 RESOLVE_NAME = "ncbi.resolve_name"
@@ -339,16 +339,20 @@ TYPE_DESCRIPTIONS = {
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    'gene.ncbi.id': TypeStandard(prefix='NCBIGene', category='biolink:Gene', text=False),
-    'gene.symbol': TypeStandard(prefix='', category='', text=True),
-    'genome.accession': TypeStandard(prefix='ncbi.assembly', category='biolink:Genome', text=False),
-    'ncbi.taxon.id': TypeStandard(prefix='NCBITaxon', category='biolink:OrganismTaxon', text=False),
-    'ncbi.taxon.parent_id': TypeStandard(prefix='NCBITaxon', category='biolink:OrganismTaxon', text=False),
-    'ncbi.taxon.rank': TypeStandard(prefix='', category='', text=True),
-    'ncbi.taxon.species_id': TypeStandard(prefix='NCBITaxon', category='biolink:OrganismTaxon', text=False),
-    'organism.name': TypeStandard(prefix='', category='', text=True),
-    'organism.scientific_name': TypeStandard(prefix='', category='', text=True),
-    'protein.query': TypeStandard(prefix='', category='', text=True),
+    "gene.ncbi.id": TypeStandard(prefix="NCBIGene", category="biolink:Gene", text=False),
+    "gene.symbol": TypeStandard(prefix="", category="", text=True),
+    "genome.accession": TypeStandard(prefix="ncbi.assembly", category="biolink:Genome", text=False),
+    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
+    "ncbi.taxon.parent_id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False
+    ),
+    "ncbi.taxon.rank": TypeStandard(prefix="", category="", text=True),
+    "ncbi.taxon.species_id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False
+    ),
+    "organism.name": TypeStandard(prefix="", category="", text=True),
+    "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
+    "protein.query": TypeStandard(prefix="", category="", text=True),
 }
 
 

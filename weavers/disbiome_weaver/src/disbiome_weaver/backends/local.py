@@ -70,9 +70,14 @@ class DisbiomeLocalBackend(BackendBase):
         return self._configured
 
     def fingerprint(self) -> str:
+        """The data's content id (#446), read inside a bound session (generation guard)."""
         if not self._configured:
             return "unconfigured:local"
-        return self._source.fingerprint()
+        from braidworks.core.localdata import local_fingerprint, read_metadata_from
+
+        with self._source.session() as con:
+            meta = read_metadata_from(con) or {}
+        return local_fingerprint({"disbiome": meta.get("content_id", "")})
 
     async def fetch(
         self,

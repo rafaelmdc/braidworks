@@ -64,9 +64,18 @@ class LocalTaxonomyBackend:
         return self._configured
 
     def fingerprint(self) -> str:
+        """The data's content id (#446): equal for every copy of the same taxonomy.
+
+        Read inside a bound session, so a database replaced mid-session still fails
+        loudly (the file-stamp generation guard).
+        """
         if not self._configured:
             return "ncbi-local-unbuilt"
-        return self._source.fingerprint()
+        from braidworks.core.localdata import local_fingerprint, read_metadata_from
+
+        with self._source.session() as con:
+            meta = read_metadata_from(con) or {}
+        return local_fingerprint({"taxonomy": meta.get("content_id", "")})
 
     async def resolve(
         self, capability_id: str, queries: list, *, need_lineage: bool

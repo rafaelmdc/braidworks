@@ -41,6 +41,10 @@ async def test_history_dump_chain_deleted_unknown_and_existing_current_lookup(tm
             tar.addfile(info, io.BytesIO(data))
     path = tmp_path / "taxonomy.sqlite"
     build_taxonomy_database(archive, path)
+    from braidworks.core.localdata import stamp
+    from ncbi_weaver.local_data import TAXONOMY
+
+    stamp(path, TAXONOMY, release="test")  # a valid local dataset, like a real build
     backend = LocalTaxonomyBackend(path)
     async with NCBITaxonWeaver({"local": backend}) as weaver:
         results = await weaver.execute_batch(
