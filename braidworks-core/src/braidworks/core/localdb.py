@@ -301,6 +301,10 @@ def ensure_local_db(
                         f"built DB at {tmp_db} failed validation (is_valid returned False)"
                     )
                 os.replace(tmp_db, db_path)
+                # A file artifact's metadata sidecar is published with it (#446).
+                sidecar = tmp_db.with_name(tmp_db.name + ".braidworks.json")
+                if sidecar.exists():
+                    os.replace(sidecar, db_path.with_name(db_path.name + ".braidworks.json"))
             except Exception:
                 report("failed", str(db_path), 0, None, True)
                 raise

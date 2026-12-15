@@ -20,23 +20,20 @@ import logging
 import sqlite3
 import tempfile
 from collections.abc import Iterator
-from contextlib import closing
 from itertools import chain
 from pathlib import Path
 
-from braidworks.core.localdb import auto_consented, ensure_local_db
-from braidworks.core.localdb import default_db_path as _core_default_db_path
+from braidworks.core import BackendConfigurationError
+from braidworks.core.localdb import auto_consented
 from braidworks.core.localdb import download as _download
 
 from gtdb_weaver import taxonomy
 from gtdb_weaver.releases import (
     DEFAULT_RELEASE,
-    file_hash,
     release_bundle,
     release_sources,
     verify_resource,
 )
-from gtdb_weaver.tree import NewickError, parse_newick
 
 logger = logging.getLogger("gtdb_weaver.setup")
 
@@ -66,18 +63,18 @@ __all__ = [
 ]
 
 
-def default_db_path() -> Path:
-    """Per-user default crosswalk DB path (``BRAIDWORKS_DATA_DIR`` overrides the cache dir)."""
-    return _core_default_db_path(_NAMESPACE, _DB_FILENAME)
+def default_db_path(release: str = DEFAULT_RELEASE) -> Path:
+    """Per-user default crosswalk DB path for ``release`` (named by the release, #446)."""
+    from .local_data import CROSSWALK
+
+    return CROSSWALK.default_path({"release": release})
 
 
 def default_tree_paths(release: str = DEFAULT_RELEASE) -> list[Path]:
-    """Per-user default reference-tree paths (bac120, ar53), beside the crosswalk DB."""
-    sources = release_sources(release)
-    parent = default_db_path().parent / (
-        "R" + release_sources(release)["bac120"].split("release")[-1].split("/")[0]
-    )
-    return [parent / sources[label].rsplit("/", 1)[1] for label in ("bac120_tree", "ar53_tree")]
+    """Per-user default reference-tree paths (bac120, ar53) for ``release``."""
+    from .local_data import AR53_TREE, BAC120_TREE
+
+    return [d.default_path({"release": release}) for d in (BAC120_TREE, AR53_TREE)]
 
 
 def ensure_gtdb_trees(
@@ -88,51 +85,55 @@ def ensure_gtdb_trees(
     release: str = DEFAULT_RELEASE,
     bundle: dict | None = None,
 ) -> list[Path]:
-    """Acquire checksum-verified reference trees from the crosswalk's pinned release."""
-    descriptor = bundle or release_bundle(release)
-    expected_urls = tuple(
-        descriptor["resources"][label]["url"] for label in ("bac120_tree", "ar53_tree")
-    )
-    if urls is not None and urls != expected_urls:
-        raise ValueError(
-            "custom tree URLs require explicit local tree_paths; do not label them as an official release"
+    """Acquire checksum-verified reference trees from the crosswalk's pinned release.
+
+    A shim over the standard local-data path (``braidworks setup gtdb``), kept so
+    existing code works (#446; removal in #539).
+    """
+    from braidworks.core.localdata import setup
+
+    from .local_data import AR53_TREE, BAC120_TREE, GtdbLocalData, builder_version
+
+    provider = GtdbLocalData(bundle=bundle)
+    descriptor = bundle or None
+    if urls is not None:
+        expected = tuple(
+            (descriptor or {"resources": {}})["resources"].get(label, {}).get("url")
+            if descriptor
+            else release_sources(release)[label]
+            for label in ("bac120_tree", "ar53_tree")
         )
+        if urls != expected:
+            raise ValueError(
+                "custom tree URLs require explicit local tree_paths; do not label them as an official release"
+            )
+    label = (bundle or {}).get("release", release)
     out = []
-    for target, label in zip(
-        default_tree_paths(descriptor["release"]), ("bac120_tree", "ar53_tree")
-    ):
-        resource = descriptor["resources"][label]
-
-        def valid(path, resource=resource):
-            try:
-                if not path.is_file() or file_hash(path, "md5") != resource["md5"]:
-                    return False
-                parse_newick(path.read_text())
-                return True
-            except (OSError, UnicodeDecodeError, NewickError):
-                return False
-
-        def build(dest, resource=resource):
-            _download(resource["url"], dest, label="Downloading pinned GTDB tree")
-            verify_resource(dest, resource)
-            parse_newick(dest.read_text())
-
-        ensure_local_db(
-            target,
-            is_valid=valid,
-            build=build,
-            consent_message=f"GTDB {descriptor['release']} tree needed at {target}; enable auto_setup to acquire it",
+    for dataset, target in zip((BAC120_TREE, AR53_TREE), default_tree_paths(label), strict=True):
+        if not (target.is_file() and not refresh) and not auto_consented(auto):
+            raise BackendConfigurationError(
+                f"GTDB {label} tree needed at {target}; set it up with: braidworks setup gtdb "
+                f"--dataset {dataset.name}"
+            )
+        done = setup(
+            provider,
+            dataset.name,
+            params={"release": label},
+            file=target,
             auto=auto,
             refresh=refresh,
-            min_free_bytes=_MIN_FREE_BYTES,
+            builder_version=builder_version(),
         )
-        out.append(target)
+        out.append(done.path)
     return out
 
 
 def db_is_valid(path: Path) -> bool:
-    """Return whether ``path`` is a readable, populated crosswalk DB."""
-    return taxonomy.crosswalk_is_valid(path)
+    """Return whether ``path`` is a readable, populated crosswalk DB, built by the
+    standard local-data path (so it carries its ids; #446)."""
+    from braidworks.core.localdata import is_current
+
+    return taxonomy.crosswalk_is_valid(path) and is_current(path)
 
 
 def _consent_message(db_path: Path) -> str:
@@ -219,6 +220,11 @@ def _build_crosswalk(tmp_db: Path, *, bac120_url: str, ar53_url: str, release: s
                 "INSERT OR REPLACE INTO meta VALUES ('source_bundle', ?)",
                 (json.dumps(bundle, sort_keys=True),),
             )
+    from braidworks.core.localdata import stamp
+
+    from .local_data import CROSSWALK
+
+    stamp(tmp_db, CROSSWALK, release=bundle["release"], params={"official": official})
 
 
 def ensure_gtdb_db(
@@ -232,41 +238,29 @@ def ensure_gtdb_db(
 ) -> Path:
     """Ensure a valid local crosswalk DB exists, returning its path.
 
-    Idempotent: a valid DB present (and ``refresh`` False) returns instantly.
-    Otherwise acquisition requires consent (``auto=True`` or ``BRAIDWORKS_AUTO_DOWNLOAD``);
-    without it an actionable error is raised. Locking, disk precheck, and atomic publish
-    are handled by ``braidworks.core.localdb.ensure_local_db``.
+    A shim over the standard local-data path (``braidworks setup gtdb``), kept so
+    existing code works (#446; removal in #539). Custom metadata URLs build a
+    custom-content crosswalk, labelled by its content rather than a release.
     """
-    db_path = Path(path) if path is not None else default_db_path()
+    from braidworks.core.localdata import setup
 
-    def valid(candidate: Path) -> bool:
-        if not db_is_valid(candidate):
-            return False
-        custom = (bac120_url, ar53_url) != (DEFAULT_BAC120_URL, DEFAULT_AR53_URL)
-        if custom:
-            with closing(taxonomy.open_ro(candidate)) as con:
-                row = con.execute("SELECT value FROM meta WHERE key='source_bundle'").fetchone()
-            if not row:
-                return False
-            bundle = json.loads(row[0])
-            return (
-                bundle.get("kind") == "custom-content"
-                and bundle.get("declared_release") == release
-                and all(
-                    bundle["resources"][label]["url"] == url
-                    for label, url in (("bac120", bac120_url), ("ar53", ar53_url))
-                )
-            )
-        return release is None or taxonomy.db_release(candidate) == ("R" + release.lstrip("RrvV"))
+    from .local_data import GtdbLocalData, builder_version
 
-    return ensure_local_db(
-        db_path,
-        is_valid=valid,
-        build=lambda target: _build_crosswalk(
-            target, bac120_url=bac120_url, ar53_url=ar53_url, release=release
-        ),
-        consent_message=_consent_message(db_path),
+    custom = (bac120_url, ar53_url) != (DEFAULT_BAC120_URL, DEFAULT_AR53_URL)
+    if custom and (bac120_url == DEFAULT_BAC120_URL) != (ar53_url == DEFAULT_AR53_URL):
+        raise ValueError("GTDB custom bundles must supply both metadata URLs")
+    label = "R" + (release or DEFAULT_RELEASE).lstrip("RrvV")
+    db_path = Path(path) if path is not None else default_db_path(label)
+    if (not db_is_valid(db_path) or refresh) and not auto_consented(auto):
+        raise BackendConfigurationError(_consent_message(db_path))
+    done = setup(
+        GtdbLocalData(),
+        "crosswalk",
+        params={"release": label, "official": not custom},
+        file=db_path,
+        urls={"bac120": bac120_url, "ar53": ar53_url} if custom else None,
         auto=auto,
         refresh=refresh,
-        min_free_bytes=_MIN_FREE_BYTES,
+        builder_version=builder_version(),
     )
+    return done.path

@@ -123,6 +123,10 @@ class LocalDataset:
     # ``release`` names the version it ships.
     bundled: bool = False
     release: str = ""
+    # "sqlite": metadata in a table inside the file. "file": any other file (a tree,
+    # an archive); metadata in a sidecar ``<file>.braidworks.json``, content id from
+    # the file's bytes.
+    artifact: str = "sqlite"
     interface_version: int = INTERFACE_VERSION
 
     def to_json(self) -> dict[str, Any]:
@@ -142,6 +146,7 @@ class LocalDataset:
             "content_exclude": list(self.content_exclude),
             "bundled": self.bundled,
             "release": self.release,
+            "artifact": self.artifact,
             "interface_version": self.interface_version,
         }
 
@@ -163,6 +168,7 @@ class LocalDataset:
             content_exclude=tuple(data.get("content_exclude", [])),
             bundled=bool(data.get("bundled", False)),
             release=data.get("release", ""),
+            artifact=data.get("artifact", "sqlite"),
             interface_version=int(data.get("interface_version", INTERFACE_VERSION)),
         )
 
@@ -220,8 +226,9 @@ class LocalDataSource(Protocol):
 
     # Optional: ``fetch(dataset, data_input, params, dest, report)`` for crawl inputs,
     # ``input_url(dataset, data_input, params) -> str`` when a download URL depends on
-    # params beyond ``{param}`` placeholders, and ``check(dataset, connection) -> bool``
-    # for extra validity checks.
+    # params beyond ``{param}`` placeholders, ``download(url, dest, report)`` when a
+    # source must fetch its own files (custom headers), and
+    # ``check(dataset, connection) -> bool`` for extra validity checks.
 
 
 @dataclass(frozen=True)
@@ -362,10 +369,20 @@ def read_metadata_from(con: sqlite3.Connection) -> dict[str, Any] | None:
     return {key: json.loads(value) for key, value in rows}
 
 
+def sidecar_path(path: Path) -> Path:
+    return Path(path).with_name(Path(path).name + ".braidworks.json")
+
+
 def read_metadata(path: Path) -> dict[str, Any] | None:
     """The standard metadata of a built artifact, or ``None`` (missing or legacy)."""
     if not Path(path).is_file():
         return None
+    sidecar = sidecar_path(path)
+    if sidecar.is_file():
+        try:
+            return json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
     try:
         con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     except sqlite3.Error:
@@ -415,13 +432,23 @@ def stamp(
         "inputs": used,
         "params": effective,
         "recipe_id": recipe_id(dataset, release, used, effective),
-        "content_id": sqlite_content_id(path, dataset.content_exclude),
+        "content_id": content_id_of(path, dataset),
     }
     if licence_accepted:
         meta["licence"] = dataset.licence
         meta["licence_accepted_at"] = meta["built_at"]
-    write_metadata(path, meta)
+    if dataset.artifact == "file":
+        sidecar_path(path).write_bytes(canonical_json(meta))
+    else:
+        write_metadata(path, meta)
     return meta
+
+
+def content_id_of(path: Path, dataset: LocalDataset) -> str:
+    """The content id: normalized rows for SQLite, the bytes for any other file."""
+    if dataset.artifact == "file":
+        return sha256_file(path)
+    return sqlite_content_id(path, dataset.content_exclude)
 
 
 # --- status, verify, setup -------------------------------------------------------------
@@ -501,7 +528,7 @@ def verify(path: Path, dataset: LocalDataset) -> bool:
     meta = read_metadata(path)
     if not meta or not meta.get("content_id"):
         return False
-    return sqlite_content_id(path, dataset.content_exclude) == meta["content_id"]
+    return content_id_of(path, dataset) == meta["content_id"]
 
 
 def setup(
@@ -571,7 +598,11 @@ def setup(
                     else data_input.url.format(**effective)
                 )
                 url = (urls or {}).get(data_input.name, default_url)
-                download(url, dest, progress=progress, label=f"Downloading {data_input.name}")
+                fetch_file = getattr(source, "download", None)
+                if fetch_file is not None:
+                    fetch_file(url, dest, report)
+                else:
+                    download(url, dest, progress=progress, label=f"Downloading {data_input.name}")
                 origin = url
             record = {
                 "name": data_input.name,
@@ -617,7 +648,7 @@ def setup(
         if meta.get("params", {}) != effective:
             return False
         check = getattr(source, "check", None)
-        if check is None:
+        if check is None or dataset.artifact != "sqlite":
             return True
         con = sqlite3.connect(f"file:{candidate}?mode=ro", uri=True)
         try:

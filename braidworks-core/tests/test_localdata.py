@@ -183,3 +183,33 @@ def test_bundled_data_is_ready_and_identified_by_its_bytes(tmp_path):
     state = status_of(bundled, bundled.default_path())
     assert (state.state, state.release) == ("ready", "1.0")
     assert state.content_id == sha256_file(data)
+
+
+class FileSource:
+    """A source whose artifact is a plain file (a tree, an archive)."""
+
+    def __init__(self, text="(a,b);"):
+        self.text = text
+        self.dataset = LocalDataset(
+            source="trees", name="tree", description="", licence="CC0-1.0",
+            namespace="trees", filename="tree.nwk", artifact="file",
+        )  # fmt: skip
+
+    def datasets(self):
+        return (self.dataset,)
+
+    def build(self, dataset, inputs, params, out, report):
+        out.write_text(self.text)
+        return BuildInfo(release="R1")
+
+
+def test_a_file_artifact_carries_its_metadata_in_a_sidecar(tmp_path):
+    from braidworks.core.localdata import sha256_file, sidecar_path
+
+    done = setup(FileSource(), "tree", path=tmp_path, auto=True)
+    assert done.state == "ready" and done.release == "R1"
+    assert sidecar_path(done.path).is_file()
+    assert done.content_id == sha256_file(done.path)
+    assert verify(done.path, FileSource().dataset)
+    done.path.write_text("(a,c);")
+    assert not verify(done.path, FileSource().dataset)
