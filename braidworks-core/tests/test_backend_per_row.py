@@ -122,7 +122,7 @@ def test_report_crate_and_cli_say_the_run_was_mixed(capsys, monkeypatch, tmp_pat
     with bw.Session(registry=_mixed_registry()) as s:
         result = s.get(["P1", "P2"], have="protein.query", want=["protein.name"])
     html = result.to_report()
-    assert "uniprot answered 1 from api, 1 from local, so this run mixes" in html
+    assert "uniprot answered 1 input from api, 1 input from local, so this run mixes" in html
     crate = zipfile.ZipFile(io.BytesIO(result.to_crate()))
     graph = json.loads(crate.read("ro-crate-metadata.json"))["@graph"]
     described = " ".join(e.get("description", "") for e in graph if e.get("name") == "uniprot")
@@ -133,3 +133,34 @@ def test_report_crate_and_cli_say_the_run_was_mixed(capsys, monkeypatch, tmp_pat
     )
     assert cli.main(["get", "P1", "P2", "--have", "protein.query", "--want", "protein.name"]) == 0
     assert "answered by uniprot: 1 api, 1 local" in capsys.readouterr().err
+
+
+def test_a_cached_answer_does_not_carry_an_old_runs_reason():
+    import asyncio
+
+    from braidworks.core.cache import InMemoryStrandCache
+
+    def resolver(ss, backend, req):
+        if backend == "local":
+            return no_match_result(req, backend="local")
+        return ok_result(req, Strand(ID, 1), backend=backend)
+
+    reg = BraidRegistry()
+    reg.register(
+        ScriptedWeaver(resolver, capability=resolve_name_capability(backends=("local", "api")))
+    )
+    cache = InMemoryStrandCache()
+    first = single_step_braid({ID}, primary="local", fallback_backends=("api",), fallback_on=ALL)
+    api_only = single_step_braid({ID}, primary="api")
+    asyncio.run(LocalExecutor(reg, cache=cache).execute(first, name_strand_sets("a")))
+    again = asyncio.run(LocalExecutor(reg, cache=cache).execute(api_only, name_strand_sets("a")))
+    step = again.resolved[0].completion[-1]
+    assert (step.backend, step.fallback) == ("api", "")  # local was never asked this time
+
+
+def test_answered_counts_only_values_not_empty_lookups():
+    import braidworks as bw
+
+    with bw.Session(registry=_mixed_registry()) as s:
+        result = s.get(["P1", "MISS"], have="protein.query", want=["protein.name"])
+    assert result.backends == {"uniprot": {"local": 1}}  # MISS found nothing anywhere

@@ -354,12 +354,6 @@ def report_facts(result: Result) -> dict[str, Any]:
         else "",
         "noun": "input" if len(rows) == inputs else "row",
         "backends": result.backends,
-        "fallbacks": Counter(
-            step["fallback"]
-            for record in result._records
-            for step in record.get("completion", [])
-            if step.get("fallback")
-        ).most_common(),
         "paused": options.review_policy.value == "halt",
         "seconds": seconds,
         "outcomes": outcomes,
@@ -517,10 +511,10 @@ def limitation_texts(f: dict[str, Any]) -> list[str]:
         )
     mixed = {s: by for s, by in f.get("backends", {}).items() if len(by) > 1}
     for source, by in sorted(mixed.items()):
-        parts = ", ".join(f"{n} from {backend}" for backend, n in sorted(by.items()))
+        parts = ", ".join(f"{_count(n, noun)} from {backend}" for backend, n in sorted(by.items()))
         out.append(
-            f"{source} answered {parts}, so this run mixes its local copy with live data. "
-            "The sources column of each row says which answered it, and why it fell back."
+            f"{source} answered {parts}, so this run mixes backends. The Answered by "
+            "column in Appendix A says which answered each row, and why it fell back."
         )
     skipped = sum(step["skipped"] for step in f["steps"])
     if skipped:
@@ -931,7 +925,7 @@ def render_html(result: Result, f: dict[str, Any] | None = None) -> str:
         + "</ol></section>"
     )
 
-    cols = ["input", "status", *f["want"]]
+    cols = ["input", "status", *f["want"], "sources"]
     payload = _payload_json(
         {
             "cols": cols,

@@ -396,16 +396,17 @@ class Result:
 
     @property
     def backends(self) -> dict[str, dict[str, int]]:
-        """Rows each source answered, per backend: ``{"ncbi": {"local": 812, "api": 4}}``.
+        """Rows each source answered with a value, per backend:
+        ``{"ncbi": {"local": 812, "api": 4}}``.
 
-        A source counts once per row it answered; ``local`` and ``api`` side by side
-        mean the run mixed a local copy with live data (#447).
+        Only steps that returned a value count (not "no match" or errors); ``local`` and
+        ``api`` side by side mean the run mixed a local copy with live data (#447).
         """
         counts: dict[str, dict[str, int]] = {}
         for record in self._records:
             seen = set()
             for step in record.get("completion", []):
-                if step.get("status") == "skipped" or not step.get("backend"):
+                if step.get("status") != "ok" or not step.get("backend"):
                     continue
                 weaver = step.get("weaver_id") or step["capability_id"].split(".")[0]
                 if (weaver, step["backend"]) in seen:
