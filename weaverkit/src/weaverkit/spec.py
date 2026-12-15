@@ -205,6 +205,118 @@ class BulkSpec:
             raise SpecError(f"[bulk] missing required key: {exc}") from None
 
 
+LOCAL_INPUT_KINDS = ("file", "crawl")
+LOCAL_ARTIFACTS = ("sqlite", "file")
+
+
+@dataclass(frozen=True)
+class LocalInputSpec:
+    """One input a local dataset is built from (``[[local_data.input]]``)."""
+
+    name: str
+    kind: str = "file"
+    url: str = ""
+    checksum_url: str = ""
+    optional: bool = False
+    reference: bool = False
+    description: str = ""
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> LocalInputSpec:
+        try:
+            return cls(
+                name=str(data["name"]),
+                kind=str(data.get("kind", "file")),
+                url=str(data.get("url", "")),
+                checksum_url=str(data.get("checksum_url", "")),
+                optional=bool(data.get("optional", False)),
+                reference=bool(data.get("reference", False)),
+                description=str(data.get("description", "")),
+            )
+        except KeyError as exc:
+            raise SpecError(f"[[local_data.input]] missing required key: {exc}") from None
+
+
+@dataclass(frozen=True)
+class LocalDataSpec:
+    """A dataset the source's local backend reads (``[[local_data]]``, #449).
+
+    Mirrors :class:`braidworks.core.localdata.LocalDataset`: the scaffold writes it into
+    ``local_data.py`` and ``braidworks setup`` builds it.
+    """
+
+    name: str
+    filename: str
+    description: str = ""
+    licence: str = ""
+    namespace: str = ""
+    artifact: str = "sqlite"
+    backends: tuple[str, ...] = ("local",)
+    size_bytes: int = 0
+    download_bytes: int = 0
+    licence_acceptance: bool = False
+    content_exclude: tuple[str, ...] = ()
+    inputs: tuple[LocalInputSpec, ...] = ()
+    params: tuple[ParameterSpec, ...] = ()
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> LocalDataSpec:
+        try:
+            return cls(
+                name=str(data["name"]),
+                filename=str(data["filename"]),
+                description=str(data.get("description", "")),
+                licence=str(data.get("licence", "")),
+                namespace=str(data.get("namespace", "")),
+                artifact=str(data.get("artifact", "sqlite")),
+                backends=tuple(data.get("backends", ("local",))),
+                size_bytes=int(data.get("size_bytes", 0)),
+                download_bytes=int(data.get("download_bytes", 0)),
+                licence_acceptance=bool(data.get("licence_acceptance", False)),
+                content_exclude=tuple(data.get("content_exclude", ())),
+                inputs=tuple(LocalInputSpec.from_dict(i) for i in data.get("input", ())),
+                params=tuple(ParameterSpec.from_dict(p) for p in data.get("parameter", ())),
+            )
+        except KeyError as exc:
+            raise SpecError(f"[[local_data]] missing required key: {exc}") from None
+
+    def to_dataset(self, spec: WeaverSpec) -> Any:
+        """The core declaration this section describes."""
+        from braidworks.core.capability import Parameter
+        from braidworks.core.localdata import DataInput, LocalDataset
+
+        return LocalDataset(
+            source=spec.resolved_weaver_id,
+            name=self.name,
+            description=self.description,
+            licence=self.licence or spec.license,
+            namespace=self.namespace or spec.db_name,
+            filename=self.filename,
+            inputs=tuple(
+                DataInput(
+                    i.name,
+                    kind=i.kind,
+                    url=i.url,
+                    description=i.description,
+                    checksum_url=i.checksum_url,
+                    optional=i.optional,
+                    reference=i.reference,
+                )
+                for i in self.inputs
+            ),
+            params=tuple(
+                Parameter(p.name, p.type, enum=p.enum, default=p.default, description=p.description)
+                for p in self.params
+            ),
+            backends=self.backends,
+            size_bytes=self.size_bytes,
+            download_bytes=self.download_bytes,
+            licence_acceptance=self.licence_acceptance,
+            content_exclude=self.content_exclude,
+            artifact=self.artifact,
+        )
+
+
 @dataclass(frozen=True)
 class WeaverSpec:
     """The whole contract for one weaver, loaded from ``weaver.spec.toml``."""
@@ -230,6 +342,7 @@ class WeaverSpec:
     # One BibTeX entry for the paper ``citation`` names, keyed by the weaver id (#439).
     bibtex: str = ""
     bulk: BulkSpec | None = None
+    local_data: tuple[LocalDataSpec, ...] = ()
     golden: tuple[GoldenSpec, ...] = field(default_factory=tuple)
     # Optional ``[types]`` table: per-weaver descriptions that override the key
     # registry for types this weaver consumes or produces.
@@ -257,6 +370,25 @@ class WeaverSpec:
     def resolved_weaver_id(self) -> str:
         """Manifest ``weaver_id`` — explicit if set, else the db name."""
         return self.weaver_id or self.db_name
+
+    def local_data_specs(self) -> tuple[LocalDataSpec, ...]:
+        """``[[local_data]]``, or the one dataset ``[bulk]`` stands for."""
+        if self.local_data:
+            return self.local_data
+        if self.bulk is not None:
+            return (
+                LocalDataSpec(
+                    name=self.db_name,
+                    filename=self.bulk.filename,
+                    backends=(self.bulk.backend,),
+                    inputs=(LocalInputSpec("archive", url=self.bulk.archive_url),),
+                ),
+            )
+        return ()
+
+    def local_datasets(self) -> tuple[Any, ...]:
+        """The core ``LocalDataset`` declarations for this spec."""
+        return tuple(d.to_dataset(self) for d in self.local_data_specs())
 
     def capability(self, capability_id: str) -> CapabilitySpec | None:
         for c in self.capabilities:
@@ -287,6 +419,7 @@ class WeaverSpec:
                 attribution=str(weaver.get("attribution", "")),
                 bibtex=str(weaver.get("bibtex", "")).strip(),
                 bulk=bulk,
+                local_data=tuple(LocalDataSpec.from_dict(d) for d in data.get("local_data", ())),
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
                 type_overrides={str(k): str(v) for k, v in data.get("types", {}).items()},
@@ -686,4 +819,32 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
         elif not text.strip():
             problems.append(f"[types] description for {type_id!r} is empty")
     problems += bibtex_problems(spec)
+    # --- [[local_data]] (#449) ---------------------------------------------------
+    seen_data: set[str] = set()
+    for data in spec.local_data_specs():
+        where = f"[[local_data]] {data.name!r}"
+        if data.name in seen_data:
+            problems.append(f"{where} is declared twice")
+        seen_data.add(data.name)
+        if data.artifact not in LOCAL_ARTIFACTS:
+            problems.append(f"{where}: artifact must be one of {list(LOCAL_ARTIFACTS)}")
+        missing = [b for b in data.backends if b not in spec.backends]
+        if missing:
+            problems.append(f"{where} feeds {missing}, which are not in [weaver] backends")
+        names = {p.name for p in data.params}
+        for field_name in re.findall(r"{(\w+)}", data.filename):
+            if field_name not in names:
+                problems.append(
+                    f"{where}: filename uses {{{field_name}}}, which is not a [[local_data.parameter]]"
+                )
+        for item in data.inputs:
+            if item.kind not in LOCAL_INPUT_KINDS:
+                problems.append(
+                    f"{where} input {item.name!r}: kind must be one of {list(LOCAL_INPUT_KINDS)}"
+                )
+            if item.kind == "crawl" and item.url:
+                problems.append(
+                    f"{where} input {item.name!r} is a crawl: its source's fetch() gets it, so it takes no url"
+                )
+
     return problems

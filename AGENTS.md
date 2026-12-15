@@ -261,6 +261,13 @@ description = "Assembly completeness filter"
   single upstream call for N inputs — add one.
 - **Keep `braidworks-core` domain-neutral.** No taxonomy/protein/etc. assumptions
   leak into core; weaver-specific types stay in the weaver package.
+- **Local data goes through `braidworks setup`.** A backend that reads a local copy of
+  a source declares it in the spec's `[[local_data]]` (or `[bulk]`) and implements only
+  `build` (and `fetch` for an API crawl) in the generated `local_data.py`. Never write
+  a private download, lock or `ensure_*` script, and never record build times inside the
+  data: core computes a content id from the rows, which runs record as the source's
+  version. `weaverkit verify` checks the declarations. See
+  `weaverkit/docs/implementing-backends.md#local-data`.
 - **Never commit data artifacts.** Databases, dumps, and archives are multi-GB and
   git-ignored (`*.sqlite`, `*.tar.gz`, `/data/`). See `docs/how-to/set-up-ncbi-database.md`.
 

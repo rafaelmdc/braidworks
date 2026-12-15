@@ -1,12 +1,12 @@
 [project]
 name = "weaverkit"
-version = "0.26.0"
+version = "0.27.0"
 description = "Guardrails for building Braidworks weavers: spec, scaffold, and conformance."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.46.0"]
+dependencies = ["braidworks-core>=0.48.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

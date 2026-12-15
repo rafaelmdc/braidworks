@@ -7,7 +7,7 @@ db_name = "ncbi"
 weaver_id = "ncbi"
 kind = "resolver"
 title = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
-version = "0.4.0"
+version = "0.4.1"
 license = "Public Domain"
 citation = "https://doi.org/10.1093/nar/gkag1211"
 bibtex = '''
@@ -69,10 +69,7 @@ source_sample = """
     "type": "PROTEIN_CODING", "taxname": "Homo sapiens", "chromosomes": ["17"] } } ] }
 """
 
-[bulk]
-backend = "local"
-archive_url = "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz"
-filename = "ncbi_taxonomy.sqlite"
+# Local data: declared in src/ncbi_weaver/local_data.py, set up with `braidworks setup ncbi`.
 
 # ncbi.resolve_name: free-text organism name -> taxonomy core + optional lineage.
 [[capability]]

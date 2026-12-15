@@ -37,6 +37,7 @@ ARCHIVE = LocalDataset(
         ),
     ),
     artifact="file",
+    backends=("archive",),  # AlphaFold's local backend is called "archive"
 )
 
 

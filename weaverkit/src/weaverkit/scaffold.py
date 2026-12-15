@@ -367,26 +367,26 @@ def _implementation_md_source(spec: WeaverSpec) -> str:
         )
     lines.append("")
 
-    if bulk is not None:
+    if spec.local_data_specs():
         lines += [
-            "## 2. Wire the bulk local DB",
+            "## 2. Build the local data",
             "",
             (
-                f"- [ ] `src/{pkg}/setup.py` — implement `_build` (download "
-                f"`{bulk.archive_url}` + parse into the DB) and tighten `db_is_valid`. "
-                "The generic plumbing (consent/lock/disk/atomic publish) is inherited from "
-                "`braidworks.core.localdb`; you only fill those two."
+                f"- [ ] `src/{pkg}/local_data.py` — implement `build` (turn the fetched inputs "
+                "into the database) and, for a crawl input, `fetch`. Downloads, consent, "
+                "locking, atomic publish, the metadata and the content id come from "
+                "`braidworks.core.localdata`."
             ),
-            f"- [ ] build it locally: `uv run {pkg}-ensure`",
+            f"- [ ] build it locally: `braidworks setup {spec.resolved_weaver_id}` (or `make setup`)",
             (
                 f"- [ ] add `build_{pkg}_fixture()` in `factory.py` returning a weaver on a "
-                "*tiny deterministic* dataset, so `--strict` can run golden without the full "
-                "download (see implementing-backends.md; ncbi_weaver's `fixture.py` is the model)"
+                "*tiny deterministic* dataset, stamped with `braidworks.core.localdata.stamp`, "
+                "so `--strict` can run golden without the full download"
             ),
             "",
         ]
 
-    next_n = 3 if bulk is not None else 2
+    next_n = 3 if spec.local_data_specs() else 2
     if not spec.golden:
         lines += [
             f"## {next_n}. Add golden examples",
@@ -746,12 +746,156 @@ class {{BACKEND_CLASS}}(BackendBase):
         raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
 '''
 
+_LOCAL_DATA = '''\
+"""{{DBWEAVER}}'s local data, declared for Braidworks' one local-data path.
+
+Generated from ``[[local_data]]`` in ``weaver.spec.toml``. ``braidworks setup {{WEAVER_ID}}``
+(or ``bw.setup("{{WEAVER_ID}}")``) downloads the inputs, consents, locks, builds,
+stamps and publishes; you implement only the domain step below{{FETCH_NOTE}}.
+
+Guide: weaverkit/docs/implementing-backends.md#local-data
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from braidworks.core.localdata import BuildInfo, LocalDataset, is_current
+
+DATASETS: tuple[LocalDataset, ...] = tuple(
+    LocalDataset.from_json(data)
+    for data in {{DATASETS_JSON}}
+)
+
+
+def db_is_valid(path: Path) -> bool:
+    """Whether ``path`` was built by ``braidworks setup`` (it carries its ids)."""
+    return is_current(path)
+
+
+class {{CLASS}}LocalData:
+    """The ``braidworks.local_data`` provider for {{DBWEAVER}}."""
+
+    def datasets(self) -> tuple[LocalDataset, ...]:
+        return DATASETS
+{{FETCH_STUB}}
+    def build(
+        self,
+        dataset: LocalDataset,
+        inputs: dict[str, Path],
+        params: dict[str, Any],
+        out: Path,
+        report: Any,
+    ) -> BuildInfo:
+        # TODO(build): turn the fetched inputs (``inputs[name]`` is a local file) into
+        # the database at ``out`` and return BuildInfo(release=<the upstream release>).
+        # Core stamps it, publishes it atomically and computes its content id.
+        # See: weaverkit/docs/implementing-backends.md#local-data
+        raise NotImplementedError("TODO: implement build for {{DBWEAVER}}")
+
+
+def local_data() -> {{CLASS}}LocalData:
+    """Entry point (``braidworks.local_data``)."""
+    return {{CLASS}}LocalData()
+'''
+
+_LOCAL_DATA_FETCH_STUB = """
+    def fetch(
+        self, dataset: LocalDataset, data_input: Any, params: dict[str, Any], dest: Path, report: Any
+    ) -> None:
+        # TODO(fetch): query the source's API for crawl input ``data_input.name`` and
+        # write what it returns to ``dest`` as one canonical file, e.g.
+        #   from braidworks.core.localdata import canonical_json
+        #   dest.write_bytes(canonical_json(records))
+        # Core hashes and keeps it next to the data.
+        raise NotImplementedError("TODO: implement the crawl for {{DBWEAVER}}")
+"""
+
+_BACKEND_STUB_LOCAL_DATA = '''\
+"""The {{BACKEND}} backend for {{DBWEAVER}}: reads the local data ``braidworks setup`` built.
+
+Readiness and the fingerprint come from the standard local-data metadata, so they are
+done. Implement ``fetch``: look each input up, and project the rows into fields.
+
+Guide: weaverkit/docs/implementing-backends.md#local-data
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from braidworks.core import BackendBase
+from braidworks.core.backend_support import Answer, answer_each
+from braidworks.core.localdata import bound_fingerprint
+from braidworks.core.source_identity import SourceBinding
+
+{{RECORD_IMPORT}}
+from {{DBWEAVER}}.local_data import DATASETS, db_is_valid
+
+DATASET = DATASETS[0]
+
+
+def project(rows: list[Any], groups: frozenset[str]) -> dict[str, Any]:
+    """Turn this source's rows into Braidworks fields; shared by every backend that
+    reads the same rows."""
+    # TODO(fetch): map the rows to the output types of the requested groups.
+    raise NotImplementedError("TODO: implement the projection for {{DBWEAVER}}")
+
+
+class {{BACKEND_CLASS}}(BackendBase):
+    """{{BACKEND}} backend over the local data built by ``braidworks setup {{WEAVER_ID}}``."""
+
+    name = "{{BACKEND}}"
+
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        self._db_path = Path(db_path) if db_path else DATASET.default_path()
+        self._configured = db_is_valid(self._db_path)
+        self._source = SourceBinding(self._db_path, lambda con: {})
+
+    def is_configured(self) -> bool:
+        return self._configured
+
+    def fingerprint(self) -> str:
+        if not self._configured:
+            return "unconfigured:{{BACKEND}}"
+        return bound_fingerprint(self._source, {DATASET.name: "{{WEAVER_ID}}"})
+
+    async def fetch(
+        self,
+        capability_id: str,
+        queries: list[dict[str, Any]],
+        *,
+        requested_outputs: frozenset[str],
+        groups_to_compute: frozenset[str],
+        params: dict[str, Any] | None = None,
+    ) -> list[{{RECORD_CLASS}}]:
+        def lookup(key: Any) -> Answer | None:
+            with self._source.session() as con:
+                # TODO(fetch): select this input's rows, e.g.
+                #   rows = con.execute("SELECT ... WHERE id = ?", (key,)).fetchall()
+                rows: list[Any] = []
+            return Answer(values=project(rows, groups_to_compute)) if rows else None
+
+        # One lookup per distinct input, in order; a miss is found=False, a failure an
+        # error for that input only.
+{{FETCH_HINT}}
+        # See: weaverkit/docs/implementing-backends.md#fetch
+        return answer_each(queries, key=_key, lookup=lookup)
+
+
+def _key(query: dict[str, Any]) -> Any:
+    # TODO(fetch): the input value this backend looks up (one consumed type).
+    raise NotImplementedError("TODO: choose the lookup key for {{DBWEAVER}}")
+'''
+
 _BACKEND_STUB_BULK = '''\
 """The {{BACKEND}} backend for {{DBWEAVER}} — reads the bulk local DB. IMPLEMENT ME.
 
-Auto-configures once the DB built by ``{{DBWEAVER}}-ensure`` exists at the default
-cache path. Fill in ``fingerprint`` (read the version recorded at build time) and
-``fetch`` (query the DB), normalizing each result into a ``{{RECORD_CLASS}}``.
+Auto-configures once ``braidworks setup {{WEAVER_ID}}`` has built the data at the default
+path. Fill in ``fetch`` (query the DB), normalizing each result into a
+``{{RECORD_CLASS}}``; readiness and the fingerprint come from the standard metadata.
 
 Guide: weaverkit/docs/implementing-backends.md
 Worked example (copy this shape): weavers/example_weaver/src/example_weaver/backends/local.py
@@ -764,27 +908,28 @@ from typing import Any
 
 from braidworks.core import BackendBase
 {{RECORD_IMPORT}}
-from {{DBWEAVER}}.setup import db_is_valid, default_db_path
+from braidworks.core.localdata import bound_fingerprint
+from braidworks.core.source_identity import SourceBinding
+from {{DBWEAVER}}.local_data import DATASETS, db_is_valid
 
 
 class {{BACKEND_CLASS}}(BackendBase):
-    """{{BACKEND}} backend over the bulk local DB built by ``{{DBWEAVER}}-ensure``."""
+    """{{BACKEND}} backend over the local data built by ``braidworks setup {{WEAVER_ID}}``."""
 
     name = "{{BACKEND}}"
 
     def __init__(self, db_path: str | Path | None = None) -> None:
-        self._db_path = Path(db_path) if db_path else default_db_path()
+        self._db_path = Path(db_path) if db_path else DATASETS[0].default_path()
         self._configured = db_is_valid(self._db_path)
+        self._source = SourceBinding(self._db_path, lambda con: {})
 
     def is_configured(self) -> bool:
         return self._configured
 
     def fingerprint(self) -> str:
-        # TODO(fingerprint): read the version recorded when the DB was built (e.g.
-        # a metadata row) and return it. Never "" or "unknown".
-        # Spec's declared source of truth: {{FINGERPRINT_COMMENT}}.
-        # See: weaverkit/docs/implementing-backends.md#fingerprint
-        return "{{DBWEAVER}}-{{BACKEND}}-TODO"
+        if not self._configured:
+            return "unconfigured:{{BACKEND}}"
+        return bound_fingerprint(self._source, {DATASETS[0].name: "{{WEAVER_ID}}"})
 
     async def fetch(
         self,
@@ -1021,112 +1166,6 @@ async def test_live_known_example():
     )[0]
     # TODO: assert known-truth outputs (or NO_MATCH for a deliberately-absent input).
     assert result.status in (WeaveStatus.OK, WeaveStatus.NO_MATCH)
-'''
-
-_SETUP = '''\
-"""Local DB setup for {{DBWEAVER}} — fetch/build the bulk source into the user cache.
-
-The {{BULK_BACKEND}} backend reads a large local DB built from the source archive.
-It is multi-GB and must not be committed; ``ensure_{{DB}}_db`` downloads and builds
-it into the per-user cache on first use. The generic plumbing — consent gate,
-download, MD5 check, disk precheck, cross-process lock, and atomic publish — lives
-in ``braidworks.core.localdb``; you implement only the two domain TODOs below
-(``db_is_valid`` and ``_build``). Model on ncbi_weaver's ``setup.py``.
-
-See: weaverkit/docs/implementing-backends.md#bulk-file-sources-setuppy
-"""
-
-from __future__ import annotations
-
-from pathlib import Path
-
-from braidworks.core.localdb import default_db_path as _default_db_path
-from braidworks.core.localdb import ensure_local_db
-
-_NAMESPACE = "{{DB}}"
-_DB_FILENAME = {{BULK_FILENAME_PY}}
-ARCHIVE_URL = {{ARCHIVE_URL_PY}}
-
-
-def default_db_path() -> Path:
-    """Per-user default DB path (``BRAIDWORKS_DATA_DIR`` overrides the cache dir)."""
-    return _default_db_path(_NAMESPACE, _DB_FILENAME)
-
-
-def db_is_valid(path: Path) -> bool:
-    """Whether ``path`` is a usable built DB."""
-    # TODO: tighten this — check the expected tables/metadata exist, not just the file.
-    return path.exists() and path.stat().st_size > 0
-
-
-def _consent_message(db_path: Path) -> str:
-    return (
-        f"{{DBWEAVER}}'s local DB is not present at {db_path}.\\n"
-        f"Build it from {ARCHIVE_URL} by running `{{DBWEAVER}}-ensure`, or pass "
-        "auto=True / set BRAIDWORKS_AUTO_DOWNLOAD=1 to allow automatic download."
-    )
-
-
-def _build(target: Path) -> None:
-    """Download ARCHIVE_URL and build the DB at ``target``. IMPLEMENT ME.
-
-    ``ensure_local_db`` calls this inside a temp dir on the DB's filesystem and
-    publishes ``target`` atomically only if ``db_is_valid(target)`` — so just build
-    into ``target``; don't worry about locking or atomic rename.
-    """
-    # TODO: build the DB into ``target``. Typically:
-    #   from braidworks.core.localdb import download, md5_file, fetch_remote_md5
-    #   archive = target.parent / "source.archive"
-    #   download(ARCHIVE_URL, archive)          # stream + progress
-    #   ... verify, parse the archive, and write the DB to ``target`` ...
-    # Record the source version so the backend's fingerprint() can read it back.
-    raise NotImplementedError("TODO: build the {{DBWEAVER}} DB from " + ARCHIVE_URL)
-
-
-def ensure_{{DB}}_db(
-    target: str | Path | None = None, *, auto: bool = False, refresh: bool = False
-) -> Path:
-    """Ensure the local DB exists (default cache path), building it if needed.
-
-    Delegates orchestration (consent, lock, disk precheck, atomic publish) to
-    ``braidworks.core.localdb.ensure_local_db``; this module supplies only the
-    domain pieces (``db_is_valid`` / ``_build`` / the consent message).
-    """
-    db_path = Path(target) if target is not None else default_db_path()
-    return ensure_local_db(
-        db_path,
-        is_valid=db_is_valid,
-        build=_build,
-        consent_message=_consent_message(db_path),
-        auto=auto,
-        refresh=refresh,
-    )
-'''
-
-_ENSURE_CLI = '''\
-"""``{{DBWEAVER}}-ensure`` — build/refresh the local {{DBWEAVER}} DB in the user cache."""
-
-from __future__ import annotations
-
-import argparse
-
-from {{DBWEAVER}}.setup import default_db_path, ensure_{{DB}}_db
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="{{DBWEAVER}}-ensure", description=__doc__)
-    parser.add_argument("--refresh", action="store_true", help="rebuild even if present")
-    args = parser.parse_args(argv)
-    target = default_db_path()
-    print(f"ensuring {{DBWEAVER}} DB at {target} ...")
-    # Running ensure is itself consent to download/build.
-    path = ensure_{{DB}}_db(target, auto=True, refresh=args.refresh)
-    print(f"ready: {path}")
-    return 0
-
-
-if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(main())
 '''
 
 
@@ -1382,15 +1421,23 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
     keyless_api = has_api and not _backend_needs_key(spec, "api") and not bulk_is_api
 
     # Bulk-source tokens: a local DB built from a download (setup.py + ensure CLI).
-    bulk = spec.bulk
-    if bulk is not None:
-        tokens["SCRIPTS_BLOCK"] = f'[project.scripts]\n{pkg}-ensure = "{pkg}.ensure:main"\n'
-        tokens["ENSURE_TARGET"] = "\nensure:\n\tuv run {pkg}-ensure\n".replace("{pkg}", pkg)
-        tokens["ARCHIVE_URL"] = bulk.archive_url
-        tokens["ARCHIVE_URL_PY"] = repr(bulk.archive_url)
-        tokens["BULK_FILENAME_PY"] = repr(bulk.filename)
-        tokens["BULK_FILENAME"] = bulk.filename
-        tokens["BULK_BACKEND"] = bulk.backend
+    local_data = spec.local_data_specs()
+    local_backends = {b for d in local_data for b in d.backends}
+    if local_data:
+        import pprint
+
+        weaver_id = spec.resolved_weaver_id
+        tokens["SCRIPTS_BLOCK"] = (
+            '\n[project.entry-points."braidworks.local_data"]\n'
+            f'{weaver_id} = "{pkg}.local_data:local_data"\n'
+        )
+        tokens["ENSURE_TARGET"] = f"\nsetup:\n\tuv run braidworks setup {weaver_id}\n"
+        tokens["DATASETS_JSON"] = pprint.pformat(
+            [d.to_json() for d in spec.local_datasets()], width=88, sort_dicts=False
+        )
+        crawl = any(i.kind == "crawl" for d in local_data for i in d.inputs)
+        tokens["FETCH_STUB"] = _LOCAL_DATA_FETCH_STUB.replace("{{DBWEAVER}}", pkg) if crawl else ""
+        tokens["FETCH_NOTE"] = " (and the crawl, in ``fetch``)" if crawl else ""
     else:
         tokens["SCRIPTS_BLOCK"] = ""
         tokens["ENSURE_TARGET"] = ""
@@ -1478,9 +1525,8 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
     if keyless_api:
         files[src / "fixture.py"] = _render(_FIXTURE_API, tokens, artifact="_FIXTURE_API")
 
-    if bulk is not None:
-        files[src / "setup.py"] = _render(_SETUP, tokens, artifact="_SETUP")
-        files[src / "ensure.py"] = _render(_ENSURE_CLI, tokens, artifact="_ENSURE_CLI")
+    if local_data:
+        files[src / "local_data.py"] = _render(_LOCAL_DATA, tokens, artifact="_LOCAL_DATA")
 
     api_key_env = f"{spec.db_name.upper()}_API_KEY"
     for b in spec.backends:
@@ -1490,8 +1536,9 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
             "BACKEND_CLASS": f"{cls}{_camel(b)}Backend",
             "FETCH_HINT": fetch_hint,
         }
-        is_bulk = bulk is not None and b == bulk.backend
-        if is_bulk:
+        if b in local_backends and spec.kind == "lookup":
+            stub = _BACKEND_STUB_LOCAL_DATA
+        elif b in local_backends:
             stub = _BACKEND_STUB_BULK
         elif _backend_needs_key(spec, b):
             stub = _BACKEND_STUB_API

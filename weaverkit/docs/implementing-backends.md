@@ -480,25 +480,60 @@ per input in order, miss-is-data, never-`unknown` fingerprints, emit only produc
 
 ---
 
-## Bulk-file sources: `setup.py`
+## Local data
 
-If the backend reads a large bulk file (a multi-GB dump), don't commit it. With
-`[bulk]` in the spec the scaffold generates `setup.py` + an `<db>-ensure` CLI for
-you. The generic acquisition plumbing — consent gate, streamed download, MD5 check,
-disk precheck, cross-process lock, **atomic publish** — lives in
-`braidworks.core.localdb` (`ensure_local_db`); the generated `setup.py` just
-delegates to it. You implement only two domain pieces in `setup.py`:
+A backend that reads a local copy of a source (a database built from a dump, a crawl
+of the source's API, an archive the user downloads) declares it once and lets
+Braidworks do the rest, the same way for every source. Declare it in the spec:
 
-- **`db_is_valid(path)`** — is this a usable, fully-built DB? (check the expected
-  tables/metadata, not just that the file exists);
-- **`_build(target)`** — download (`from braidworks.core.localdb import download`),
-  parse, and write the DB to `target`. `ensure_local_db` runs this inside a temp dir
-  and publishes atomically only if `db_is_valid(target)`, so don't hand-roll locking
-  or renaming. Record the source version (e.g. an MD5 in a metadata row) so
-  `fingerprint()` can read it back.
+```toml
+[[local_data]]
+name = "traits"
+description = "Microbe traits, built from the provider's dump."
+filename = "traits-{release}.sqlite"   # {param} placeholders name the file
+size_bytes = 1_000_000                 # shown before download; sizes the disk check
+content_exclude = ["meta"]             # tables (or "meta[key]" rows) that vary between
+                                       # identical builds: build time, random ids, logs
 
-`weavers/ncbi_weaver/src/ncbi_weaver/setup.py` is the worked example (delegates to
-`ensure_local_db`, keeping only taxdump specifics).
+  [[local_data.input]]
+  name = "dump"
+  url = "https://example.org/dump.tar.gz"   # or kind = "crawl", fetched by your fetch()
+
+  [[local_data.parameter]]
+  name = "release"
+  default = "2026"
+```
+
+`[bulk]` still works as shorthand for one dataset built from one download. The
+scaffold generates `local_data.py` (the declaration, a provider and its entry point in
+`pyproject.toml`) and a local backend whose readiness and fingerprint are already done.
+You implement only:
+
+- **`build(dataset, inputs, params, out, report)`** in `local_data.py`: turn the fetched
+  inputs (`inputs[name]` is a local file) into the database at `out`, and return
+  `BuildInfo(release=...)` with the upstream release.
+- **`fetch(dataset, data_input, params, dest, report)`**, only for `crawl` inputs: query
+  the API and write what it returns to `dest` as one canonical file
+  (`braidworks.core.localdata.canonical_json`). Core hashes it and keeps it next to the
+  data.
+- **The backend's `fetch`**: select each input's rows and turn them into fields with
+  one `project(rows, groups)` function. `braidworks.core.backend_support.answer_each`
+  looks each distinct input up once, keeps the order, and makes a miss `found=False` and
+  a failure an error for that input only. Share `project` with every backend that reads
+  the same rows, so local and API answers cannot drift apart.
+
+Core does the rest: downloads (with published checksums), consent and licence
+acceptance, the lock, the disk check, the atomic publish, a metadata table in every
+database, a **content id** computed from the rows (the fingerprint runs record, equal
+for every copy of the same data), status, `braidworks setup --verify`, and the
+`braidworks setup <source>` command. A fixture database is made valid with
+`braidworks.core.localdata.stamp(path, dataset, release="fixture")`.
+`weaverkit verify` checks the declarations: each names the weaver as its source, feeds a
+declared backend, matches the spec, and is registered in `braidworks.local_data`.
+
+Worked examples: `weavers/disbiome_weaver/src/disbiome_weaver/local_data.py` (a crawl),
+`weavers/ncbi_weaver/src/ncbi_weaver/local_data.py` (a download with a published MD5),
+`weavers/gtdb_weaver/src/gtdb_weaver/local_data.py` (several datasets, file artifacts).
 
 ## HTTP ownership and configuration
 
