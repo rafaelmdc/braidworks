@@ -19,15 +19,20 @@ def _write(path, *, duplicated=False, reversed_rows=False):
         phenotypes=rows(fixture._PHENOTYPES),
         sample_profiles=rows(fixture._SAMPLE_PROFILES),
     )
+    from braidworks.core.localdata import stamp
+    from gmrepo_weaver.local_data import GMREPO
+
+    return stamp(path, GMREPO, release="test")["content_id"]
 
 
 def test_duplicate_rows_and_permutations_have_same_logical_content(tmp_path):
     hashes = []
+    content_ids = []  # Braidworks' content id agrees with GMrepo's own logical hash (#446)
     for index, (duplicated, reversed_rows) in enumerate(
         [(False, False), (True, False), (True, True)]
     ):
         path = tmp_path / f"{index}.sqlite"
-        _write(path, duplicated=duplicated, reversed_rows=reversed_rows)
+        content_ids.append(_write(path, duplicated=duplicated, reversed_rows=reversed_rows))
         assert db_is_valid(path)
         with sqlite3.connect(path) as connection:
             hashes.append(
@@ -46,6 +51,7 @@ def test_duplicate_rows_and_permutations_have_same_logical_content(tmp_path):
                     "INSERT INTO sample_profile SELECT * FROM sample_profile LIMIT 1"
                 )
     assert len(set(hashes)) == 1
+    assert len(set(content_ids)) == 1
 
 
 def test_conflicting_identity_rejected_before_database_created(tmp_path):

@@ -78,7 +78,9 @@ class GmrepoLocalBackend(BackendBase):
     def fingerprint(self) -> str:
         if not self._configured:
             return "unconfigured:local"
-        return self._source.fingerprint()
+        from braidworks.core.localdata import bound_fingerprint
+
+        return bound_fingerprint(self._source, {"gmrepo": "gmrepo"})
 
     async def fetch(
         self,

@@ -33,7 +33,7 @@ from braidworks.core import WeaverFactory
 import gmrepo_weaver
 
 factory = WeaverFactory()
-gmrepo_weaver.register(factory)        # makes "gmrepo" buildable
+gmrepo_weaver.register(factory)  # makes "gmrepo" buildable
 ```
 
 ## Acquisition coverage and sample denominators
@@ -70,9 +70,12 @@ ensure_gmrepo_db(
     profile_phenotypes=["D003924"],
     profile_max_runs=20,
     acquisition_policy=AcquisitionPolicy(
-        workers=4, requests_per_second=2.0,
-        max_attempts=3, max_calls=10000,
-        retry_backoff=1.0, max_retry_delay=60.0,
+        workers=4,
+        requests_per_second=2.0,
+        max_attempts=3,
+        max_calls=10000,
+        retry_backoff=1.0,
+        max_retry_delay=60.0,
     ),
 )
 ```
@@ -116,20 +119,28 @@ import asyncio
 from braidworks.core import Strand, StrandSet
 from gmrepo_weaver.factory import build_gmrepo_weaver_fixture
 
+
 async def main():
     async with build_gmrepo_weaver_fixture() as weaver:
-        result = (await weaver.execute_batch(
-            'gmrepo.list_abundances',
-            [StrandSet.from_strands("example", [Strand('ncbi.taxon.id', 816)])],
-            requested_outputs=frozenset({'microbe.abundance.phenotype_names'}), backend="local",
-        ))[0]
+        result = (
+            await weaver.execute_batch(
+                "gmrepo.list_abundances",
+                [StrandSet.from_strands("example", [Strand("ncbi.taxon.id", 816)])],
+                requested_outputs=frozenset({"microbe.abundance.phenotype_names"}),
+                backend="local",
+            )
+        )[0]
         print(result.to_json())
-        result = (await weaver.execute_batch(
-            'gmrepo.sample_profiles',
-            [StrandSet.from_strands("example", [Strand('disease.mesh.id', 'D003093')])],
-            requested_outputs=frozenset({'microbe.abundance.sample_profiles'}), backend="local",
-        ))[0]
+        result = (
+            await weaver.execute_batch(
+                "gmrepo.sample_profiles",
+                [StrandSet.from_strands("example", [Strand("disease.mesh.id", "D003093")])],
+                requested_outputs=frozenset({"microbe.abundance.sample_profiles"}),
+                backend="local",
+            )
+        )[0]
         print(result.to_json())
+
 
 asyncio.run(main())
 ```
