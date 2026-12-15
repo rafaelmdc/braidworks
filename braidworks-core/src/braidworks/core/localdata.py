@@ -40,6 +40,7 @@ from braidworks.core.capability import Parameter
 from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.localdb import (
     ProgressCallback,
+    _stderr_progress,
     default_db_path,
     download,
     ensure_local_db,
@@ -164,12 +165,24 @@ class LocalDataset:
                 f"{self.source}/{self.name}: unknown parameter(s) {sorted(unknown)}; "
                 f"known: {[p.name for p in self.params] or 'none'}"
             )
-        return {p.name: p.validate(given.get(p.name, p.default)) for p in self.params}
+        effective = {p.name: p.validate(given.get(p.name, p.default)) for p in self.params}
+        for key, value in effective.items():
+            text = str(value)
+            if "/" in text or "\\" in text or ".." in text:
+                raise ValueError(f"{self.source}/{self.name}: {key}={text!r} cannot hold a path")
+        return effective
+
+    def file_name(self, params: Mapping[str, Any] | None = None) -> str:
+        return self.filename.format(**self.effective_params(params))
 
     def default_path(self, params: Mapping[str, Any] | None = None) -> Path:
-        return default_db_path(
-            self.namespace, self.filename.format(**self.effective_params(params))
-        )
+        return default_db_path(self.namespace, self.file_name(params))
+
+    def path_in(self, folder: Path | None, params: Mapping[str, Any] | None = None) -> Path:
+        """Where this dataset lives: inside ``folder`` if given, else the default."""
+        if folder is None:
+            return self.default_path(params)
+        return Path(folder) / self.file_name(params)
 
 
 @dataclass(frozen=True)
@@ -281,9 +294,11 @@ def sqlite_content_id(path: Path, exclude: tuple[str, ...] = ()) -> str:
     try:
         for table in _content_tables(con, exclude):
             columns = [row[1] for row in con.execute(f'PRAGMA table_info("{table}")')]
-            order = ", ".join(f'"{c}"' for c in columns)
+            select = ", ".join(f'"{c}"' for c in columns)
+            # byte-exact and type-aware, whatever collation a column declares
+            order = ", ".join(f'typeof("{c}"), "{c}" COLLATE BINARY' for c in columns)
             digest.update(canonical_json({"table": table, "columns": columns}) + b"\n")
-            for row in con.execute(f'SELECT {order} FROM "{table}" ORDER BY {order}'):
+            for row in con.execute(f'SELECT {select} FROM "{table}" ORDER BY {order}'):
                 digest.update(canonical_json([_cell(v) for v in row]) + b"\n")
     finally:
         con.close()
@@ -452,7 +467,7 @@ def status(
     path: Path | None = None,
 ) -> DatasetStatus:
     dataset = _find(source, name)
-    return status_of(dataset, Path(path) if path else dataset.default_path(params), params)
+    return status_of(dataset, dataset.path_in(Path(path) if path else None, params), params)
 
 
 def verify(path: Path, dataset: LocalDataset) -> bool:
@@ -463,16 +478,13 @@ def verify(path: Path, dataset: LocalDataset) -> bool:
     return sqlite_content_id(path, dataset.content_exclude) == meta["content_id"]
 
 
-def _quiet(*_: Any) -> None:
-    pass
-
-
 def setup(
     source: LocalDataSource,
     name: str | None = None,
     *,
     params: Mapping[str, Any] | None = None,
     path: Path | None = None,
+    file: Path | None = None,
     refresh: bool = False,
     auto: bool = False,
     accept_licence: bool = False,
@@ -483,6 +495,8 @@ def setup(
 ) -> DatasetStatus:
     """Make a dataset ready: fetch its inputs, build it, stamp it, publish atomically.
 
+    ``path`` is a folder to build into (default: the data folder); ``file`` names the
+    exact file instead (for callers that already chose one).
     ``files`` supplies local files for named inputs instead of downloading them;
     ``urls`` replaces a named input's download URL (a mirror).
     Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``), and a licence
@@ -490,13 +504,14 @@ def setup(
     """
     dataset = _find(source, name)
     effective = dataset.effective_params(params)
-    target = Path(path) if path else dataset.default_path(effective)
-    report = progress or _quiet
+    target = Path(file) if file else dataset.path_in(Path(path) if path else None, effective)
+    report = progress or _stderr_progress()
     if dataset.bundled:
         return status_of(dataset, target, effective)
     if dataset.licence_acceptance and not accept_licence:
         current = status_of(dataset, target, effective)
-        if current.state != "ready" or refresh:
+        built_with = (read_metadata(target) or {}).get("params")
+        if current.state != "ready" or refresh or built_with != effective:
             raise BackendConfigurationError(
                 f"{dataset.source}/{dataset.name} is licensed {dataset.licence}, which you must "
                 f"accept before downloading: {setup_command(dataset)} --accept-licence"

@@ -6,7 +6,7 @@
 Set up, list or verify sources' local data (the same way for every source). For the task this serves, see the [how-to guides](../../how-to/index.md).
 
 ```text
-usage: braidworks setup [-h] [--dataset DATASET] [--param KEY=VALUE] [--path PATH]
+usage: braidworks setup [-h] [--dataset DATASET] [--param KEY=VALUE] [--path DIR]
                         [--from INPUT=FILE] [--all] [--list] [--verify] [--refresh] [--yes]
                         [--accept-licence] [--format {table,json}]
                         [source]
@@ -20,7 +20,7 @@ options:
   -h, --help            show this help message and exit
   --dataset DATASET     one dataset of the source (default: all of it).
   --param KEY=VALUE     a dataset option.
-  --path PATH           build here instead of the default data folder.
+  --path DIR            a folder to build into instead of the data folder.
   --from INPUT=FILE     build from a file you already have instead of downloading it.
   --all                 set up every source with local data.
   --list                show each dataset's state.

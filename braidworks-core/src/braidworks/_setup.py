@@ -32,7 +32,8 @@ def setup(
     ``bw.setup("ncbi")`` builds NCBI Taxonomy into the default data folder
     (``BRAIDWORKS_DATA_DIR`` or the user cache). Calling it is consent to download.
     ``files={"taxdump": "taxdump.tar.gz"}`` builds from a file you already have.
-    Returns the dataset's status; a dataset already built is returned at once unless
+    ``path`` is a folder to build into instead of the data folder. Returns the
+    dataset's status; a dataset already built is returned at once unless
     ``refresh=True``.
     """
     provider = _source(source)

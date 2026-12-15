@@ -208,6 +208,26 @@ def run(args: argparse.Namespace) -> None:
     finally:
         progress_printer.finish()
 
+    # Stamp it like `braidworks setup ncbi` does, so it is a valid local dataset with
+    # its content id (#446); otherwise Braidworks would read it as not set up.
+    from braidworks.core.localdata import sha256_file, stamp
+    from ncbi_weaver.local_data import TAXONOMY, dump_date
+
+    stamp(
+        Path(args.db),
+        TAXONOMY,
+        release=dump_date(dump_path),
+        inputs=[
+            {
+                "name": "taxdump",
+                "kind": "file",
+                "origin": f"file:{dump_path.name}",
+                "size": dump_path.stat().st_size,
+                "sha256": sha256_file(dump_path),
+            }
+        ],
+    )
+
     if args.report_json:
         report_path = Path(args.report_json)
         report_path.parent.mkdir(parents=True, exist_ok=True)

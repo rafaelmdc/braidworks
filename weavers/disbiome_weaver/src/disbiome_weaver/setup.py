@@ -300,7 +300,7 @@ def ensure_disbiome_db(
         raise BackendConfigurationError(_CONSENT_MESSAGE.format(path=path))
     done = setup(
         DisbiomeLocalData(),
-        path=path,
+        file=path,
         auto=auto,
         refresh=refresh,
         progress=progress,

@@ -29,24 +29,23 @@ class Canned(DisbiomeLocalData):
         dest.write_bytes(canonical_json(self.tables))
 
 
-def _build(path, tables):
-    setup(Canned(tables), path=path, auto=True)
-    return DisbiomeLocalBackend(path).fingerprint()
+def _build(folder, tables):
+    done = setup(Canned(tables), path=folder, auto=True)
+    return DisbiomeLocalBackend(done.path).fingerprint()
 
 
 def test_a_rebuild_of_the_same_data_keeps_the_fingerprint(tmp_path):
-    first = _build(tmp_path / "a" / "disbiome.sqlite", TABLES)
-    again = _build(tmp_path / "b" / "disbiome.sqlite", TABLES)
+    first = _build(tmp_path / "a", TABLES)
+    again = _build(tmp_path / "b", TABLES)
     assert first == again and first.startswith("local:")
 
 
 def test_different_data_changes_the_fingerprint(tmp_path):
     changed = copy.deepcopy(TABLES)
     changed["disease"][0]["name"] = changed["disease"][0]["name"] + " (renamed)"
-    assert _build(tmp_path / "a.sqlite", TABLES) != _build(tmp_path / "b.sqlite", changed)
+    assert _build(tmp_path / "a", TABLES) != _build(tmp_path / "b", changed)
 
 
 def test_the_crawl_is_kept_next_to_the_data(tmp_path):
-    path = tmp_path / "disbiome.sqlite"
-    setup(Canned(TABLES), path=path, auto=True)
+    setup(Canned(TABLES), path=tmp_path, auto=True)
     assert (tmp_path / "disbiome.sqlite.inputs" / "api").is_file()

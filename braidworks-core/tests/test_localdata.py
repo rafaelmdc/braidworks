@@ -64,35 +64,34 @@ class ToySource:
         return BuildInfo(release="2026-12")
 
 
-def _setup(src, path, **kw):
-    return setup(src, "toy", path=path, auto=True, **kw)
+def _setup(src, folder, **kw):
+    return setup(src, "toy", path=folder, auto=True, **kw)
 
 
 def test_two_builds_of_the_same_data_get_the_same_ids(tmp_path):
-    a = _setup(ToySource(), tmp_path / "a" / "toy.sqlite")
-    b = _setup(ToySource(), tmp_path / "b" / "toy.sqlite")
+    a = _setup(ToySource(), tmp_path / "a")
+    b = _setup(ToySource(), tmp_path / "b")
     assert a.state == b.state == "ready"
     assert (a.content_id, a.recipe_id) == (b.content_id, b.recipe_id)
     assert a.release == "2026-12"
 
 
 def test_a_changed_row_changes_both_ids(tmp_path):
-    a = _setup(ToySource(), tmp_path / "a.sqlite")
-    b = _setup(ToySource(rows=[(1, "alpha"), (2, "BETA")]), tmp_path / "b.sqlite")
+    a = _setup(ToySource(), tmp_path / "a")
+    b = _setup(ToySource(rows=[(1, "alpha"), (2, "BETA")]), tmp_path / "b")
     assert a.content_id != b.content_id
     assert a.recipe_id != b.recipe_id  # the crawled input differs too
 
 
 def test_a_builder_change_with_the_same_inputs_changes_the_content_id(tmp_path):
-    a = _setup(ToySource(), tmp_path / "a.sqlite")
-    b = _setup(ToySource(extra_row=(3, "gamma")), tmp_path / "b.sqlite")
+    a = _setup(ToySource(), tmp_path / "a")
+    b = _setup(ToySource(extra_row=(3, "gamma")), tmp_path / "b")
     assert a.recipe_id == b.recipe_id  # same recipe...
     assert a.content_id != b.content_id  # ...different data
 
 
 def test_editing_after_the_build_fails_verify(tmp_path):
-    path = tmp_path / "toy.sqlite"
-    _setup(ToySource(), path)
+    path = _setup(ToySource(), tmp_path).path
     assert verify(path, ToySource().dataset) is True
     con = sqlite3.connect(path)
     con.execute("UPDATE items SET label = 'edited' WHERE id = 1")
@@ -102,8 +101,7 @@ def test_editing_after_the_build_fails_verify(tmp_path):
 
 
 def test_metadata_records_inputs_params_and_release(tmp_path):
-    path = tmp_path / "toy.sqlite"
-    _setup(ToySource(), path, params={"flavour": "salty"})
+    path = _setup(ToySource(), tmp_path, params={"flavour": "salty"}).path
     meta = read_metadata(path)
     assert meta["source"] == "toy" and meta["dataset"] == "toy"
     assert meta["params"] == {"flavour": "salty"}
@@ -113,20 +111,19 @@ def test_metadata_records_inputs_params_and_release(tmp_path):
 
 def test_status_reads_missing_ready_and_legacy_invalid(tmp_path):
     src = ToySource()
-    assert status(src, "toy", path=tmp_path / "none.sqlite").state == "missing"
-    legacy = tmp_path / "legacy.sqlite"
+    assert status(src, "toy", path=tmp_path / "none").state == "missing"
+    legacy = tmp_path / "toy-plain.sqlite"
     sqlite3.connect(legacy).execute("CREATE TABLE items (id INTEGER)").connection.close()
-    old = status(src, "toy", path=legacy)
+    old = status(src, "toy", path=tmp_path)
     assert old.state == "invalid" and "braidworks setup toy" in old.detail
 
 
 def test_setup_is_idempotent_and_refresh_rebuilds(tmp_path):
     src = ToySource()
-    path = tmp_path / "toy.sqlite"
-    _setup(src, path)
-    _setup(src, path)
+    _setup(src, tmp_path)
+    _setup(src, tmp_path)
     assert src.fetches == 1
-    _setup(src, path, refresh=True)
+    _setup(src, tmp_path, refresh=True)
     assert src.fetches == 2
 
 
@@ -139,8 +136,8 @@ def test_default_path_follows_the_params(tmp_path, monkeypatch):
 def test_a_licence_that_needs_acceptance_is_refused_then_recorded(tmp_path):
     src = ToySource(licence_acceptance=True)
     with pytest.raises(BackendConfigurationError, match="accept"):
-        _setup(src, tmp_path / "toy.sqlite")
-    done = _setup(src, tmp_path / "toy.sqlite", accept_licence=True)
+        _setup(src, tmp_path)
+    done = _setup(src, tmp_path, accept_licence=True)
     meta = read_metadata(done.path)
     assert meta["licence"] == "CC0-1.0" and meta["licence_accepted_at"]
 
@@ -156,3 +153,19 @@ def test_declarations_are_plain_data():
     data = ToySource().dataset.to_json()
     assert json.loads(json.dumps(data))["params"][0]["name"] == "flavour"
     assert LocalDataset.from_json(data) == ToySource().dataset
+
+
+def test_path_is_a_folder(tmp_path):
+    done = setup(ToySource(), "toy", path=tmp_path, auto=True, params={"flavour": "salty"})
+    assert done.path == tmp_path / "toy-salty.sqlite"
+
+
+def test_a_param_cannot_hold_a_path(tmp_path):
+    from braidworks.core.capability import Parameter
+
+    src = ToySource()
+    src.dataset = LocalDataset(
+        **{**src.dataset.__dict__, "params": (Parameter("flavour", "string", default="x"),)}
+    )
+    with pytest.raises(ValueError, match="cannot hold a path"):
+        setup(src, "toy", path=tmp_path, auto=True, params={"flavour": "../../escape"})

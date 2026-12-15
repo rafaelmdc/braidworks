@@ -153,7 +153,7 @@ def ensure_taxonomy_db(
         raise BackendConfigurationError(_consent_message(db_path))
     done = setup(
         NcbiLocalData(),
-        path=db_path,
+        file=db_path,
         auto=auto,
         refresh=refresh,
         urls={"taxdump": url} if url != DEFAULT_TAXDUMP_URL else None,

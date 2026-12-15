@@ -1285,11 +1285,22 @@ def _cmd_setup(args: argparse.Namespace) -> int:
     def chosen(provider):
         return [d for d in provider.datasets() if not args.dataset or d.name == args.dataset]
 
+    folder = Path(args.path) if args.path else None
+    try:
+        for name in names:
+            for dataset in chosen(providers[name]):
+                dataset.effective_params(params or None)
+    except ValueError as exc:
+        _err(f"error: {exc}")
+        return 2
+
     if args.list or args.verify or not (args.source or args.all):
         rows = []
         for name in names:
             for dataset in chosen(providers[name]):
-                state = localdata.status_of(dataset, dataset.default_path(params or None))
+                state = localdata.status_of(
+                    dataset, dataset.path_in(folder, params or None), params or None
+                )
                 row = state.to_json()
                 if args.verify and state.state == "ready":
                     row["verified"] = localdata.verify(state.path, dataset)
@@ -1317,7 +1328,11 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                 continue  # needs files only the user has (--all skips it)
             if dataset.bundled:
                 continue
-            target = Path(args.path) if args.path else dataset.default_path(params or None)
+            target = dataset.path_in(folder, params or None)
+            current = localdata.status_of(dataset, target, params or None)
+            if current.state == "ready" and not args.refresh:
+                print(f"{dataset.source}/{dataset.name}: ready at {target} (--refresh rebuilds)")
+                continue
             print(
                 f"{dataset.source}/{dataset.name}: {dataset.description}\n"
                 f"  download ~{dataset.download_bytes / 1e6:.0f} MB, built ~"
@@ -1335,7 +1350,7 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                     provider,
                     dataset.name,
                     params=params or None,
-                    path=Path(args.path) if args.path else None,
+                    path=folder,
                     refresh=args.refresh,
                     auto=True,
                     accept_licence=args.accept_licence,
@@ -1862,7 +1877,9 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("source", nargs="?", help="the source to set up (see --list).")
     st.add_argument("--dataset", help="one dataset of the source (default: all of it).")
     st.add_argument("--param", action="append", metavar="KEY=VALUE", help="a dataset option.")
-    st.add_argument("--path", help="build here instead of the default data folder.")
+    st.add_argument(
+        "--path", metavar="DIR", help="a folder to build into instead of the data folder."
+    )
     st.add_argument(
         "--from",
         dest="from_file",
