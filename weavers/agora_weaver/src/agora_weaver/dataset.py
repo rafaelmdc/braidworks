@@ -391,6 +391,12 @@ def build_reaction_db(
             annotation_source=annotation_source,
             sbml_source=sbml_source,
         )
+        # Stamped like any local dataset (#446); setup() re-stamps with its inputs.
+        from braidworks.core.localdata import stamp
+
+        from .local_data import REACTIONS
+
+        stamp(staged, REACTIONS, release=CROSSWALK_RELEASE)
 
     ensure_local_db(
         Path(db_path),

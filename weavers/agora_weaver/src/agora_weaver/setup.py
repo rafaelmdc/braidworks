@@ -172,8 +172,11 @@ def default_db_path() -> Path:
 
 
 def db_is_valid(path: Path) -> bool:
-    """Return whether ``path`` is a readable, populated reaction DB."""
-    return dataset.reaction_db_is_valid(path)
+    """Return whether ``path`` is a readable, populated reaction DB, built by the
+    standard local-data path (so it carries its ids; #446)."""
+    from braidworks.core.localdata import is_current
+
+    return dataset.reaction_db_is_valid(path) and is_current(path)
 
 
 def _consent_message(db_path: Path) -> str:
@@ -181,8 +184,9 @@ def _consent_message(db_path: Path) -> str:
         f"AGORA2 reaction database not found at {db_path}.\n"
         "The `core` reconstruction output works without it (the crosswalk is bundled);\n"
         "only the `reactions` repertoire needs this DB, built from the AGORA2 SBML archive\n"
-        "(~2.17 GB download). To create it:\n"
-        "  - call: build_agora_weaver(auto_setup=True)\n"
+        "(~2.17 GB download, licensed CC BY-NC 4.0). To create it:\n"
+        "  - run:  braidworks setup agora --accept-licence\n"
+        "  - or call: build_agora_weaver(auto_setup=True)\n"
         "  - or set: BRAIDWORKS_AUTO_DOWNLOAD=1"
     )
 
@@ -245,20 +249,26 @@ def ensure_agora_db(
 ) -> Path:
     """Ensure a valid local reaction DB exists, returning its path.
 
-    Idempotent: a valid DB present (and ``refresh`` False) returns instantly.
-    Otherwise acquisition requires consent (``auto=True`` or ``BRAIDWORKS_AUTO_DOWNLOAD``);
-    without it an actionable error is raised. Locking, disk precheck, and atomic publish
-    are handled by ``braidworks.core.localdb.ensure_local_db``.
+    A shim over the standard local-data path (``braidworks setup agora
+    --accept-licence``), kept so existing code works (#446; removal in #539). Consent
+    here (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``) also accepts AGORA2's CC BY-NC
+    licence, as this function always has.
     """
+    from braidworks.core import BackendConfigurationError
+    from braidworks.core.localdata import setup
+
+    from .local_data import AgoraLocalData, builder_version
+
     db_path = Path(path) if path is not None else default_db_path()
-    return ensure_local_db(
-        db_path,
-        is_valid=db_is_valid,
-        build=lambda target: _build_reaction_db(
-            target, sbml_url=sbml_url, reactions_api=reactions_api
-        ),
-        consent_message=_consent_message(db_path),
+    if (not db_is_valid(db_path) or refresh) and not auto_consented(auto):
+        raise BackendConfigurationError(_consent_message(db_path))
+    done = setup(
+        AgoraLocalData(reactions_api=reactions_api),
+        file=db_path,
+        urls={"sbml": sbml_url} if sbml_url != DEFAULT_SBML_URL else None,
         auto=auto,
         refresh=refresh,
-        min_free_bytes=_MIN_FREE_BYTES,
+        accept_licence=True,
+        builder_version=builder_version(),
     )
+    return done.path

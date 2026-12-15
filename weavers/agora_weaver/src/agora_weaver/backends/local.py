@@ -23,6 +23,7 @@ from urllib.parse import urlsplit
 import httpx
 from braidworks.core import BackendBase, LookupRecord
 from braidworks.core.exceptions import BackendConfigurationError
+from braidworks.core.localdata import sha256_file
 from braidworks.core.localdb import auto_consented
 from braidworks.core.source_identity import SourceBinding, artifact_stamp
 
@@ -81,11 +82,18 @@ class AgoraLocalBackend(BackendBase):
         return True
 
     def _reaction_db_ready(self) -> bool:
-        return self._reaction_db_path.exists() and self._reaction_db_path.stat().st_size > 0
+        # Built by the standard local-data path; an older build reads as not ready (#446).
+        from agora_weaver.setup import db_is_valid
+
+        return db_is_valid(self._reaction_db_path)
 
     def fingerprint(self) -> str:
         self._check_generation()
-        rxn = self._source.fingerprint() if self._reaction_db_ready() else "no-reactions"
+        rxn = "no-reactions"
+        if self._reaction_db_ready():
+            from braidworks.core.localdata import bound_fingerprint
+
+            rxn = bound_fingerprint(self._source, {"reactions": "agora"})
         from agora_weaver.setup import default_sbml_cache_dir
 
         directory = (
@@ -95,8 +103,10 @@ class AgoraLocalBackend(BackendBase):
             "directory": str(directory.resolve()),
             "auto_download": auto_consented(self._auto_download_models),
             "download_base_url": self._model_download_base_url,
+            # cached model files count by content, so a re-download of the same model
+            # keeps the fingerprint (#446)
             "artifacts": [
-                (path.name, artifact_stamp(path)) for path in sorted(directory.glob("*.xml"))
+                (path.name, sha256_file(path)) for path in sorted(directory.glob("*.xml"))
             ],
         }
         model_state = hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
