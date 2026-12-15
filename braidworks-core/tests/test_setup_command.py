@@ -67,3 +67,27 @@ def test_python_setup_and_status(toy):
     assert row["state"] == "ready" and row["content_id"] == done.content_id
     with pytest.raises(ValueError, match="sources with local data: toy"):
         bw.setup("nope")
+
+
+def test_all_skips_only_datasets_that_need_your_files():
+    from braidworks.core.cli import needs_your_files
+    from braidworks.core.localdata import DataInput, LocalDataset
+
+    def ds(*inputs):
+        return LocalDataset("s", "d", "", "", "n", "f", inputs=inputs)
+
+    class Plain:
+        pass
+
+    class WithUrl:
+        def input_url(self, *a):
+            return "https://x"
+
+    assert not needs_your_files(Plain(), ds(DataInput("a", url="https://x")))
+    assert not needs_your_files(
+        Plain(), ds(DataInput("a", url="https://x"), DataInput("b", optional=True))
+    )
+    assert not needs_your_files(WithUrl(), ds(DataInput("a")))
+    assert not needs_your_files(Plain(), ds(DataInput("a", kind="crawl")))
+    assert needs_your_files(Plain(), ds(DataInput("a", reference=True)))
+    assert needs_your_files(Plain(), ds(DataInput("a")))

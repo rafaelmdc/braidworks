@@ -37,6 +37,11 @@ def build_alphafold_weaver(
 ) -> BaseWeaver:
     """Build with explicit source settings; injected clients remain caller-owned."""
     reject_unknown_options(_config)
+    if archive_paths is None:
+        # archives registered with `braidworks setup alphafold` (#446)
+        from alphafold_weaver.local_data import registered_archives
+
+        archive_paths = registered_archives() or None
     return AlphafoldWeaver(
         {
             "archive": AlphafoldArchiveBackend(

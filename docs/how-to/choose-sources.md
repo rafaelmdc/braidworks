@@ -53,8 +53,10 @@ Every source with local data uses this command: NCBI, Disbiome, MONDO, GTDB (its
 crosswalk and both reference trees, per release), Wikipedia (one file per month,
 `--param month=YYYYMM`), GMrepo (`--param profile_phenotypes=...`) and AGORA (licensed
 CC BY-NC, so it also needs `--accept-licence`). FAPROTAX's data ships inside the
-package. AlphaFold's archives are files you already have; follow its README
-(`weavers/alphafold_weaver/README.md`, linked from the [catalogue](../reference/sources.md)). Data built by an earlier Braidworks shows as `invalid` and is
+package. AlphaFold archives are large files you download yourself: register each one
+where it is with `braidworks setup alphafold --param organism=human --from
+archive=/path/to/archive.tar` (nothing is copied), and AlphaFold uses every registered
+archive by default. `--all` skips datasets that need your own files. Data built by an earlier Braidworks shows as `invalid` and is
 rebuilt with `braidworks setup <source> --refresh`. Lookup caches and saved runs are
 separate files you name yourself; see [cache and saved runs](cache-and-resume.md).
 

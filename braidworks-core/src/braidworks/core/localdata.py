@@ -77,6 +77,9 @@ class DataInput:
     checksum_url: str = ""
     # An input the user may supply (``--from name=FILE``); skipped when absent.
     optional: bool = False
+    # A supplied file used where it is, not copied (multi-GB archives): the dataset
+    # records its path and identity instead.
+    reference: bool = False
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -86,6 +89,7 @@ class DataInput:
             "description": self.description,
             "checksum_url": self.checksum_url,
             "optional": self.optional,
+            "reference": self.reference,
         }
 
     @classmethod
@@ -97,6 +101,7 @@ class DataInput:
             data.get("description", ""),
             data.get("checksum_url", ""),
             bool(data.get("optional", False)),
+            bool(data.get("reference", False)),
         )
 
 
@@ -579,7 +584,10 @@ def setup(
             if data_input.optional and data_input.name not in supplied:
                 continue
             dest = work / f"input-{data_input.name}"
-            if data_input.name in supplied:
+            if data_input.name in supplied and data_input.reference:
+                dest = supplied[data_input.name].resolve()
+                origin = f"file:{dest}"
+            elif data_input.name in supplied:
                 shutil.copyfile(supplied[data_input.name], dest)
                 origin = f"file:{supplied[data_input.name].name}"
             elif data_input.kind == "crawl":

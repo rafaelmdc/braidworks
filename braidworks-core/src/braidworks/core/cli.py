@@ -1254,6 +1254,17 @@ def _setup_hint(source: str) -> str:
     )
 
 
+def needs_your_files(provider: Any, dataset: Any) -> bool:
+    """A dataset Braidworks cannot fetch by itself: an input with no source to download
+    from (a file you supply, such as an AlphaFold archive)."""
+    for item in dataset.inputs:
+        if item.optional or item.kind != "file":
+            continue
+        if item.reference or not (item.url or hasattr(provider, "input_url")):
+            return True
+    return False
+
+
 def _cmd_setup(args: argparse.Namespace) -> int:
     """Set up, list or verify local data: the same way for every source (#446)."""
     from braidworks.core import localdata
@@ -1327,8 +1338,8 @@ def _cmd_setup(args: argparse.Namespace) -> int:
     for name in names:
         provider = providers[name]
         for dataset in chosen(provider):
-            if args.all and any(i.kind == "file" and not i.url for i in dataset.inputs):
-                continue  # needs files only the user has (--all skips it)
+            if args.all and needs_your_files(provider, dataset):
+                continue  # needs files only you have (--all skips it)
             if dataset.bundled:
                 continue
             target = dataset.path_in(folder, params or None)

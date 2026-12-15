@@ -213,3 +213,24 @@ def test_a_file_artifact_carries_its_metadata_in_a_sidecar(tmp_path):
     assert verify(done.path, FileSource().dataset)
     done.path.write_text("(a,c);")
     assert not verify(done.path, FileSource().dataset)
+
+
+def test_a_reference_input_is_used_where_it_is(tmp_path):
+    big = tmp_path / "big.tar"
+    big.write_bytes(b"archive")
+    seen = {}
+
+    class Ref(FileSource):
+        def __init__(self):
+            super().__init__()
+            self.dataset = LocalDataset(
+                **{**self.dataset.__dict__, "inputs": (DataInput("archive", reference=True),)}
+            )
+
+        def build(self, dataset, inputs, params, out, report):
+            seen["path"] = inputs["archive"]
+            out.write_text(str(inputs["archive"]))
+            return BuildInfo(release="local")
+
+    setup(Ref(), "tree", path=tmp_path / "data", auto=True, files={"archive": big})
+    assert seen["path"] == big.resolve()  # not a copy
