@@ -32,6 +32,11 @@ async def test_direct_current_obsolete_consider_and_unknown(tmp_path):
     assert len(terms) == 4
     path = tmp_path / "history.sqlite"
     write_db(path, data_version=version, terms=terms)
+
+    from braidworks.core.localdata import stamp
+    from mondo_weaver.local_data import MONDO
+
+    stamp(path, MONDO, release="test")
     assert db_is_valid(path)
     backend = MondoLocalBackend(path)
     records = await backend.fetch(

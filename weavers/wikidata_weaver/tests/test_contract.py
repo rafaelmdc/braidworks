@@ -57,6 +57,8 @@ class TestApiOrder(WeaverOrderContractTests):
 class TestResolveTaxonCacheFingerprint(CacheFingerprintTests):
     capability = _MANIFEST.capability("resolve_taxon")
     consumed_values_a: ClassVar[dict[str, object]] = {"organism.scientific_name": "Ursus arctos"}
-    consumed_values_b: ClassVar[dict[str, object]] = {"organism.scientific_name": "sample-b-organism.scientific_name"}
+    consumed_values_b: ClassVar[dict[str, object]] = {
+        "organism.scientific_name": "sample-b-organism.scientific_name"
+    }
     group_subset = "core"
     group_superset = "names"

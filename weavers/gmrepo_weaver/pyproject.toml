@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-gmrepo"
-version = "0.3.5"
+version = "0.4.0"
 description = "GMrepo gut-metagenome abundances (taxid -> prevalence + median relative abundance, global and per-phenotype) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.41.0"]
+dependencies = ["braidworks-core>=0.47.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"
@@ -20,6 +20,9 @@ test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
 # arq workers, any registry-from-entry-points loader).
 [project.entry-points."braidworks.weavers"]
 gmrepo = "gmrepo_weaver.factory:build_gmrepo_weaver"
+
+[project.entry-points."braidworks.local_data"]
+gmrepo = "gmrepo_weaver.local_data:local_data"
 
 [build-system]
 requires = ["hatchling"]

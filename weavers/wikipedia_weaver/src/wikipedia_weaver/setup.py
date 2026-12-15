@@ -37,9 +37,6 @@ from pathlib import Path
 from typing import IO
 
 from braidworks.core import BackendConfigurationError
-from braidworks.core.localdb import default_db_path as _core_default_db_path
-from braidworks.core.localdb import download as _download
-from braidworks.core.localdb import ensure_local_db
 
 logger = logging.getLogger("wikipedia_weaver.setup")
 
@@ -59,8 +56,13 @@ _UPSERT_BATCH = 50_000
 
 
 def default_db_path() -> Path:
-    """Per-user default DB path (``BRAIDWORKS_DATA_DIR`` overrides the cache dir)."""
-    return _core_default_db_path(_NAMESPACE, _DB_FILENAME)
+    """The newest month built with ``braidworks setup wikipedia`` (one file per month,
+    #446), else the default month's file."""
+    from .local_data import PAGEVIEWS
+
+    folder = PAGEVIEWS.default_path().parent
+    built = sorted(folder.glob("wikipedia_pageviews-[0-9][0-9][0-9][0-9][0-9][0-9].sqlite"))
+    return built[-1] if built else PAGEVIEWS.default_path()
 
 
 def db_is_valid(path: Path) -> bool:
@@ -92,11 +94,16 @@ def db_is_valid(path: Path) -> bool:
             return False
         if con.execute("SELECT 1 FROM pageviews WHERE views < 0 LIMIT 1").fetchone():
             return False
-        return con.execute("SELECT 1 FROM pageviews LIMIT 1").fetchone() is not None
+        if con.execute("SELECT 1 FROM pageviews LIMIT 1").fetchone() is None:
+            return False
     except (sqlite3.Error, ValueError, KeyError, TypeError):
         return False
     finally:
         con.close()
+    # Built by the standard local-data path, so it carries its ids (#446).
+    from braidworks.core.localdata import is_current
+
+    return is_current(path)
 
 
 def _parse_lines(lines: Iterable[str], coverage: dict | None = None) -> Iterable[tuple[str, int]]:
@@ -147,7 +154,12 @@ def _validate_month(month: str) -> None:
 
 
 def build_pageviews_db(
-    tmp_db: Path, *, source: IO[bytes] | Iterable[str], month: str, source_url: str | None = None
+    tmp_db: Path,
+    *,
+    source: IO[bytes] | Iterable[str],
+    month: str,
+    source_url: str | None = None,
+    stamp: bool = True,
 ) -> None:
     """Build the pageviews SQLite at ``tmp_db`` from a dump stream.
 
@@ -229,6 +241,12 @@ def build_pageviews_db(
             logger.info("built pageviews DB: %s rows from dump %s", n, month)
         finally:
             con.close()
+    if stamp:  # a valid local dataset on its own (setup() stamps with its inputs)
+        from braidworks.core.localdata import stamp as stamp_dataset
+
+        from .local_data import PAGEVIEWS
+
+        stamp_dataset(tmp_db, PAGEVIEWS, release=month, params={"month": month})
 
 
 def _flush(con: sqlite3.Connection, batch: list[tuple[str, int]]) -> None:
@@ -250,11 +268,16 @@ def ensure_pageviews_db(
 ) -> Path:
     """Resolve (and if needed build) the local pageviews DB for a given month.
 
-    ``dump_path`` uses an already-downloaded ``pageviews-YYYYMM-user.bz2`` instead of
-    fetching it; otherwise the monthly dump is downloaded from Wikimedia (under the
-    consent gate). The heavy build happens here, never inside a lookup.
+    A shim over the standard local-data path (``braidworks setup wikipedia --param
+    month=YYYYMM``), kept so existing code works (#446; removal in #539). With no
+    ``db_path`` the month's own file is used (``wikipedia_pageviews-YYYYMM.sqlite``).
+    ``dump_path`` builds from an already-downloaded ``pageviews-YYYYMM-user.bz2``.
     """
-    target = Path(db_path) if db_path is not None else default_db_path()
+    from braidworks.core.localdata import setup
+    from braidworks.core.localdb import auto_consented
+
+    from .local_data import PAGEVIEWS, WikipediaLocalData, builder_version
+
     if (
         isinstance(year, bool)
         or isinstance(month, bool)
@@ -264,6 +287,7 @@ def ensure_pageviews_db(
         raise TypeError("year and month must be integers")
     stamp = f"{year:04d}{month:02d}"
     _validate_month(stamp)
+    target = Path(db_path) if db_path is not None else PAGEVIEWS.default_path({"month": stamp})
     if db_is_valid(target) and not refresh:
         with sqlite3.connect(target) as con:
             actual = con.execute("SELECT value FROM metadata WHERE key='dump_month'").fetchone()[0]
@@ -275,36 +299,26 @@ def ensure_pageviews_db(
         match = re.search(r"pageviews-(\d{6})-", Path(dump_path).name)
         if match and match[1] != stamp:
             raise BackendConfigurationError(f"dump filename month={match[1]}, requested={stamp}")
-
-    def build(tmp_db: Path) -> None:
-        if dump_path is not None:
-            with open(dump_path, "rb") as fh:
-                build_pageviews_db(
-                    tmp_db, source=fh, month=stamp, source_url=str(Path(dump_path).absolute())
-                )
-            return
-        url = DUMP_URL_TEMPLATE.format(year=year, month=month)
-        with tempfile_named(tmp_db.parent, ".bz2") as raw:
-            _download(url, raw)
-            with open(raw, "rb") as fh:
-                build_pageviews_db(tmp_db, source=fh, month=stamp, source_url=url)
-
-    return ensure_local_db(
-        target,
-        is_valid=db_is_valid,
-        build=build,
-        consent_message=(
+    if (not db_is_valid(target) or refresh) and not auto_consented(auto) and dump_path is None:
+        raise BackendConfigurationError(
             "The local Wikipedia pageviews backend needs a SQLite DB that is not present "
             f"yet.\n  source: {DUMP_URL_TEMPLATE.format(year=year, month=month)} (~3 GB)\n"
             "  builds: ~0.4 GB SQLite\n"
             f"  target: {target}\n"
-            "Re-run with auto-download consent (auto_setup=True or BRAIDWORKS_AUTO_DOWNLOAD=1), "
+            f"Set it up with: braidworks setup wikipedia --param month={stamp}\n"
+            "or re-run with auto-download consent (auto_setup=True or BRAIDWORKS_AUTO_DOWNLOAD=1), "
             "or pass dump_path= to build from an already-downloaded dump."
-        ),
-        auto=auto,
+        )
+    done = setup(
+        WikipediaLocalData(),
+        file=target,
+        params={"month": stamp},
+        files={"dump": Path(dump_path)} if dump_path is not None else None,
+        auto=True if dump_path is not None else auto,
         refresh=refresh,
-        min_free_bytes=_MIN_FREE_BYTES,
+        builder_version=builder_version(),
     )
+    return done.path
 
 
 @contextmanager

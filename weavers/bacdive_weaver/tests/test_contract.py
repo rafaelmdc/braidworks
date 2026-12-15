@@ -46,7 +46,11 @@ class TestApiOrder(WeaverOrderContractTests):
 
 class TestResolveTraitsCacheFingerprint(CacheFingerprintTests):
     capability = _MANIFEST.capability("describe_traits")
-    consumed_values_a: ClassVar[dict[str, object]] = {"organism.scientific_name": "Escherichia coli"}
-    consumed_values_b: ClassVar[dict[str, object]] = {"organism.scientific_name": "sample-b-organism.scientific_name"}
+    consumed_values_a: ClassVar[dict[str, object]] = {
+        "organism.scientific_name": "Escherichia coli"
+    }
+    consumed_values_b: ClassVar[dict[str, object]] = {
+        "organism.scientific_name": "sample-b-organism.scientific_name"
+    }
     group_subset = "morphology"
     group_superset = "physiology"

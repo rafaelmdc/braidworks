@@ -123,6 +123,12 @@ def build_fixture_db(target: Path) -> None:
         phenotypes=_PHENOTYPES,
         sample_profiles=_SAMPLE_PROFILES,
     )
+    # Stamped like a real build, so the fixture is a valid local dataset (#446).
+    from braidworks.core.localdata import stamp
+
+    from .local_data import GMREPO
+
+    stamp(target, GMREPO, release="fixture")
 
 
 def fixture_db_path() -> Path:

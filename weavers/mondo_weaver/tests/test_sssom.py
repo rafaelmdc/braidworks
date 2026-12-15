@@ -27,6 +27,10 @@ def build(path, release="2026-10-06"):
             "metadata": metadata,
         },
     )
+    from braidworks.core.localdata import stamp
+    from mondo_weaver.local_data import MONDO
+
+    stamp(path, MONDO, release="test")
 
 
 async def test_typed_mappings_keep_direction_provenance_and_detach_duplicates(tmp_path):

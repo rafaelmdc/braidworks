@@ -48,7 +48,7 @@ from braidworks.core import WeaverFactory
 import faprotax_weaver
 
 factory = WeaverFactory()
-faprotax_weaver.register(factory)        # makes "faprotax" buildable
+faprotax_weaver.register(factory)  # makes "faprotax" buildable
 ```
 
 ## Batch-local matching

@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-agora"
-version = "0.3.4"
+version = "0.4.0"
 description = "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.42.0", "zipfile-deflate64>=0.2"]
+dependencies = ["braidworks-core>=0.47.0", "zipfile-deflate64>=0.2"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"
@@ -20,6 +20,9 @@ test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
 # arq workers, any registry-from-entry-points loader).
 [project.entry-points."braidworks.weavers"]
 agora = "agora_weaver.factory:build_agora_weaver"
+
+[project.entry-points."braidworks.local_data"]
+agora = "agora_weaver.local_data:local_data"
 
 [build-system]
 requires = ["hatchling"]

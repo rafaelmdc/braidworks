@@ -126,9 +126,12 @@ class MondoLocalBackend(BackendBase):
         return self._configured
 
     def fingerprint(self) -> str:
+        """The data's content id (#446), read inside a bound session."""
         if not self._configured:
             return "unconfigured:local"
-        return self._source.fingerprint()
+        from braidworks.core.localdata import bound_fingerprint
+
+        return bound_fingerprint(self._source, {"mondo": "mondo"})
 
     async def fetch(
         self,

@@ -49,9 +49,14 @@ built, what it was built from, and a content id computed from the data itself: t
 builds of the same data have the same id, which is what a run records as the source's
 version.
 
-NCBI and Disbiome use this command today; the other sources still follow their README
-(`weavers/<source>_weaver/README.md`, linked from the [catalogue](../reference/sources.md))
-until they move to it. Data built by an earlier Braidworks shows as `invalid` and is
+Every source with local data uses this command: NCBI, Disbiome, MONDO, GTDB (its
+crosswalk and both reference trees, per release), Wikipedia (one file per month,
+`--param month=YYYYMM`), GMrepo (`--param profile_phenotypes=...`) and AGORA (licensed
+CC BY-NC, so it also needs `--accept-licence`). FAPROTAX's data ships inside the
+package. AlphaFold archives are large files you download yourself: register each one
+where it is with `braidworks setup alphafold --param organism=human --from
+archive=/path/to/archive.tar` (nothing is copied), and AlphaFold uses every registered
+archive by default. `--all` skips datasets that need your own files. Data built by an earlier Braidworks shows as `invalid` and is
 rebuilt with `braidworks setup <source> --refresh`. Lookup caches and saved runs are
 separate files you name yourself; see [cache and saved runs](cache-and-resume.md).
 

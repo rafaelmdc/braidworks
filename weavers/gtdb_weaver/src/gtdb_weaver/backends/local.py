@@ -58,12 +58,27 @@ class GtdbLocalBackend(BackendBase):
             components=tuple(self._tree_paths),
         )
         self._rootpaths: tree._RootPathIndex | None = None  # lazy, cached per instance
+        self._tree_ids: dict[str, str] | None = None
 
     def is_configured(self) -> bool:
         return self._db_path.exists() and self._db_path.stat().st_size > 0
 
     def fingerprint(self) -> str:
-        return self._source.fingerprint() if self.is_configured() else "gtdb-local-none"
+        """The crosswalk's content id and each wired tree's bytes (#446)."""
+        if not self.is_configured():
+            return "gtdb-local-none"
+        from braidworks.core.exceptions import BackendConfigurationError
+        from braidworks.core.localdata import local_fingerprint, read_metadata_from, sha256_file
+
+        with self._source.session() as con:  # keeps the generation guard
+            meta = read_metadata_from(con) or {}
+        if not meta.get("content_id"):
+            raise BackendConfigurationError(
+                "local data has no content id; rebuild it with: braidworks setup gtdb --refresh"
+            )
+        if self._tree_ids is None:
+            self._tree_ids = {f"tree:{p.name}": sha256_file(p) for p in self._tree_paths}
+        return local_fingerprint({"crosswalk": meta["content_id"], **self._tree_ids})
 
     def _reference_rootpaths(self, con: Any) -> tree._RootPathIndex:
         """Leaf-accession → root path for the wired reference tree(s); {} if none present."""

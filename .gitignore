@@ -172,3 +172,6 @@ braidworks-view.html
 
 # Personal Claude Code settings (agent session logging hooks, #390)
 .claude/settings.local.json
+
+# Test runs use this as their local data folder (Makefile)
+.test-data/

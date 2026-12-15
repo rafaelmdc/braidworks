@@ -373,6 +373,7 @@ def build_reaction_db(
     content_hash: str,
     annotation_source: str | None = None,
     sbml_source: str | None = None,
+    stamp: bool = True,
 ) -> int:
     """Stage, validate and publish a complete replacement, preserving targets on failure.
 
@@ -391,6 +392,12 @@ def build_reaction_db(
             annotation_source=annotation_source,
             sbml_source=sbml_source,
         )
+        if stamp:  # a valid local dataset on its own (setup() stamps with its inputs)
+            from braidworks.core.localdata import stamp as stamp_dataset
+
+            from .local_data import REACTIONS
+
+            stamp_dataset(staged, REACTIONS, release=CROSSWALK_RELEASE)
 
     ensure_local_db(
         Path(db_path),

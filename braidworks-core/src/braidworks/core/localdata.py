@@ -72,9 +72,14 @@ class DataInput:
     kind: str = "file"
     url: str = ""
     description: str = ""
-    # Where upstream publishes an MD5 for ``url`` (e.g. ``<url>.md5``); downloads are
-    # checked against it.
+    # Set when upstream publishes ``<url>.md5`` (as NCBI does): downloads are checked
+    # against it, and the URL is recorded for reference.
     checksum_url: str = ""
+    # An input the user may supply (``--from name=FILE``); skipped when absent.
+    optional: bool = False
+    # A supplied file used where it is, not copied (multi-GB archives): the dataset
+    # records its path and identity instead.
+    reference: bool = False
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -83,6 +88,8 @@ class DataInput:
             "url": self.url,
             "description": self.description,
             "checksum_url": self.checksum_url,
+            "optional": self.optional,
+            "reference": self.reference,
         }
 
     @classmethod
@@ -93,6 +100,8 @@ class DataInput:
             data.get("url", ""),
             data.get("description", ""),
             data.get("checksum_url", ""),
+            bool(data.get("optional", False)),
+            bool(data.get("reference", False)),
         )
 
 
@@ -115,7 +124,14 @@ class LocalDataset:
     # Tables whose rows change without the data changing (build logs, user review
     # history): left out of content_id. The metadata table is always left out.
     content_exclude: tuple[str, ...] = ()
+    # Data that ships inside the package: ``filename`` is its absolute path, and
+    # ``release`` names the version it ships.
     bundled: bool = False
+    release: str = ""
+    # "sqlite": metadata in a table inside the file. "file": any other file (a tree,
+    # an archive); metadata in a sidecar ``<file>.braidworks.json``, content id from
+    # the file's bytes.
+    artifact: str = "sqlite"
     interface_version: int = INTERFACE_VERSION
 
     def to_json(self) -> dict[str, Any]:
@@ -134,6 +150,8 @@ class LocalDataset:
             "licence_acceptance": self.licence_acceptance,
             "content_exclude": list(self.content_exclude),
             "bundled": self.bundled,
+            "release": self.release,
+            "artifact": self.artifact,
             "interface_version": self.interface_version,
         }
 
@@ -154,6 +172,8 @@ class LocalDataset:
             licence_acceptance=bool(data.get("licence_acceptance", False)),
             content_exclude=tuple(data.get("content_exclude", [])),
             bundled=bool(data.get("bundled", False)),
+            release=data.get("release", ""),
+            artifact=data.get("artifact", "sqlite"),
             interface_version=int(data.get("interface_version", INTERFACE_VERSION)),
         )
 
@@ -176,6 +196,8 @@ class LocalDataset:
         return self.filename.format(**self.effective_params(params))
 
     def default_path(self, params: Mapping[str, Any] | None = None) -> Path:
+        if self.bundled:
+            return Path(self.filename)
         return default_db_path(self.namespace, self.file_name(params))
 
     def path_in(self, folder: Path | None, params: Mapping[str, Any] | None = None) -> Path:
@@ -208,7 +230,10 @@ class LocalDataSource(Protocol):
     ) -> BuildInfo: ...
 
     # Optional: ``fetch(dataset, data_input, params, dest, report)`` for crawl inputs,
-    # and ``check(dataset, connection) -> bool`` for extra validity checks.
+    # ``input_url(dataset, data_input, params) -> str`` when a download URL depends on
+    # params beyond ``{param}`` placeholders, ``download(url, dest, report)`` when a
+    # source must fetch its own files (custom headers), and
+    # ``check(dataset, connection) -> bool`` for extra validity checks.
 
 
 @dataclass(frozen=True)
@@ -275,7 +300,7 @@ def _cell(value: Any) -> Any:
 def _content_tables(con: sqlite3.Connection, exclude: tuple[str, ...]) -> list[str]:
     rows = con.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'").fetchall()
     virtual = [name for name, sql in rows if sql and sql.upper().startswith("CREATE VIRTUAL")]
-    skipped = {META_TABLE, *exclude}
+    skipped = {META_TABLE, *(e for e in exclude if "[" not in e)}
     return sorted(
         name
         for name, _ in rows
@@ -286,19 +311,33 @@ def _content_tables(con: sqlite3.Connection, exclude: tuple[str, ...]) -> list[s
     )
 
 
+def _row_exclusions(exclude: tuple[str, ...]) -> dict[str, set[str]]:
+    """``"table[key]"`` entries: rows of ``table`` whose first column is ``key``."""
+    out: dict[str, set[str]] = {}
+    for entry in exclude:
+        if "[" in entry and entry.endswith("]"):
+            table, key = entry[:-1].split("[", 1)
+            out.setdefault(table, set()).add(key)
+    return out
+
+
 def sqlite_content_id(path: Path, exclude: tuple[str, ...] = ()) -> str:
     """sha256 over every content table's rows in a fixed order, through a canonical
     encoding; excludes the metadata table and ``exclude``."""
     digest = hashlib.sha256(f"braidworks-content:{ID_VERSION}\n".encode())
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
+        rows_out = _row_exclusions(exclude)
         for table in _content_tables(con, exclude):
             columns = [row[1] for row in con.execute(f'PRAGMA table_info("{table}")')]
             select = ", ".join(f'"{c}"' for c in columns)
             # byte-exact and type-aware, whatever collation a column declares
             order = ", ".join(f'typeof("{c}"), "{c}" COLLATE BINARY' for c in columns)
             digest.update(canonical_json({"table": table, "columns": columns}) + b"\n")
+            skip = rows_out.get(table, set())
             for row in con.execute(f'SELECT {select} FROM "{table}" ORDER BY {order}'):
+                if skip and row[0] in skip:
+                    continue  # a key/value row that varies without the data varying
                 digest.update(canonical_json([_cell(v) for v in row]) + b"\n")
     finally:
         con.close()
@@ -349,10 +388,28 @@ def read_metadata_from(con: sqlite3.Connection) -> dict[str, Any] | None:
     return {key: json.loads(value) for key, value in rows}
 
 
+def _is_sqlite(path: Path) -> bool:
+    try:
+        with Path(path).open("rb") as handle:
+            return handle.read(16) == b"SQLite format 3\x00"
+    except OSError:
+        return False
+
+
+def sidecar_path(path: Path) -> Path:
+    return Path(path).with_name(Path(path).name + ".braidworks.json")
+
+
 def read_metadata(path: Path) -> dict[str, Any] | None:
     """The standard metadata of a built artifact, or ``None`` (missing or legacy)."""
     if not Path(path).is_file():
         return None
+    sidecar = sidecar_path(path)
+    if sidecar.is_file() and not _is_sqlite(path):
+        try:
+            return json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
     try:
         con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     except sqlite3.Error:
@@ -402,13 +459,23 @@ def stamp(
         "inputs": used,
         "params": effective,
         "recipe_id": recipe_id(dataset, release, used, effective),
-        "content_id": sqlite_content_id(path, dataset.content_exclude),
+        "content_id": content_id_of(path, dataset),
     }
     if licence_accepted:
         meta["licence"] = dataset.licence
         meta["licence_accepted_at"] = meta["built_at"]
-    write_metadata(path, meta)
+    if dataset.artifact == "file":
+        sidecar_path(path).write_bytes(canonical_json(meta))
+    else:
+        write_metadata(path, meta)
     return meta
+
+
+def content_id_of(path: Path, dataset: LocalDataset) -> str:
+    """The content id: normalized rows for SQLite, the bytes for any other file."""
+    if dataset.artifact == "file":
+        return sha256_file(path)
+    return sqlite_content_id(path, dataset.content_exclude)
 
 
 # --- status, verify, setup -------------------------------------------------------------
@@ -435,6 +502,19 @@ def status_of(
 ) -> DatasetStatus:
     effective = dataset.effective_params(params)
     base = {"source": dataset.source, "dataset": dataset.name, "path": path, "params": effective}
+    if dataset.bundled:
+        if not path.is_file():
+            return DatasetStatus(
+                state="invalid", detail="the package's data file is missing", **base
+            )
+        return DatasetStatus(
+            state="ready",
+            detail="ships with the package",
+            release=dataset.release,
+            size_bytes=path.stat().st_size,
+            content_id=sha256_file(path),
+            **base,
+        )
     if not path.exists():
         return DatasetStatus(state="missing", detail=f"run: {setup_command(dataset)}", **base)
     meta = read_metadata(path)
@@ -475,7 +555,7 @@ def verify(path: Path, dataset: LocalDataset) -> bool:
     meta = read_metadata(path)
     if not meta or not meta.get("content_id"):
         return False
-    return sqlite_content_id(path, dataset.content_exclude) == meta["content_id"]
+    return content_id_of(path, dataset) == meta["content_id"]
 
 
 def setup(
@@ -492,13 +572,16 @@ def setup(
     urls: Mapping[str, str] | None = None,
     progress: ProgressCallback | None = None,
     builder_version: str = "",
+    accept_existing: bool = False,
 ) -> DatasetStatus:
     """Make a dataset ready: fetch its inputs, build it, stamp it, publish atomically.
 
     ``path`` is a folder to build into (default: the data folder); ``file`` names the
     exact file instead (for callers that already chose one).
     ``files`` supplies local files for named inputs instead of downloading them;
-    ``urls`` replaces a named input's download URL (a mirror).
+    ``urls`` replaces a named input's download URL (a mirror). A ready dataset is
+    reused only if it was built with the same params, files and URLs, unless
+    ``accept_existing`` (any current build is reused; for callers that did not say).
     Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``), and a licence
     that needs acceptance needs ``accept_licence`` (recorded with the data).
     """
@@ -523,8 +606,13 @@ def setup(
         fetched: dict[str, Path] = {}
         records: list[dict[str, Any]] = []
         for data_input in dataset.inputs:
+            if data_input.optional and data_input.name not in supplied:
+                continue
             dest = work / f"input-{data_input.name}"
-            if data_input.name in supplied:
+            if data_input.name in supplied and data_input.reference:
+                dest = supplied[data_input.name].resolve()
+                origin = f"file:{dest}"
+            elif data_input.name in supplied:
                 shutil.copyfile(supplied[data_input.name], dest)
                 origin = f"file:{supplied[data_input.name].name}"
             elif data_input.kind == "crawl":
@@ -536,8 +624,19 @@ def setup(
                 fetch(dataset, data_input, effective, dest, report)
                 origin = "crawl"
             else:
-                url = (urls or {}).get(data_input.name, data_input.url)
-                download(url, dest, progress=progress, label=f"Downloading {data_input.name}")
+                url = (urls or {}).get(data_input.name)
+                if url is None:
+                    resolve = getattr(source, "input_url", None)
+                    url = (
+                        resolve(dataset, data_input, effective)
+                        if resolve
+                        else data_input.url.format(**effective)
+                    )
+                fetch_file = getattr(source, "download", None)
+                if fetch_file is not None:
+                    fetch_file(url, dest, report)
+                else:
+                    download(url, dest, progress=progress, label=f"Downloading {data_input.name}")
                 origin = url
             record = {
                 "name": data_input.name,
@@ -576,14 +675,29 @@ def setup(
             for name_ in crawls:
                 shutil.copyfile(fetched[name_], keep / name_)
 
+    wanted_sha = {
+        name: sha256_file(file)
+        for name, file in supplied.items()
+        if not any(i.name == name and i.reference for i in dataset.inputs)
+    }
+
     def valid(candidate: Path) -> bool:
         if not is_current(candidate):
             return False
+        if accept_existing:
+            return True
         meta = read_metadata(candidate) or {}
         if meta.get("params", {}) != effective:
             return False
+        recorded = {i.get("name"): i for i in meta.get("inputs", [])}
+        for input_name, sha in wanted_sha.items():  # another file than the one built from
+            if recorded.get(input_name, {}).get("sha256") != sha:
+                return False
+        for input_name, url in (urls or {}).items():  # another source than the one built from
+            if recorded.get(input_name, {}).get("origin") != url:
+                return False
         check = getattr(source, "check", None)
-        if check is None:
+        if check is None or dataset.artifact != "sqlite":
             return True
         con = sqlite3.connect(f"file:{candidate}?mode=ro", uri=True)
         try:
@@ -605,6 +719,23 @@ def setup(
         progress=progress,
     )
     return status_of(dataset, target, effective)
+
+
+def bound_fingerprint(binding: Any, datasets: Mapping[str, str]) -> str:
+    """A local backend's fingerprint, read inside its bound session.
+
+    ``binding`` is the backend's :class:`~braidworks.core.source_identity.SourceBinding`
+    over the artifact; ``datasets`` maps each dataset name it reads to the source id for
+    the rebuild hint. The session keeps the file-stamp generation guard.
+    """
+    with binding.session() as con:
+        meta = read_metadata_from(con) or {}
+    if not meta.get("content_id"):
+        source = next(iter(datasets.values()), "")
+        raise BackendConfigurationError(
+            f"local data has no content id; rebuild it with: braidworks setup {source} --refresh"
+        )
+    return local_fingerprint({name: meta["content_id"] for name in datasets})
 
 
 # --- discovery -------------------------------------------------------------------------

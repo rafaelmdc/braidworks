@@ -29,7 +29,7 @@ from braidworks.core import WeaverFactory
 import wikipedia_weaver
 
 factory = WeaverFactory()
-wikipedia_weaver.register(factory)        # makes "wikipedia" buildable
+wikipedia_weaver.register(factory)  # makes "wikipedia" buildable
 ```
 
 ## Source response and failure handling

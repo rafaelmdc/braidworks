@@ -58,7 +58,9 @@ async def test_reaction_pair_is_drillable_and_lists_every_reaction(tmp_path):
     listing = listed.values["microbe.agora.reaction_listing"]
     assert "observed_count" not in listing
     # every reaction row is listed, not a display-sized ten
-    assert {row["abbreviation"] for row in listing["records"]} == set(listed.values["reaction.vmh.id"])
+    assert {row["abbreviation"] for row in listing["records"]} == set(
+        listed.values["reaction.vmh.id"]
+    )
     described = await backend.fetch(
         "describe_reaction",
         [

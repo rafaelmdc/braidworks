@@ -55,5 +55,11 @@ def fixture_reaction_db_path() -> Path:
         con.commit()
     finally:
         con.close()
+    # Stamped like a real build, so the fixture is a valid local dataset (#446).
+    from braidworks.core.localdata import stamp
+
+    from .local_data import REACTIONS
+
+    stamp(target, REACTIONS, release=dataset.CROSSWALK_RELEASE)
     _FIXTURE_DB = target
     return target

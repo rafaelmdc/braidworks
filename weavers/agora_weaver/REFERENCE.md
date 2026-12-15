@@ -65,7 +65,7 @@ from braidworks.core import WeaverFactory
 import agora_weaver
 
 factory = WeaverFactory()
-agora_weaver.register(factory)        # makes "agora" buildable
+agora_weaver.register(factory)  # makes "agora" buildable
 ```
 
 ## Safe local database rebuilds

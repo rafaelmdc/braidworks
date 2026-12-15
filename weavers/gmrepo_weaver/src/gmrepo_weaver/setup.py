@@ -35,7 +35,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
-from braidworks.core.localdb import ProgressCallback, default_db_path, ensure_local_db
+from braidworks.core.localdb import ProgressCallback, default_db_path
 
 from gmrepo_weaver.acquisition import AcquisitionPolicy, _AcquisitionClient, _map_workers
 
@@ -332,7 +332,17 @@ def write_db(
             "INSERT INTO meta VALUES (?, ?)",
             [
                 ("schema_version", "3"),
-                ("acquisition", json.dumps(acquisition, sort_keys=True)),
+                (
+                    "acquisition",
+                    json.dumps(
+                        {k: v for k, v in acquisition.items() if k != "request_log"},
+                        sort_keys=True,
+                    ),
+                ),
+                (
+                    "acquisition_requests",
+                    json.dumps(acquisition.get("request_log", {}), sort_keys=True),
+                ),
                 ("build_id", uuid.uuid4().hex),
                 ("content_sha256", content),
                 ("n_overview", str(len(overview))),
@@ -376,7 +386,7 @@ def db_is_valid(path: Path) -> bool:
         # capability, so accept either populated table.
         profiles = con.execute("SELECT COUNT(*) FROM sample_profile").fetchone()[0]
         manifest = con.execute("SELECT value FROM meta WHERE key = 'acquisition'").fetchone()
-        return bool(
+        ok = bool(
             has_hash
             and manifest
             and (
@@ -390,6 +400,12 @@ def db_is_valid(path: Path) -> bool:
         return False
     finally:
         con.close()
+    if not ok:
+        return False
+    # Built by the standard local-data path, so it carries its ids (#446).
+    from braidworks.core.localdata import is_current
+
+    return is_current(path)
 
 
 def _post(endpoint: str, body: dict[str, Any]) -> Any:
@@ -729,7 +745,30 @@ def _build(
     profile_filters: dict[str, str | int] | None = None,
     acquisition_policy: AcquisitionPolicy | None = None,
 ) -> None:
-    """Fetch the GMrepo tables and write the SQLite at ``target`` (``post`` injectable).
+    """Fetch the GMrepo tables and write the SQLite at ``target`` (``post`` injectable)."""
+    write_db(
+        target,
+        **_crawl(
+            post=post,
+            progress=progress,
+            profile_phenotypes=profile_phenotypes,
+            profile_max_runs=profile_max_runs,
+            profile_filters=profile_filters,
+            acquisition_policy=acquisition_policy,
+        ),
+    )
+
+
+def _crawl(
+    *,
+    post: Callable[[str, dict[str, Any]], Any] = _post,
+    progress: ProgressCallback | None = None,
+    profile_phenotypes: list[str] | None = None,
+    profile_max_runs: int = 200,
+    profile_filters: dict[str, str | int] | None = None,
+    acquisition_policy: AcquisitionPolicy | None = None,
+) -> dict[str, Any]:
+    """Crawl the GMrepo tables; the keyword arguments ``write_db`` takes.
 
     If ``profile_phenotypes`` (mesh ids) are given, also crawl up to ``profile_max_runs``
     per-run profiles for each — the per-sample substrate for the co-occurrence layer.
@@ -759,15 +798,18 @@ def _build(
             acquisition["profiles"][phenotype["mesh_id"]]["cohort_total_runs"] = phenotype[
                 "valid_runs"
             ]
-    acquisition["requests"] = client.coverage()
-    write_db(
-        target,
-        overview=overview,
-        associations=associations,
-        phenotypes=phenotypes,
-        sample_profiles=sample_profiles,
-        acquisition=acquisition,
-    )
+    requests = client.coverage()
+    # whether the crawl was cut short changes the data; how many calls and retries it
+    # took does not (#446), so the request log is kept apart
+    acquisition["requests"] = {"budget_exhausted": requests["budget_exhausted"]}
+    acquisition["request_log"] = requests
+    return {
+        "overview": overview,
+        "associations": associations,
+        "phenotypes": phenotypes,
+        "sample_profiles": sample_profiles,
+        "acquisition": acquisition,
+    }
 
 
 def ensure_gmrepo_db(
@@ -791,27 +833,32 @@ def ensure_gmrepo_db(
     co-occurrence layer; because the DB build is idempotent, adding profiles to an existing
     DB requires ``refresh=True`` (the profiles ride along with a full rebuild).
     """
+    from braidworks.core import BackendConfigurationError
+    from braidworks.core.localdata import setup
+    from braidworks.core.localdb import auto_consented
+
+    from .local_data import GmrepoLocalData, builder_version
+
     path = Path(db_path) if db_path else default_gmrepo_db_path()
-
-    def _build_with_progress(target: Path) -> None:
-        _build(
-            target,
-            progress=progress,
-            profile_phenotypes=profile_phenotypes,
-            profile_max_runs=profile_max_runs,
-            profile_filters=profile_filters,
-            acquisition_policy=acquisition_policy,
-        )
-
-    return ensure_local_db(
-        path,
-        is_valid=db_is_valid,
-        build=_build_with_progress,
-        consent_message=_CONSENT_MESSAGE.format(path=path),
+    if (not db_is_valid(path) or refresh) and not auto_consented(auto):
+        raise BackendConfigurationError(_CONSENT_MESSAGE.format(path=path))
+    done = setup(
+        GmrepoLocalData(policy=acquisition_policy, progress=progress),
+        file=path,
+        params={
+            "profile_phenotypes": ",".join(profile_phenotypes or []),
+            "profile_max_runs": profile_max_runs,
+            "profile_filters": json.dumps(profile_filters, sort_keys=True)
+            if profile_filters
+            else "",
+        },
+        accept_existing=not profile_phenotypes and not profile_filters,
         auto=auto,
         refresh=refresh,
-        min_free_bytes=500_000_000,  # a few MB of data; generous headroom for the temp build
+        progress=progress,
+        builder_version=builder_version(),
     )
+    return done.path
 
 
 def iter_abundances(

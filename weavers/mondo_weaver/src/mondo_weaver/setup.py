@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
-from braidworks.core.localdb import ProgressCallback, default_db_path, ensure_local_db
+from braidworks.core.localdb import ProgressCallback, default_db_path
 
 OBO_URL = "https://purl.obolibrary.org/obo/mondo.obo"
 NAMESPACE = "mondo"
@@ -438,13 +438,19 @@ def db_is_valid(path: Path) -> bool:
                 f"SELECT 1 FROM {table} t LEFT JOIN term ON t.mondo_id=term.mondo_id WHERE term.mondo_id IS NULL LIMIT 1"
             ).fetchone():
                 return False
-        return bool(con.execute("SELECT 1 FROM xref LIMIT 1").fetchone()) and bool(
-            con.execute("SELECT 1 FROM name LIMIT 1").fetchone()
-        )
+        if not (
+            bool(con.execute("SELECT 1 FROM xref LIMIT 1").fetchone())
+            and bool(con.execute("SELECT 1 FROM name LIMIT 1").fetchone())
+        ):
+            return False
     except (sqlite3.Error, ValueError, KeyError, TypeError):
         return False
     finally:
         con.close()
+    # Built by the standard local-data path, so it carries its ids (#446).
+    from braidworks.core.localdata import is_current
+
+    return is_current(path)
 
 
 def _download(target: Path, progress: ProgressCallback | None = None) -> None:
@@ -509,6 +515,11 @@ def _build(
                 "acquired_at": datetime.now(UTC).isoformat(),
             },
         )
+        from braidworks.core.localdata import stamp
+
+        from .local_data import MONDO
+
+        stamp(target, MONDO, release=data_version or "unknown")
     finally:
         obo_path.unlink(missing_ok=True)
 
@@ -525,51 +536,33 @@ def ensure_mondo_db(
 ) -> Path:
     """Ensure a valid local MONDO SQLite exists, building it if consented.
 
-    Idempotent: a valid DB is returned instantly. Otherwise acquisition needs consent
-    (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``); without it, an actionable
-    ``BackendConfigurationError`` is raised. ``refresh=True`` re-downloads.
+    A shim over the standard local-data path (``braidworks setup mondo`` /
+    ``bw.setup("mondo")``), kept so existing code works (#446; removal in #539).
+    Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``).
     """
+    from braidworks.core import BackendConfigurationError
+    from braidworks.core.localdata import setup
+    from braidworks.core.localdb import auto_consented
+
+    from .local_data import MondoLocalData, builder_version
+
     if (mapping_path is None) != (mapping_release is None):
         raise ValueError("Supply mapping_path and mapping_release together")
-    mapping_hash = None
-    if mapping_path is not None:
-        _release_date(mapping_release)
-        with Path(mapping_path).open("rb") as stream:
-            mapping_hash = hashlib.file_digest(stream, "sha256").hexdigest()
     path = Path(db_path) if db_path else default_mondo_db_path()
-
-    def _build_with_progress(target: Path) -> None:
-        _build(
-            target,
-            progress=progress,
-            expected_version=expected_version,
-            mapping_path=mapping_path,
-            mapping_release=mapping_release,
-        )
-
-    def valid(target: Path) -> bool:
-        if not db_is_valid(target):
-            return False
-        with sqlite3.connect(f"file:{target}?mode=ro", uri=True) as con:
-            observed = con.execute("SELECT value FROM meta WHERE key='data_version'").fetchone()[0]
-            mapping = json.loads(
-                con.execute("SELECT value FROM meta WHERE key='mapping_source'").fetchone()[0]
-            )
-        return (expected_version is None or observed == expected_version) and (
-            mapping_hash is None
-            or (
-                mapping is not None
-                and mapping["sha256"] == mapping_hash
-                and _release_date(mapping["release"]) == _release_date(mapping_release)
-            )
-        )
-
-    return ensure_local_db(
-        path,
-        is_valid=valid,
-        build=_build_with_progress,
-        consent_message=_CONSENT_MESSAGE.format(path=path),
+    if (not db_is_valid(path) or refresh) and not auto_consented(auto):
+        raise BackendConfigurationError(_CONSENT_MESSAGE.format(path=path))
+    done = setup(
+        MondoLocalData(),
+        file=path,
+        params={
+            "expected_version": expected_version or "",
+            "mapping_release": mapping_release or "",
+        },
+        files={"sssom": Path(mapping_path)} if mapping_path is not None else None,
+        accept_existing=expected_version is None and mapping_path is None,
         auto=auto,
         refresh=refresh,
-        min_free_bytes=500_000_000,  # ~53 MB download + build headroom
+        progress=progress,
+        builder_version=builder_version(),
     )
+    return done.path

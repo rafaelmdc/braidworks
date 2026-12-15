@@ -169,3 +169,103 @@ def test_a_param_cannot_hold_a_path(tmp_path):
     )
     with pytest.raises(ValueError, match="cannot hold a path"):
         setup(src, "toy", path=tmp_path, auto=True, params={"flavour": "../../escape"})
+
+
+def test_bundled_data_is_ready_and_identified_by_its_bytes(tmp_path):
+    from braidworks.core.localdata import sha256_file, status_of
+
+    data = tmp_path / "rules.txt"
+    data.write_text("rules")
+    bundled = LocalDataset(
+        source="pkg", name="pkg", description="", licence="Open", namespace="",
+        filename=str(data), bundled=True, release="1.0",
+    )  # fmt: skip
+    state = status_of(bundled, bundled.default_path())
+    assert (state.state, state.release) == ("ready", "1.0")
+    assert state.content_id == sha256_file(data)
+
+
+class FileSource:
+    """A source whose artifact is a plain file (a tree, an archive)."""
+
+    def __init__(self, text="(a,b);"):
+        self.text = text
+        self.dataset = LocalDataset(
+            source="trees", name="tree", description="", licence="CC0-1.0",
+            namespace="trees", filename="tree.nwk", artifact="file",
+        )  # fmt: skip
+
+    def datasets(self):
+        return (self.dataset,)
+
+    def build(self, dataset, inputs, params, out, report):
+        out.write_text(self.text)
+        return BuildInfo(release="R1")
+
+
+def test_a_file_artifact_carries_its_metadata_in_a_sidecar(tmp_path):
+    from braidworks.core.localdata import sha256_file, sidecar_path
+
+    done = setup(FileSource(), "tree", path=tmp_path, auto=True)
+    assert done.state == "ready" and done.release == "R1"
+    assert sidecar_path(done.path).is_file()
+    assert done.content_id == sha256_file(done.path)
+    assert verify(done.path, FileSource().dataset)
+    done.path.write_text("(a,c);")
+    assert not verify(done.path, FileSource().dataset)
+
+
+def test_a_reference_input_is_used_where_it_is(tmp_path):
+    big = tmp_path / "big.tar"
+    big.write_bytes(b"archive")
+    seen = {}
+
+    class Ref(FileSource):
+        def __init__(self):
+            super().__init__()
+            self.dataset = LocalDataset(
+                **{**self.dataset.__dict__, "inputs": (DataInput("archive", reference=True),)}
+            )
+
+        def build(self, dataset, inputs, params, out, report):
+            seen["path"] = inputs["archive"]
+            out.write_text(str(inputs["archive"]))
+            return BuildInfo(release="local")
+
+    setup(Ref(), "tree", path=tmp_path / "data", auto=True, files={"archive": big})
+    assert seen["path"] == big.resolve()  # not a copy
+
+
+def test_a_build_from_another_file_is_not_reused(tmp_path):
+    class FromFile(ToySource):
+        def __init__(self):
+            super().__init__()
+            self.dataset = LocalDataset(
+                **{**self.dataset.__dict__, "inputs": (DataInput("records", optional=True),)}
+            )
+
+    one, two = tmp_path / "one.json", tmp_path / "two.json"
+    one.write_text('[[1, "a"]]')
+    two.write_text('[[1, "b"]]')
+    first = setup(FromFile(), "toy", path=tmp_path / "d", auto=True, files={"records": one})
+    again = setup(FromFile(), "toy", path=tmp_path / "d", auto=True, files={"records": two})
+    assert first.content_id != again.content_id  # rebuilt from the new file
+    kept = setup(FromFile(), "toy", path=tmp_path / "d", auto=True, accept_existing=True)
+    assert kept.content_id == again.content_id
+
+
+def test_row_exclusions_leave_out_named_key_value_rows(tmp_path):
+    from braidworks.core.localdata import sqlite_content_id
+
+    def db(name, build_id):
+        path = tmp_path / name
+        con = sqlite3.connect(path)
+        con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        con.executemany("INSERT INTO meta VALUES (?, ?)", [("build_id", build_id), ("scope", "x")])
+        con.commit()
+        con.close()
+        return path
+
+    a, b = db("a.sqlite", "111"), db("b.sqlite", "222")
+    assert sqlite_content_id(a) != sqlite_content_id(b)
+    assert sqlite_content_id(a, ("meta[build_id]",)) == sqlite_content_id(b, ("meta[build_id]",))

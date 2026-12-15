@@ -39,6 +39,7 @@ import asyncio
 from braidworks.core import Strand, StrandSet
 from example_weaver import build_example_weaver
 
+
 async def main():
     inputs = [
         StrandSet.from_strands(f"sample-{i}", [Strand("ncbi.taxon.id", taxid)])
@@ -53,6 +54,7 @@ async def main():
         )
         for result in results:
             print(result.to_json())
+
 
 asyncio.run(main())
 ```

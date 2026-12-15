@@ -35,7 +35,7 @@ From Python:
 ```python
 from bacdive_weaver import build_bacdive_weaver
 
-weaver = build_bacdive_weaver()        # zero-config
+weaver = build_bacdive_weaver()  # zero-config
 # In an app that wires a WeaverFactory, `bacdive_weaver.register(factory)` adds it as a provider.
 ```
 
