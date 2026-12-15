@@ -111,10 +111,11 @@ def _iter_dmp_rows(handle: BinaryIO) -> Iterator[list[str]]:
 
 
 def _build_taxonomy_version(built_at_utc: str, source_dump_sha256: str) -> str:
-    """Create a stable build version identifier for cache and audit use."""
+    """A build version that depends only on the dump, so two builds of the same dump
+    answer identically (it appears in results; #446). ``built_at_utc`` is recorded
+    separately."""
 
-    date_part = built_at_utc[:10]
-    return f"ncbi-taxonomy-{date_part}-{source_dump_sha256[:12]}"
+    return f"ncbi-taxonomy-{source_dump_sha256[:12]}"
 
 
 def _notify_progress(

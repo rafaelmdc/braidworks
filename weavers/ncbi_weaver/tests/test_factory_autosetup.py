@@ -65,7 +65,7 @@ def test_interactive_prompt_no_declines(record_ensure, monkeypatch, tmp_path):
 def test_non_interactive_missing_db_raises_actionable(monkeypatch, tmp_path):
     monkeypatch.delenv("BRAIDWORKS_AUTO_DOWNLOAD", raising=False)
     monkeypatch.setattr(factory, "_interactive", lambda: False)
-    with pytest.raises(BackendConfigurationError, match="ncbi-weaver ensure"):
+    with pytest.raises(BackendConfigurationError, match="braidworks setup ncbi"):
         build_ncbi_weaver(db_path=tmp_path / "missing.sqlite")
 
 

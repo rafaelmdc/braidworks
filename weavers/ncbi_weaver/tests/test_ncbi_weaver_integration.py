@@ -96,7 +96,10 @@ def test_factory_local_only_manifest_declares_local(mini_db_path):
 
 
 def test_factory_both_backends_declared(mini_db_path):
-    client = httpx.AsyncClient(base_url="https://api.test/v2", transport=httpx.MockTransport(lambda r: httpx.Response(200, json={})))
+    client = httpx.AsyncClient(
+        base_url="https://api.test/v2",
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json={})),
+    )
     weaver = build_ncbi_weaver(db_path=mini_db_path, api_client=client)
     caps = {c.id: c for c in weaver.MANIFEST.capabilities}
     # Taxonomy resolution, description and descendants run on either backend.

@@ -154,7 +154,9 @@ class TestLocalOrderContract(WeaverOrderContractTests):
 
 class TestLocalCacheFingerprint(CacheFingerprintTests):
     capability = vocab.resolve_name_capability(backends=("local",))
-    consumed_values_a: ClassVar[dict[str, object]] = {vocab.ORGANISM_NAME: "Faecalibacterium prausnitzii"}
+    consumed_values_a: ClassVar[dict[str, object]] = {
+        vocab.ORGANISM_NAME: "Faecalibacterium prausnitzii"
+    }
     consumed_values_b: ClassVar[dict[str, object]] = {vocab.ORGANISM_NAME: "Bacteria"}
     group_subset = "core"
     group_superset = "lineage"

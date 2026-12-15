@@ -128,7 +128,10 @@ def _coalesce_normalized_matches(rows: list[object]) -> list[object]:
         if existing is None:
             best_by_taxid[taxid] = row
             continue
-        if str(existing["name_class"]) != "scientific name" and str(row["name_class"]) == "scientific name":
+        if (
+            str(existing["name_class"]) != "scientific name"
+            and str(row["name_class"]) == "scientific name"
+        ):
             best_by_taxid[taxid] = row
     return list(best_by_taxid.values())
 

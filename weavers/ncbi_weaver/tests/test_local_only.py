@@ -43,7 +43,7 @@ def test_local_only_without_local_data_fails_without_going_online(
 
     with (
         bw.Session(registry=_registry(tmp_path, monkeypatch), backend="local_only") as s,
-        pytest.raises(NoPlanError, match="not enabled: local"),
+        pytest.raises(NoPlanError, match="not enabled: local.*braidworks setup ncbi"),
     ):
         s.get(["Escherichia coli"], have="organism.name", want=["ncbi.taxon.id"])
     assert no_network == []
@@ -66,7 +66,9 @@ def test_local_only_with_local_data_answers_offline(tmp_path, no_network):
     registry = BraidRegistry()
     registry.register(build_ncbi_weaver(db_path=db, enable_api=True))
     with bw.Session(registry=registry, backend="local_only") as s:
-        result = s.get(["Faecalibacterium prausnitzii"], have="organism.name", want=["ncbi.taxon.id"])
+        result = s.get(
+            ["Faecalibacterium prausnitzii"], have="organism.name", want=["ncbi.taxon.id"]
+        )
     assert no_network == []
     assert result.rows[0]["status"] == "resolved"
     assert result.rows[0]["sources"] == "ncbi: local"

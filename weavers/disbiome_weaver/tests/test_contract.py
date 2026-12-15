@@ -40,6 +40,8 @@ class TestLocalOrder(WeaverOrderContractTests):
 class TestDisbiomeResolveDiseasesCacheFingerprint(CacheFingerprintTests):
     capability = _MANIFEST.capability("disbiome.list_diseases")
     consumed_values_a: ClassVar[dict[str, object]] = {"ncbi.taxon.species_id": 1591}
-    consumed_values_b: ClassVar[dict[str, object]] = {"ncbi.taxon.species_id": "sample-b-ncbi.taxon.species_id"}
+    consumed_values_b: ClassVar[dict[str, object]] = {
+        "ncbi.taxon.species_id": "sample-b-ncbi.taxon.species_id"
+    }
     group_subset = "summary"
     group_superset = "associations"

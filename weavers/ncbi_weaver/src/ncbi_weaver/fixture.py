@@ -62,4 +62,10 @@ def build_fixture_db(directory: str | Path) -> Path:
             tar.addfile(info, fileobj=io.BytesIO(data))
     db_path = directory / "mini_taxonomy.sqlite"
     build_taxonomy_database(archive, db_path)
+    # Stamped like a real build, so the fixture is a valid local dataset (#446).
+    from braidworks.core.localdata import stamp
+
+    from .local_data import TAXONOMY
+
+    stamp(db_path, TAXONOMY, release="fixture")
     return db_path

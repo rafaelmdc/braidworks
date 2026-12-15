@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-disbiome"
-version = "0.4.5"
+version = "0.5.0"
 description = "Disbiome microbe–disease associations (taxid -> diseases + direction) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.42.0"]
+dependencies = ["braidworks-core>=0.47.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"
@@ -19,6 +19,9 @@ test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
 # Discovered by braidworks-celery workers — name is the weaver_id, value a zero-arg builder.
 [project.entry-points."braidworks.weavers"]
 disbiome = "disbiome_weaver.factory:build_disbiome_weaver"
+
+[project.entry-points."braidworks.local_data"]
+disbiome = "disbiome_weaver.local_data:local_data"
 
 [build-system]
 requires = ["hatchling"]

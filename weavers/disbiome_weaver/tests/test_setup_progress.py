@@ -22,7 +22,8 @@ def test_configured_progress_is_forwarded_and_reports_actual_phases(tmp_path, mo
         for name in ["experiment", "disease", "organism", "publication"]
         for finished in [False, True]
     ]
-    assert events[0][0] == events[-1][0] == "build" and events[-1][-1]
+    # core's pipeline starts with "acquire" and ends when the build is published (#446)
+    assert events[0][0] == "acquire" and events[-1][0] == "build" and events[-1][-1]
     events.clear()
     build_disbiome_weaver(db_path=path, progress=callback)
     assert events == []

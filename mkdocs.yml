@@ -99,6 +99,7 @@ nav:
           - reference/cli/run.md
           - reference/cli/serve.md
           - reference/cli/mcp.md
+          - reference/cli/setup.md
           - reference/cli/demo.md
           - reference/cli/doctor.md
           - reference/cli/keys.md

@@ -1,8 +1,9 @@
 """Bind a local read session to an immutable artifact generation.
 
 File stamps detect local replacement without hashing large dumps. Source packages
-supply metadata from the same read transaction as the result. Legacy file stamps
-are local generation guards, not portable content checksums.
+supply metadata from the same read transaction as the result. File stamps are the
+in-session generation guard; sources on the standard local-data path (#446) report
+their fingerprint from the data's content id instead (``braidworks.core.localdata``).
 """
 
 import hashlib

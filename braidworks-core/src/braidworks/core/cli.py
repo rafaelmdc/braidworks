@@ -1021,12 +1021,13 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
             print(
                 label.format(mark="!")
                 + f"ready via {', '.join(enabled)}; not set up: {', '.join(not_set_up)}"
-                + " (see the source's README)"
+                + _setup_hint(manifest.weaver_id)
             )
         else:
             print(
                 label.format(mark="○")
-                + f"needs setup: {', '.join(not_set_up)} (see the source's README)"
+                + f"needs setup: {', '.join(not_set_up)}"
+                + _setup_hint(manifest.weaver_id)
             )
     if needs_setup:
         print(f"  To set up local data: {SETUP_GUIDE}")
@@ -1240,6 +1241,128 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         _err(SERVE_INSTALL_HINT)
         return 1
     return cmd_serve(args)
+
+
+def _setup_hint(source: str) -> str:
+    """`` (set up with: braidworks setup ncbi)`` when the source declares local data."""
+    from braidworks.core.localdata import sources
+
+    return (
+        f" (set up with: braidworks setup {source})"
+        if source in sources()
+        else " (see the source's README)"
+    )
+
+
+def _cmd_setup(args: argparse.Namespace) -> int:
+    """Set up, list or verify local data: the same way for every source (#446)."""
+    from braidworks.core import localdata
+
+    providers = localdata.sources()
+    names = [args.source] if args.source else list(providers)
+    unknown = [n for n in names if n not in providers]
+    if unknown:
+        _err(
+            f"error: no local data for {', '.join(unknown)}; sources with local data: "
+            f"{', '.join(providers) or 'none installed'}"
+        )
+        return 2
+    params = {}
+    for item in args.param or []:
+        key, sep, value = item.partition("=")
+        if not sep:
+            _err(f"error: --param needs key=value, got {item!r}")
+            return 2
+        params[key] = value
+    files = {}
+    for item in args.from_file or []:
+        key, sep, value = item.partition("=")
+        if not sep:
+            _err(f"error: --from needs input=FILE, got {item!r}")
+            return 2
+        files[key] = Path(value)
+
+    def chosen(provider):
+        return [d for d in provider.datasets() if not args.dataset or d.name == args.dataset]
+
+    folder = Path(args.path) if args.path else None
+    try:
+        for name in names:
+            for dataset in chosen(providers[name]):
+                dataset.effective_params(params or None)
+    except ValueError as exc:
+        _err(f"error: {exc}")
+        return 2
+
+    if args.list or args.verify or not (args.source or args.all):
+        rows = []
+        for name in names:
+            for dataset in chosen(providers[name]):
+                state = localdata.status_of(
+                    dataset, dataset.path_in(folder, params or None), params or None
+                )
+                row = state.to_json()
+                if args.verify and state.state == "ready":
+                    row["verified"] = localdata.verify(state.path, dataset)
+                rows.append(row)
+        if args.format == "json":
+            json.dump(rows, sys.stdout, indent=2)
+            sys.stdout.write("\n")
+        else:
+            for row in rows:
+                extra = ""
+                if row["state"] == "ready":
+                    extra = f"  release {row['release']}, built {row['built_at'][:10]}"
+                    if "verified" in row:
+                        extra += "  ✓ verified" if row["verified"] else "  ✗ CHANGED SINCE BUILD"
+                else:
+                    extra = f"  {row['detail']}"
+                print(f"{row['source']}/{row['dataset']:<12} {row['state']:<8}{extra}")
+        return 1 if any(r.get("verified") is False for r in rows) else 0
+
+    status = 0
+    for name in names:
+        provider = providers[name]
+        for dataset in chosen(provider):
+            if args.all and any(i.kind == "file" and not i.url for i in dataset.inputs):
+                continue  # needs files only the user has (--all skips it)
+            if dataset.bundled:
+                continue
+            target = dataset.path_in(folder, params or None)
+            current = localdata.status_of(dataset, target, params or None)
+            if current.state == "ready" and not args.refresh:
+                print(f"{dataset.source}/{dataset.name}: ready at {target} (--refresh rebuilds)")
+                continue
+            print(
+                f"{dataset.source}/{dataset.name}: {dataset.description}\n"
+                f"  download ~{dataset.download_bytes / 1e6:.0f} MB, built ~"
+                f"{dataset.size_bytes / 1e6:.0f} MB, licence {dataset.licence}\n  into {target}"
+            )
+            if not args.yes and not files:
+                if not sys.stdin.isatty():
+                    _err("error: confirm with --yes (no terminal to ask)")
+                    return 2
+                if input("  Download and build? [y/N] ").strip().lower() not in ("y", "yes"):
+                    print("  skipped")
+                    continue
+            try:
+                done = localdata.setup(
+                    provider,
+                    dataset.name,
+                    params=params or None,
+                    path=folder,
+                    refresh=args.refresh,
+                    auto=True,
+                    accept_licence=args.accept_licence,
+                    files=files,
+                    progress=None,
+                )
+            except (BraidworksError, ValueError, OSError) as exc:
+                _err(f"error: {exc}")
+                status = 1
+                continue
+            print(f"  {done.state}: release {done.release}, content {done.content_id[:12]}")
+    return status
 
 
 MCP_INSTALL_HINT = (
@@ -1738,6 +1861,44 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sv.add_argument("--no-open", action="store_true", help="do not open a browser.")
     sv.set_defaults(func=_cmd_serve)
+
+    st = _subparser(
+        sub,
+        "setup",
+        help="set up, list or verify sources' local data (the same way for every source).",
+        examples=(
+            "braidworks setup --list",
+            "braidworks setup ncbi",
+            "braidworks setup --all --yes",
+            "braidworks setup ncbi --from taxdump=taxdump.tar.gz",
+            "braidworks setup --verify",
+        ),
+    )
+    st.add_argument("source", nargs="?", help="the source to set up (see --list).")
+    st.add_argument("--dataset", help="one dataset of the source (default: all of it).")
+    st.add_argument("--param", action="append", metavar="KEY=VALUE", help="a dataset option.")
+    st.add_argument(
+        "--path", metavar="DIR", help="a folder to build into instead of the data folder."
+    )
+    st.add_argument(
+        "--from",
+        dest="from_file",
+        action="append",
+        metavar="INPUT=FILE",
+        help="build from a file you already have instead of downloading it.",
+    )
+    st.add_argument("--all", action="store_true", help="set up every source with local data.")
+    st.add_argument("--list", action="store_true", help="show each dataset's state.")
+    st.add_argument("--verify", action="store_true", help="re-hash ready datasets and check them.")
+    st.add_argument("--refresh", action="store_true", help="rebuild even if ready.")
+    st.add_argument("--yes", action="store_true", help="do not ask before downloading.")
+    st.add_argument(
+        "--accept-licence",
+        action="store_true",
+        help="accept a licence that requires it (recorded with the data).",
+    )
+    st.add_argument("--format", choices=["table", "json"], default="table")
+    st.set_defaults(func=_cmd_setup)
 
     mc = _subparser(
         sub,

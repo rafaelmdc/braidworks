@@ -122,4 +122,6 @@ async def test_backend_rejects_replaced_reference_and_closes_batches(tmp_path):
     with pytest.raises(BackendConfigurationError, match="reopen"):
         await backend.resolve(vocab.DESCRIBE_TAXON, ["853"], need_lineage=False)
     fresh = LocalTaxonomyBackend(source)
-    assert fresh.fingerprint() != first
+    # The replacement holds identical data, so it has the same content id (#446); the
+    # open backend still refused it above, which is the in-session guard's job.
+    assert fresh.fingerprint() == first

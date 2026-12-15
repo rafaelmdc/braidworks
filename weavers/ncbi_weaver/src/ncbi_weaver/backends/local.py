@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from braidworks.core import LookupRecord
+from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.source_identity import SourceBinding
 from taxonomy_resolver.policy import ResolutionStatus
 from taxonomy_resolver.schemas import BatchResolveRequest, ResolveRequest, ResolveResult
@@ -64,9 +65,22 @@ class LocalTaxonomyBackend:
         return self._configured
 
     def fingerprint(self) -> str:
+        """The data's content id (#446): equal for every copy of the same taxonomy.
+
+        Read inside a bound session, so a database replaced mid-session still fails
+        loudly (the file-stamp generation guard).
+        """
         if not self._configured:
             return "ncbi-local-unbuilt"
-        return self._source.fingerprint()
+        from braidworks.core.localdata import local_fingerprint, read_metadata_from
+
+        with self._source.session() as con:
+            meta = read_metadata_from(con) or {}
+        if not meta.get("content_id"):
+            raise BackendConfigurationError(
+                "local data has no content id; rebuild it with: braidworks setup ncbi --refresh"
+            )
+        return local_fingerprint({"taxonomy": meta["content_id"]})
 
     async def resolve(
         self, capability_id: str, queries: list, *, need_lineage: bool

@@ -13,11 +13,27 @@ from ncbi_weaver import build_ncbi_weaver, vocab
 # A tiny subtree for genus 216851: two species + one strain + a "no rank" group node.
 SUBTREE = {
     "216851": [
-        {"tax_id": 216851, "rank": "GENUS", "current_scientific_name": {"name": "Faecalibacterium"}},
+        {
+            "tax_id": 216851,
+            "rank": "GENUS",
+            "current_scientific_name": {"name": "Faecalibacterium"},
+        },
         {"tax_id": 853, "rank": "SPECIES", "current_scientific_name": {"name": "F. prausnitzii"}},
-        {"tax_id": 4203190, "rank": "SPECIES", "current_scientific_name": {"name": "F. gallinarum"}},
-        {"tax_id": 411485, "rank": "STRAIN", "current_scientific_name": {"name": "F. prausnitzii A2-165"}},
-        {"tax_id": 2646395, "rank": "NO_RANK", "current_scientific_name": {"name": "unclassified Faecalibacterium"}},
+        {
+            "tax_id": 4203190,
+            "rank": "SPECIES",
+            "current_scientific_name": {"name": "F. gallinarum"},
+        },
+        {
+            "tax_id": 411485,
+            "rank": "STRAIN",
+            "current_scientific_name": {"name": "F. prausnitzii A2-165"},
+        },
+        {
+            "tax_id": 2646395,
+            "rank": "NO_RANK",
+            "current_scientific_name": {"name": "unclassified Faecalibacterium"},
+        },
     ],
     "999999": [],  # a taxid with no subtree
     # a genus with more species than any old display cap (was 200)

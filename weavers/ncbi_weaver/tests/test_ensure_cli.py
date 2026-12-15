@@ -77,7 +77,9 @@ def test_env_var_consents_without_yes(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(
         ensure_cmd,
         "ensure_taxonomy_db",
-        lambda target, *, auto, refresh=False, url=None, progress=None: calls.append(auto) or target,
+        lambda target, *, auto, refresh=False, url=None, progress=None: (
+            calls.append(auto) or target
+        ),
     )
     ensure_cmd.run(_args(db=str(tmp_path / "taxonomy.sqlite")))
     assert calls == [True]

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from braidworks.core import BackendBase, LookupRecord
+from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.source_identity import SourceBinding
 
 from disbiome_weaver.setup import _coerce_taxid, db_is_valid, default_disbiome_db_path
@@ -70,9 +71,18 @@ class DisbiomeLocalBackend(BackendBase):
         return self._configured
 
     def fingerprint(self) -> str:
+        """The data's content id (#446), read inside a bound session (generation guard)."""
         if not self._configured:
             return "unconfigured:local"
-        return self._source.fingerprint()
+        from braidworks.core.localdata import local_fingerprint, read_metadata_from
+
+        with self._source.session() as con:
+            meta = read_metadata_from(con) or {}
+        if not meta.get("content_id"):
+            raise BackendConfigurationError(
+                "local data has no content id; rebuild it with: braidworks setup disbiome --refresh"
+            )
+        return local_fingerprint({"disbiome": meta["content_id"]})
 
     async def fetch(
         self,

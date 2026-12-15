@@ -29,7 +29,8 @@ from pathlib import Path
 from typing import Any
 
 from braidworks.core import BackendConfigurationError
-from braidworks.core.localdb import ProgressCallback, default_db_path, ensure_local_db
+from braidworks.core.localdata import is_current, setup
+from braidworks.core.localdb import ProgressCallback, default_db_path
 
 API_BASE = "https://disbiome.ugent.be:8080"
 NAMESPACE = "disbiome"
@@ -40,6 +41,7 @@ _CONSENT_MESSAGE = (
     "disbiome_weaver's local DB is not built yet ({path}).\n"
     "It is small (~7 MB fetched from the keyless Disbiome API, builds in seconds), "
     "but acquisition is opt-in. To build it, either:\n"
+    "  - run: braidworks setup disbiome, or\n"
     "  - call build_disbiome_weaver_configured(auto_setup=True), or\n"
     "  - set BRAIDWORKS_AUTO_DOWNLOAD=1, or\n"
     "  - call disbiome_weaver.setup.ensure_disbiome_db(auto=True).\n"
@@ -249,11 +251,14 @@ def db_is_valid(path: Path) -> bool:
         )
         has_hash = con.execute("SELECT value FROM meta WHERE key = 'content_sha256'").fetchone()
         count = con.execute("SELECT COUNT(*) FROM association").fetchone()[0]
-        return bool(has_hash) and count > 0
+        if not (bool(has_hash) and count > 0):
+            return False
     except sqlite3.Error:
         return False
     finally:
         con.close()
+    # Built by the standard local-data path, so it carries its ids (#446).
+    return is_current(path)
 
 
 def _fetch(endpoint: str) -> list[dict]:
@@ -282,36 +287,26 @@ def ensure_disbiome_db(
 ) -> Path:
     """Ensure a valid local Disbiome SQLite exists, building it if consented.
 
-    Idempotent: a valid DB is returned instantly. Otherwise acquisition needs
-    consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``); without it, an actionable
-    ``BackendConfigurationError`` is raised. ``progress`` emits table-fetch and database-write events; byte totals are unknown.
+    A shim over the standard local-data path (``braidworks setup disbiome`` /
+    ``bw.setup("disbiome")``), kept so existing code works (#446; removal in #539).
+    Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``).
     """
+    from braidworks.core.localdb import auto_consented
+
+    from .local_data import DisbiomeLocalData, builder_version
+
     path = Path(db_path) if db_path else default_disbiome_db_path()
-
-    def build(target: Path) -> None:
-        def fetch_table(endpoint: str) -> list[dict]:
-            if progress:
-                progress("fetch", endpoint, 0, None, False)
-            records = _fetch(endpoint)
-            if progress:
-                progress("fetch", endpoint, 0, None, True)
-            return records
-
-        if progress:
-            progress("build", "Disbiome database", 0, None, False)
-        _build(target, fetch=fetch_table)
-        if progress:
-            progress("build", "Disbiome database", 0, None, True)
-
-    return ensure_local_db(
-        path,
-        is_valid=db_is_valid,
-        build=build,
-        consent_message=_CONSENT_MESSAGE.format(path=path),
+    if (not db_is_valid(path) or refresh) and not auto_consented(auto):
+        raise BackendConfigurationError(_CONSENT_MESSAGE.format(path=path))
+    done = setup(
+        DisbiomeLocalData(),
+        file=path,
         auto=auto,
         refresh=refresh,
-        min_free_bytes=200_000_000,  # ~7 MB data; generous headroom for the temp build
+        progress=progress,
+        builder_version=builder_version(),
     )
+    return done.path
 
 
 def iter_associations(

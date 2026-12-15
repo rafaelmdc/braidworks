@@ -30,10 +30,10 @@ or inspect the [spec](weaver.spec.toml).
 ```python
 from ncbi_weaver import build_ncbi_weaver
 
-weaver = build_ncbi_weaver(enable_api=True)                  # API only — no local data, zero setup
+weaver = build_ncbi_weaver(enable_api=True)  # API only — no local data, zero setup
 weaver = build_ncbi_weaver(db_path="data/ncbi_taxonomy.sqlite")  # local only — prebuilt SQLite
-weaver = build_ncbi_weaver(auto_setup=True)                 # build/reuse the DB in the per-user cache
-weaver = build_ncbi_weaver(db_path="…", enable_api=True)    # local preferred, API fallback
+weaver = build_ncbi_weaver(auto_setup=True)  # build/reuse the DB in the per-user cache
+weaver = build_ncbi_weaver(db_path="…", enable_api=True)  # local preferred, API fallback
 ```
 
 Explicit backend selection advertises the wired backends and their supported
