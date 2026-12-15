@@ -75,6 +75,13 @@ do/don't pair. Keep this list short; if it grows, the important ones get lost.
     `BRAIDWORKS_RUN_LIVE=1`, and `--strict` now flags it. Do replace it with a real
     known-truth example; the live test is your schema-drift detector.
 
+14. **Local data goes through `braidworks setup`, not a private script.**
+    Don't write your own download, lock, or `ensure_*` function, open a new connection
+    per lookup, or record the build time inside the data. Do declare `[[local_data]]`,
+    implement only `build` (and `fetch` for a crawl), and list in `content_exclude`
+    anything that changes between identical builds, so the content id stays honest.
+    Everything that changes answers must stay inside the id.
+
 See also: [implementing-backends.md](implementing-backends.md) (per-function
 contracts, incl. the **Fetch patterns** section) and
 [AGENTS.md](../../AGENTS.md) (the full boundaries).

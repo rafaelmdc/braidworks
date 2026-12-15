@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-faprotax"
-version = "0.1.9"
+version = "0.1.10"
 description = "FAPROTAX ecological function (organism lineage -> functional groups) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.41.0"]
+dependencies = ["braidworks-core>=0.48.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

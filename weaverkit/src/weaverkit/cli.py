@@ -27,6 +27,7 @@ from braidworks.core import ATTRIBUTION_REQUIRED, citation_requirement, is_known
 from weaverkit.conformance import (
     check_fingerprints,
     check_golden,
+    check_local_data,
     check_manifest,
     description_warnings,
 )
@@ -271,6 +272,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
     conformance = check_manifest(weaver.MANIFEST, spec)
     conformance += check_fingerprints(weaver, list(spec.backends))
+    conformance += check_local_data(package, weaver.MANIFEST, spec)
     if conformance:
         _print_problems(f"{package} does not conform to {args.spec}:", conformance)
         return 1

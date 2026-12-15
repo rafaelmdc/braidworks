@@ -310,6 +310,59 @@ async def run_golden(
     return problems
 
 
+def check_local_data(package: str, manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
+    """Problems with a weaver's local-data declarations (#449).
+
+    A package with local data has ``<package>.local_data.local_data()`` returning a
+    provider, registered under its weaver id in ``braidworks.local_data``. Each dataset
+    names the weaver as its source, feeds backends the weaver declares, and round-trips
+    as plain data; when the spec has ``[[local_data]]`` the package declares exactly that.
+    """
+    import importlib
+    from importlib import metadata
+
+    from braidworks.core.localdata import ENTRY_POINT_GROUP, LocalDataset
+
+    declared = spec.local_datasets()
+    try:
+        module = importlib.import_module(f"{package}.local_data")
+    except ModuleNotFoundError as exc:
+        if exc.name != f"{package}.local_data":
+            raise
+        if declared:
+            return [f"the spec declares local data but {package}.local_data does not exist"]
+        return []
+    if not hasattr(module, "local_data"):
+        return [f"{package}.local_data has no local_data() entry point function"]
+    datasets = module.local_data().datasets()
+    problems: list[str] = []
+    # the spec's backends: a built weaver (a fixture, say) may wire only some of them
+    backends = set(spec.backends)
+    names = [d.name for d in datasets]
+    if len(names) != len(set(names)):
+        problems.append(f"local data declares a dataset name twice: {names}")
+    for dataset in datasets:
+        where = f"local data {dataset.source}/{dataset.name}"
+        if dataset.source != manifest.weaver_id:
+            problems.append(f"{where}: source must be the weaver id {manifest.weaver_id!r}")
+        unknown = sorted(set(dataset.backends) - backends)
+        if unknown:
+            problems.append(f"{where} feeds {unknown}, which the spec's backends do not include")
+        if LocalDataset.from_json(dataset.to_json()) != dataset:
+            problems.append(f"{where} does not round-trip as plain data")
+    if declared and [d.to_json() for d in datasets] != [d.to_json() for d in declared]:
+        problems.append(
+            f"{package}.local_data does not match [[local_data]] in the spec; regenerate it"
+        )
+    registered = {ep.name: ep.value for ep in metadata.entry_points(group=ENTRY_POINT_GROUP)}
+    if manifest.weaver_id not in registered:
+        problems.append(
+            f'local data is not registered: add [project.entry-points."{ENTRY_POINT_GROUP}"] '
+            f'{manifest.weaver_id} = "{package}.local_data:local_data" to pyproject.toml'
+        )
+    return problems
+
+
 def _known_size(strand: Strand) -> int | None:
     """A list strand's true size: its ``total``, or its length when it said nothing."""
     if strand.total is not None:
@@ -380,6 +433,12 @@ class WeaverConformanceTests:
         weaver = self.build_weaver()
         problems = check_fingerprints(weaver, list(spec.backends))
         assert not problems, "bad backend fingerprints:\n" + "\n".join(problems)
+
+    def test_local_data_declared(self) -> None:
+        weaver = self.build_weaver()
+        package = type(weaver).__module__.split(".")[0]
+        problems = check_local_data(package, weaver.MANIFEST, self._spec())
+        assert not problems, "local data declarations:\n" + "\n".join(problems)
 
     async def test_golden_examples(self) -> None:
         import pytest

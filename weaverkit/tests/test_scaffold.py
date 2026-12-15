@@ -263,9 +263,9 @@ def test_implementation_worklist_adapts_to_bulk(tmp_path):
     dest = tmp_path / "out"
     scaffold(spec, dest, spec_toml=BULK_FIXTURE.read_text())
     text = (dest / "IMPLEMENTATION.md").read_text()
-    assert "Wire the bulk local DB" in text
-    assert "setup.py" in text
-    assert "bulkdemo_weaver-ensure" in text
+    assert "Build the local data" in text
+    assert "local_data.py" in text and "setup.py" not in text
+    assert "braidworks setup bulkdemo" in text
 
 
 def test_lookup_scaffold_has_no_setup(tmp_path):
@@ -283,42 +283,40 @@ def _generate_bulk(tmp_path):
     return spec, dest
 
 
-def test_bulk_scaffold_emits_setup_and_ensure(tmp_path):
+def test_bulk_scaffold_emits_the_local_data_declaration(tmp_path):
     spec, dest = _generate_bulk(tmp_path)
-    assert (dest / "src" / spec.package / "setup.py").exists()
-    assert (dest / "src" / spec.package / "ensure.py").exists()
-    setup = (dest / "src" / spec.package / "setup.py").read_text()
-    assert "def ensure_bulkdemo_db" in setup
-    assert "def default_db_path" in setup
+    pkg = dest / "src" / spec.package
+    assert (pkg / "local_data.py").exists()
+    assert not (pkg / "setup.py").exists() and not (pkg / "ensure.py").exists()
+    source = (pkg / "local_data.py").read_text()
+    assert "class BulkdemoLocalData" in source and "def local_data()" in source
 
 
-def test_bulk_pyproject_wires_core_and_script(tmp_path):
+def test_bulk_pyproject_registers_local_data_and_make_setup(tmp_path):
     _spec, dest = _generate_bulk(tmp_path)
     pyproject = (dest / "pyproject.toml").read_text()
-    # Local-DB plumbing (and platformdirs) come from braidworks-core now.
-    # Generated factories now use the explicit configuration/lifecycle API.
-    assert "braidworks-core>=0.28.0" in pyproject
-    assert "bulkdemo_weaver-ensure" in pyproject
-    assert "uv run bulkdemo_weaver-ensure" in (dest / "Makefile").read_text()
+    assert '[project.entry-points."braidworks.local_data"]' in pyproject
+    assert 'bulkdemo = "bulkdemo_weaver.local_data:local_data"' in pyproject
+    assert "uv run braidworks setup bulkdemo" in (dest / "Makefile").read_text()
 
 
-def test_bulk_setup_delegates_to_core_localdb(tmp_path):
+def test_bulk_local_data_builds_on_core_localdata(tmp_path):
     spec, dest = _generate_bulk(tmp_path)
-    setup = (dest / "src" / spec.package / "setup.py").read_text()
-    assert "from braidworks.core.localdb import" in setup
-    assert "ensure_local_db" in setup
+    source = (dest / "src" / spec.package / "local_data.py").read_text()
+    assert "from braidworks.core.localdata import" in source
+    assert "TODO(build)" in source
 
 
-def test_bulk_backend_uses_default_db_path(tmp_path):
+def test_bulk_backend_uses_the_declared_dataset(tmp_path):
     spec, dest = _generate_bulk(tmp_path)
     local = (dest / "src" / spec.package / "backends" / "local.py").read_text()
-    assert "default_db_path" in local
-    assert "db_is_valid" in local
+    assert "DATASET.default_path()" in local
+    assert "db_is_valid" in local and "bound_fingerprint" in local
 
 
 def test_bulk_manifest_conformant_and_compiles(tmp_path):
     spec, dest = _generate_bulk(tmp_path)
-    for name in ("setup.py", "ensure.py", "backends/local.py"):
+    for name in ("local_data.py", "backends/local.py"):
         compile((dest / "src" / spec.package / name).read_text(), name, "exec")
     mod = _import_generated(dest, spec.package)
     weaver = getattr(mod, f"build_{spec.package}")()
@@ -812,15 +810,15 @@ def test_api_metadata_and_bulk_literals_are_encoded(tmp_path, key):
     bulk = replace(bulk, bulk=replace(bulk.bulk, archive_url=text, filename='data"\\file.sqlite'))
     files = generate_files(bulk, spec_toml=BULK_FIXTURE.read_text())
     validate_files(files)
-    tree = ast.parse(files[Path("src/bulkdemo_weaver/setup.py")])
-    values = {
-        node.targets[0].id: ast.literal_eval(node.value)
+    tree = ast.parse(files[Path("src/bulkdemo_weaver/local_data.py")])
+    datasets = next(
+        node.value
         for node in tree.body
-        if isinstance(node, ast.Assign)
-        and isinstance(node.targets[0], ast.Name)
-        and node.targets[0].id in ("ARCHIVE_URL", "_DB_FILENAME")
-    }
-    assert values == {"ARCHIVE_URL": text, "_DB_FILENAME": 'data"\\file.sqlite'}
+        if isinstance(node, ast.AnnAssign) and node.target.id == "DATASETS"
+    )
+    [declared] = ast.literal_eval(datasets.args[0].generators[0].iter)
+    assert declared["filename"] == 'data"\\file.sqlite'
+    assert declared["inputs"][0]["url"] == text
 
 
 def test_destination_file_and_symlink_are_refused(tmp_path):
