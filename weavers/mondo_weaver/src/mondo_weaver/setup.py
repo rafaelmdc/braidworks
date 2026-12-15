@@ -540,6 +540,7 @@ def ensure_mondo_db(
     ``bw.setup("mondo")``), kept so existing code works (#446; removal in #539).
     Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``).
     """
+    from braidworks.core import BackendConfigurationError
     from braidworks.core.localdata import setup
     from braidworks.core.localdb import auto_consented
 

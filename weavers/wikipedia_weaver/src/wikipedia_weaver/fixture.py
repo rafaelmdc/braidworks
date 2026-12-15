@@ -15,12 +15,24 @@ import httpx
 # Real Wikimedia pageviews rows for "Brown_bear" (two months: 94587 + 84187 = 178774).
 _BROWN_BEAR = {
     "items": [
-        {"project": "en.wikipedia", "article": "Brown_bear", "granularity": "monthly",
-         "timestamp": "2025010100", "access": "all-access", "agent": "all-agents",
-         "views": 94587},
-        {"project": "en.wikipedia", "article": "Brown_bear", "granularity": "monthly",
-         "timestamp": "2025020100", "access": "all-access", "agent": "all-agents",
-         "views": 84187},
+        {
+            "project": "en.wikipedia",
+            "article": "Brown_bear",
+            "granularity": "monthly",
+            "timestamp": "2025010100",
+            "access": "all-access",
+            "agent": "all-agents",
+            "views": 94587,
+        },
+        {
+            "project": "en.wikipedia",
+            "article": "Brown_bear",
+            "granularity": "monthly",
+            "timestamp": "2025020100",
+            "access": "all-access",
+            "agent": "all-agents",
+            "views": 84187,
+        },
     ]
 }
 

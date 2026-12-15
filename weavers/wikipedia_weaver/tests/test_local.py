@@ -47,7 +47,7 @@ def test_build_db_sums_access_methods(tmp_path: Path) -> None:
 async def test_local_backend_lookup(tmp_path: Path) -> None:
     backend = WikipediaLocalBackend(_fixture_db(tmp_path))
     assert backend.is_configured()
-    assert backend.fingerprint().startswith("local-generation-")
+    assert backend.fingerprint().startswith("local:")  # content id (#446)
     assert backend.fingerprint() == backend.fingerprint()
 
     records = await backend.fetch(

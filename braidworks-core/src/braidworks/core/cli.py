@@ -1313,9 +1313,7 @@ def _cmd_setup(args: argparse.Namespace) -> int:
             for row in rows:
                 extra = ""
                 if row["state"] == "ready":
-                    when = (
-                        f"built {row['built_at'][:10]}" if row["built_at"] else row["detail"]
-                    )
+                    when = f"built {row['built_at'][:10]}" if row["built_at"] else row["detail"]
                     extra = f"  release {row['release']}, {when}"
                     if "verified" in row:
                         extra += "  ✓ verified" if row["verified"] else "  ✗ CHANGED SINCE BUILD"

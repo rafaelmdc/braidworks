@@ -219,7 +219,9 @@ class LocalDataSource(Protocol):
     ) -> BuildInfo: ...
 
     # Optional: ``fetch(dataset, data_input, params, dest, report)`` for crawl inputs,
-    # and ``check(dataset, connection) -> bool`` for extra validity checks.
+    # ``input_url(dataset, data_input, params) -> str`` when a download URL depends on
+    # params beyond ``{param}`` placeholders, and ``check(dataset, connection) -> bool``
+    # for extra validity checks.
 
 
 @dataclass(frozen=True)
@@ -562,7 +564,13 @@ def setup(
                 fetch(dataset, data_input, effective, dest, report)
                 origin = "crawl"
             else:
-                url = (urls or {}).get(data_input.name, data_input.url)
+                resolve = getattr(source, "input_url", None)
+                default_url = (
+                    resolve(dataset, data_input, effective)
+                    if resolve
+                    else data_input.url.format(**effective)
+                )
+                url = (urls or {}).get(data_input.name, default_url)
                 download(url, dest, progress=progress, label=f"Downloading {data_input.name}")
                 origin = url
             record = {

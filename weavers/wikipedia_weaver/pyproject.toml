@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-wikipedia"
-version = "0.1.11"
+version = "0.2.0"
 description = "Wikipedia pageviews (enwiki article title -> recent pageview count) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.41.0", "httpx>=0.27"]
+dependencies = ["braidworks-core>=0.47.0", "httpx>=0.27"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"
@@ -20,6 +20,9 @@ test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
 # arq workers, any registry-from-entry-points loader).
 [project.entry-points."braidworks.weavers"]
 wikipedia = "wikipedia_weaver.factory:build_wikipedia_weaver"
+
+[project.entry-points."braidworks.local_data"]
+wikipedia = "wikipedia_weaver.local_data:local_data"
 
 [build-system]
 requires = ["hatchling"]
