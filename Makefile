@@ -20,6 +20,10 @@ sync:  ## Create/refresh the workspace venv with all extras
 
 test: test-tools test-core test-kit test-arq test-weavers  ## Run every package's test suite
 
+# Tests never read or write your real local data: every test target gets a fresh, empty
+# data folder unless you set BRAIDWORKS_DATA_DIR yourself (#446).
+test test-tools test-core test-kit test-arq test-weavers: export BRAIDWORKS_DATA_DIR ?= $(shell mktemp -d -t braidworks-test-data-XXXXXX)
+
 test-tools:  ## Check package release selection
 	uv run python -m unittest discover -s tools/tests
 
