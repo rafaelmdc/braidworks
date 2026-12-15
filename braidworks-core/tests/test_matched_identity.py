@@ -64,7 +64,7 @@ def test_rows_show_the_identity_the_input_matched():
     ]
     assert "matched" not in miss  # an unresolved row is explained by its status
     header, first, _ = result.to_csv().splitlines()
-    assert header == "input,row,status,matched,protein.name,missing"
+    assert header == "input,row,status,matched,protein.name,missing,sources"
     assert first.startswith(
         "BRCA1,1,resolved,protein.uniprot.accession=ACC_BRCA1; protein.organism=Rattus norvegicus,"
     )

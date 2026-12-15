@@ -150,14 +150,21 @@ def test_weave_json_format(capsys):
     assert data["want"] == ["protein.name"]
     assert data["summary"].startswith("1 input · 1 resolved")
     assert data["rows"] == [
-        {"input": "e1", "row": 1, "status": "resolved", "protein.name": "Name of P1", "missing": []}
+        {
+            "input": "e1",
+            "row": 1,
+            "status": "resolved",
+            "protein.name": "Name of P1",
+            "missing": [],
+            "sources": "uniprot: api",
+        }
     ]
 
 
 def test_weave_tsv_format(capsys):
     _run("weave", "--have", "protein.query=P1", "--want", "protein.name", "--format", "tsv")
     rows = _rows(capsys.readouterr().out, "tsv")
-    assert list(rows[0]) == ["input", "row", "status", "protein.name", "missing"]
+    assert list(rows[0]) == ["input", "row", "status", "protein.name", "missing", "sources"]
     assert rows[0]["input"] == "e1"
     assert rows[0]["status"] == "resolved"
     assert rows[0]["protein.name"] == "Name of P1"

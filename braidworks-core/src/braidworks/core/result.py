@@ -60,9 +60,12 @@ class WeaveResult:
     warnings: tuple[str, ...] = ()
     errors: tuple[str, ...] = ()
     requires_review: bool = False
+    # Set by the executor when an earlier backend did not answer this entity, e.g.
+    # "local: no match" (#447). Never set by a weaver.
+    fallback: str = ""
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        data = {
             "capability_id": self.capability_id,
             "weaver_version": self.weaver_version,
             "backend_used": self.backend_used,
@@ -74,6 +77,9 @@ class WeaveResult:
             "errors": list(self.errors),
             "requires_review": self.requires_review,
         }
+        if self.fallback:
+            data["fallback"] = self.fallback
+        return data
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> WeaveResult:
@@ -88,4 +94,5 @@ class WeaveResult:
             warnings=tuple(data.get("warnings", [])),
             errors=tuple(data.get("errors", [])),
             requires_review=data.get("requires_review", False),
+            fallback=data.get("fallback", ""),
         )

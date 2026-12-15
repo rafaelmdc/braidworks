@@ -909,6 +909,12 @@ class LocalExecutor:
             )
             cached = self._cache.get(key, triggered)
             if cached is not None:
+                if lookup_backend != invocation.primary_backend:
+                    # the primary backend is not ready, so this run read the fallback's
+                    # answer: say so, as a live call would (#447)
+                    cached = replace(cached, fallback=f"{invocation.primary_backend}: unavailable")
+                elif cached.fallback:
+                    cached = replace(cached, fallback="")
                 outs.append((ss, "result", cached))
             else:
                 misses.append(ss)
@@ -933,7 +939,9 @@ class LocalExecutor:
                         )
                     )
                     cached_result = replace(
-                        r, computed_groups=r.computed_groups & (triggered | emitted_groups)
+                        r,
+                        computed_groups=r.computed_groups & (triggered | emitted_groups),
+                        fallback="",  # why this run fell back is not part of the answer
                     )
                     # Cache every non-error result (incl. NO_MATCH/AMBIGUOUS), keyed by
                     # the backend that produced it, so a second pass is a hit.
@@ -968,6 +976,7 @@ class LocalExecutor:
         """
         results: list[WeaveResult | None] = [None] * len(entities)
         pending_idx = list(range(len(entities)))
+        why: dict[int, str] = {}  # entity index -> why the previous backend did not answer
         backends = [invocation.primary_backend, *invocation.fallback_backends]
         fallback_on = invocation.fallback_on
 
@@ -984,6 +993,8 @@ class LocalExecutor:
                 raise  # run-level: abort immediately
             except BackendUnavailable as exc:
                 if FallbackCondition.BACKEND_UNAVAILABLE in fallback_on and not is_last:
+                    for i in pending_idx:
+                        why[i] = "; ".join(filter(None, (why.get(i), f"{backend}: unavailable")))
                     continue  # retry the entire batch on the next backend
                 for i in pending_idx:
                     results[i] = self._synth_error(
@@ -998,12 +1009,20 @@ class LocalExecutor:
                     r.status is WeaveStatus.NO_MATCH and FallbackCondition.NO_MATCH in fallback_on
                 ) or (r.status is WeaveStatus.ERROR and FallbackCondition.ERROR in fallback_on)
                 if retryable and not is_last:
+                    reason = f"{backend}: " + (
+                        "no match" if r.status is WeaveStatus.NO_MATCH else "error"
+                    )
+                    why[i] = "; ".join(filter(None, (why.get(i), reason)))
                     next_pending.append(i)  # only affected entities move on
                 else:
                     results[i] = r
             pending_idx = next_pending
 
-        return [r for r in results if r is not None]
+        return [
+            replace(r, fallback=why[i]) if i in why else r
+            for i, r in enumerate(results)
+            if r is not None
+        ]
 
     async def _call_batch(
         self,
@@ -1082,7 +1101,12 @@ class LocalExecutor:
         if r.status is WeaveStatus.NO_MATCH:
             ss.completion.append(
                 StepOutcome(
-                    cap_id, r.backend_used, "no_match", fingerprint=fingerprint, weaver_id=weaver_id
+                    cap_id,
+                    r.backend_used,
+                    "no_match",
+                    fingerprint=fingerprint,
+                    weaver_id=weaver_id,
+                    fallback=r.fallback,
                 )
             )
             representative.setdefault(entity_key(ss), r)
@@ -1107,7 +1131,12 @@ class LocalExecutor:
             )
             ss.completion.append(
                 StepOutcome(
-                    cap_id, r.backend_used, "error", fingerprint=fingerprint, weaver_id=weaver_id
+                    cap_id,
+                    r.backend_used,
+                    "error",
+                    fingerprint=fingerprint,
+                    weaver_id=weaver_id,
+                    fallback=r.fallback,
                 )
             )
             # Branch-local: record the failed node and keep the entity live so its other
@@ -1182,6 +1211,7 @@ class LocalExecutor:
                 tuple(s.type_id for s in r.strands),
                 fingerprint=fingerprint,
                 weaver_id=weaver_id,
+                fallback=r.fallback,
             )
         )
         # A produced set-output strand is the authoritative fan dimension, so it must win
@@ -1250,6 +1280,7 @@ class LocalExecutor:
                     tuple(s.type_id for s in best.strands),
                     fingerprint=fingerprint,
                     weaver_id=weaver_id,
+                    fallback=r.fallback,
                 )
             )
             if n > 1:
@@ -1276,6 +1307,7 @@ class LocalExecutor:
                     tuple(s.type_id for s in cand.strands),
                     fingerprint=fingerprint,
                     weaver_id=weaver_id,
+                    fallback=r.fallback,
                 )
             )
             expansion_budget.identify(child)

@@ -12,6 +12,7 @@ import io
 import json
 import re
 import zipfile
+from collections import Counter
 from collections.abc import Collection
 from datetime import UTC, datetime
 from importlib import metadata
@@ -148,6 +149,34 @@ def _citation_entity(weaver_id: str, citation: str) -> dict[str, Any]:
     return {"@id": f"#citation-{_slug(weaver_id)}", "@type": "CreativeWork", "name": citation}
 
 
+def _source_description(result: Result, used: Any) -> str:
+    """How many rows this source answered through this backend, and why it fell back."""
+    rows, why = 0, Counter()
+    for record in result._records:
+        steps = [
+            s
+            for s in record.get("completion", [])
+            if (s.get("weaver_id") or "") == used.weaver_id
+            and s.get("backend") == used.backend
+            and s.get("fingerprint") == used.fingerprint
+            and s.get("status") != "skipped"
+        ]
+        if steps:
+            rows += 1
+            why.update(s["fallback"] for s in steps if s.get("fallback"))
+    text = (
+        f"{used.weaver_id} data, read through its {used.backend} backend for "
+        f"{rows} row{'s' if rows != 1 else ''}."
+    )
+    if why:
+        text += (
+            " Fell back here because: "
+            + "; ".join(f"{r} ({n})" for r, n in why.most_common())
+            + "."
+        )
+    return text
+
+
 def crate_metadata(result: Result, files: dict[str, bytes]) -> dict[str, Any]:
     """The ``ro-crate-metadata.json`` document describing ``result`` and ``files``."""
     raw = result.raw
@@ -180,7 +209,7 @@ def crate_metadata(result: Result, files: dict[str, bytes]) -> dict[str, Any]:
             + _slug(used.weaver_id, used.backend, used.fingerprint or "not-recorded"),
             "@type": "Dataset",
             "name": used.weaver_id,
-            "description": f"{used.weaver_id} data, read through its {used.backend} backend.",
+            "description": _source_description(result, used),
             "version": used.fingerprint or "not recorded",
         }
         if ref is not None:
