@@ -17,19 +17,20 @@ Exact options for every `braidworks` command, rendered from its `--help`. For st
 | [`find`](find.md) | search the installed fields by meaning; use a match with --want or --have. |
 | [`table`](table.md) | extract one row per value of a requested field from a JSON result. |
 | [`serve`](serve.md) | open the browser interface to build and run queries. |
+| [`mcp`](mcp.md) | run Braidworks as an MCP server for AI agents (stdio). |
 | [`demo`](demo.md) | run example queries offline, on samples bundled with the sources. |
 | [`doctor`](doctor.md) | check the installation and suggest fixes. |
 | [`references`](references.md) | print source citations for installed weavers. |
 
 ```text
 usage: braidworks [-h]
-                  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,demo,doctor,references}
+                  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,mcp,demo,doctor,references}
                   ...
 
 Query and inspect the Braidworks weaver network from the shell.
 
 positional arguments:
-  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,demo,doctor,references}
+  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,mcp,demo,doctor,references}
     get (weave)         look up --want for IDs (or --have TYPE=VALUE / --in-file), routing across
                         sources.
     runs                list saved runs or inspect a run's status/review choices.
@@ -41,6 +42,7 @@ positional arguments:
     find                search the installed fields by meaning; use a match with --want or --have.
     table               extract one row per value of a requested field from a JSON result.
     serve               open the browser interface to build and run queries.
+    mcp                 run Braidworks as an MCP server for AI agents (stdio).
     demo                run example queries offline, on samples bundled with the sources.
     doctor              check the installation and suggest fixes.
     references          print source citations for installed weavers.

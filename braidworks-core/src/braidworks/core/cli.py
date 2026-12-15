@@ -1236,6 +1236,25 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return cmd_serve(args)
 
 
+MCP_INSTALL_HINT = (
+    "braidworks mcp needs the MCP extra: pip install 'braidworks[mcp]' "
+    "(or, in a checkout: uv sync --all-extras)"
+)
+
+
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    """Run the MCP server over stdio; the ``mcp`` package is optional, so import it lazily."""
+    try:
+        import mcp  # noqa: F401
+    except ImportError:
+        _err(MCP_INSTALL_HINT)
+        return 1
+    from braidworks.core.mcp_server import main
+
+    main(only=_split_types(args.only) if args.only else None, backend=args.backend)
+    return 0
+
+
 def _cmd_references(args: argparse.Namespace) -> int:
     registry = _load_registry(args.only)
     refs = references_for([m.weaver_id for m in registry.manifests()], registry)
@@ -1699,6 +1718,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sv.add_argument("--no-open", action="store_true", help="do not open a browser.")
     sv.set_defaults(func=_cmd_serve)
+
+    mc = _subparser(
+        sub,
+        "mcp",
+        help="run Braidworks as an MCP server for AI agents (stdio).",
+        examples=(
+            "braidworks mcp",
+            "braidworks mcp --only ncbi,uniprot",
+        ),
+    )
+    _add_only_flag(mc)
+    mc.add_argument(
+        "--backend",
+        default="local_first",
+        choices=["local_first", "local_only", "api_first", "api_only"],
+        help="which backends to use when a source has several (default: local_first).",
+    )
+    mc.set_defaults(func=_cmd_mcp)
 
     # demo
     dm = _subparser(

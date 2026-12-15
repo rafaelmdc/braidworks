@@ -10,6 +10,7 @@ Steps for a task you already have in mind. Each guide assumes Braidworks is
 | Look up many IDs, or a table | [Process a batch](process-a-batch.md) |
 | Use Braidworks in a script or notebook | [Work in Python](work-in-python.md) |
 | Use the browser interface | [Use the browser](use-the-browser.md) |
+| Let an AI agent use Braidworks (MCP) | [Use from an agent](use-with-agents.md) |
 | Find a field's name | [Find a field](find-a-field.md) |
 | Follow every structure, pathway or ortholog | [Follow related entities](follow-related-entities.md) |
 | Check coverage and export results | [Check results](check-results.md) |
