@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.46.0"
+version = "0.47.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -400,7 +400,7 @@ provides-extras = ["pandas", "excel", "mcp", "test"]
 
 [[package]]
 name = "braidworks-disbiome"
-version = "0.4.5"
+version = "0.5.0"
 source = { editable = "weavers/disbiome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.3.12"
+version = "0.4.0"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },

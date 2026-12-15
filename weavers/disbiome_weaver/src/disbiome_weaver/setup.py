@@ -41,6 +41,7 @@ _CONSENT_MESSAGE = (
     "disbiome_weaver's local DB is not built yet ({path}).\n"
     "It is small (~7 MB fetched from the keyless Disbiome API, builds in seconds), "
     "but acquisition is opt-in. To build it, either:\n"
+    "  - run: braidworks setup disbiome, or\n"
     "  - call build_disbiome_weaver_configured(auto_setup=True), or\n"
     "  - set BRAIDWORKS_AUTO_DOWNLOAD=1, or\n"
     "  - call disbiome_weaver.setup.ensure_disbiome_db(auto=True).\n"

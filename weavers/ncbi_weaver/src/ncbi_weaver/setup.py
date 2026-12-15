@@ -82,7 +82,7 @@ def _consent_message(db_path: Path) -> str:
         f"taxonomy database not found at {db_path}.\n"
         "The local backend needs a SQLite taxonomy DB "
         "(~1.2 GB, built from a ~70 MB NCBI download, ~1 minute). To create it:\n"
-        "  - run:  ncbi-weaver ensure\n"
+        "  - run:  braidworks setup ncbi\n"
         "  - or call: build_ncbi_weaver(auto_setup=True)\n"
         "  - or set: BRAIDWORKS_AUTO_DOWNLOAD=1\n"
         "Or build it yourself and pass db_path=:\n"

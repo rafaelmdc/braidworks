@@ -24,35 +24,36 @@ explains how to name them. Not sure which source provides a field? [Find a field
 
 ## Set up a source that needs local data
 
-Disbiome, GMrepo and MONDO read a prepared local database. Each package has a setup
-helper that builds it from the provider's published files. For Disbiome, save this
-as a script and run it in your environment:
+Sources that read local data are set up the same way, with one command:
 
-```python
-from disbiome_weaver.setup import ensure_disbiome_db
-
-ensure_disbiome_db(auto=True)
+```bash
+braidworks setup --list            # each dataset: missing, ready or invalid, and its release
+braidworks setup ncbi              # shows download size, built size and licence, then asks
+braidworks setup --all --yes       # every source with local data, without asking
 ```
 
-`auto=True` authorizes the download; omit it to check for an already prepared
-database. GMrepo and MONDO provide equivalent helpers, documented in their package
-READMEs. Acquire only the sources you need.
+In Python, `bw.setup("ncbi")` does the same, and `bw.setup_status()` returns the table
+as plain data. Calling `bw.setup` is consent to download.
 
-The database goes to the default cache location, where ordinary discovery finds it:
-the per-user cache folder (`~/.cache/braidworks/` on Linux), or the folder named by the
-`BRAIDWORKS_DATA_DIR` environment variable. Lookup caches and saved runs are separate
-files you name yourself; see [cache and saved runs](cache-and-resume.md).
-If you choose a custom path, pass the same path to the source's configured builder in
-Python; see [builder configuration](../reference/weaver-configuration.md).
+- `--from taxdump=taxdump.tar.gz` builds from a file you already have (an offline
+  machine, or a dump you keep).
+- `--param name=value` sets a dataset's option.
+- `--path DIR` builds somewhere else; pass the same path to the source's configured
+  builder in Python ([builder configuration](../reference/weaver-configuration.md)).
+- `--verify` re-hashes each ready dataset and reports any that changed since they were
+  built.
 
-Some sources answer through a web API and also offer optional local data; `doctor`
-shows them as partly ready. That includes NCBI, GTDB, Wikipedia and AlphaFold, and each
-source's README (`weavers/<source>_weaver/README.md`, linked from the
-[catalogue](../reference/sources.md)) says what its local data adds. For the optional
-local NCBI taxonomy, follow [NCBI database setup](set-up-ncbi-database.md).
-Read the GTDB and AGORA READMEs before acquiring their larger reference data: AGORA's
-reaction outputs need a separate build that can download a multi-GB archive, and its
-archive dependency may need a C compiler.
+Data goes to the per-user cache folder (`~/.cache/braidworks/` on Linux), or to the
+folder named by `BRAIDWORKS_DATA_DIR`. Each dataset records its release, when it was
+built, what it was built from, and a content id computed from the data itself: two
+builds of the same data have the same id, which is what a run records as the source's
+version.
+
+NCBI and Disbiome use this command today; the other sources still follow their README
+(`weavers/<source>_weaver/README.md`, linked from the [catalogue](../reference/sources.md))
+until they move to it. Data built by an earlier Braidworks shows as `invalid` and is
+rebuilt with `braidworks setup <source> --refresh`. Lookup caches and saved runs are
+separate files you name yourself; see [cache and saved runs](cache-and-resume.md).
 
 ## Know which backend answered
 

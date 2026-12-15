@@ -112,7 +112,7 @@ def test_ensure_without_consent_raises_actionable(tmp_path, monkeypatch) -> None
     with pytest.raises(BackendConfigurationError) as excinfo:
         ensure_taxonomy_db(db_path, auto=False)
     message = str(excinfo.value)
-    assert "ncbi-weaver ensure" in message
+    assert "braidworks setup ncbi" in message
     assert "auto_setup=True" in message
     assert not db_path.exists()
 

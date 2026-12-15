@@ -178,6 +178,7 @@ class Braider:
             graph, frozenset(t for t in available if t in graph), target, stable=True
         )
         blockers = []
+        unset: list[str] = []  # sources whose local data, once set up, would unblock this
         for u, v in pairwise(path):
             data = _best_edge(graph, u, v)
             wid, cid = data["weaver_id"], data["capability_id"]
@@ -189,13 +190,25 @@ class Braider:
                 context = f"{wid} / {cid}: supported backends {', '.join(full.backends)}"
                 if disabled:
                     context += f"; not enabled: {', '.join(disabled)}"
+                    if "local" in disabled:
+                        unset.append(wid)
                 if enabled:
                     context += f"; enabled: {', '.join(enabled)}"
                 blockers.append(context)
+        from braidworks.core.localdata import sources as local_sources
+
+        with_data = local_sources()
+        commands = [f"braidworks setup {w}" for w in dict.fromkeys(unset) if w in with_data]
+        hint = (
+            " Set up the local data with: " + "; ".join(commands) + "."
+            if commands
+            else " Enable a supported backend or choose a policy that permits it."
+        )
         raise NoPlanError(
             f"Cannot plan to {target!r} under policy {policy.value}: "
             + "; ".join(dict.fromkeys(blockers))
-            + ". Enable a supported backend or choose a policy that permits it."
+            + "."
+            + hint
         )
 
     def _route(

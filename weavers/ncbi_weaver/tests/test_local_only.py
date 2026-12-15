@@ -43,7 +43,7 @@ def test_local_only_without_local_data_fails_without_going_online(
 
     with (
         bw.Session(registry=_registry(tmp_path, monkeypatch), backend="local_only") as s,
-        pytest.raises(NoPlanError, match="not enabled: local"),
+        pytest.raises(NoPlanError, match="not enabled: local.*braidworks setup ncbi"),
     ):
         s.get(["Escherichia coli"], have="organism.name", want=["ncbi.taxon.id"])
     assert no_network == []

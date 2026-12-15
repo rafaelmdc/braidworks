@@ -14,6 +14,7 @@ for existing code.
 
 from braidworks._result import Result
 from braidworks._session import Session, async_get, demo, find, get, path, sources
+from braidworks._setup import setup, setup_status
 from braidworks.core.fetch import FetchResult, async_fetch, fetch
 from braidworks.core.listing import Listing
 
@@ -29,5 +30,7 @@ __all__ = [
     "find",
     "get",
     "path",
+    "setup",
+    "setup_status",
     "sources",
 ]
