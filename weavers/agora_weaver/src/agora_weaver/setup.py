@@ -266,6 +266,7 @@ def ensure_agora_db(
         AgoraLocalData(reactions_api=reactions_api),
         file=db_path,
         urls={"sbml": sbml_url} if sbml_url != DEFAULT_SBML_URL else None,
+        accept_existing=sbml_url == DEFAULT_SBML_URL and reactions_api == DEFAULT_REACTIONS_API,
         auto=auto,
         refresh=refresh,
         accept_licence=True,

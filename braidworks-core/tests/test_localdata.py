@@ -234,3 +234,38 @@ def test_a_reference_input_is_used_where_it_is(tmp_path):
 
     setup(Ref(), "tree", path=tmp_path / "data", auto=True, files={"archive": big})
     assert seen["path"] == big.resolve()  # not a copy
+
+
+def test_a_build_from_another_file_is_not_reused(tmp_path):
+    class FromFile(ToySource):
+        def __init__(self):
+            super().__init__()
+            self.dataset = LocalDataset(
+                **{**self.dataset.__dict__, "inputs": (DataInput("records", optional=True),)}
+            )
+
+    one, two = tmp_path / "one.json", tmp_path / "two.json"
+    one.write_text('[[1, "a"]]')
+    two.write_text('[[1, "b"]]')
+    first = setup(FromFile(), "toy", path=tmp_path / "d", auto=True, files={"records": one})
+    again = setup(FromFile(), "toy", path=tmp_path / "d", auto=True, files={"records": two})
+    assert first.content_id != again.content_id  # rebuilt from the new file
+    kept = setup(FromFile(), "toy", path=tmp_path / "d", auto=True, accept_existing=True)
+    assert kept.content_id == again.content_id
+
+
+def test_row_exclusions_leave_out_named_key_value_rows(tmp_path):
+    from braidworks.core.localdata import sqlite_content_id
+
+    def db(name, build_id):
+        path = tmp_path / name
+        con = sqlite3.connect(path)
+        con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        con.executemany("INSERT INTO meta VALUES (?, ?)", [("build_id", build_id), ("scope", "x")])
+        con.commit()
+        con.close()
+        return path
+
+    a, b = db("a.sqlite", "111"), db("b.sqlite", "222")
+    assert sqlite_content_id(a) != sqlite_content_id(b)
+    assert sqlite_content_id(a, ("meta[build_id]",)) == sqlite_content_id(b, ("meta[build_id]",))

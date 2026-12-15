@@ -27,6 +27,7 @@ from gtdb_weaver import taxonomy
 from gtdb_weaver.backends.api import BASE_URL as _API_BASE_URL
 from gtdb_weaver.backends.api import GtdbApiBackend
 from gtdb_weaver.backends.local import GtdbLocalBackend
+from gtdb_weaver.releases import DEFAULT_RELEASE
 from gtdb_weaver.setup import (
     auto_consented,
     db_is_valid,
@@ -119,7 +120,11 @@ def _ensure_local_db(
     db_path: str | Path | None, *, auto_setup: bool, refresh: bool, release: str | None = None
 ) -> Path:
     """Resolve (and if needed acquire) the crosswalk DB path per the consent rules."""
-    target = Path(db_path) if db_path is not None else default_db_path()
+    target = (
+        Path(db_path)
+        if db_path is not None
+        else default_db_path("R" + (release or DEFAULT_RELEASE).lstrip("RrvV"))
+    )
     if (
         db_is_valid(target)
         and not refresh

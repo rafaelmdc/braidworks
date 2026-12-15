@@ -31,7 +31,7 @@ from braidworks.core import WeaverFactory
 import wikidata_weaver
 
 factory = WeaverFactory()
-wikidata_weaver.register(factory)        # makes "wikidata" buildable
+wikidata_weaver.register(factory)  # makes "wikidata" buildable
 ```
 
 ## Source response and failure handling

@@ -75,6 +75,9 @@ class AgoraLocalBackend(BackendBase):
             self._reaction_db_path, lambda con: dict(con.execute("SELECT key, value FROM meta"))
         )
         self._expected_reaction_stamp = None
+        self._ready: bool = False
+        self._ready_for: Any = None
+        self._model_hashes: dict[tuple[str, Any], str] = {}
         self._generation_bound = False
 
     def is_configured(self) -> bool:
@@ -83,9 +86,23 @@ class AgoraLocalBackend(BackendBase):
 
     def _reaction_db_ready(self) -> bool:
         # Built by the standard local-data path; an older build reads as not ready (#446).
-        from agora_weaver.setup import db_is_valid
+        # The full check scans the database, so it runs once per file version.
+        path = self._reaction_db_path
+        if not path.is_file() or path.stat().st_size == 0:
+            return False
+        stamp = artifact_stamp(path)
+        if self._ready_for != stamp:
+            from agora_weaver.setup import db_is_valid
 
-        return db_is_valid(self._reaction_db_path)
+            self._ready, self._ready_for = db_is_valid(path), stamp
+        return self._ready
+
+    def _model_hash(self, path: Path) -> str:
+        """A cached model file's content hash, recomputed only when the file changes."""
+        key = (path.name, artifact_stamp(path))
+        if key not in self._model_hashes:
+            self._model_hashes[key] = sha256_file(path)
+        return self._model_hashes[key]
 
     def fingerprint(self) -> str:
         self._check_generation()
@@ -106,7 +123,7 @@ class AgoraLocalBackend(BackendBase):
             # cached model files count by content, so a re-download of the same model
             # keeps the fingerprint (#446)
             "artifacts": [
-                (path.name, sha256_file(path)) for path in sorted(directory.glob("*.xml"))
+                (path.name, self._model_hash(path)) for path in sorted(directory.glob("*.xml"))
             ],
         }
         model_state = hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()

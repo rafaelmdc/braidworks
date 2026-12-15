@@ -37,7 +37,6 @@ from pathlib import Path
 from typing import IO
 
 from braidworks.core import BackendConfigurationError
-from braidworks.core.localdb import default_db_path as _core_default_db_path
 
 logger = logging.getLogger("wikipedia_weaver.setup")
 
@@ -57,8 +56,13 @@ _UPSERT_BATCH = 50_000
 
 
 def default_db_path() -> Path:
-    """Per-user default DB path (``BRAIDWORKS_DATA_DIR`` overrides the cache dir)."""
-    return _core_default_db_path(_NAMESPACE, _DB_FILENAME)
+    """The newest month built with ``braidworks setup wikipedia`` (one file per month,
+    #446), else the default month's file."""
+    from .local_data import PAGEVIEWS
+
+    folder = PAGEVIEWS.default_path().parent
+    built = sorted(folder.glob("wikipedia_pageviews-[0-9][0-9][0-9][0-9][0-9][0-9].sqlite"))
+    return built[-1] if built else PAGEVIEWS.default_path()
 
 
 def db_is_valid(path: Path) -> bool:
@@ -150,7 +154,12 @@ def _validate_month(month: str) -> None:
 
 
 def build_pageviews_db(
-    tmp_db: Path, *, source: IO[bytes] | Iterable[str], month: str, source_url: str | None = None
+    tmp_db: Path,
+    *,
+    source: IO[bytes] | Iterable[str],
+    month: str,
+    source_url: str | None = None,
+    stamp: bool = True,
 ) -> None:
     """Build the pageviews SQLite at ``tmp_db`` from a dump stream.
 
@@ -232,12 +241,12 @@ def build_pageviews_db(
             logger.info("built pageviews DB: %s rows from dump %s", n, month)
         finally:
             con.close()
-    # Stamped like any local dataset (#446); setup() re-stamps with its input records.
-    from braidworks.core.localdata import stamp
+    if stamp:  # a valid local dataset on its own (setup() stamps with its inputs)
+        from braidworks.core.localdata import stamp as stamp_dataset
 
-    from .local_data import PAGEVIEWS
+        from .local_data import PAGEVIEWS
 
-    stamp(tmp_db, PAGEVIEWS, release=month, params={"month": month})
+        stamp_dataset(tmp_db, PAGEVIEWS, release=month, params={"month": month})
 
 
 def _flush(con: sqlite3.Connection, batch: list[tuple[str, int]]) -> None:

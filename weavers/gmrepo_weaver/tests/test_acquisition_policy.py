@@ -152,7 +152,10 @@ def test_budget_exhaustion_is_persisted_as_failed_coverage(tmp_path):
         coverage = json.loads(
             con.execute("SELECT value FROM meta WHERE key='acquisition'").fetchone()[0]
         )
-    assert coverage["requests"]["calls"] == 4
+        log = json.loads(
+            con.execute("SELECT value FROM meta WHERE key='acquisition_requests'").fetchone()[0]
+        )
+    assert log["calls"] == 4  # the request log is kept apart from the data (#446)
     assert coverage["requests"]["budget_exhausted"]
     assert coverage["taxa"]["3"]["status"] == "failed"
     assert coverage["profiles"]["M"]["status"] == "failed"

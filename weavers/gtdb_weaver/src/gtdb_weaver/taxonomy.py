@@ -286,18 +286,23 @@ def crosswalk_is_valid(path: Path) -> bool:
         con.close()
 
 
-def _build_and_stamp(rows, staged: Path, *, release: str) -> None:
-    """Build, then stamp it like any local dataset (#446)."""
-    from braidworks.core.localdata import stamp
-
-    from .local_data import CROSSWALK
-
+def _build_and_stamp(rows, staged: Path, *, release: str, stamp: bool = True) -> None:
+    """Build, then (unless setup() will) stamp it like any local dataset (#446)."""
     _build_crosswalk_db(rows, staged, release=release)
-    stamp(staged, CROSSWALK, release=release)
+    if stamp:
+        from braidworks.core.localdata import stamp as stamp_dataset
+
+        from .local_data import CROSSWALK
+
+        stamp_dataset(staged, CROSSWALK, release=release, params={"release": release})
 
 
 def build_crosswalk_db(
-    rows: Iterable[tuple[int, str, bool, str]], db_path: str | Path, *, release: str
+    rows: Iterable[tuple[int, str, bool, str]],
+    db_path: str | Path,
+    *,
+    release: str,
+    stamp: bool = True,
 ) -> None:
     """Publish a complete validated replacement; preserve the target on failure.
 
@@ -307,7 +312,7 @@ def build_crosswalk_db(
     ensure_local_db(
         Path(db_path),
         is_valid=crosswalk_is_valid,
-        build=lambda staged: _build_and_stamp(rows, staged, release=release),
+        build=lambda staged: _build_and_stamp(rows, staged, release=release, stamp=stamp),
         consent_message="",
         auto=True,
         refresh=True,

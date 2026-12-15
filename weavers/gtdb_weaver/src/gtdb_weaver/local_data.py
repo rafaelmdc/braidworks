@@ -20,7 +20,7 @@ from typing import Any
 from braidworks.core.capability import Parameter
 from braidworks.core.localdata import BuildInfo, DataInput, LocalDataset
 
-from .releases import DEFAULT_RELEASE, release_bundle, release_sources, verify_resource
+from .releases import DEFAULT_RELEASE, release_sources, verify_resource
 
 _RELEASE = Parameter(
     "release", "string", default=DEFAULT_RELEASE, description="the GTDB release, e.g. R232"
@@ -83,7 +83,11 @@ class GtdbLocalData:
         return (CROSSWALK, BAC120_TREE, AR53_TREE)
 
     def _descriptor(self, release: str) -> dict:
-        return json.loads(json.dumps(self._bundle)) if self._bundle else release_bundle(release)
+        if self._bundle:
+            return json.loads(json.dumps(self._bundle))
+        from . import setup  # looked up at call time, so a replaced descriptor applies
+
+        return setup.release_bundle(release)
 
     def download(self, url: str, dest: Path, report: Any) -> None:
         from . import setup
@@ -141,6 +145,7 @@ class GtdbLocalData:
             chain.from_iterable(_iter_metadata_rows(inputs[label]) for label in ("bac120", "ar53")),
             out,
             release=bundle["release"],
+            stamp=False,  # setup() stamps once, with the inputs
         )
         with sqlite3.connect(out) as con:
             con.execute(

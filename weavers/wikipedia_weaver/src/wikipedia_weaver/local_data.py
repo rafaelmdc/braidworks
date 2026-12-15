@@ -76,7 +76,9 @@ class WikipediaLocalData:
         from .setup import build_pageviews_db
 
         with inputs["dump"].open("rb") as dump:
-            build_pageviews_db(out, source=dump, month=params["month"], source_url="dump")
+            build_pageviews_db(
+                out, source=dump, month=params["month"], source_url="dump", stamp=False
+            )
         return BuildInfo(release=params["month"])
 
 

@@ -107,15 +107,21 @@ import asyncio
 from braidworks.core import Strand, StrandSet
 from string_weaver import build_string_weaver
 
+
 async def main():
     async with build_string_weaver() as weaver:
-        result = (await weaver.execute_batch(
-            "list_interactions",
-            [StrandSet.from_strands("tp53", [Strand("protein.uniprot.accession", "P04637")])],
-            requested_outputs=frozenset({"protein.interaction.records", "protein.interaction.coverage"}),
-            backend="api",
-        ))[0]
+        result = (
+            await weaver.execute_batch(
+                "list_interactions",
+                [StrandSet.from_strands("tp53", [Strand("protein.uniprot.accession", "P04637")])],
+                requested_outputs=frozenset(
+                    {"protein.interaction.records", "protein.interaction.coverage"}
+                ),
+                backend="api",
+            )
+        )[0]
         print(result.to_json())
+
 
 asyncio.run(main())
 ```

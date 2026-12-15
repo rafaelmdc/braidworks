@@ -259,6 +259,7 @@ def ensure_gtdb_db(
         params={"release": label, "official": not custom},
         file=db_path,
         urls={"bac120": bac120_url, "ar53": ar53_url} if custom else None,
+        accept_existing=not custom and release is None,
         auto=auto,
         refresh=refresh,
         builder_version=builder_version(),

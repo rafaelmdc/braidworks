@@ -38,7 +38,9 @@ GMREPO = LocalDataset(
     ),
     size_bytes=50_000_000,
     download_bytes=20_000_000,
-    content_exclude=("meta",),  # build id and the crawl's request log
+    # the random build id and the crawl's request log vary between identical crawls;
+    # everything else in meta (the acquisition record) changes answers and counts
+    content_exclude=("meta[build_id]", "meta[acquisition_requests]"),
 )
 
 

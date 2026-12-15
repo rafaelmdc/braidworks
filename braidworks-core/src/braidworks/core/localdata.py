@@ -300,7 +300,7 @@ def _cell(value: Any) -> Any:
 def _content_tables(con: sqlite3.Connection, exclude: tuple[str, ...]) -> list[str]:
     rows = con.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'").fetchall()
     virtual = [name for name, sql in rows if sql and sql.upper().startswith("CREATE VIRTUAL")]
-    skipped = {META_TABLE, *exclude}
+    skipped = {META_TABLE, *(e for e in exclude if "[" not in e)}
     return sorted(
         name
         for name, _ in rows
@@ -311,19 +311,33 @@ def _content_tables(con: sqlite3.Connection, exclude: tuple[str, ...]) -> list[s
     )
 
 
+def _row_exclusions(exclude: tuple[str, ...]) -> dict[str, set[str]]:
+    """``"table[key]"`` entries: rows of ``table`` whose first column is ``key``."""
+    out: dict[str, set[str]] = {}
+    for entry in exclude:
+        if "[" in entry and entry.endswith("]"):
+            table, key = entry[:-1].split("[", 1)
+            out.setdefault(table, set()).add(key)
+    return out
+
+
 def sqlite_content_id(path: Path, exclude: tuple[str, ...] = ()) -> str:
     """sha256 over every content table's rows in a fixed order, through a canonical
     encoding; excludes the metadata table and ``exclude``."""
     digest = hashlib.sha256(f"braidworks-content:{ID_VERSION}\n".encode())
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
+        rows_out = _row_exclusions(exclude)
         for table in _content_tables(con, exclude):
             columns = [row[1] for row in con.execute(f'PRAGMA table_info("{table}")')]
             select = ", ".join(f'"{c}"' for c in columns)
             # byte-exact and type-aware, whatever collation a column declares
             order = ", ".join(f'typeof("{c}"), "{c}" COLLATE BINARY' for c in columns)
             digest.update(canonical_json({"table": table, "columns": columns}) + b"\n")
+            skip = rows_out.get(table, set())
             for row in con.execute(f'SELECT {select} FROM "{table}" ORDER BY {order}'):
+                if skip and row[0] in skip:
+                    continue  # a key/value row that varies without the data varying
                 digest.update(canonical_json([_cell(v) for v in row]) + b"\n")
     finally:
         con.close()
@@ -374,6 +388,14 @@ def read_metadata_from(con: sqlite3.Connection) -> dict[str, Any] | None:
     return {key: json.loads(value) for key, value in rows}
 
 
+def _is_sqlite(path: Path) -> bool:
+    try:
+        with Path(path).open("rb") as handle:
+            return handle.read(16) == b"SQLite format 3\x00"
+    except OSError:
+        return False
+
+
 def sidecar_path(path: Path) -> Path:
     return Path(path).with_name(Path(path).name + ".braidworks.json")
 
@@ -383,7 +405,7 @@ def read_metadata(path: Path) -> dict[str, Any] | None:
     if not Path(path).is_file():
         return None
     sidecar = sidecar_path(path)
-    if sidecar.is_file():
+    if sidecar.is_file() and not _is_sqlite(path):
         try:
             return json.loads(sidecar.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -550,13 +572,16 @@ def setup(
     urls: Mapping[str, str] | None = None,
     progress: ProgressCallback | None = None,
     builder_version: str = "",
+    accept_existing: bool = False,
 ) -> DatasetStatus:
     """Make a dataset ready: fetch its inputs, build it, stamp it, publish atomically.
 
     ``path`` is a folder to build into (default: the data folder); ``file`` names the
     exact file instead (for callers that already chose one).
     ``files`` supplies local files for named inputs instead of downloading them;
-    ``urls`` replaces a named input's download URL (a mirror).
+    ``urls`` replaces a named input's download URL (a mirror). A ready dataset is
+    reused only if it was built with the same params, files and URLs, unless
+    ``accept_existing`` (any current build is reused; for callers that did not say).
     Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``), and a licence
     that needs acceptance needs ``accept_licence`` (recorded with the data).
     """
@@ -599,13 +624,14 @@ def setup(
                 fetch(dataset, data_input, effective, dest, report)
                 origin = "crawl"
             else:
-                resolve = getattr(source, "input_url", None)
-                default_url = (
-                    resolve(dataset, data_input, effective)
-                    if resolve
-                    else data_input.url.format(**effective)
-                )
-                url = (urls or {}).get(data_input.name, default_url)
+                url = (urls or {}).get(data_input.name)
+                if url is None:
+                    resolve = getattr(source, "input_url", None)
+                    url = (
+                        resolve(dataset, data_input, effective)
+                        if resolve
+                        else data_input.url.format(**effective)
+                    )
                 fetch_file = getattr(source, "download", None)
                 if fetch_file is not None:
                     fetch_file(url, dest, report)
@@ -649,12 +675,27 @@ def setup(
             for name_ in crawls:
                 shutil.copyfile(fetched[name_], keep / name_)
 
+    wanted_sha = {
+        name: sha256_file(file)
+        for name, file in supplied.items()
+        if not any(i.name == name and i.reference for i in dataset.inputs)
+    }
+
     def valid(candidate: Path) -> bool:
         if not is_current(candidate):
             return False
+        if accept_existing:
+            return True
         meta = read_metadata(candidate) or {}
         if meta.get("params", {}) != effective:
             return False
+        recorded = {i.get("name"): i for i in meta.get("inputs", [])}
+        for input_name, sha in wanted_sha.items():  # another file than the one built from
+            if recorded.get(input_name, {}).get("sha256") != sha:
+                return False
+        for input_name, url in (urls or {}).items():  # another source than the one built from
+            if recorded.get(input_name, {}).get("origin") != url:
+                return False
         check = getattr(source, "check", None)
         if check is None or dataset.artifact != "sqlite":
             return True

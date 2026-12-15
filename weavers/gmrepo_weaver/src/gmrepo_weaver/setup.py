@@ -332,7 +332,17 @@ def write_db(
             "INSERT INTO meta VALUES (?, ?)",
             [
                 ("schema_version", "3"),
-                ("acquisition", json.dumps(acquisition, sort_keys=True)),
+                (
+                    "acquisition",
+                    json.dumps(
+                        {k: v for k, v in acquisition.items() if k != "request_log"},
+                        sort_keys=True,
+                    ),
+                ),
+                (
+                    "acquisition_requests",
+                    json.dumps(acquisition.get("request_log", {}), sort_keys=True),
+                ),
                 ("build_id", uuid.uuid4().hex),
                 ("content_sha256", content),
                 ("n_overview", str(len(overview))),
@@ -788,7 +798,11 @@ def _crawl(
             acquisition["profiles"][phenotype["mesh_id"]]["cohort_total_runs"] = phenotype[
                 "valid_runs"
             ]
-    acquisition["requests"] = client.coverage()
+    requests = client.coverage()
+    # whether the crawl was cut short changes the data; how many calls and retries it
+    # took does not (#446), so the request log is kept apart
+    acquisition["requests"] = {"budget_exhausted": requests["budget_exhausted"]}
+    acquisition["request_log"] = requests
     return {
         "overview": overview,
         "associations": associations,
@@ -838,6 +852,7 @@ def ensure_gmrepo_db(
             if profile_filters
             else "",
         },
+        accept_existing=not profile_phenotypes and not profile_filters,
         auto=auto,
         refresh=refresh,
         progress=progress,

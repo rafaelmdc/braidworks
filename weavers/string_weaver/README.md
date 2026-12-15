@@ -32,7 +32,7 @@ From Python:
 ```python
 from string_weaver import build_string_weaver
 
-weaver = build_string_weaver()        # zero-config
+weaver = build_string_weaver()  # zero-config
 # In an app that wires a WeaverFactory, `string_weaver.register(factory)` adds it as a provider.
 ```
 

@@ -24,7 +24,7 @@ REACTIONS = LocalDataset(
     licence="CC-BY-NC-4.0",
     licence_acceptance=True,
     namespace="agora",
-    filename="agora_reactions.sqlite",
+    filename="agora2_reactions.sqlite",  # the name the backend reads
     inputs=(
         DataInput("sbml", kind="file", url=DEFAULT_SBML_URL, description="AGORA2 SBML archive"),
         DataInput("vmh", kind="crawl", description="VMH reaction annotations, from its API"),
@@ -69,6 +69,7 @@ class AgoraLocalData:
             content_hash=_md5_file(inputs["sbml"]),
             annotation_source=self._reactions_api,
             sbml_source=DEFAULT_SBML_URL,
+            stamp=False,  # setup() stamps once, with the inputs
         )
         return BuildInfo(release=agora.CROSSWALK_RELEASE)
 

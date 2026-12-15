@@ -559,6 +559,7 @@ def ensure_mondo_db(
             "mapping_release": mapping_release or "",
         },
         files={"sssom": Path(mapping_path)} if mapping_path is not None else None,
+        accept_existing=expected_version is None and mapping_path is None,
         auto=auto,
         refresh=refresh,
         progress=progress,
