@@ -72,9 +72,11 @@ class DataInput:
     kind: str = "file"
     url: str = ""
     description: str = ""
-    # Where upstream publishes an MD5 for ``url`` (e.g. ``<url>.md5``); downloads are
-    # checked against it.
+    # Set when upstream publishes ``<url>.md5`` (as NCBI does): downloads are checked
+    # against it, and the URL is recorded for reference.
     checksum_url: str = ""
+    # An input the user may supply (``--from name=FILE``); skipped when absent.
+    optional: bool = False
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -83,6 +85,7 @@ class DataInput:
             "url": self.url,
             "description": self.description,
             "checksum_url": self.checksum_url,
+            "optional": self.optional,
         }
 
     @classmethod
@@ -93,6 +96,7 @@ class DataInput:
             data.get("url", ""),
             data.get("description", ""),
             data.get("checksum_url", ""),
+            bool(data.get("optional", False)),
         )
 
 
@@ -115,7 +119,10 @@ class LocalDataset:
     # Tables whose rows change without the data changing (build logs, user review
     # history): left out of content_id. The metadata table is always left out.
     content_exclude: tuple[str, ...] = ()
+    # Data that ships inside the package: ``filename`` is its absolute path, and
+    # ``release`` names the version it ships.
     bundled: bool = False
+    release: str = ""
     interface_version: int = INTERFACE_VERSION
 
     def to_json(self) -> dict[str, Any]:
@@ -134,6 +141,7 @@ class LocalDataset:
             "licence_acceptance": self.licence_acceptance,
             "content_exclude": list(self.content_exclude),
             "bundled": self.bundled,
+            "release": self.release,
             "interface_version": self.interface_version,
         }
 
@@ -154,6 +162,7 @@ class LocalDataset:
             licence_acceptance=bool(data.get("licence_acceptance", False)),
             content_exclude=tuple(data.get("content_exclude", [])),
             bundled=bool(data.get("bundled", False)),
+            release=data.get("release", ""),
             interface_version=int(data.get("interface_version", INTERFACE_VERSION)),
         )
 
@@ -176,6 +185,8 @@ class LocalDataset:
         return self.filename.format(**self.effective_params(params))
 
     def default_path(self, params: Mapping[str, Any] | None = None) -> Path:
+        if self.bundled:
+            return Path(self.filename)
         return default_db_path(self.namespace, self.file_name(params))
 
     def path_in(self, folder: Path | None, params: Mapping[str, Any] | None = None) -> Path:
@@ -435,6 +446,19 @@ def status_of(
 ) -> DatasetStatus:
     effective = dataset.effective_params(params)
     base = {"source": dataset.source, "dataset": dataset.name, "path": path, "params": effective}
+    if dataset.bundled:
+        if not path.is_file():
+            return DatasetStatus(
+                state="invalid", detail="the package's data file is missing", **base
+            )
+        return DatasetStatus(
+            state="ready",
+            detail="ships with the package",
+            release=dataset.release,
+            size_bytes=path.stat().st_size,
+            content_id=sha256_file(path),
+            **base,
+        )
     if not path.exists():
         return DatasetStatus(state="missing", detail=f"run: {setup_command(dataset)}", **base)
     meta = read_metadata(path)
@@ -523,6 +547,8 @@ def setup(
         fetched: dict[str, Path] = {}
         records: list[dict[str, Any]] = []
         for data_input in dataset.inputs:
+            if data_input.optional and data_input.name not in supplied:
+                continue
             dest = work / f"input-{data_input.name}"
             if data_input.name in supplied:
                 shutil.copyfile(supplied[data_input.name], dest)
@@ -605,6 +631,23 @@ def setup(
         progress=progress,
     )
     return status_of(dataset, target, effective)
+
+
+def bound_fingerprint(binding: Any, datasets: Mapping[str, str]) -> str:
+    """A local backend's fingerprint, read inside its bound session.
+
+    ``binding`` is the backend's :class:`~braidworks.core.source_identity.SourceBinding`
+    over the artifact; ``datasets`` maps each dataset name it reads to the source id for
+    the rebuild hint. The session keeps the file-stamp generation guard.
+    """
+    with binding.session() as con:
+        meta = read_metadata_from(con) or {}
+    if not meta.get("content_id"):
+        source = next(iter(datasets.values()), "")
+        raise BackendConfigurationError(
+            f"local data has no content id; rebuild it with: braidworks setup {source} --refresh"
+        )
+    return local_fingerprint({name: meta["content_id"] for name in datasets})
 
 
 # --- discovery -------------------------------------------------------------------------

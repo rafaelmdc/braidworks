@@ -57,6 +57,12 @@ _cached_path: Path | None = None
 def build_fixture_db(target: Path) -> None:
     """Write the mini fixture DB to ``target`` (canned records, no network)."""
     write_db(target, data_version="releases/2020-01-01", terms=_TERMS)
+    # Stamped like a real build, so the fixture is a valid local dataset (#446).
+    from braidworks.core.localdata import stamp
+
+    from .local_data import MONDO
+
+    stamp(target, MONDO, release="releases/2020-01-01")
 
 
 def fixture_db_path() -> Path:

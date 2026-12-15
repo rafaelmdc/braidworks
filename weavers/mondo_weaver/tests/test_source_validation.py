@@ -18,6 +18,11 @@ def terms():
 def test_missing_version_is_honest_content_identity(tmp_path):
     path = tmp_path / "source.sqlite"
     setup.write_db(path, data_version=None, terms=terms())
+
+    from braidworks.core.localdata import stamp
+    from mondo_weaver.local_data import MONDO
+
+    stamp(path, MONDO, release="test")
     with sqlite3.connect(path) as con:
         meta = dict(con.execute("SELECT key,value FROM meta"))
     assert meta["data_version"] == "unversioned:sha256:" + meta["source_sha256"]

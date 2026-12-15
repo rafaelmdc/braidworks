@@ -1309,15 +1309,20 @@ def _cmd_setup(args: argparse.Namespace) -> int:
             json.dump(rows, sys.stdout, indent=2)
             sys.stdout.write("\n")
         else:
+            width = max((len(f"{r['source']}/{r['dataset']}") for r in rows), default=0)
             for row in rows:
                 extra = ""
                 if row["state"] == "ready":
-                    extra = f"  release {row['release']}, built {row['built_at'][:10]}"
+                    when = (
+                        f"built {row['built_at'][:10]}" if row["built_at"] else row["detail"]
+                    )
+                    extra = f"  release {row['release']}, {when}"
                     if "verified" in row:
                         extra += "  ✓ verified" if row["verified"] else "  ✗ CHANGED SINCE BUILD"
                 else:
                     extra = f"  {row['detail']}"
-                print(f"{row['source']}/{row['dataset']:<12} {row['state']:<8}{extra}")
+                label = f"{row['source']}/{row['dataset']}"
+                print(f"{label:<{width}}  {row['state']:<8}{extra}")
         return 1 if any(r.get("verified") is False for r in rows) else 0
 
     status = 0

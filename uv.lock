@@ -522,7 +522,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-mondo"
-version = "0.2.13"
+version = "0.3.0"
 source = { editable = "weavers/mondo_weaver" }
 dependencies = [
     { name = "braidworks-core" },

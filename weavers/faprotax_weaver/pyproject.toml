@@ -21,6 +21,9 @@ test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
 [project.entry-points."braidworks.weavers"]
 faprotax = "faprotax_weaver.factory:build_faprotax_weaver"
 
+[project.entry-points."braidworks.local_data"]
+faprotax = "faprotax_weaver.local_data:local_data"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

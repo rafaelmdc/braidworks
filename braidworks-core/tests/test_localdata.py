@@ -169,3 +169,17 @@ def test_a_param_cannot_hold_a_path(tmp_path):
     )
     with pytest.raises(ValueError, match="cannot hold a path"):
         setup(src, "toy", path=tmp_path, auto=True, params={"flavour": "../../escape"})
+
+
+def test_bundled_data_is_ready_and_identified_by_its_bytes(tmp_path):
+    from braidworks.core.localdata import sha256_file, status_of
+
+    data = tmp_path / "rules.txt"
+    data.write_text("rules")
+    bundled = LocalDataset(
+        source="pkg", name="pkg", description="", licence="Open", namespace="",
+        filename=str(data), bundled=True, release="1.0",
+    )  # fmt: skip
+    state = status_of(bundled, bundled.default_path())
+    assert (state.state, state.release) == ("ready", "1.0")
+    assert state.content_id == sha256_file(data)

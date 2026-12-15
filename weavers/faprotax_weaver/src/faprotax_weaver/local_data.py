@@ -1,0 +1,33 @@
+"""FAPROTAX's local data: bundled with the package, always ready (#446)."""
+
+from __future__ import annotations
+
+from importlib.resources import files
+
+from braidworks.core.localdata import LocalDataset
+
+FAPROTAX = LocalDataset(
+    source="faprotax",
+    name="faprotax",
+    description="FAPROTAX functional annotation rules, shipped inside the package.",
+    licence="Open",
+    namespace="",
+    filename=str(files("faprotax_weaver") / "data" / "FAPROTAX.txt"),
+    bundled=True,
+    release="1.2.12",
+)
+
+
+class FaprotaxLocalData:
+    """The ``braidworks.local_data`` provider for FAPROTAX: nothing to set up."""
+
+    def datasets(self) -> tuple[LocalDataset, ...]:
+        return (FAPROTAX,)
+
+    def build(self, *args, **kwargs):  # pragma: no cover - bundled data is never built
+        raise NotImplementedError("FAPROTAX's data ships with the package")
+
+
+def local_data() -> FaprotaxLocalData:
+    """Entry point (``braidworks.local_data``)."""
+    return FaprotaxLocalData()
