@@ -49,6 +49,10 @@ HOW_TO_READ = {
         "when the list is shorter than the total."
     ),
     "references": "Cite these sources when using the data; licence says the terms.",
+    "sources": (
+        "Which backend of each source answered the row (local copy or api), and why it "
+        "fell back when the local copy did not answer."
+    ),
 }
 
 
@@ -90,6 +94,8 @@ def _row_entry(row: dict[str, Any], want: list[str], record: dict[str, Any]) -> 
     }
     if row.get("why_missing"):
         entry["why_missing"] = row["why_missing"]
+    if row.get("sources"):
+        entry["sources"] = row["sources"]
     if sizes:
         entry["list_sizes"] = sizes
     return entry

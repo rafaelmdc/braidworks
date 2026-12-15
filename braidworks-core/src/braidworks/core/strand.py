@@ -106,6 +106,9 @@ class StepOutcome:
     fingerprint: str | None = None
     # The weaver that ran the step: capability ids are not unique across weavers.
     weaver_id: str = ""
+    # Why an earlier backend did not answer, e.g. "local: no match" (#447); empty when
+    # the first backend answered.
+    fallback: str = ""
 
     def to_json(self) -> dict[str, Any]:
         data = {
@@ -118,6 +121,8 @@ class StepOutcome:
             data["fingerprint"] = self.fingerprint
         if self.weaver_id:
             data["weaver_id"] = self.weaver_id
+        if self.fallback:
+            data["fallback"] = self.fallback
         return data
 
     @classmethod
@@ -129,6 +134,7 @@ class StepOutcome:
             produced=tuple(data.get("produced", ())),
             fingerprint=data.get("fingerprint"),
             weaver_id=data.get("weaver_id", ""),
+            fallback=data.get("fallback", ""),
         )
 
 

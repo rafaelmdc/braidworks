@@ -210,7 +210,7 @@ def _step_rows(result: Result) -> list[dict[str, Any]]:
             {
                 # a capability id may already start with its weaver's id (ncbi.resolve_name)
                 "step": capability if capability.startswith(f"{weaver}.") else key,
-                "backend": ", ".join(b for b, _ in backends[key].most_common()) or "",
+                "backend": ", ".join(f"{b} {n}" for b, n in backends[key].most_common()) or "",
                 "asked": c["ok"] + c["no_match"] + c["review"] + c["error"],
                 "found": c["ok"],
                 "nothing": c["no_match"],
@@ -353,6 +353,13 @@ def report_facts(result: Result) -> dict[str, Any]:
         if (finished or started)
         else "",
         "noun": "input" if len(rows) == inputs else "row",
+        "backends": result.backends,
+        "fallbacks": Counter(
+            step["fallback"]
+            for record in result._records
+            for step in record.get("completion", [])
+            if step.get("fallback")
+        ).most_common(),
         "paused": options.review_policy.value == "halt",
         "seconds": seconds,
         "outcomes": outcomes,
@@ -507,6 +514,13 @@ def limitation_texts(f: dict[str, Any]) -> list[str]:
             f"{_count(review, noun)} {'awaits' if review == 1 else 'await'} a choice and "
             f"{'is' if review == 1 else 'are'} excluded from Section 3. Their candidates are "
             "listed in Appendix A."
+        )
+    mixed = {s: by for s, by in f.get("backends", {}).items() if len(by) > 1}
+    for source, by in sorted(mixed.items()):
+        parts = ", ".join(f"{n} from {backend}" for backend, n in sorted(by.items()))
+        out.append(
+            f"{source} answered {parts}, so this run mixes its local copy with live data. "
+            "The sources column of each row says which answered it, and why it fell back."
         )
     skipped = sum(step["skipped"] for step in f["steps"])
     if skipped:

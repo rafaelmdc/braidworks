@@ -386,6 +386,7 @@ def _emit_result(outcome, fmt: str, *, curies: bool = False) -> None:
         _emit_rows(outcome.rows, outcome.want, fmt, outcome.to_json())
     sys.stdout.flush()  # the table first, then its summary, even when both go to one file
     _err("→ " + outcome.summary())
+    _err_backends(outcome)
 
 
 def _report_truncations(result: ExecutionResult) -> None:
@@ -689,6 +690,7 @@ def _cmd_weave(args: argparse.Namespace) -> int:
             return 1
         _err("saved: " + ", ".join(str(path) for path in written))
         _err("→ " + outcome.summary())
+        _err_backends(outcome)
     else:
         _emit_result(outcome, args.format, curies=getattr(args, "curies", False))
     if getattr(args, "report", None):
@@ -792,7 +794,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
         merged.merge_result(wr)
         merged.completion.append(
             StepOutcome(
-                cap.id, backend, wr.status.value, tuple(strand.type_id for strand in wr.strands)
+                cap.id,
+                backend,
+                wr.status.value,
+                tuple(strand.type_id for strand in wr.strands),
+                weaver_id=args.weaver,
             )
         )
         if wr.status is WeaveStatus.ERROR:
@@ -1240,6 +1246,20 @@ MCP_INSTALL_HINT = (
     "braidworks mcp needs the MCP extra: pip install 'braidworks[mcp]' "
     "(or, in a checkout: uv sync --all-extras)"
 )
+
+
+def backends_line(backends: dict[str, dict[str, int]]) -> str:
+    """``ncbi: 812 local, 4 api · bacdive: 193 api`` (#447)."""
+    return " · ".join(
+        f"{source}: " + ", ".join(f"{n} {backend}" for backend, n in sorted(by.items()))
+        for source, by in sorted(backends.items())
+    )
+
+
+def _err_backends(outcome: Any) -> None:
+    backends = getattr(outcome, "backends", None)
+    if backends:
+        _err("  answered by " + backends_line(backends))
 
 
 def _cmd_mcp(args: argparse.Namespace) -> int:

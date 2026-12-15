@@ -291,6 +291,13 @@ def cite() -> str
 
 The sources this result drew on, as a plain-text reference list.
 
+#### `Result.backends` (property)
+
+Rows each source answered, per backend: `{"ncbi": {"local": 812, "api": 4}}`.
+
+A source counts once per row it answered; `local` and `api` side by side
+mean the run mixed a local copy with live data (#447).
+
 #### `Result.summary`
 
 ```python

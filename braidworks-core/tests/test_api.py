@@ -202,7 +202,7 @@ def test_to_csv_flattens_lists(session, tmp_path):
     result = session.get(["P1"], have="protein.query", want="structure.pdb.ids")
     text = result.to_csv()
     assert text.splitlines()[0] == (
-        "input,row,status,structure.pdb.ids,structure.pdb.ids.total,missing"
+        "input,row,status,structure.pdb.ids,structure.pdb.ids.total,missing,sources"
     )
     assert "ACC_P1-1; ACC_P1-2" in text
     out = tmp_path / "rows.tsv"
@@ -222,6 +222,7 @@ def test_to_pandas(session):
         "structure.pdb.ids",
         "structure.pdb.ids.total",
         "missing",
+        "sources",
     ]
     assert len(result.to_pandas(explode="structure.pdb.ids")) == 2
 
@@ -359,7 +360,14 @@ def test_session_cache_file_is_used(tmp_path):
 
 def test_rows_carry_listing(session):
     result = session.get(["P1", "MISS"], have="protein.query", want="structure.pdb.ids")
-    assert result.columns == ["input", "row", "status", "structure.pdb.ids", "missing"]
+    assert result.columns == [
+        "input",
+        "row",
+        "status",
+        "structure.pdb.ids",
+        "missing",
+        "sources",
+    ]
     pdb = result.rows[0]["structure.pdb.ids"]
     assert isinstance(pdb, bw.Listing)
     assert pdb == ["ACC_P1-1", "ACC_P1-2"]
@@ -372,9 +380,13 @@ def test_rows_carry_listing(session):
 def test_exports_add_total_column(session):
     result = session.get(["P1", "MISS"], have="protein.query", want="structure.pdb.ids")
     lines = result.to_csv().splitlines()
-    assert lines[0] == "input,row,status,structure.pdb.ids,structure.pdb.ids.total,missing"
-    assert lines[1].endswith(",ACC_P1-1; ACC_P1-2,5,")
-    assert ",structure.pdb.ids," not in lines[2] and lines[2].split(",")[4] == ""
+    assert lines[0] == (
+        "input,row,status,structure.pdb.ids,structure.pdb.ids.total,missing,sources"
+    )
+    assert lines[1].endswith(",ACC_P1-1; ACC_P1-2,5,,uniprot: api; pdbe: api")
+    cells = lines[2].split(",")
+    assert cells[4] == ""  # an unresolved row has no list, so no total
+    assert cells[5] == "structure.pdb.ids"  # it is listed as missing instead
 
 
 def test_record_totals_come_from_the_strands(session):

@@ -58,6 +58,20 @@ def _shown(row: dict[str, Any], type_id: str, width: int | None = None) -> str:
 # --------------------------------------------------------------------------- #
 # the row schema, shared by Result and the command line
 # --------------------------------------------------------------------------- #
+def sources_text(completion: list[dict[str, Any]]) -> str:
+    """Which backend of each source answered a row, and why it fell back (#447):
+    ``"ncbi: local; bacdive: api (local: no match)"``."""
+    seen: dict[tuple[str, str, str], None] = {}
+    for step in completion:
+        if step.get("status") == "skipped" or not step.get("backend"):
+            continue
+        weaver = step.get("weaver_id") or step["capability_id"].split(".")[0]
+        seen.setdefault((weaver, step["backend"], step.get("fallback", "")), None)
+    return "; ".join(
+        f"{weaver}: {backend}" + (f" ({why})" if why else "") for weaver, backend, why in seen
+    )
+
+
 def record_row(
     record: dict[str, Any],
     want: list[str],
@@ -81,6 +95,9 @@ def record_row(
     reasons = missing_reasons(record, producers or {}, inputs)
     if reasons:
         row["why_missing"] = reasons
+    sources = sources_text(record.get("completion", []))
+    if sources:
+        row["sources"] = sources
     return row
 
 
@@ -89,6 +106,7 @@ def row_columns(rows: list[dict[str, Any]], want: list[str]) -> list[str]:
     has_parent = any("parent" in row for row in rows)
     has_reasons = any("why_missing" in row for row in rows)
     has_matched = any("matched" in row for row in rows)
+    has_sources = any("sources" in row for row in rows)
     return [
         "input",
         "row",
@@ -98,6 +116,7 @@ def row_columns(rows: list[dict[str, Any]], want: list[str]) -> list[str]:
         *want,
         "missing",
         *(["why_missing"] if has_reasons else []),
+        *(["sources"] if has_sources else []),
     ]
 
 
@@ -374,6 +393,27 @@ class Result:
     def cite(self) -> str:
         """The sources this result drew on, as a plain-text reference list."""
         return format_references(self.raw.references)
+
+    @property
+    def backends(self) -> dict[str, dict[str, int]]:
+        """Rows each source answered, per backend: ``{"ncbi": {"local": 812, "api": 4}}``.
+
+        A source counts once per row it answered; ``local`` and ``api`` side by side
+        mean the run mixed a local copy with live data (#447).
+        """
+        counts: dict[str, dict[str, int]] = {}
+        for record in self._records:
+            seen = set()
+            for step in record.get("completion", []):
+                if step.get("status") == "skipped" or not step.get("backend"):
+                    continue
+                weaver = step.get("weaver_id") or step["capability_id"].split(".")[0]
+                if (weaver, step["backend"]) in seen:
+                    continue
+                seen.add((weaver, step["backend"]))
+                by = counts.setdefault(weaver, {})
+                by[step["backend"]] = by.get(step["backend"], 0) + 1
+        return counts
 
     def summary(self) -> str:
         """One line of counts: inputs, resolved, unresolved, need review, errors."""

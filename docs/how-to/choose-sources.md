@@ -54,6 +54,26 @@ Read the GTDB and AGORA READMEs before acquiring their larger reference data: AG
 reaction outputs need a separate build that can download a multi-GB archive, and its
 archive dependency may need a C compiler.
 
+## Know which backend answered
+
+A source with local data can usually answer from its web API too. By default
+(`backend="local_first"`) Braidworks asks the local copy first and the API when the
+local copy has no data, does not answer, or fails. Every row's `sources` column says
+which answered and why it fell back:
+
+```text
+ncbi: local
+ncbi: api (local: no match)
+```
+
+The command line prints the totals after the summary (`answered by ncbi: 812 local, 4
+api`), `result.backends` gives them in Python, and a run report says when a run mixed
+local and live data.
+
+For a reproducible run, use `backend="local_only"` (`--backend local_only`): it never
+reaches the network, and a source whose local data is missing stops the run with a
+message instead of answering from the API.
+
 ## Check the setup worked
 
 Run `braidworks doctor` again: the source should now show as ready. Then run one

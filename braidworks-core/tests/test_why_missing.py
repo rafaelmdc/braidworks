@@ -42,7 +42,7 @@ def test_complete_rows_have_no_reason_and_no_column():
     result = _get(_down, ["P1"])
     assert "why_missing" not in result.rows[0]
     assert "why_missing" not in result.columns
-    assert result.to_csv().splitlines()[0].endswith(",missing")
+    assert result.to_csv().splitlines()[0].endswith(",missing,sources")
 
 
 def test_a_source_with_no_match_is_named():
@@ -52,9 +52,9 @@ def test_a_source_with_no_match_is_named():
     assert empty["why_missing"] == {"structure.pdb.ids": "pdbe has no match"}
     assert "why_missing" not in full
     header, first, second = result.to_csv().splitlines()
-    assert header.endswith(",missing,why_missing")
-    assert first.endswith(",structure.pdb.ids,structure.pdb.ids: pdbe has no match")
-    assert second.endswith(",,")  # the complete row leaves both cells empty
+    assert header.endswith(",missing,why_missing,sources")
+    assert ",structure.pdb.ids,structure.pdb.ids: pdbe has no match," in first
+    assert second.endswith(",,,uniprot: api; pdbe: api")  # missing and why_missing empty
 
 
 def test_a_source_that_is_not_set_up_says_so():

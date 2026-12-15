@@ -68,6 +68,7 @@ def test_csv_and_tsv_are_python_to_csv(fmt, sep, capsys):
         "structure.pdb.ids.total",
         "missing",
         "why_missing",  # NONAME resolved without a name
+        "sources",
     ]
 
 
@@ -119,6 +120,7 @@ def test_run_prints_the_same_row_schema(capsys):
             "protein.name": "Name of PART",
             "structure.pdb.ids": ["1abc", "2def"],
             "missing": [],
+            "sources": "uniprot: local",
         }
     ]
     assert data["result"]["direct_results"][0]["capability_id"] == CAP.id

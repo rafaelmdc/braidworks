@@ -715,14 +715,14 @@ function renderResults(table) {
   $("#counts").innerHTML = `<span class="muted" style="font-size:13.5px; margin-right:4px">${plural(table.rows.length, "row")}</span>` + Object.entries(STATUS_LABELS).filter(([s]) => counts[s]).map(([status, label]) =>
     `<button type="button" class="pill" aria-pressed="${state.filter === status}" data-filter="${status}">${counts[status]} ${label}</button>`).join("");
   const parent = table.columns.includes("parent");
-  const head = `<thead><tr><th>Input</th>${parent ? "<th>From</th>" : ""}<th>Status</th>${table.want.map(t => `<th><code>${esc(t)}</code></th>`).join("")}<th>Missing</th></tr></thead>`;
+  const head = `<thead><tr><th>Input</th>${parent ? "<th>From</th>" : ""}<th>Status</th>${table.want.map(t => `<th><code>${esc(t)}</code></th>`).join("")}<th>Missing</th><th title="Which backend of each source answered this row, and why it fell back">Sources</th></tr></thead>`;
   const body = table.rows.map((row, i) => {
     if (state.filter && row.status !== state.filter) return "";
     const matched = row.matched ? `<div class="matched" title="What this input was matched to">${esc(Object.entries(row.matched).map(([k, v]) => `${k.split(".").pop()}: ${Array.isArray(v) ? v.join("; ") : v}`).join(" · "))}</div>` : "";
     const lead = `<td class="input">${esc(row.input)}${matched}</td>${parent ? `<td class="mono">${esc(row.parent || "")}</td>` : ""}<td><span class="status s-${esc(row.status)}">${esc(row.status === "review" ? "needs review" : row.status)}</span></td>`;
     const item = row.status === "review" ? reviewFor(table, row) : null;
     if (item) return `<tr class="review-row">${lead}${reviewCells(item, table.want.length + 1)}</tr>`;
-    return `<tr>${lead}${table.want.map(t => cell(asCurie(t, row[t]), (table.sizes[i] || {})[t], i + ":" + t)).join("")}<td class="missing">${esc((row.missing || []).join(", "))}${whyMissing(row.why_missing)}</td></tr>`;
+    return `<tr>${lead}${table.want.map(t => cell(asCurie(t, row[t]), (table.sizes[i] || {})[t], i + ":" + t)).join("")}<td class="missing">${esc((row.missing || []).join(", "))}${whyMissing(row.why_missing)}</td><td class="mono" style="font-size:12px">${esc(row.sources || "")}</td></tr>`;
   }).join("");
   $("#table").innerHTML = head + `<tbody>${body}</tbody>`;
   const refs = table.references || [];
