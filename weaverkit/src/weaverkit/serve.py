@@ -420,6 +420,87 @@ def export_response(
     return "results.zip", buffer.getvalue()
 
 
+# Local-data setups started from the browser (#448): run in the background, polled for
+# progress. Bounded: the oldest finished job is dropped.
+_SETUP_JOBS: OrderedDict[str, dict] = OrderedDict()
+SETUP_JOBS_LIMIT = 16
+
+
+def local_data_rows() -> list[dict]:
+    """Each local dataset with its state and what setting it up involves."""
+    from braidworks.core import localdata
+    from braidworks.core.cli import needs_your_files
+
+    rows = []
+    for provider in localdata.sources().values():
+        for dataset in provider.datasets():
+            state = localdata.status_of(dataset, dataset.default_path()).to_json()
+            own_files = needs_your_files(provider, dataset)
+            rows.append(
+                {
+                    **state,
+                    "description": dataset.description,
+                    "licence": dataset.licence,
+                    "licence_acceptance": dataset.licence_acceptance,
+                    "download_bytes": dataset.download_bytes,
+                    "built_bytes": dataset.size_bytes,
+                    "bundled": dataset.bundled,
+                    "can_set_up": not dataset.bundled and not own_files,
+                    "command": localdata.setup_command(dataset)
+                    + (" --from <input>=<your file>" if own_files else ""),
+                }
+            )
+    return rows
+
+
+def start_setup(source: str, dataset: str | None, accept_licence: bool) -> str:
+    """Start building ``source``'s dataset in the background; the job id."""
+    import threading
+
+    from braidworks.core import localdata
+
+    providers = localdata.sources()
+    if source not in providers:
+        raise KeyError(f"no local data for {source!r}")
+    provider = providers[source]
+    chosen = localdata._find(provider, dataset)
+    from braidworks.core.cli import needs_your_files
+
+    if chosen.bundled or needs_your_files(provider, chosen):
+        raise ValueError(
+            f"{source}/{chosen.name} cannot be set up from the browser: "
+            f"{localdata.setup_command(chosen)} --from <input>=<your file>"
+        )
+    job = secrets.token_urlsafe(12)
+    record: dict = {"state": "running", "events": [], "error": "", "status": None}
+
+    def report(stage, name, done, total, finished):
+        record["events"].append(
+            {"stage": stage, "name": str(name), "done": done, "total": total, "finished": finished}
+        )
+        del record["events"][:-50]  # keep the latest
+
+    def run() -> None:
+        try:
+            status = localdata.setup(
+                provider,
+                chosen.name,
+                auto=True,
+                accept_licence=accept_licence,
+                progress=report,
+            )
+            record["status"], record["state"] = status.to_json(), "done"
+        except Exception as exc:  # noqa: BLE001 - the page shows why it failed
+            record["error"], record["state"] = str(exc), "failed"
+
+    _SETUP_JOBS[job] = record
+    finished = [k for k, v in _SETUP_JOBS.items() if v["state"] != "running"]
+    while len(_SETUP_JOBS) > SETUP_JOBS_LIMIT and finished:
+        _SETUP_JOBS.pop(finished.pop(0))
+    threading.Thread(target=run, name=f"setup-{source}", daemon=True).start()
+    return job
+
+
 # Results with rows paused for review, kept so the page can resume them with the
 # reviewer's choices (Python's ``result.resume()``). Bounded: the oldest is dropped.
 _PAUSED: OrderedDict[str, object] = OrderedDict()
@@ -857,8 +938,12 @@ def create_app(
     registry=None,
     examples: list[dict] | None = None,
     notice: str | None = None,
+    allow_setup: bool = True,
 ):
     """Build the FastAPI app. Raises a clear error if the ``[serve]`` extra is missing.
+
+    ``allow_setup`` lets the page download and build local data; :func:`serve` turns it
+    off when the server is reachable from other machines.
 
     ``data_dir`` (default: the current directory) bounds every cache/run file path the
     browser supplies; see :func:`confine_path`. ``registry`` fixes the sources (the
@@ -903,6 +988,11 @@ def create_app(
         include: list[str] = Field(default_factory=lambda: ["results", "sources", "bib"])
         curies: bool = False
         crate: bool = False
+
+    class SetupRequest(BaseModel):
+        source: str
+        dataset: str | None = None
+        accept_licence: bool = False
 
     class ReportRequest(BaseModel):
         token: str
@@ -1060,6 +1150,35 @@ def create_app(
             media_type=types.get(name.rsplit(".", 1)[-1], "application/octet-stream"),
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
+
+    @app.get("/api/local-data")
+    def api_local_data():
+        return {"datasets": local_data_rows(), "setup_allowed": allow_setup}
+
+    @app.post("/api/local-data/setup")
+    def api_local_data_setup(req: SetupRequest):
+        if not allow_setup:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "error": "this server is reachable from other machines, so it does not "
+                    f"download data; run `braidworks setup {req.source}` on it instead",
+                },
+                status_code=403,
+            )
+        try:
+            return {"job": start_setup(req.source, req.dataset, req.accept_licence)}
+        except KeyError as exc:
+            return JSONResponse({"ok": False, "error": str(exc.args[0])}, status_code=404)
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+
+    @app.get("/api/local-data/job")
+    def api_local_data_job(id: str):
+        record = _SETUP_JOBS.get(id)
+        if record is None:
+            return JSONResponse({"ok": False, "error": "no such setup"}, status_code=404)
+        return record
 
     @app.post("/api/report")
     def api_report(req: ReportRequest):
@@ -1302,7 +1421,13 @@ def serve(
     warning = exposure_warning(host, root)
     if warning:
         print(warning, file=sys.stderr)
-    app = create_app(data_dir=root, registry=registry, examples=examples, notice=notice)
+    app = create_app(
+        data_dir=root,
+        registry=registry,
+        examples=examples,
+        notice=notice,
+        allow_setup=host in LOOPBACK_HOSTS,
+    )
     # Bind first: a busy port must fail here, before a URL is printed or a browser opens.
     sock = bind_port(host, port)
     bound = sock.getsockname()[1]
