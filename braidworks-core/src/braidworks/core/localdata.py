@@ -573,6 +573,7 @@ def setup(
     progress: ProgressCallback | None = None,
     builder_version: str = "",
     accept_existing: bool = False,
+    snapshot: str | None = None,
 ) -> DatasetStatus:
     """Make a dataset ready: fetch its inputs, build it, stamp it, publish atomically.
 
@@ -584,6 +585,8 @@ def setup(
     ``accept_existing`` (any current build is reused; for callers that did not say).
     Acquisition needs consent (``auto`` or ``BRAIDWORKS_AUTO_DOWNLOAD``), and a licence
     that needs acceptance needs ``accept_licence`` (recorded with the data).
+    ``snapshot`` (a folder, a Zenodo DOI or record link, or a manifest URL) installs a
+    pre-built copy instead of building, accepted only if its rows hash to its content id.
     """
     dataset = _find(source, name)
     effective = dataset.effective_params(params)
@@ -675,6 +678,20 @@ def setup(
             for name_ in crawls:
                 shutil.copyfile(fetched[name_], keep / name_)
 
+    if snapshot is not None:
+        from braidworks.core import snapshot as snapshots
+
+        entry, snapshot_files = snapshots.entry_for(snapshot, dataset, effective)
+
+        def build(tmp_target: Path) -> None:
+            snapshots.install(entry, snapshot_files, dataset, tmp_target, progress)
+
+        def valid(candidate: Path) -> bool:
+            meta = read_metadata(candidate) or {}
+            return is_current(candidate) and meta.get("content_id") == entry["content_id"]
+
+        return _publish(dataset, target, effective, valid, build, auto, refresh, progress)
+
     wanted_sha = {
         name: sha256_file(file)
         for name, file in supplied.items()
@@ -705,6 +722,19 @@ def setup(
         finally:
             con.close()
 
+    return _publish(dataset, target, effective, valid, build, auto, refresh, progress)
+
+
+def _publish(
+    dataset: LocalDataset,
+    target: Path,
+    effective: dict[str, Any],
+    valid: Callable[[Path], bool],
+    build: Callable[[Path], None],
+    auto: bool,
+    refresh: bool,
+    progress: ProgressCallback | None,
+) -> DatasetStatus:
     ensure_local_db(
         target,
         is_valid=valid,

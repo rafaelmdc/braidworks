@@ -39,3 +39,16 @@ def is_known_license(license_id: str) -> bool:
 def citation_requirement(license_id: str) -> str:
     """Requirement level for a license id; unknown ids are :data:`RESTRICTED`."""
     return LICENSE_RULES.get(license_id, RESTRICTED)
+
+
+# Licences whose terms let anyone republish the data, so a pre-built copy may be
+# deposited (#450). "Open" says nothing about redistribution and noncommercial terms
+# restrict it, so sources under those are built from the original instead.
+REDISTRIBUTABLE: frozenset[str] = frozenset(
+    {"CC0-1.0", "Public Domain", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
+)
+
+
+def allows_redistribution(license_id: str) -> bool:
+    """True if data under ``license_id`` may be republished as a snapshot."""
+    return license_id in REDISTRIBUTABLE

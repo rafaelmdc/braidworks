@@ -1334,29 +1334,61 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                 print(f"{label:<{width}}  {row['state']:<8}{extra}")
         return 1 if any(r.get("verified") is False for r in rows) else 0
 
+    if args.pack:
+        from braidworks.core import snapshot
+
+        entries = []
+        for name in names:
+            for dataset in chosen(providers[name]):
+                if dataset.bundled:
+                    continue
+                target = dataset.path_in(folder, params or None)
+                if localdata.status_of(dataset, target, params or None).state != "ready":
+                    _err(
+                        f"error: {dataset.source}/{dataset.name} is not set up at {target}; "
+                        "set it up before packing"
+                    )
+                    return 1
+                entries.append((dataset, target))
+        try:
+            manifest = snapshot.pack(entries, Path(args.pack))
+        except BraidworksError as exc:
+            _err(f"error: {exc}")
+            return 1
+        for entry in manifest["datasets"]:
+            print(
+                f"{entry['source']}/{entry['dataset']}: {entry['file']} "
+                f"({entry['size'] / 1e6:.0f} MB), content {entry['content_id'][:12]}"
+            )
+        print(f"wrote {Path(args.pack) / snapshot.MANIFEST}")
+        return 0
+
     status = 0
     for name in names:
         provider = providers[name]
         for dataset in chosen(provider):
-            if args.all and needs_your_files(provider, dataset):
+            if args.all and needs_your_files(provider, dataset) and not args.snapshot:
                 continue  # needs files only you have (--all skips it)
             if dataset.bundled:
                 continue
             target = dataset.path_in(folder, params or None)
             current = localdata.status_of(dataset, target, params or None)
-            if current.state == "ready" and not args.refresh:
+            if current.state == "ready" and not args.refresh and not args.snapshot:
                 print(f"{dataset.source}/{dataset.name}: ready at {target} (--refresh rebuilds)")
                 continue
+            how = f"from the snapshot {args.snapshot} into" if args.snapshot else "into"
             print(
                 f"{dataset.source}/{dataset.name}: {dataset.description}\n"
                 f"  download ~{dataset.download_bytes / 1e6:.0f} MB, built ~"
-                f"{dataset.size_bytes / 1e6:.0f} MB, licence {dataset.licence}\n  into {target}"
+                f"{dataset.size_bytes / 1e6:.0f} MB, licence {dataset.licence}\n"
+                f"  {how} {target}"
             )
             if not args.yes and not files:
                 if not sys.stdin.isatty():
                     _err("error: confirm with --yes (no terminal to ask)")
                     return 2
-                if input("  Download and build? [y/N] ").strip().lower() not in ("y", "yes"):
+                ask = "Download it?" if args.snapshot else "Download and build?"
+                if input(f"  {ask} [y/N] ").strip().lower() not in ("y", "yes"):
                     print("  skipped")
                     continue
             try:
@@ -1370,6 +1402,7 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                     accept_licence=args.accept_licence,
                     files=files,
                     progress=None,
+                    snapshot=args.snapshot,
                 )
             except (BraidworksError, ValueError, OSError) as exc:
                 _err(f"error: {exc}")
@@ -1886,6 +1919,8 @@ def build_parser() -> argparse.ArgumentParser:
             "braidworks setup --all --yes",
             "braidworks setup ncbi --from taxdump=taxdump.tar.gz",
             "braidworks setup --verify",
+            "braidworks setup ncbi --snapshot 10.5281/zenodo.123456",
+            "braidworks setup ncbi --pack deposit/ncbi",
         ),
     )
     st.add_argument("source", nargs="?", help="the source to set up (see --list).")
@@ -1910,6 +1945,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--accept-licence",
         action="store_true",
         help="accept a licence that requires it (recorded with the data).",
+    )
+    st.add_argument(
+        "--snapshot",
+        metavar="DOI|URL|DIR",
+        help="install a pre-built snapshot (a Zenodo DOI, a link or a folder) instead of "
+        "building; it is checked against its recorded ids.",
+    )
+    st.add_argument(
+        "--pack",
+        metavar="DIR",
+        help="write the ready datasets, gzipped, with a manifest, into DIR (to publish them).",
     )
     st.add_argument("--format", choices=["table", "json"], default="table")
     st.set_defaults(func=_cmd_setup)
