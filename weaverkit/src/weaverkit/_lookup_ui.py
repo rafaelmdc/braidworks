@@ -427,6 +427,11 @@ button.keypill:hover { border-color: var(--ink); }
   <section id="view-sources" aria-label="Sources" hidden>
     <h1 class="sr">Sources</h1>
     <div style="display:grid; gap:12px">
+      <details class="card" id="localdata" hidden style="padding:12px 16px">
+        <summary style="cursor:pointer; font-weight:600">Local data <span class="note" id="ldsum"></span></summary>
+        <p class="note" style="margin:8px 0">Sources that can answer from a local copy, for faster and reproducible runs. Setting one up downloads and builds it here, the same as <code>braidworks setup</code>.</p>
+        <div style="overflow-x:auto"><table class="ldtable" style="width:100%; border-collapse:collapse; font-size:13.5px"><tbody id="ldrows"></tbody></table></div>
+      </details>
       <div class="tools">
         <div class="seg" role="radiogroup" aria-label="Mode" id="modes"></div>
         <input type="search" id="lq" placeholder="Filter by source, capability or key" aria-label="Filter sources and keys">
@@ -487,13 +492,69 @@ const fieldDom = f => KEYDOM[f.type_id] || (f.sources.length ? srcDom(f.sources[
 const state = { have: STARTS[0] || "", want: [], table: null, params: {}, paramCaps: [], routeOk: false, running: false,
   filter: null, decisions: {}, token: null, exports: null, open: {}, allGroups: false, path: null, traverse: [] };
 
+// ======================= local data (#448) =======================
+const MB = n => n ? (n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB") : "?";
+async function loadLocalData() {
+  if (STATIC) return;
+  const r = await fetch("/api/local-data").catch(() => null);
+  if (!r || !r.ok) return;
+  const listing = await r.json(), rows = listing.datasets || [];
+  const box = $("#localdata"); box.hidden = !rows.length;
+  const ready = rows.filter(d => d.state === "ready").length;
+  $("#ldsum").textContent = `· ${ready} of ${rows.length} ready`;
+  $("#ldrows").innerHTML = rows.map(d => {
+    const id = `${d.source}/${d.dataset}`;
+    const state = d.state === "ready" ? `ready · ${esc(d.release)}${d.built_at ? " · built " + esc(d.built_at.slice(0, 10)) : ""}` : d.state === "invalid" ? "built by an older version" : "not set up";
+    const action = d.bundled ? `<span class="note">ships with the package</span>`
+      : !d.can_set_up ? `<span class="note">needs your own file: <code>${esc(d.command)}</code></span>`
+      : !listing.setup_allowed ? `<span class="note">on the server: <code>${esc(d.command)}</code></span>`
+      : `<button type="button" class="btn small" data-ldsetup="${esc(id)}">${d.state === "ready" ? "Rebuild" : "Set up"}</button>`;
+    return `<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px"><strong>${esc(id)}</strong><div class="note">${esc(d.description)}</div></td><td style="padding:8px 6px">${state}</td><td style="padding:8px 6px; text-align:right">${action}</td></tr><tr hidden data-ldpanel="${esc(id)}"><td colspan="3" style="padding:0 6px 10px"></td></tr>`;
+  }).join("");
+  state.localData = Object.fromEntries(rows.map(d => [`${d.source}/${d.dataset}`, d]));
+}
+document.addEventListener("click", async e => {
+  const open = e.target.closest("[data-ldsetup]");
+  if (open) {
+    const id = open.dataset.ldsetup, d = state.localData[id];
+    const panel = document.querySelector(`[data-ldpanel="${CSS.escape(id)}"]`); panel.hidden = false;
+    panel.firstElementChild.innerHTML = `<div class="card" style="padding:10px 12px; display:grid; gap:8px">
+      <span>Downloads about <strong>${MB(d.download_bytes)}</strong> and builds about <strong>${MB(d.built_bytes)}</strong> here. Licence: <strong>${esc(d.licence)}</strong>.</span>
+      ${d.licence_acceptance ? `<label><input type="checkbox" data-ldaccept> I accept the ${esc(d.licence)} licence (recorded with the data)</label>` : ""}
+      <span><button type="button" class="btn small" data-ldgo="${esc(id)}">Download and build</button> <button type="button" class="btn small" data-ldcancel="${esc(id)}">Cancel</button></span>
+      <span class="note" aria-live="polite" data-ldprogress></span></div>`;
+    return;
+  }
+  const cancel = e.target.closest("[data-ldcancel]");
+  if (cancel) { document.querySelector(`[data-ldpanel="${CSS.escape(cancel.dataset.ldcancel)}"]`).hidden = true; return; }
+  const go = e.target.closest("[data-ldgo]");
+  if (!go) return;
+  const id = go.dataset.ldgo, d = state.localData[id], panel = go.closest("td"), progress = panel.querySelector("[data-ldprogress]");
+  const accept = panel.querySelector("[data-ldaccept]");
+  if (d.licence_acceptance && !(accept && accept.checked)) { progress.textContent = "Tick the licence box first."; return; }
+  go.disabled = true; progress.textContent = "Starting…";
+  const r = await fetch("/api/local-data/setup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ source: d.source, dataset: d.dataset, accept_licence: !!(accept && accept.checked) }) });
+  const started = await r.json().catch(() => ({}));
+  if (!r.ok) { progress.textContent = started.error || "Could not start."; go.disabled = false; return; }
+  for (;;) {
+    await new Promise(res => setTimeout(res, 1000));
+    const s = await (await fetch(`/api/local-data/job?id=${encodeURIComponent(started.job)}`)).json();
+    const last = (s.events || []).slice(-1)[0];
+    if (s.state === "running") { progress.textContent = last ? `${last.stage}: ${last.name}${last.total ? ` (${Math.round(100 * last.done / last.total)}%)` : ""}` : "Working…"; continue; }
+    progress.textContent = s.state === "done" ? `Ready: release ${s.status.release}.` : `Failed: ${s.error}`;
+    go.disabled = false;
+    if (s.state === "done") loadLocalData();
+    break;
+  }
+});
+
 // ======================= views =======================
 const VIEWS = { "/": "lookup", "/sources": "sources", "/explore": "sources", "/saved": "saved" };
 function show(view, push) {
   for (const v of ["lookup", "sources", "saved"]) $("#view-" + v).hidden = v !== view;
   document.querySelectorAll(".nav a").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (push && !STATIC) history.pushState({ view }, "", view === "lookup" ? "/" : "/" + view);
-  if (view === "sources") renderLoom();
+  if (view === "sources") { renderLoom(); loadLocalData(); }
   if (view === "saved") renderGallery();
   document.title = view === "lookup" ? "Braidworks" : `Braidworks · ${view[0].toUpperCase() + view.slice(1)}`;
 }
