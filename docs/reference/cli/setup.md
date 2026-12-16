@@ -8,7 +8,8 @@ Set up, list or verify sources' local data (the same way for every source). For 
 ```text
 usage: braidworks setup [-h] [--dataset DATASET] [--param KEY=VALUE] [--path DIR]
                         [--from INPUT=FILE] [--all] [--list] [--verify] [--refresh] [--yes]
-                        [--accept-licence] [--format {table,json}]
+                        [--accept-licence] [--snapshot DOI|URL|DIR] [--pack DIR]
+                        [--format {table,json}]
                         [source]
 
 Set up, list or verify sources' local data (the same way for every source).
@@ -28,6 +29,11 @@ options:
   --refresh             rebuild even if ready.
   --yes                 do not ask before downloading.
   --accept-licence      accept a licence that requires it (recorded with the data).
+  --snapshot DOI|URL|DIR
+                        install a pre-built snapshot (a Zenodo DOI, a link or a folder) instead of
+                        building; it is checked against its recorded ids.
+  --pack DIR            write the ready datasets, gzipped, with a manifest, into DIR (to publish
+                        them).
   --format {table,json}
 
 examples:
@@ -36,4 +42,6 @@ examples:
   braidworks setup --all --yes
   braidworks setup ncbi --from taxdump=taxdump.tar.gz
   braidworks setup --verify
+  braidworks setup ncbi --snapshot 10.5281/zenodo.123456
+  braidworks setup ncbi --pack deposit/ncbi
 ```

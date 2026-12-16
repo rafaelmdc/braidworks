@@ -60,6 +60,39 @@ archive by default. `--all` skips datasets that need your own files. Data built 
 rebuilt with `braidworks setup <source> --refresh`. Lookup caches and saved runs are
 separate files you name yourself; see [cache and saved runs](cache-and-resume.md).
 
+## Use a pre-built snapshot
+
+Building takes time and memory. A published snapshot replaces the build with a download:
+
+```bash
+braidworks setup ncbi --snapshot 10.5281/zenodo.123456   # a Zenodo DOI, record link or folder
+```
+
+Braidworks keeps the snapshot only if its checksum matches and its rows hash to the
+content id recorded when it was built, so it answers exactly as a local build of the
+same data would, and runs record the same version. Cite the snapshot's DOI to pin the
+data a result came from.
+
+To make one, build the data, then pack it:
+
+```bash
+braidworks setup ncbi --pack deposit/ncbi   # each dataset gzipped, plus braidworks-snapshot.json
+```
+
+Upload the folder's files to one Zenodo record per source, under that source's licence.
+Only data whose licence lets anyone republish it can be packed:
+
+| Source | Licence | Snapshot |
+| --- | --- | --- |
+| NCBI Taxonomy | Public Domain | yes |
+| MONDO | CC BY 4.0 | yes |
+| GTDB | CC BY-SA 4.0 | yes, under CC BY-SA 4.0 |
+| Wikipedia pageviews | CC0 1.0 | yes |
+| Disbiome, GMrepo | no stated licence | no: build from the source |
+| AGORA | CC BY-NC 4.0 | no: build from the source |
+| AlphaFold | CC BY 4.0 | no: built from archives you download yourself |
+| FAPROTAX | ships with the package | not needed |
+
 ## Know which backend answered
 
 A source with local data can usually answer from its web API too. By default

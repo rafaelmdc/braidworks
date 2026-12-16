@@ -26,6 +26,7 @@ def setup(
     refresh: bool = False,
     accept_licence: bool = False,
     files: Mapping[str, str | Path] | None = None,
+    snapshot: str | None = None,
 ) -> localdata.DatasetStatus:
     """Download and build a source's local data, the same way for every source.
 
@@ -34,7 +35,8 @@ def setup(
     ``files={"taxdump": "taxdump.tar.gz"}`` builds from a file you already have.
     ``path`` is a folder to build into instead of the data folder. Returns the
     dataset's status; a dataset already built is returned at once unless
-    ``refresh=True``.
+    ``refresh=True``. ``snapshot="10.5281/zenodo.N"`` (or a link or folder) installs a
+    pre-built copy instead of building it.
     """
     provider = _source(source)
     return localdata.setup(
@@ -46,6 +48,7 @@ def setup(
         auto=True,
         accept_licence=accept_licence,
         files={k: Path(v) for k, v in (files or {}).items()},
+        snapshot=snapshot,
     )
 
 
