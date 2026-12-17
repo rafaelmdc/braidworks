@@ -612,16 +612,24 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         by_id = {row["id"]: row for row in rows if row["id"] in chunk}
         unasked = {row["id"]: row for row in rows if row["id"] not in chunk}
         missing = [term_id for term_id in chunk if term_id not in by_id]
-        if unasked and missing:
+        # Ask whenever an id is missing: its current term may be among the rows asked
+        # for too, so it need not show up as unasked (the answer for one id must not
+        # depend on the other ids in its batch).
+        if missing:
             resp = await self._http().get(f"/ontology/go/terms/{','.join(missing)}/complete")
+            if is_not_found_status(resp.status_code):
+                # nothing to map: the missing ids stay misses, rows we cannot place
+                # are dropped rather than failing the terms that did come back
+                return by_id
             resp.raise_for_status()
+            returned = {**unasked, **by_id}
             for row in _validated_results(resp.json(), annotation=False):
                 secondary = row.get("secondaryIds") or []
                 if not isinstance(secondary, list):
                     raise _InvalidResponse("QuickGO secondaryIds must be a list")
                 for term_id in missing:
-                    if term_id in secondary and row["id"] in unasked:
-                        by_id[term_id] = unasked[row["id"]]
+                    if term_id in secondary and row["id"] in returned:
+                        by_id[term_id] = returned[row["id"]]
                         older[term_id] = row["id"]
         explained = {older.get(term_id) for term_id in chunk}
         if any(term_id not in explained for term_id in unasked):

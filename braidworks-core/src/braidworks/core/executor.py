@@ -921,6 +921,10 @@ class LocalExecutor:
 
         if misses:
             miss_results = await self._resolve_misses(cap, invocation, misses, effective_params)
+            # A fetch can change a source's version (a model downloaded on demand): read
+            # it again, once per step, for the answers this fetch produced.
+            for answered in {r.backend_used for r in miss_results if r.backend_used}:
+                self._fingerprints.pop((invocation.weaver_id, answered), None)
             for ss, r in zip(misses, miss_results):
                 if r.status is not WeaveStatus.ERROR:
                     # Internal computation alone does not make a group reusable:
