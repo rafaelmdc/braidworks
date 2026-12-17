@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from braidworks.core import TypeStandard
+from braidworks.core.request_policy import RequestPolicy
 
 from weaverkit.keys import (
     IDENTIFIER_ENDINGS,
@@ -104,6 +105,9 @@ class CapabilitySpec:
     groups: tuple[GroupSpec, ...]
     backends: tuple[str, ...] = ()
     max_batch_size: int | None = None
+    # Ids per request for this capability, when its endpoint differs from the backend's
+    # [backend.<name>] chunk_size (a paginated list, a per-id lookup). Checked by verify.
+    chunk_size: int | None = None
     cost: float = 1.0
     # Group ids the backend *always* computes internally, even when the caller asked
     # for none of their outputs (e.g. a resolver always resolves the name -> id
@@ -144,6 +148,7 @@ class CapabilitySpec:
                 groups=tuple(GroupSpec.from_dict(g) for g in data.get("group", ())),
                 backends=tuple(data.get("backends", ())),
                 max_batch_size=data.get("max_batch_size"),
+                chunk_size=data.get("chunk_size"),
                 cost=float(data.get("cost", 1.0)),
                 always_computed_groups=tuple(data.get("always_computed_groups", ())),
                 set_outputs=tuple(data.get("set_outputs", ())),
@@ -343,6 +348,9 @@ class WeaverSpec:
     bibtex: str = ""
     bulk: BulkSpec | None = None
     local_data: tuple[LocalDataSpec, ...] = ()
+    # ``[backend.<name>]``: how each API backend's provider wants to be asked (#550);
+    # the keys are core RequestPolicy fields. Kept raw so validate_spec can report.
+    backend_policies: dict[str, dict] = field(default_factory=dict)
     golden: tuple[GoldenSpec, ...] = field(default_factory=tuple)
     # Optional ``[types]`` table: per-weaver descriptions that override the key
     # registry for types this weaver consumes or produces.
@@ -370,6 +378,13 @@ class WeaverSpec:
     def resolved_weaver_id(self) -> str:
         """Manifest ``weaver_id`` — explicit if set, else the db name."""
         return self.weaver_id or self.db_name
+
+    def request_policies(self) -> dict[str, RequestPolicy]:
+        """Each declared backend's core RequestPolicy (raises ValueError if invalid)."""
+        return {
+            name: RequestPolicy.from_json(table)
+            for name, table in sorted(self.backend_policies.items())
+        }
 
     def local_data_specs(self) -> tuple[LocalDataSpec, ...]:
         """``[[local_data]]``, or the one dataset ``[bulk]`` stands for."""
@@ -420,6 +435,9 @@ class WeaverSpec:
                 bibtex=str(weaver.get("bibtex", "")).strip(),
                 bulk=bulk,
                 local_data=tuple(LocalDataSpec.from_dict(d) for d in data.get("local_data", ())),
+                backend_policies={
+                    str(name): dict(table) for name, table in data.get("backend", {}).items()
+                },
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
                 type_overrides={str(k): str(v) for k, v in data.get("types", {}).items()},
@@ -562,6 +580,30 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
     :class:`SpecError` by the loader instead; this checks *meaning*.
     """
     problems: list[str] = []
+    for cap in spec.capabilities:
+        if cap.chunk_size is not None and (
+            isinstance(cap.chunk_size, bool)
+            or not isinstance(cap.chunk_size, int)
+            or cap.chunk_size < 1
+        ):
+            problems.append(f"{cap.id}: chunk_size must be a positive integer")
+    for name, table in sorted(spec.backend_policies.items()):
+        where = f"[backend.{name}]"
+        if name not in spec.backends:
+            problems.append(
+                f"{where}: {name!r} is not one of [weaver] backends {list(spec.backends)}"
+            )
+        unknown = sorted(set(table) - set(RequestPolicy.__dataclass_fields__))
+        if unknown:
+            problems.append(
+                f"{where}: unknown keys {unknown}; known: "
+                f"{sorted(RequestPolicy.__dataclass_fields__)}"
+            )
+            continue
+        try:
+            RequestPolicy.from_json(table)
+        except (TypeError, ValueError) as exc:
+            problems.append(f"{where}: {exc}")
 
     # --- weaver-level fields -------------------------------------------------
     if not _DB_NAME_RE.match(spec.db_name):

@@ -117,4 +117,5 @@ async def test_failed_requested_enrichment_has_no_groups_and_is_never_cached(
         calls.clear()
         await executor.execute(braid, inputs())
         await executor.execute(braid, inputs())
-        assert len(calls) == 4  # each retry performs summary + requested enrichment
+        # never cached: each run asks again (summary + the enrichment, tried 4 times, #550)
+        assert len(calls) == 2 * (1 + 4)

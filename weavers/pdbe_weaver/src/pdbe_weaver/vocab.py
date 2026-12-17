@@ -14,9 +14,10 @@ from braidworks.core import (
     TypeStandard,
     WeaverManifest,
 )
+from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "pdbe"
-WEAVER_VERSION = "0.2.4"
+WEAVER_VERSION = "0.2.5"
 WEAVER_TITLE = "PDB experimental structures via PDBe (accession -> structures)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -57,6 +58,21 @@ TYPE_STANDARDS = {
         prefix="UniProtKB", category="biolink:Protein", text=False
     ),
     "structure.pdb.ids": TypeStandard(prefix="pdb", category="", text=False),
+}
+
+# How each API backend's provider wants to be asked — from [backend.<name>]
+# in the spec; PacedHTTPClient enforces it (rate, in-flight, retries).
+REQUEST_POLICIES = {
+    "api": RequestPolicy(
+        rate=None,
+        rate_with_key=None,
+        max_in_flight=4,
+        chunk_size=200,
+        retry_attempts=4,
+        retry_statuses=(429, 500, 502, 503, 504),
+        max_retry_wait=60.0,
+        policy_url="https://www.ebi.ac.uk/pdbe/api/doc/",
+    ),
 }
 
 
@@ -128,7 +144,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="coordinates", outputs=frozenset({"structure.pdb.coordinates"})),
                 ),
                 backends=backends,
-                max_batch_size=200,
+                max_batch_size=1000,
             ),
         ),
     )

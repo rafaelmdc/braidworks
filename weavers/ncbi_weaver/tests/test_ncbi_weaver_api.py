@@ -267,7 +267,8 @@ async def test_a_failed_name_request_only_fails_its_own_names():
     def handler(request):
         if request.method == "POST":
             calls.append(1)
-            if len(calls) == 2:
+            # the second chunk (names 0250-0499) fails on every attempt, retries included
+            if b'"Organism 0250"' in request.content:
                 return httpx.Response(502, json={})
         return _handler(request)
 

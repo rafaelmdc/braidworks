@@ -10,7 +10,7 @@ db_name = "string"
 weaver_id = "string"
 kind = "lookup"
 title = "STRING protein-protein interactions (accession -> partners + scores)"
-version = "0.3.3"
+version = "0.3.4"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkac1000"
 bibtex = '''
@@ -48,6 +48,13 @@ source_sample = """
 ]
 """
 
+# How the provider wants to be asked (#550).
+[backend.api]
+rate = 1
+max_in_flight = 1
+chunk_size = 100
+policy_url = "https://string-db.org/help/api/"
+
 # Bulk ID resolution and chunked partner retrieval, correlated by STRING id.
 # Every partner is fetched and listed, most confident first. If max_partners cuts the
 # download, the lists are partial (unknown size) and protein.interaction.count is omitted.
@@ -58,6 +65,7 @@ totals = { "protein.interaction.partners" = "protein.interaction.count" }
 lists = ["protein.interaction.records"]
 consumes = ["protein.uniprot.accession"]
 max_batch_size = 25
+chunk_size = 10  # _PARTNER_CHUNK: proteins per interaction_partners request
 # Fan out stable taxon-scoped STRING IDs; UniProt ID-mapping consumes this bridge.
 set_outputs = ["string.id"]
 

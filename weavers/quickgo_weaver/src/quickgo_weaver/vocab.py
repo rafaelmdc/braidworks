@@ -15,9 +15,10 @@ from braidworks.core import (
     TypeStandard,
     WeaverManifest,
 )
+from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "quickgo"
-WEAVER_VERSION = "0.3.4"
+WEAVER_VERSION = "0.3.5"
 WEAVER_TITLE = "Gene Ontology annotations (accession -> GO terms by aspect)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -57,6 +58,21 @@ TYPE_STANDARDS = {
     "go.term": TypeStandard(prefix="GO", category="", text=False),
     "protein.uniprot.accession": TypeStandard(
         prefix="UniProtKB", category="biolink:Protein", text=False
+    ),
+}
+
+# How each API backend's provider wants to be asked — from [backend.<name>]
+# in the spec; PacedHTTPClient enforces it (rate, in-flight, retries).
+REQUEST_POLICIES = {
+    "api": RequestPolicy(
+        rate=None,
+        rate_with_key=None,
+        max_in_flight=3,
+        chunk_size=100,
+        retry_attempts=4,
+        retry_statuses=(429, 500, 502, 503, 504),
+        max_retry_wait=60.0,
+        policy_url="https://www.ebi.ac.uk/QuickGO/api/index.html",
     ),
 }
 
@@ -182,7 +198,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="hierarchy", outputs=frozenset({"go.term.hierarchy"})),
                 ),
                 backends=backends,
-                max_batch_size=100,
+                max_batch_size=1000,
             ),
             Capability(
                 id="list_gene_products",

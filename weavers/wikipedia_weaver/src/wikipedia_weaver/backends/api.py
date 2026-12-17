@@ -28,6 +28,7 @@ from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.source_identity import remote_fingerprint
 
 from wikipedia_weaver.measurement import InvalidScope, measurement, month_window, title_provenance
+from wikipedia_weaver.vocab import REQUEST_POLICIES
 
 BASE_URL = "https://wikimedia.org/api/rest_v1/"
 _USER_AGENT = "Braidworks (https://github.com/rafaelmdc/braidworks)"
@@ -110,12 +111,13 @@ class WikipediaApiBackend(HTTPClientLifecycle, BackendBase):
         return self._configured or self._client is not None
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
         if self._client is None:
             self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "wikipedia", default_rate=5.0)
+        return PacedHTTPClient(self._client, "wikipedia", policy=self.request_policy)
 
     def fingerprint(self) -> str:
         # Pageviews accrue monthly; bucket the cache by the window-end month.

@@ -270,7 +270,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-alphafold"
-version = "0.3.1"
+version = "0.3.2"
 source = { editable = "weavers/alphafold_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -326,7 +326,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-bacdive"
-version = "0.2.6"
+version = "0.2.7"
 source = { editable = "weavers/bacdive_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.50.0"
+version = "0.51.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -496,7 +496,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gtdb"
-version = "0.3.1"
+version = "0.3.2"
 source = { editable = "weavers/gtdb_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.4.3"
+version = "0.4.4"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -574,7 +574,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-pdbe"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "weavers/pdbe_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -600,7 +600,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-quickgo"
-version = "0.3.4"
+version = "0.3.5"
 source = { editable = "weavers/quickgo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -626,7 +626,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-reactome"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "weavers/reactome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -652,7 +652,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-string"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "weavers/string_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -678,7 +678,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-uniprot"
-version = "0.2.18"
+version = "0.2.19"
 source = { editable = "weavers/uniprot_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -704,7 +704,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikidata"
-version = "0.1.13"
+version = "0.1.14"
 source = { editable = "weavers/wikidata_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -730,7 +730,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikipedia"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "weavers/wikipedia_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -2913,7 +2913,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.28.0"
+version = "0.29.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

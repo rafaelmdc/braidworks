@@ -31,6 +31,7 @@ from gtdb_weaver.genome_detail import (
     project_card,
     project_history,
 )
+from gtdb_weaver.vocab import REQUEST_POLICIES
 
 # Base URL of the GTDB API (the api.gtdb.ecogenomic.org host has a broken cert).
 BASE_URL = "https://gtdb-api.ecogenomic.org"
@@ -63,13 +64,14 @@ class GtdbApiBackend(HTTPClientLifecycle, BackendBase):
         return self._configured or self._client is not None
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         """The HTTP client, lazily created if none was injected."""
         self._ensure_open()
         if self._client is None:
             self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "gtdb", default_rate=5.0)
+        return PacedHTTPClient(self._client, "gtdb", policy=self.request_policy)
 
     def fingerprint(self) -> str:
         return remote_fingerprint("gtdb_weaver-api", self._base_url, contract="gtdb_weaver-api-v1")

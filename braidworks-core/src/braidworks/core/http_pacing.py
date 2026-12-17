@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 import os
 from collections.abc import Awaitable, Callable, Iterator
@@ -13,6 +14,15 @@ from time import monotonic
 from typing import Any
 
 from braidworks.core.exceptions import BackendConfigurationError
+from braidworks.core.request_policy import (
+    THROTTLE_STATUSES,
+    RequestPolicy,
+    limiter_for,
+    retry_wait,
+)
+
+logger = logging.getLogger(__name__)
+_retry_sleep = asyncio.sleep  # the wait between attempts (tests replace it)
 
 RequestBudget = Callable[[str, str], Awaitable[None]]
 _budget: ContextVar[RequestBudget | None] = ContextVar("braidworks_request_budget", default=None)
@@ -27,6 +37,9 @@ def parse_rate_limits(spec: str | None) -> dict[str, float]:
         if not entry.strip() or "=" not in entry:
             continue
         target, _, value = entry.strip().partition("=")
+        value = value.partition("/")[0]  # "rate/in-flight": the rate part
+        if not value.strip():
+            continue  # "/4": an in-flight limit only
         try:
             rate = float(value)
         except ValueError:
@@ -34,6 +47,20 @@ def parse_rate_limits(spec: str | None) -> dict[str, float]:
         if not target.strip() or not math.isfinite(rate) or rate <= 0:
             raise ValueError(f"invalid rate limit: {entry}")
         limits[target.strip()] = rate
+    return limits
+
+
+def parse_in_flight_limits(spec: str | None) -> dict[str, int]:
+    """The ``/N`` part of ``BRAIDWORKS_RATE_LIMITS`` entries (``ncbi:api=3/4``, ``ncbi=/2``)."""
+    limits = {}
+    for entry in (spec or "").split(","):
+        target, _, value = entry.strip().partition("=")
+        _, slash, count = value.partition("/")
+        if not slash or not target.strip():
+            continue
+        if not count.strip().isdigit() or int(count) < 1:
+            raise ValueError(f"invalid in-flight limit: {entry}")
+        limits[target.strip()] = int(count)
     return limits
 
 
@@ -129,6 +156,8 @@ class PacedHTTPClient:
         backend: str = "api",
         *,
         default_rate: float | None = None,
+        policy: RequestPolicy | None = None,
+        has_key: bool = False,
     ):
         if default_rate is not None and (
             isinstance(default_rate, bool)
@@ -137,7 +166,10 @@ class PacedHTTPClient:
             or default_rate <= 0
         ):
             raise ValueError("default request rate must be finite and positive")
+        if policy is not None and default_rate is None:
+            default_rate = policy.rate_for(has_key=has_key)
         self._client = client
+        self._policy = policy
         self._target = (weaver_id, backend, default_rate)
         hooks = client.event_hooks.setdefault("request", [])
         if _pace_request not in hooks:
@@ -161,11 +193,63 @@ class PacedHTTPClient:
         async def paced(*args, **kwargs):
             token = _target.set(self._target)
             try:
-                return await operation(*args, **kwargs)
+                if self._policy is None:
+                    return await operation(*args, **kwargs)
+                return await self._with_policy(operation, args, kwargs)
             finally:
                 _target.reset(token)
 
         return paced
+
+    async def _with_policy(self, operation: Any, args: tuple, kwargs: dict) -> Any:
+        """Retry outermost; each attempt holds an in-flight slot; the rate hook fires
+        inside ``send`` for every attempt (and every redirect)."""
+        import httpx
+
+        policy = self._policy
+        assert policy is not None
+        weaver_id, backend, _rate = self._target
+        try:
+            env = parse_in_flight_limits(os.environ.get("BRAIDWORKS_RATE_LIMITS"))
+        except ValueError as exc:
+            raise BackendConfigurationError(str(exc)) from exc
+        ceiling = env.get(f"{weaver_id}:{backend}", env.get(weaver_id, policy.max_in_flight))
+        limiter = limiter_for(weaver_id, backend, ceiling)
+        attempt = 0
+        while True:
+            attempt += 1
+            last = attempt >= policy.retry_attempts
+            await limiter.acquire()
+            throttled = False
+            try:
+                response = await operation(*args, **kwargs)
+                status = getattr(response, "status_code", 200)
+                throttled = status in THROTTLE_STATUSES
+            except (httpx.TimeoutException, httpx.NetworkError):
+                if last:
+                    raise
+                wait = retry_wait(attempt, None, policy)
+            else:
+                if last or status not in policy.retry_statuses:
+                    return response
+                wait = retry_wait(attempt, response, policy)
+                close = getattr(response, "aclose", None)
+                if close is not None:
+                    await close()
+            finally:
+                # whatever happened (an answer, an error, a cancellation), the slot goes back
+                limiter.release(throttled=throttled)
+            limiter.stats.retries += 1
+            limiter.stats.waited_s += wait
+            logger.info(
+                "%s:%s request retried (attempt %d of %d) after %.1fs",
+                weaver_id,
+                backend,
+                attempt + 1,
+                policy.retry_attempts,
+                wait,
+            )
+            await _retry_sleep(wait)
 
     @asynccontextmanager
     async def stream(self, *args, **kwargs):

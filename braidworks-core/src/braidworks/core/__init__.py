@@ -1,6 +1,7 @@
 """Public API for braidworks-core."""
 
 from braidworks.core.backend import BackendBase
+from braidworks.core.backend_support import fetch_chunked
 from braidworks.core.braid import (
     BackendPolicy,
     Braid,
@@ -117,6 +118,7 @@ from braidworks.core.references import (
     references_for_braid,
 )
 from braidworks.core.registry import BraidRegistry, validate_manifest
+from braidworks.core.request_policy import RequestPolicy, request_limits, request_stats
 from braidworks.core.result import CandidateResult, WeaveResult, WeaveStatus
 from braidworks.core.review import ReviewDecision
 from braidworks.core.run_store import (
@@ -197,6 +199,7 @@ __all__ = [
     "QueryPersistence",
     "QueryRequest",
     "Reference",
+    "RequestPolicy",
     "ResolverRecord",
     "ReviewDecision",
     "ReviewPolicy",
@@ -244,6 +247,7 @@ __all__ = [
     "explain_error",
     "fan_capabilities",
     "fetch",
+    "fetch_chunked",
     "fetch_remote_md5",
     "format_exc",
     "format_references",
@@ -260,6 +264,8 @@ __all__ = [
     "references_for",
     "references_for_braid",
     "relationship_name",
+    "request_limits",
+    "request_stats",
     "resolve_traversal",
     "run_status",
     "run_traversed",

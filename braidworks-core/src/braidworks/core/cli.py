@@ -486,7 +486,11 @@ def _session(args, registry: BraidRegistry):
     from braidworks._session import Session
 
     # `resume` has no --policy: a saved run replays the policy it was prepared with.
-    return Session(registry=registry, backend=getattr(args, "policy", "local_first"))
+    return Session(
+        registry=registry,
+        backend=getattr(args, "policy", "local_first"),
+        max_in_flight=getattr(args, "max_in_flight", None),
+    )
 
 
 def _saved_announcer(args):
@@ -1695,6 +1699,13 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[policy.value for policy in BackendPolicy],
         default="local_first",
         help="backend policy (default: local_first).",
+    )
+    routing.add_argument(
+        "--max-in-flight",
+        type=int,
+        metavar="N",
+        help="at most N requests at once to any one source, below each source's own "
+        "limit (for a shared or slow network).",
     )
     routing.add_argument(
         "--expand",

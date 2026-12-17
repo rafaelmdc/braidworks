@@ -39,6 +39,7 @@ from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.source_identity import remote_fingerprint
 
 from wikidata_weaver.entities import InvalidEntityResponse, entity_records
+from wikidata_weaver.vocab import REQUEST_POLICIES
 
 # The Wikidata Query Service SPARQL endpoint (distinct from the www. content host).
 BASE_URL = "https://query.wikidata.org"
@@ -180,12 +181,13 @@ class WikidataApiBackend(HTTPClientLifecycle, BackendBase):
         return self._configured or self._client is not None
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
         if self._client is None:
             self._client = httpx.AsyncClient(base_url=self._base_url, timeout=60.0)
-        return PacedHTTPClient(self._client, "wikidata")
+        return PacedHTTPClient(self._client, "wikidata", policy=self.request_policy)
 
     def fingerprint(self) -> str:
         # Wikidata is continuously edited; bucket the cache by query month so results

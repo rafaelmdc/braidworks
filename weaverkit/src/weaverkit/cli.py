@@ -29,7 +29,9 @@ from weaverkit.conformance import (
     check_golden,
     check_local_data,
     check_manifest,
+    check_request_policies,
     description_warnings,
+    request_policy_warnings,
 )
 from weaverkit.index import uncatalogued_outputs, write_index, write_key_index
 from weaverkit.scaffold import ScaffoldError, scaffold
@@ -273,11 +275,13 @@ def cmd_verify(args: argparse.Namespace) -> int:
     conformance = check_manifest(weaver.MANIFEST, spec)
     conformance += check_fingerprints(weaver, list(spec.backends))
     conformance += check_local_data(package, weaver.MANIFEST, spec)
+    conformance += check_request_policies(weaver, spec)
     if conformance:
         _print_problems(f"{package} does not conform to {args.spec}:", conformance)
         return 1
 
     advisories = _provenance_warnings(spec) + _version_drift_warning(spec, args.spec)
+    advisories += request_policy_warnings(spec, weaver)
     advisories += description_warnings(weaver.MANIFEST, spec)
     for w in advisories:
         print(f"warning: {w}", file=sys.stderr)

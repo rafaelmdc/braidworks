@@ -33,7 +33,10 @@ async def test_malformed_source_is_error(capability, key, body):
 
 @pytest.mark.parametrize("failure", [500, 404, "json", "shape"])
 async def test_details_preserve_good_chunks_and_attempt_later_work(monkeypatch, failure):
-    monkeypatch.setattr(api, "_ID_CHUNK", 1)
+    from braidworks.core.request_policy import RequestPolicy
+
+    # one id per request, from the declared policy (#550)
+    monkeypatch.setattr(api.ReactomeApiBackend, "request_policy", RequestPolicy(chunk_size=1))
     calls = []
 
     def handle(request):
@@ -53,7 +56,8 @@ async def test_details_preserve_good_chunks_and_attempt_later_work(monkeypatch, 
         base_url="https://source", transport=httpx.MockTransport(handle)
     ) as client:
         records = await fetch(client, "describe_pathway", queries)
-    assert calls == ["D1", "D2", "D3"]
+    # chunks go out together, so in any order; a 500 is retried (4 attempts)
+    assert sorted(calls) == ["D1", *(["D2"] * (4 if failure == 500 else 1)), "D3"]
     assert [r.query for r in records] == queries
     assert [r.found for r in records] == [True, False, True, False, False]
     assert bool(records[1].error) == (failure != 404)

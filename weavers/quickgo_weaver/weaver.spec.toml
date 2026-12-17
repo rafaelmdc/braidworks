@@ -10,7 +10,7 @@ db_name = "quickgo"
 weaver_id = "quickgo"
 kind = "lookup"
 title = "Gene Ontology annotations (accession -> GO terms by aspect)"
-version = "0.3.4"
+version = "0.3.5"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/bioinformatics/btp536"
 bibtex = '''
@@ -148,6 +148,12 @@ source_sample = """
 }
 """
 
+# How the provider wants to be asked (#550).
+[backend.api]
+max_in_flight = 3
+chunk_size = 100
+policy_url = "https://www.ebi.ac.uk/QuickGO/api/index.html"
+
 # One accession -> paginated annotation/search, deduped to distinct GO terms. QuickGO
 # accepts comma-separated accessions; the backend correlates echoed geneProductId.
 [[capability]]
@@ -156,6 +162,7 @@ id = "list_go_terms"
 totals = { "go.term" = "go.count" }
 consumes = ["protein.uniprot.accession"]
 max_batch_size = 10
+chunk_size = 10  # _ACCESSION_CHUNK: accessions per annotation query
 # go.term is one→many: the weaver emits every distinct GO id, so a caller can fan out
 # (ExpandPolicy) one child per term — "protein -> all GO terms, each drillable". The
 # per-aspect lists are term names; go.count counts all distinct terms (omitted if incomplete).
@@ -223,7 +230,7 @@ lists = [
 [[capability]]
 id = "describe_go_term"
 consumes = ["go.term"]
-max_batch_size = 100  # one request holds 100 ids (#452)
+max_batch_size = 1000  # the backend sends its chunks together (#550)
 
   [[capability.group]]
   id = "detail"
@@ -243,6 +250,7 @@ consumes = ["go.term"]
 set_outputs = ["protein.uniprot.accession"]
 lists = ["go.reverse.annotations"]
 max_batch_size = 10
+chunk_size = 1  # one GO term per paginated query
 
   [[capability.group]]
   id = "products"

@@ -345,6 +345,51 @@ Recurring shapes that came up building the molecular weavers (UniProt, STRING,
 QuickGO, PDBe, AlphaFold, Reactome). Reach for these so a new backend is
 deterministic and classifies failures the same way as its neighbours.
 
+### Declare the provider's limits; let core batch, limit and retry
+
+Don't write chunk loops, concurrency limits or retries in a backend. Declare how the
+provider wants to be asked, once, in the spec:
+
+```toml
+[backend.api]
+rate = 5                 # requests per second (the provider's published policy)
+rate_with_key = 10       # when the user supplies an API key
+max_in_flight = 4        # requests at once, shared by the whole process
+chunk_size = 250         # ids per request (1: the endpoint takes one id)
+policy_url = "https://..."   # where these numbers come from
+```
+
+A capability whose endpoint takes a different number of ids per request (a paginated
+list, a per-id lookup) says so with `chunk_size` in its `[[capability]]`.
+
+The generated `vocab.py` carries it as `REQUEST_POLICIES`. In the backend:
+
+```python
+request_policy = REQUEST_POLICIES.get("api")
+
+
+def _http(self):
+    return PacedHTTPClient(self._client, "<id>", "api", policy=self.request_policy)
+```
+
+`PacedHTTPClient` then applies, to every request (pagination and polling included):
+retries on 429/5xx and network errors with backoff, honouring `Retry-After`; an
+in-flight limit shared by every step and session in the process, which halves on 429/503
+and grows back to the declared limit, never above it; and the rate. Users lower the
+limit with `--max-in-flight` or `bw.Session(max_in_flight=...)`, or per source with
+`BRAIDWORKS_RATE_LIMITS=ncbi:api=3/2` (rate/in-flight).
+
+Batch with `braidworks.core.fetch_chunked` (records) or `fetch_chunks` (`(found,
+failed)` maps, when records need every payload first). You write one function, "ask
+for these ids in one request and return `{id: payload}`"; core deduplicates, chunks,
+sends the chunks together, makes a failed chunk an error for its own ids only, a
+400/404 a miss, and keeps the input order. HTTP errors and `ValueError` (bad JSON, an
+invalid response) become per-chunk errors; anything else is a bug and propagates.
+`verify` warns when an API backend declares no policy or `policy_url`, or when a
+capability's `max_batch_size` is smaller than its chunk size; conformance checks each
+backend uses the policy its spec declares. Examples: `quickgo_weaver`'s
+`_describe_terms`, `reactome_weaver`'s `_describe_pathways`.
+
 ### HTTP status → outcome (4xx-as-not-found)
 
 A web API signals "no data for this identifier" with a status code, and you must

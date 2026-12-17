@@ -6,7 +6,7 @@ db_name = "wikipedia"
 weaver_id = "wikipedia"
 kind = "lookup"
 title = "Wikipedia pageviews (enwiki article title -> recent pageview count)"
-version = "0.2.1"
+version = "0.2.2"
 license = "CC0-1.0"
 source_url = "https://wikimedia.org/api/rest_v1/"
 citation = "Wikimedia REST API — pageviews. https://wikimedia.org/api/rest_v1/"
@@ -29,6 +29,13 @@ en.m.wikipedia Brown_bear 4623963 mobile-web 84187 G3H4…
 
 # Local data: one pageviews database per month, declared in
 # src/wikipedia_weaver/local_data.py and set up with `braidworks setup wikipedia`.
+
+# How the provider wants to be asked (#550).
+[backend.api]
+rate = 5
+max_in_flight = 4
+chunk_size = 1
+policy_url = "https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits"
 
 [[capability]]
 id = "describe_pageviews"

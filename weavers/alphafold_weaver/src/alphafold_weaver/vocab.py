@@ -14,9 +14,10 @@ from braidworks.core import (
     TypeStandard,
     WeaverManifest,
 )
+from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "alphafold"
-WEAVER_VERSION = "0.3.1"
+WEAVER_VERSION = "0.3.2"
 WEAVER_TITLE = "AlphaFold predicted structure (accession -> model + confidence)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -61,6 +62,21 @@ TYPE_STANDARDS = {
         category="",
         text=False,
         reason="Bioregistry has no AlphaFold DB prefix yet; a candidate to propose.",
+    ),
+}
+
+# How each API backend's provider wants to be asked — from [backend.<name>]
+# in the spec; PacedHTTPClient enforces it (rate, in-flight, retries).
+REQUEST_POLICIES = {
+    "api": RequestPolicy(
+        rate=None,
+        rate_with_key=None,
+        max_in_flight=4,
+        chunk_size=1,
+        retry_attempts=4,
+        retry_statuses=(429, 500, 502, 503, 504),
+        max_retry_wait=60.0,
+        policy_url="https://alphafold.ebi.ac.uk/api-docs",
     ),
 }
 

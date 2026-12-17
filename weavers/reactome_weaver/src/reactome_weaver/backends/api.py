@@ -27,9 +27,13 @@ from typing import Any
 
 import httpx
 from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
+from braidworks.core.backend_support import fetch_chunks
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core.request_policy import RequestPolicy
 from braidworks.core.source_identity import remote_fingerprint
+
+from reactome_weaver.vocab import REQUEST_POLICIES
 
 logger = logging.getLogger("reactome_weaver.api")
 
@@ -256,6 +260,7 @@ class ReactomeApiBackend(HTTPClientLifecycle, BackendBase):
         return remote_fingerprint("reactome-api", endpoint, acquisition="all-pathways")
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
@@ -263,7 +268,7 @@ class ReactomeApiBackend(HTTPClientLifecycle, BackendBase):
             self._client = httpx.AsyncClient(
                 base_url=self._base_url, timeout=30.0, headers={"Accept": "application/json"}
             )
-        return PacedHTTPClient(self._client, "reactome")
+        return PacedHTTPClient(self._client, "reactome", policy=self.request_policy)
 
     async def fetch(
         self,
@@ -306,29 +311,25 @@ class ReactomeApiBackend(HTTPClientLifecycle, BackendBase):
         """
         pids = [str(q.get(consumed_key, "")).strip() for q in queries]
         distinct = sorted({p for p in pids if p})
-        objs: dict[str, dict[str, Any]] = {}
-        errors: dict[str, str] = {}
-        for start in range(0, len(distinct), _ID_CHUNK):
-            chunk = distinct[start : start + _ID_CHUNK]
-            try:
-                resp = await self._http().post(
-                    "/data/query/ids",
-                    content=",".join(chunk),
-                    headers={"Content-Type": "text/plain"},
-                )
-                resp.raise_for_status()
-                rows = _validated_rows(resp.json(), chunk)
-                objs.update({obj["stId"]: obj for obj in rows})
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    errors.update(dict.fromkeys(chunk, f"Reactome API error: {format_exc(exc)}"))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                errors.update(dict.fromkeys(chunk, f"Reactome API error: {format_exc(exc)}"))
+        policy = self.request_policy or RequestPolicy(chunk_size=_ID_CHUNK)
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            resp = await self._http().post(
+                "/data/query/ids",
+                content=",".join(chunk),
+                headers={"Content-Type": "text/plain"},
+            )
+            resp.raise_for_status()
+            return {obj["stId"]: obj for obj in _validated_rows(resp.json(), chunk)}
+
+        # Chunks go out together, within the source's shared limit (#550).
+        objs, errors = await fetch_chunks(
+            distinct,
+            request,
+            chunk_size=policy.chunk_size,
+            max_in_flight=policy.max_in_flight,
+            source="Reactome API",
+        )
 
         participant_values = {}
         if "participants" in groups and objs:

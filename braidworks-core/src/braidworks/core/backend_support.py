@@ -8,7 +8,7 @@ input into the standard records, so every source reports them the same way.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Hashable, Sequence
+from collections.abc import Awaitable, Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -63,3 +63,95 @@ def answer_each(
             )
         )
     return out
+
+
+# --- the batching pattern every API backend shares (#550) ----------------------------
+
+
+async def fetch_chunked[R](
+    queries: Sequence[dict[str, Any]],
+    *,
+    key: Callable[[dict[str, Any]], Hashable],
+    request: Callable[[list[Any]], Awaitable[Mapping[Any, Any]]],
+    to_record: Callable[[dict[str, Any], Any], R],
+    chunk_size: int = 1,
+    max_in_flight: int = 4,
+    source: str = "source",
+    on_error: Callable[[dict[str, Any], str], R] | None = None,
+    expected: tuple[type[BaseException], ...] = (),
+) -> list[R]:
+    """Ask a source for many ids the way every API backend should (DataLoader-style).
+
+    The distinct, non-empty keys are sorted and cut into chunks of ``chunk_size``;
+    ``request(chunk)`` asks for one chunk and returns ``{key: payload}`` for the keys it
+    found. Chunks go out together, at most ``max_in_flight`` at once (the source's
+    shared limiter, inside its ``PacedHTTPClient``, still caps the whole process and
+    retries). A chunk that fails turns into an error for its own ids only; a 400/404
+    means its ids were not found. Returns ``to_record(query, payload or None)`` for every
+    query, in input order. Pass ``chunk_size`` and ``max_in_flight`` from the backend's
+    ``RequestPolicy``.
+    """
+    keys = [key(query) for query in queries]
+    found, failed = await fetch_chunks(
+        keys,
+        request,
+        chunk_size=chunk_size,
+        max_in_flight=max_in_flight,
+        source=source,
+        expected=expected,
+    )
+    error = on_error or (lambda query, message: LookupRecord(query=query, error=message))
+    return [
+        error(query, failed[k]) if k in failed else to_record(query, found.get(k))
+        for query, k in zip(queries, keys, strict=True)
+    ]
+
+
+async def fetch_chunks(
+    keys: Sequence[Any],
+    request: Callable[[list[Any]], Awaitable[Mapping[Any, Any]]],
+    *,
+    chunk_size: int = 1,
+    max_in_flight: int = 4,
+    source: str = "source",
+    expected: tuple[type[BaseException], ...] = (),
+) -> tuple[dict[Any, Any], dict[Any, str]]:
+    """The chunk level of :func:`fetch_chunked`, for backends that need every payload
+    before building records: ``(found, failed)`` keyed by id.
+
+    Distinct non-empty keys are sorted, cut into chunks of ``chunk_size`` and sent
+    together, at most ``max_in_flight`` at once. ``found`` holds the payloads the source
+    returned for keys it was asked about; ``failed`` maps each key of a failed chunk to
+    its error message. A 400/404 for a chunk means its keys were not found. Expected
+    failures (HTTP and network errors, ``ValueError`` for unparseable or invalid
+    responses, plus ``expected``) become values; anything else is a bug and propagates.
+    """
+    import httpx
+
+    from braidworks.core.concurrency import map_bounded
+    from braidworks.core.errors import format_exc
+    from braidworks.core.http import is_not_found_status
+
+    distinct = sorted({k for k in keys if k not in (None, "")}, key=str)
+    chunks = [distinct[i : i + chunk_size] for i in range(0, len(distinct), chunk_size)]
+
+    async def ask(chunk: list[Any]) -> Mapping[Any, Any] | str:
+        try:
+            return await request(chunk)
+        except httpx.HTTPStatusError as exc:
+            if is_not_found_status(exc.response.status_code):
+                return {}
+            return f"{source} error: {format_exc(exc)}"
+        except (httpx.HTTPError, ValueError, *expected) as exc:
+            return f"{source} error: {format_exc(exc)}"
+
+    answers = await map_bounded(chunks, ask, limit=max(1, max_in_flight))
+    found: dict[Any, Any] = {}
+    failed: dict[Any, str] = {}
+    for chunk, answer in zip(chunks, answers, strict=True):
+        if isinstance(answer, str):
+            failed.update(dict.fromkeys(chunk, answer))
+        else:
+            asked = set(chunk)
+            found.update({k: v for k, v in answer.items() if k in asked})
+    return found, failed

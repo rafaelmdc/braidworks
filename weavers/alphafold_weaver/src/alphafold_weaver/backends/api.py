@@ -30,6 +30,8 @@ from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.source_identity import remote_fingerprint
 
+from alphafold_weaver.vocab import REQUEST_POLICIES
+
 logger = logging.getLogger("alphafold_weaver.api")
 
 DEFAULT_BASE_URL = "https://alphafold.ebi.ac.uk"
@@ -202,12 +204,13 @@ class AlphafoldApiBackend(HTTPClientLifecycle, BackendBase):
         )
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
         if self._client is None:
             self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "alphafold")
+        return PacedHTTPClient(self._client, "alphafold", policy=self.request_policy)
 
     async def fetch(
         self,
