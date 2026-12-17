@@ -117,3 +117,8 @@ def test_a_built_weaver_says_which_backends_send_requests(tmp_path):
     warnings = request_policy_warnings(spec, Weaver())
     assert any("[backend.api]" in w for w in warnings)
     assert not any("[backend.local]" in w for w in warnings)
+
+
+def test_a_backend_entry_that_is_not_a_table_is_reported(tmp_path):
+    spec = _spec(tmp_path, "[backend]\napi = 3\n")
+    assert any("[backend.api]" in p for p in validate_spec(spec))

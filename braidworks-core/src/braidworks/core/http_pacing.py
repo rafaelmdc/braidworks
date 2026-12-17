@@ -22,7 +22,19 @@ from braidworks.core.request_policy import (
 )
 
 logger = logging.getLogger(__name__)
-_retry_sleep = asyncio.sleep  # the wait between attempts (tests replace it)
+
+
+async def _scaled_retry_sleep(seconds: float) -> None:
+    """Wait between attempts. ``BRAIDWORKS_RETRY_WAIT_SCALE`` (for tests and CI, e.g. 0)
+    shortens the real wait; the wait recorded in request stats is unchanged."""
+    try:
+        scale = float(os.environ.get("BRAIDWORKS_RETRY_WAIT_SCALE", "1"))
+    except ValueError:
+        scale = 1.0
+    await asyncio.sleep(seconds * max(0.0, scale))
+
+
+_retry_sleep = _scaled_retry_sleep  # tests may replace it
 
 RequestBudget = Callable[[str, str], Awaitable[None]]
 _budget: ContextVar[RequestBudget | None] = ContextVar("braidworks_request_budget", default=None)
@@ -221,11 +233,13 @@ class PacedHTTPClient:
             last = attempt >= policy.retry_attempts
             await limiter.acquire()
             throttled = False
+            answered = False
             try:
                 response = await operation(*args, **kwargs)
+                answered = True
                 status = getattr(response, "status_code", 200)
                 throttled = status in THROTTLE_STATUSES
-            except (httpx.TimeoutException, httpx.NetworkError):
+            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
                 if last:
                     raise
                 wait = retry_wait(attempt, None, policy)
@@ -238,9 +252,8 @@ class PacedHTTPClient:
                     await close()
             finally:
                 # whatever happened (an answer, an error, a cancellation), the slot goes back
-                limiter.release(throttled=throttled)
-            limiter.stats.retries += 1
-            limiter.stats.waited_s += wait
+                limiter.release(throttled=throttled, answered=answered)
+            limiter.record_retry(wait)
             logger.info(
                 "%s:%s request retried (attempt %d of %d) after %.1fs",
                 weaver_id,

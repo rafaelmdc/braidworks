@@ -350,7 +350,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
     @property
     def request_rate(self) -> float:
         """NCBI's limit: 3 requests/s without an API key, 10 with one (#403)."""
-        return 10.0 if self._api_key else 3.0
+        return self.request_policy.rate_for(has_key=bool(self._api_key))
 
     async def resolve(
         self, capability_id: str, queries: list, *, need_lineage: bool

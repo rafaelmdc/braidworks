@@ -36,7 +36,13 @@ _poll_sleep = asyncio.sleep  # the real one, even if a test replaces asyncio.sle
 
 @dataclass(frozen=True)
 class RequestPolicy:
-    """A backend's declared request limits, from its provider's published policy."""
+    """A backend's declared request limits, from its provider's published policy.
+
+    Every request is retried on the listed statuses and on network errors, POST included:
+    the endpoints sources use are reads (a POSTed id list, a SPARQL query). A backend that
+    calls an endpoint with side effects sets ``retry_attempts = 1``. Streamed downloads
+    (``PacedHTTPClient.stream``) are paced but take no in-flight slot and are not retried.
+    """
 
     rate: float | None = None  # requests per second; None = no rate limit declared
     rate_with_key: float | None = None  # when the user supplies an API key
@@ -63,6 +69,8 @@ class RequestPolicy:
                 raise ValueError(f"{name} must be a positive integer")
         if not all(isinstance(s, int) and 100 <= s <= 599 for s in self.retry_statuses):
             raise ValueError("retry_statuses must be HTTP status codes")
+        if not isinstance(self.policy_url, str):
+            raise ValueError("policy_url must be text")  # noqa: TRY004 - one error type for bad values
         if not (math.isfinite(self.max_retry_wait) and self.max_retry_wait >= 0):
             raise ValueError("max_retry_wait must be a non-negative number")
         object.__setattr__(self, "retry_statuses", tuple(self.retry_statuses))
@@ -145,14 +153,23 @@ class SourceLimiter:
                     return
             await _poll_sleep(_POLL)
 
-    def release(self, *, throttled: bool = False) -> None:
+    def release(self, *, throttled: bool = False, answered: bool = True) -> None:
+        """Give the slot back. A throttle halves the limit; an answer grows it; a
+        request that raised (network error, cancellation) leaves it unchanged."""
         with self._lock:
             self.in_flight -= 1
+            if not answered:
+                return
             if throttled:  # multiplicative decrease
                 self.limit = max(1.0, self.limit / 2)
                 self.stats.throttled += 1
             else:  # additive increase, about one per limit's worth of successes
                 self.limit = min(float(self.ceiling), self.limit + 1 / max(1.0, self.limit))
+
+    def record_retry(self, waited: float) -> None:
+        with self._lock:
+            self.stats.retries += 1
+            self.stats.waited_s += waited
 
     def set_ceiling(self, ceiling: int) -> None:
         with self._lock:
@@ -197,7 +214,11 @@ def retry_wait(attempt: int, response: Any, policy: RequestPolicy) -> float:
         try:
             seconds = float(header)
         except ValueError:
-            parsed = email.utils.parsedate_to_datetime(header) if header else None
-            seconds = parsed.timestamp() - time.time() if parsed else 0.0
-        return max(0.0, min(seconds, policy.max_retry_wait))
+            try:
+                parsed = email.utils.parsedate_to_datetime(header)
+                seconds = parsed.timestamp() - time.time()
+            except (TypeError, ValueError):  # not a number or a date: use the backoff
+                seconds = math.nan
+        if math.isfinite(seconds):
+            return max(0.0, min(seconds, policy.max_retry_wait))
     return min(_jitter.uniform(0, 0.5 * 2 ** (attempt - 1)), policy.max_retry_wait)

@@ -481,6 +481,16 @@ def _persistence_from_args(args):
     )
 
 
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive whole number, not {text!r}")
+    return value
+
+
 def _session(args, registry: BraidRegistry):
     """The same Session the Python API uses, over the CLI's (patchable) registry."""
     from braidworks._session import Session
@@ -1702,7 +1712,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     routing.add_argument(
         "--max-in-flight",
-        type=int,
+        type=_positive_int,
         metavar="N",
         help="at most N requests at once to any one source, below each source's own "
         "limit (for a shared or slow network).",

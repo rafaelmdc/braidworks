@@ -200,3 +200,67 @@ async def test_a_cancelled_request_gives_its_slot_back():
     with pytest.raises(asyncio.CancelledError):
         await task
     assert request_policy._limiters[("toy", "api")].in_flight == 0
+
+
+async def test_a_malformed_retry_after_falls_back_to_backoff(fresh_limiters):
+    answers = iter([httpx.Response(503, headers={"Retry-After": "soon"}), httpx.Response(200)])
+    client = _client(lambda request: next(answers), policy=RequestPolicy())
+    assert (await client.get("/q")).status_code == 200
+    assert len(fresh_limiters) == 1 and 0 <= fresh_limiters[0] <= 0.5
+
+
+async def test_a_dropped_connection_is_retried():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            raise httpx.RemoteProtocolError("Server disconnected", request=request)
+        return httpx.Response(200)
+
+    client = _client(handler, policy=RequestPolicy())
+    assert (await client.get("/q")).status_code == 200 and len(calls) == 2
+
+
+async def test_failures_do_not_grow_the_limit():
+    def handler(request):
+        raise httpx.ConnectError("down", request=request)
+
+    client = _client(handler, policy=RequestPolicy(max_in_flight=8, retry_attempts=3))
+    limiter = request_policy.limiter_for("toy", "api", 8)
+    limiter.limit = 2.0
+    with pytest.raises(httpx.ConnectError):
+        await client.get("/q")
+    assert limiter.limit == 2.0
+
+
+async def test_tests_and_ci_can_scale_the_real_wait(monkeypatch):
+    import braidworks.core.http_pacing as pacing
+
+    slept = []
+
+    async def fake_sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(pacing.asyncio, "sleep", fake_sleep)
+    monkeypatch.setenv("BRAIDWORKS_RETRY_WAIT_SCALE", "0")
+    await pacing._scaled_retry_sleep(7.0)
+    monkeypatch.setenv("BRAIDWORKS_RETRY_WAIT_SCALE", "0.5")
+    await pacing._scaled_retry_sleep(7.0)
+    monkeypatch.delenv("BRAIDWORKS_RETRY_WAIT_SCALE")
+    await pacing._scaled_retry_sleep(7.0)
+    assert slept == [0.0, 3.5, 7.0]
+
+
+def test_the_policy_url_must_be_text():
+    with pytest.raises(ValueError):
+        RequestPolicy(policy_url=5)
+
+
+def test_the_cli_refuses_a_zero_in_flight_limit():
+    from braidworks.core.cli import build_parser
+
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(
+            ["get", "x", "--have", "a", "--want", "b", "--max-in-flight", "0"]
+        )

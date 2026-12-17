@@ -436,7 +436,8 @@ class WeaverSpec:
                 bulk=bulk,
                 local_data=tuple(LocalDataSpec.from_dict(d) for d in data.get("local_data", ())),
                 backend_policies={
-                    str(name): dict(table) for name, table in data.get("backend", {}).items()
+                    str(name): table if isinstance(table, dict) else {"": table}
+                    for name, table in data.get("backend", {}).items()
                 },
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
@@ -593,6 +594,9 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
             problems.append(
                 f"{where}: {name!r} is not one of [weaver] backends {list(spec.backends)}"
             )
+        if "" in table:
+            problems.append(f"{where} must be a table of policy keys, not a single value")
+            continue
         unknown = sorted(set(table) - set(RequestPolicy.__dataclass_fields__))
         if unknown:
             problems.append(
