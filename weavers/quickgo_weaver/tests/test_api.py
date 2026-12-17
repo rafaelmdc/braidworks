@@ -217,7 +217,29 @@ async def test_describe_go_term_batches_many_into_one_request():
     )
     assert [r.found for r in records] == [True, True, False]
     assert records[1].values["go.term.name"] == "DNA-binding TF activity"
-    assert len(calls) == 1  # one bulk request for all three ids
+    # One bulk request for all three ids, plus one follow-up for only the missing id:
+    # QuickGO answers an older GO id under its current one, and only /complete says
+    # which (#452). Still a fixed number of requests per batch, never one per term.
+    assert calls == [
+        "/services/ontology/go/terms/GO:0003700,GO:0006915,GO:9999999",
+        "/services/ontology/go/terms/GO:9999999/complete",
+    ]
+
+
+async def test_a_batch_where_every_id_is_found_is_one_request():
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.path)
+        return httpx.Response(200, json={"results": [
+            {"id": "GO:0006915", "name": "apoptotic process", "aspect": "biological_process"},
+            {"id": "GO:0003700", "name": "TF activity", "aspect": "molecular_function"}]})  # fmt: skip
+
+    client = httpx.AsyncClient(
+        base_url="https://q/services", transport=httpx.MockTransport(handler)
+    )
+    records = await _describe_many(QuickgoApiBackend(client=client), "GO:0006915", "GO:0003700")
+    assert all(r.found for r in records) and len(calls) == 1
 
 
 async def test_annotation_evidence_and_qualifiers_survive_term_deduplication():
@@ -449,3 +471,87 @@ async def test_bulk_keeps_per_accession_annotation_cap(monkeypatch):
     assert first["observed_annotations"] == 1 and first["total_annotations"] == 2
     assert second["complete"] is True and second["total_annotations"] == 1
     assert records[0].warnings and not records[1].warnings
+
+
+def _merged_backend(*, complete_rows):
+    """GO:0000037 is an older id of GO:0006633: the basic response answers under the
+    current id and does not say which id it replaces; /complete lists secondaryIds."""
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        current = {"id": "GO:0006633", "name": "fatty acid biosynthetic process",
+                   "aspect": "biological_process"}  # fmt: skip
+        other = {"id": "GO:0006915", "name": "apoptotic process", "aspect": "biological_process"}
+        if request.url.path.endswith("/complete"):
+            return httpx.Response(200, json={"results": complete_rows})
+        return httpx.Response(200, json={"results": [current, other]})
+
+    client = httpx.AsyncClient(
+        base_url="https://q/services", transport=httpx.MockTransport(handler)
+    )
+    return QuickgoApiBackend(client=client), seen
+
+
+async def _describe_many(backend, *term_ids):
+    return await backend.fetch(
+        "describe_go_term",
+        [{"go.term": t} for t in term_ids],
+        requested_outputs=frozenset({"go.term.name"}),
+        groups_to_compute=frozenset(),
+    )
+
+
+async def test_an_older_go_id_is_described_as_its_current_term_with_a_note():
+    complete = [{"id": "GO:0006633", "name": "fatty acid biosynthetic process",
+                 "aspect": "biological_process", "secondaryIds": ["GO:0000037"]}]  # fmt: skip
+    backend, seen = _merged_backend(complete_rows=complete)
+    old, other = await _describe_many(backend, "GO:0000037", "GO:0006915")
+    assert old.found and old.values["go.term.name"] == "fatty acid biosynthetic process"
+    assert any("GO:0006633" in w for w in old.warnings)
+    assert other.found and other.values["go.term.name"] == "apoptotic process"
+    assert seen[-1] == "/services/ontology/go/terms/GO:0000037/complete"  # only the missing id
+
+
+async def test_a_term_that_answers_nothing_asked_still_fails_the_chunk():
+    backend, _seen = _merged_backend(complete_rows=[])  # GO:0006633 replaces nothing asked
+    old, other = await _describe_many(backend, "GO:0000037", "GO:0006915")
+    assert old.error and other.error and "unrequested" in old.error
+
+
+async def test_relations_are_still_checked_after_mapping_older_ids():
+    backend, _seen = _merged_backend(complete_rows=[])
+    records = await backend.fetch(
+        "describe_go_term",
+        [{"go.term": "GO:0006915"}, {"go.term": "GO:0006633"}],
+        requested_outputs=frozenset({"go.term.relations"}),
+        groups_to_compute=frozenset({"relations"}),
+    )
+    assert all(r.found and not r.error for r in records)
+
+
+async def test_an_older_id_asked_with_its_current_term_maps_the_same():
+    """The answer for one id must not depend on what else shares its batch."""
+    complete = [{"id": "GO:0006633", "name": "fatty acid biosynthetic process",
+                 "aspect": "biological_process", "secondaryIds": ["GO:0000037"]}]  # fmt: skip
+    backend, _seen = _merged_backend(complete_rows=complete)
+    old, current, _other = await _describe_many(backend, "GO:0000037", "GO:0006633", "GO:0006915")
+    assert old.found and old.values["go.term.name"] == "fatty acid biosynthetic process"
+    assert any("GO:0006633" in w for w in old.warnings)
+    assert current.found and not current.warnings
+
+
+async def test_a_not_found_complete_lookup_keeps_the_terms_that_did_come_back():
+    def handler(request):
+        if request.url.path.endswith("/complete"):
+            return httpx.Response(404, json={})
+        return httpx.Response(200, json={"results": [
+            {"id": "GO:0006915", "name": "apoptotic process", "aspect": "biological_process"},
+            {"id": "GO:0006633", "name": "fatty acid", "aspect": "biological_process"}]})  # fmt: skip
+
+    client = httpx.AsyncClient(
+        base_url="https://q/services", transport=httpx.MockTransport(handler)
+    )
+    old, other = await _describe_many(QuickgoApiBackend(client=client), "GO:0000037", "GO:0006915")
+    assert other.found and not other.error
+    assert not old.found and not old.error  # unmapped: a miss, not a failure of the chunk

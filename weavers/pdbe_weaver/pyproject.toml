@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-pdbe"
-version = "0.2.3"
+version = "0.2.4"
 description = "PDB experimental structures via PDBe (accession -> structures) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"

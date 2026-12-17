@@ -17,6 +17,7 @@ from typing import Any
 from braidworks.core import LookupRecord
 from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.source_identity import SourceBinding
+from taxonomy_resolver.lineage import batch_lineage_cache
 from taxonomy_resolver.policy import ResolutionStatus
 from taxonomy_resolver.schemas import BatchResolveRequest, ResolveRequest, ResolveResult
 from taxonomy_resolver.service import TaxonomyResolverService
@@ -230,6 +231,7 @@ class LocalTaxonomyBackend:
             TaxonomyResolverService(
                 self._db_path, self._cache_db_path, taxonomy_connection=connection
             ) as svc,
+            batch_lineage_cache(),
         ):
             if capability_id == vocab.RESOLVE_NAME:
                 req = BatchResolveRequest(

@@ -487,3 +487,53 @@ async def test_buckets_are_exhaustive_for_mixed_batch():
     assert len(res.review_queue) == 1
     assert len(res.errors) == 2  # weaver ERROR + preflight MissingInputError
     assert res.total() == len(inputs)
+
+
+async def test_a_run_asks_each_backend_for_its_version_once_not_per_row():
+    """Reading a source's version can open its database; per row it cost one connection
+    and three file checks per name on NCBI (#452)."""
+
+    class Counting(ScriptedWeaver):
+        calls = 0
+
+        def backend_fingerprint(self, backend):
+            Counting.calls += 1
+            return super().backend_fingerprint(backend)
+
+    async def reads_for(n):
+        Counting.calls = 0
+        reg = BraidRegistry()
+        reg.register(Counting(lambda ss, b, r: ok_result(r, Strand(ID, "1"))))
+        names = [f"n{i}" for i in range(n)]
+        res = await LocalExecutor(reg).execute(single_step_braid({ID}), name_strand_sets(*names))
+        assert len(res.resolved) == n
+        return Counting.calls
+
+    # before the fetch and once after it (a fetch can change the version), never per row
+    assert await reads_for(50) == await reads_for(200) <= 3
+
+
+async def test_answers_are_stored_under_the_version_read_after_the_fetch():
+    """A fetch can change the source's version (AGORA downloads models it then hashes);
+    the answers it produced belong to the new version (#452 review)."""
+    from braidworks.core.cache import InMemoryStrandCache
+
+    class Downloads(ScriptedWeaver):
+        version = "before"
+
+        def backend_fingerprint(self, backend):
+            return Downloads.version
+
+        async def execute_batch(self, *args, **kwargs):
+            Downloads.version = "after"  # the fetch brought new data
+            return await super().execute_batch(*args, **kwargs)
+
+    reg = BraidRegistry()
+    reg.register(Downloads(lambda ss, b, r: ok_result(r, Strand(ID, "1"))))
+    cache = InMemoryStrandCache()
+    res = await LocalExecutor(reg, cache=cache).execute(
+        single_step_braid({ID}), name_strand_sets("a", "b")
+    )
+    assert len(res.resolved) == 2
+    stored = {key.backend_fingerprint for key in cache._store}
+    assert stored == {"after"}

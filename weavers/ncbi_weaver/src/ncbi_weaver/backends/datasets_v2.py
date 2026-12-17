@@ -371,11 +371,30 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         for q in queries:
             if not key(q):
                 matches[key(q)] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
-        # One request per chunk, so a failed request costs only its own names.
-        for start in range(0, len(distinct), _TAXON_CHUNK):
-            chunk = distinct[start : start + _TAXON_CHUNK]
+        # One request per chunk, so a failed request costs only its own names. Chunks go
+        # out together (up to max_concurrency, still paced); each takes seconds on NCBI's
+        # side (#547). Results are handled in chunk order, so output is unchanged.
+        chunks = [
+            distinct[start : start + _TAXON_CHUNK]
+            for start in range(0, len(distinct), _TAXON_CHUNK)
+        ]
+
+        async def report(chunk: list[str]) -> tuple[Any, BaseException | None]:
             try:
-                nodes = await self._dataset_report(chunk)
+                return await self._dataset_report(chunk), None
+            except (
+                httpx.HTTPError,
+                json.JSONDecodeError,
+                UnicodeDecodeError,
+                _InvalidResponse,
+            ) as exc:
+                return None, exc
+
+        reports = await map_bounded(chunks, report, limit=self._max_concurrency)
+        for chunk, (nodes, failure) in zip(chunks, reports, strict=True):
+            try:
+                if failure is not None:
+                    raise failure
             except httpx.HTTPStatusError as exc:
                 status = (
                     TaxonMatchStatus.NO_MATCH

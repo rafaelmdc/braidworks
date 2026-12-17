@@ -10,7 +10,7 @@ db_name = "pdbe"
 weaver_id = "pdbe"
 kind = "lookup"
 title = "PDB experimental structures via PDBe (accession -> structures)"
-version = "0.2.3"
+version = "0.2.4"
 license = "CC0-1.0"
 citation = "https://doi.org/10.1093/nar/gkz990"
 bibtex = '''
@@ -77,7 +77,7 @@ id = "list_structures"
 totals = { "structure.pdb.ids" = "structure.pdb.count" }
 lists = ["structure.pdb.records"]
 consumes = ["protein.uniprot.accession"]
-max_batch_size = 25
+max_batch_size = 100  # one request holds 100 ids (#452)
 # pdb.id is one→many: the weaver emits every distinct PDB id, so a caller can fan out
 # (ExpandPolicy) one child per structure — "protein -> all structures, each drillable".
 # structure.pdb.ids/records list every structure; count is how many.
@@ -97,7 +97,7 @@ set_outputs = ["pdb.id"]
 [[capability]]
 id = "describe_structure"
 consumes = ["pdb.id"]
-max_batch_size = 25
+max_batch_size = 200  # one request holds 200 ids (#452)
 
   [[capability.group]]
   id = "detail"

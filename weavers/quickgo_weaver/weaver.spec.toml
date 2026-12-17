@@ -10,7 +10,7 @@ db_name = "quickgo"
 weaver_id = "quickgo"
 kind = "lookup"
 title = "Gene Ontology annotations (accession -> GO terms by aspect)"
-version = "0.3.3"
+version = "0.3.4"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/bioinformatics/btp536"
 bibtex = '''
@@ -223,7 +223,7 @@ lists = [
 [[capability]]
 id = "describe_go_term"
 consumes = ["go.term"]
-max_batch_size = 10
+max_batch_size = 100  # one request holds 100 ids (#452)
 
   [[capability.group]]
   id = "detail"

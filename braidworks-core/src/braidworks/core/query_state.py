@@ -1,8 +1,9 @@
 """One serializable orchestration cursor for heterogeneous routes and traversal phases."""
 
-from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
+
+from braidworks.core.cache_codec import copy_json
 
 from .exceptions import NoPathError, NoPlanError
 from .execution_state import ExecutionState
@@ -35,7 +36,7 @@ class QueryExecutionState:
         return self.phase == "done" and not self.review_continuations
 
     def to_json(self) -> dict[str, Any]:
-        return deepcopy(
+        return copy_json(
             {
                 "version": 2,
                 "prepared": self.prepared.to_json(),
@@ -81,13 +82,13 @@ class QueryExecutionState:
             [StrandSet.from_json(ss) for ss in data["current"]],
             ExecutionState.from_json(data["active"], _budget=budget) if data["active"] else None,
             data["active_kind"],
-            deepcopy(data["settings_override"]),
+            copy_json(data["settings_override"]),
             data.get("stop_after_group", False),
             [
                 cls.from_json(frame, _budget=budget)
                 for frame in data.get("review_continuations", [])
             ],
-            deepcopy(data.get("review_decisions", [])),
+            copy_json(data.get("review_decisions", [])),
         )
         if state.phase not in ("group", "prelude", "fan", "targets", "done"):
             raise ValueError("Invalid query execution phase")
@@ -110,7 +111,7 @@ class QueryExecutionState:
 
 
 def start_query(prepared: PreparedQuery, *, budget=None) -> QueryExecutionState:
-    inputs = [StrandSet.from_json(deepcopy(ss.to_json())) for ss in prepared.request.inputs]
+    inputs = [StrandSet.from_json(copy_json(ss.to_json())) for ss in prepared.request.inputs]
     budget = (
         budget
         if budget is not None

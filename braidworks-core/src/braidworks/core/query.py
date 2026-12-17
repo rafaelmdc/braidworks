@@ -2,9 +2,10 @@
 
 import math
 from collections.abc import Callable
-from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
+
+from braidworks.core.cache_codec import copy_json
 
 from .braid import BackendPolicy, Braid
 from .cache import StrandCache
@@ -105,7 +106,7 @@ class QueryRequest:
             "inputs": [ss.to_json() for ss in self.inputs],
             "targets": sorted(self.targets),
             "traversals": list(self.traversals),
-            "params": deepcopy(self.params),
+            "params": copy_json(self.params),
             "options": self.options.to_json(),
             "parameter_items": [list(item) for item in self.parameter_items],
         }
@@ -118,7 +119,7 @@ class QueryRequest:
             tuple(StrandSet.from_json(ss) for ss in data["inputs"]),
             frozenset(data["targets"]),
             tuple(data.get("traversals", ())),
-            deepcopy(data.get("params", {})),
+            copy_json(data.get("params", {})),
             QueryOptions.from_json(data.get("options", {})),
             tuple(tuple(item) for item in data.get("parameter_items", ())),
         )
@@ -138,7 +139,7 @@ class PreparedQuery:
             "request": self.request.to_json(),
             "plans": [[braid.to_json(), list(indices)] for braid, indices in self.plans],
             "traversals": [list(item) for item in self.traversals],
-            "effective_params": deepcopy(self.effective_params),
+            "effective_params": copy_json(self.effective_params),
             "capability_ids": [list(item) for item in self.capability_ids],
         }
 
@@ -150,14 +151,14 @@ class PreparedQuery:
             QueryRequest.from_json(data["request"]),
             tuple((Braid.from_json(braid), tuple(indices)) for braid, indices in data["plans"]),
             tuple(tuple(item) for item in data["traversals"]),
-            deepcopy(data["effective_params"]),
+            copy_json(data["effective_params"]),
             tuple(tuple(item) for item in data["capability_ids"]),
         )
 
 
 def prepare_query(registry: BraidRegistry, request: QueryRequest) -> PreparedQuery:
     """Copy input state and validate every group/parameter before source I/O."""
-    request = QueryRequest.from_json(deepcopy(request.to_json()))
+    request = QueryRequest.from_json(copy_json(request.to_json()))
     if not request.targets and not request.traversals:
         raise ValueError("choose outputs or a traversal")
     groups: dict[frozenset[str], list[int]] = {}

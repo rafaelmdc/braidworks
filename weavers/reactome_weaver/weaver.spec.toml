@@ -10,7 +10,7 @@ db_name = "reactome"
 weaver_id = "reactome"
 kind = "lookup"
 title = "Reactome pathways (accession -> pathways)"
-version = "0.2.3"
+version = "0.2.4"
 license = "CC0-1.0"
 citation = "https://doi.org/10.1093/nar/gkab1028"
 bibtex = '''
@@ -86,7 +86,7 @@ set_outputs = ["pathway.reactome.id"]
 [[capability]]
 id = "describe_pathway"
 consumes = ["pathway.reactome.id"]
-max_batch_size = 25
+max_batch_size = 100  # one request holds 100 ids (#452)
 
   [[capability.group]]
   id = "detail"
@@ -121,7 +121,7 @@ max_batch_size = 25
 [[capability]]
 id = "describe_reaction"
 consumes = ["reaction.reactome.id"]
-max_batch_size = 25
+max_batch_size = 100  # one request holds 100 ids (#452)
   [[capability.group]]
   id = "detail"
   outputs = ["reaction.reactome.detail"]

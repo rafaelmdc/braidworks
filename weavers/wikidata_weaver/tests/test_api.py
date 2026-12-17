@@ -177,3 +177,53 @@ async def test_conflicting_scalar_bindings_fail_independently_of_order():
         errors.append(record.error)
     assert errors[0] == errors[1]
     assert "Other_title" in errors[0] and "Some_title" in errors[0]
+
+
+async def test_wikidata_batches_many_into_one_request():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"results": {"bindings": []}})
+
+    names = [f"Species {i}" for i in range(50)]
+    records = await _fetch(_backend(handler), *names)
+    assert len(seen) == 1 and len(records) == 50
+
+
+async def test_sparql_chunks_are_sent_together_within_the_limit(monkeypatch):
+    """Each chunk takes seconds on the query service; one at a time, 1,000 names took
+    18 s (#547). The service allows 5 queries at once per client; we use at most 3."""
+    monkeypatch.setattr(api, "_CHUNK", 1)
+    monkeypatch.setattr(api.asyncio, "sleep", lambda _t: _noop())
+    active = peak = 0
+
+    async def handler(request):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        try:
+            await _pause()
+            body = unquote_plus(request.content.decode("utf-8", "ignore"))
+            if "Bad name" in body:
+                return httpx.Response(503)
+            name = next(n for n in names if f'"{n}"' in body)
+            return httpx.Response(200, json=_good_for(name))
+        finally:
+            active -= 1
+
+    names = [f"Species {i}" for i in range(6)] + ["Bad name"]
+    recs = await _fetch(_backend(handler), *names)
+    assert peak == api._PARALLEL == 3 and active == 0
+    assert [r.query["organism.scientific_name"] for r in recs] == names
+    assert recs[-1].status is MatchStatus.ERROR
+    assert all(r.status is MatchStatus.RESOLVED for r in recs[:-1])
+
+
+async def _pause():
+    import asyncio as _asyncio
+
+    loop = _asyncio.get_running_loop()
+    done = loop.create_future()
+    loop.call_later(0.02, done.set_result, None)
+    await done

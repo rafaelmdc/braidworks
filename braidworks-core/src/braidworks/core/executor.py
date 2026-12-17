@@ -879,7 +879,7 @@ class LocalExecutor:
                 (b for b in invocation.fallback_backends if weaver.backend_ready(b)),
                 lookup_backend,
             )
-        primary_fingerprint = weaver.backend_fingerprint(lookup_backend)
+        primary_fingerprint = self._fingerprint(invocation.weaver_id, lookup_backend)
         # Validate/default this step's params once (raises on an unknown name / bad enum).
         effective_params = cap.resolve_params(params.get(invocation.capability_id))
 
@@ -921,6 +921,10 @@ class LocalExecutor:
 
         if misses:
             miss_results = await self._resolve_misses(cap, invocation, misses, effective_params)
+            # A fetch can change a source's version (a model downloaded on demand): read
+            # it again, once per step, for the answers this fetch produced.
+            for answered in {r.backend_used for r in miss_results if r.backend_used}:
+                self._fingerprints.pop((invocation.weaver_id, answered), None)
             for ss, r in zip(misses, miss_results):
                 if r.status is not WeaveStatus.ERROR:
                     # Internal computation alone does not make a group reusable:
@@ -952,7 +956,9 @@ class LocalExecutor:
                             weaver_id=invocation.weaver_id,
                             weaver_version=r.weaver_version,
                             backend=r.backend_used,
-                            backend_fingerprint=weaver.backend_fingerprint(r.backend_used),
+                            backend_fingerprint=self._fingerprint(
+                                invocation.weaver_id, r.backend_used
+                            ),
                             params=effective_params,
                         ),
                         cached_result,
