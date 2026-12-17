@@ -14,6 +14,7 @@ from braidworks.core import (
     TypeStandard,
     WeaverManifest,
 )
+from braidworks.core.request_policy import RequestPolicy
 
 # --- type IDs ---------------------------------------------------------------
 
@@ -66,7 +67,7 @@ LINEAGE_OUTPUTS = frozenset({LINEAGE, SPECIES_ID})
 TAXID_CORE_OUTPUTS = frozenset({SCIENTIFIC_NAME, TAXON_RANK, PARENT_ID})
 
 WEAVER_ID = "ncbi"
-WEAVER_VERSION = "0.4.3"
+WEAVER_VERSION = "0.4.4"
 WEAVER_TITLE = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -353,6 +354,21 @@ TYPE_STANDARDS = {
     "organism.name": TypeStandard(prefix="", category="", text=True),
     "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
     "protein.query": TypeStandard(prefix="", category="", text=True),
+}
+
+# How each API backend's provider wants to be asked — from [backend.<name>]
+# in the spec; PacedHTTPClient enforces it (rate, in-flight, retries).
+REQUEST_POLICIES = {
+    "api": RequestPolicy(
+        rate=3,
+        rate_with_key=10,
+        max_in_flight=4,
+        chunk_size=250,
+        retry_attempts=4,
+        retry_statuses=(429, 500, 502, 503, 504),
+        max_retry_wait=60.0,
+        policy_url="https://github.com/ncbi/datasets#rate-limits",
+    ),
 }
 
 

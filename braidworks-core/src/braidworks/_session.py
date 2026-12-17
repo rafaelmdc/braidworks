@@ -186,6 +186,9 @@ class Session:
             resumable run (name it with ``get(..., run_id=...)``); paused rows and review
             decisions persist, and :meth:`resume` reopens a run from any later session.
         registry: A prebuilt registry (advanced; skips discovery). The session closes it.
+        max_in_flight: At most this many requests at once to any one source, below the
+            limit each source declares (for a shared or slow network). Default: the
+            sources' own limits.
     """
 
     def __init__(
@@ -196,7 +199,15 @@ class Session:
         cache: str | PathLike | None = None,
         runs: str | PathLike | None = None,
         registry: BraidRegistry | None = None,
+        max_in_flight: int | None = None,
     ) -> None:
+        if max_in_flight is not None and (
+            isinstance(max_in_flight, bool)
+            or not isinstance(max_in_flight, int)
+            or max_in_flight < 1
+        ):
+            raise ValueError("max_in_flight must be a positive integer")
+        self._max_in_flight = max_in_flight
         self._only = frozenset(_as_list(sources)) or None
         self._backend = BackendPolicy(backend)
         self._persistence = QueryPersistence(
@@ -216,6 +227,13 @@ class Session:
         if self._registry is None:
             self._registry = build_registry_from_entry_points(only=self._only)
         return self._registry
+
+    async def _limited(self, coro: Coroutine[Any, Any, T]) -> T:
+        """Run ``coro`` under this session's in-flight cap, on the session's loop."""
+        from braidworks.core.request_policy import request_limits
+
+        with request_limits(max_in_flight=self._max_in_flight):
+            return await coro
 
     def _runner(self) -> _LoopThread:
         if self._closed:
@@ -491,7 +509,9 @@ class Session:
             parameters=parameters,
         )
         return self._runner().run(
-            self._execute(prepared, want_types, persistence=self._run_persistence(run_id))
+            self._limited(
+                self._execute(prepared, want_types, persistence=self._run_persistence(run_id))
+            )
         )
 
     async def async_get(
@@ -529,7 +549,9 @@ class Session:
             parameters=parameters,
         )
         return await self._runner().arun(
-            self._execute(prepared, want_types, persistence=self._run_persistence(run_id))
+            self._limited(
+                self._execute(prepared, want_types, persistence=self._run_persistence(run_id))
+            )
         )
 
     def _run_persistence(self, run_id: str | None) -> QueryPersistence:
@@ -552,7 +574,7 @@ class Session:
         rows; the decisions are saved with the run.
         """
         persistence = self._require_runs()
-        _, result = self._runner().run(self._resume_run(run_id, persistence))
+        _, result = self._runner().run(self._limited(self._resume_run(run_id, persistence)))
         return result
 
     def runs(self) -> list[dict[str, Any]]:

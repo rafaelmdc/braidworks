@@ -10,7 +10,7 @@ db_name = "alphafold"
 weaver_id = "alphafold"
 kind = "lookup"
 title = "AlphaFold predicted structure (accession -> model + confidence)"
-version = "0.3.1"
+version = "0.3.2"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkab1061"
 bibtex = '''
@@ -58,6 +58,12 @@ source_sample = """
 # UP000005640_9606_HUMAN_v6.tar, total 5177506304 bytes
 # AF-A0A024R1R8-F1-model_v6.cif.gz, member size 16736, data offset 512
 """
+
+# How the provider wants to be asked (#550).
+[backend.api]
+max_in_flight = 4
+chunk_size = 1
+policy_url = "https://alphafold.ebi.ac.uk/api-docs"
 
 # One accession -> one prediction call. The endpoint may return several models (the
 # preferred F1 entry, fragments or isoforms); the backend picks a representative F1

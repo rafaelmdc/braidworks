@@ -346,7 +346,8 @@ async def test_lookup_batch_is_bounded_concurrent_and_keeps_query_order():
         groups_to_compute=frozenset(),
         params={"organism": "9606"},
     )
-    assert peak == 2 and active == 0 and calls == len(queries)
+    # the failing lookup is retried (3 more attempts, #550) before its row errors
+    assert peak == 2 and active == 0 and calls == len(queries) + 3
     assert [record.query for record in records] == queries
     for accession, record in zip(accessions, records):
         if accession == accessions[3]:

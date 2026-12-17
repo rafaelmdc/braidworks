@@ -35,9 +35,13 @@ from braidworks.core import (
     format_exc,
     is_not_found_status,
 )
+from braidworks.core.backend_support import fetch_chunks
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core.request_policy import RequestPolicy
 from braidworks.core.source_identity import remote_fingerprint
+
+from quickgo_weaver.vocab import REQUEST_POLICIES
 
 logger = logging.getLogger("quickgo_weaver.api")
 
@@ -210,6 +214,7 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         return remote_fingerprint("quickgo-api", endpoint, max_pages=self._max_pages)
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
@@ -217,7 +222,7 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
             self._client = httpx.AsyncClient(
                 base_url=self._base_url, timeout=30.0, headers={"Accept": "application/json"}
             )
-        return PacedHTTPClient(self._client, "quickgo")
+        return PacedHTTPClient(self._client, "quickgo", policy=self.request_policy)
 
     async def fetch(
         self,
@@ -546,42 +551,37 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         """
         ids = [str(q.get("go.term", "")).strip() for q in queries]
         distinct = sorted({t for t in ids if t})
-        terms: dict[str, dict[str, Any]] = {}
-        errors: dict[str, str] = {}
         older: dict[str, str] = {}  # an older (secondary) GO id asked -> its current id
-        for start in range(0, len(distinct), _TERM_CHUNK):
-            chunk = distinct[start : start + _TERM_CHUNK]
-            try:
-                resp = await self._http().get(f"/ontology/go/terms/{','.join(chunk)}")
-                resp.raise_for_status()
-                rows = _validated_results(resp.json(), annotation=False)
-                rows = await self._map_older_ids(chunk, rows, older)
-                if relations:
-                    for row in rows.values():
-                        children = row.get("children")
-                        if children is not None and (
-                            not isinstance(children, list)
-                            or any(
-                                not isinstance(child, dict)
-                                or not isinstance(child.get("id"), str)
-                                or not isinstance(child.get("relation"), str)
-                                for child in children
-                            )
-                        ):
-                            raise _InvalidResponse(
-                                "QuickGO children must be typed relation objects"
-                            )
-                terms.update(rows)
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    errors.update(dict.fromkeys(chunk, f"QuickGO API error: {format_exc(exc)}"))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                errors.update(dict.fromkeys(chunk, f"QuickGO API error: {format_exc(exc)}"))
+        policy = self.request_policy or RequestPolicy(chunk_size=_TERM_CHUNK)
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            resp = await self._http().get(f"/ontology/go/terms/{','.join(chunk)}")
+            resp.raise_for_status()
+            rows = _validated_results(resp.json(), annotation=False)
+            rows = await self._map_older_ids(chunk, rows, older)
+            if relations:
+                for row in rows.values():
+                    children = row.get("children")
+                    if children is not None and (
+                        not isinstance(children, list)
+                        or any(
+                            not isinstance(child, dict)
+                            or not isinstance(child.get("id"), str)
+                            or not isinstance(child.get("relation"), str)
+                            for child in children
+                        )
+                    ):
+                        raise _InvalidResponse("QuickGO children must be typed relation objects")
+            return rows
+
+        # Chunks go out together, within the source's shared limit (#550).
+        terms, errors = await fetch_chunks(
+            distinct,
+            request,
+            chunk_size=policy.chunk_size,
+            max_in_flight=policy.max_in_flight,
+            source="QuickGO API",
+        )
 
         records: list[LookupRecord] = []
         for query, term_id in zip(queries, ids):

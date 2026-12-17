@@ -19,7 +19,7 @@ aggregate instead of failing one at a time.
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from braidworks.core.capability import WeaverManifest
 from braidworks.core.result import WeaveStatus
@@ -310,6 +310,65 @@ async def run_golden(
     return problems
 
 
+def request_policy_warnings(spec: WeaverSpec, weaver: Any = None) -> list[str]:
+    """Advisories about how API backends declare their providers' limits (#550).
+
+    A backend that sends requests through the paced client (``supports_request_pacing``
+    on the built weaver) must declare a policy. Without a built weaver, every backend
+    not fed by local data and not the conventional ``local`` one is assumed to.
+    """
+    if weaver is not None:
+        local = {b for b in spec.backends if not weaver.supports_request_pacing(b)}
+    else:
+        local = {b for d in spec.local_data_specs() for b in d.backends} | {"local"}
+    try:
+        policies = spec.request_policies()
+    except (TypeError, ValueError):
+        return []  # validate_spec reports it
+    warnings = []
+    for backend in spec.backends:
+        if backend in local:
+            continue
+        policy = policies.get(backend)
+        if policy is None:
+            warnings.append(
+                f"backend {backend!r} declares no [backend.{backend}] request policy "
+                "(rate, max_in_flight, chunk_size, policy_url from the provider's limits)"
+            )
+            continue
+        if not policy.policy_url:
+            warnings.append(
+                f"[backend.{backend}] has no policy_url: link the provider's published limits"
+            )
+        for cap in spec.capabilities:
+            uses = cap.backends or spec.backends
+            chunk = cap.chunk_size or policy.chunk_size
+            if backend in uses and cap.max_batch_size and cap.max_batch_size < chunk:
+                where = "its chunk_size" if cap.chunk_size else f"[backend.{backend}] chunk_size"
+                warnings.append(
+                    f"{cap.id}: max_batch_size {cap.max_batch_size} is smaller than {where} "
+                    f"{chunk}; requests go out half-empty"
+                )
+    return warnings
+
+
+def check_request_policies(weaver: Any, spec: WeaverSpec) -> list[str]:
+    """Each wired backend uses the request policy its spec declares."""
+    problems = []
+    for backend, declared in spec.request_policies().items():
+        backends = getattr(weaver, "_backends", {})
+        if backend not in backends:
+            continue  # this builder does not wire it (a fixture, say)
+        used = weaver.request_policy(backend)
+        if used != declared:
+            problems.append(
+                f"backend {backend!r} uses request policy {used!r}, but the spec declares "
+                f"{declared!r}; set request_policy = REQUEST_POLICIES[{backend!r}] and pass "
+                "it to PacedHTTPClient(policy=...)"
+            )
+    return problems
+
+
 def check_local_data(package: str, manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
     """Problems with a weaver's local-data declarations (#449).
 
@@ -433,6 +492,11 @@ class WeaverConformanceTests:
         weaver = self.build_weaver()
         problems = check_fingerprints(weaver, list(spec.backends))
         assert not problems, "bad backend fingerprints:\n" + "\n".join(problems)
+
+    def test_request_policies_wired(self) -> None:
+        weaver = self.build_weaver()
+        problems = check_request_policies(weaver, self._spec())
+        assert not problems, "request policies:\n" + "\n".join(problems)
 
     def test_local_data_declared(self) -> None:
         weaver = self.build_weaver()

@@ -54,6 +54,8 @@ Advanced: sources and routing:
   --only SOURCES        restrict to these source ids (comma/space separated).
   --policy {local_only,api_only,local_first,api_first}
                         backend policy (default: local_first).
+  --max-in-flight N     at most N requests at once to any one source, below each source's own
+                        limit (for a shared or slow network).
   --expand none|all|top:K
                         fan out one→many set outputs (default: none, or all when --for-
                         each/--traverse is used).

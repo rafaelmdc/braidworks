@@ -108,6 +108,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "    OutputGroup,",
         *(["    Parameter,"] if any(c.parameters for c in spec.capabilities) else []),
         "    Provenance,",
+        *(["    RequestPolicy,"] if spec.backend_policies else []),
         *(["    TypeStandard,"] if type_standards(spec) else []),
         "    WeaverManifest,",
         ")",
@@ -136,6 +137,23 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "TYPE_STANDARDS = {",
         *(f"    {type_id!r}: {standard!r}," for type_id, standard in type_standards(spec).items()),
         "}",
+        *(
+            [
+                "",
+                "# How each API backend's provider wants to be asked — from [backend.<name>]",
+                "# in the spec; PacedHTTPClient enforces it (rate, in-flight, retries).",
+                "REQUEST_POLICIES = {",
+                *(f"    {name!r}: {policy!r}," for name, policy in spec.request_policies().items()),
+                "}",
+            ]
+            if spec.backend_policies
+            else [
+                "",
+                "# How each API backend's provider wants to be asked: add [backend.<name>]",
+                "# to the spec (rate, max_in_flight, chunk_size, policy_url) and regenerate.",
+                "REQUEST_POLICIES: dict = {}",
+            ]
+        ),
         "",
         "",
         "def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:",
@@ -965,6 +983,7 @@ from typing import Any
 
 from braidworks.core import BackendBase
 {{RECORD_IMPORT}}
+from {{DBWEAVER}}.vocab import REQUEST_POLICIES
 
 # Environment variable holding the API key for the {{BACKEND}} backend.
 API_KEY_ENV = "{{API_KEY_ENV}}"
@@ -974,6 +993,10 @@ class {{BACKEND_CLASS}}(BackendBase):
     """{{BACKEND}} backend — calls the remote API ({{API_KEY_PHRASE}})."""
 
     name = "{{BACKEND}}"
+    # Rate, requests at once, ids per request and retries: from [backend.{{BACKEND}}]
+    # in the spec. Send requests through PacedHTTPClient(..., policy=self.request_policy)
+    # and batch with braidworks.core.fetch_chunked (see the keyless template's fetch).
+    request_policy = REQUEST_POLICIES.get("{{BACKEND}}")
 
     def __init__(self, api_key: str | None = None) -> None:
         # Key precedence: explicit arg > environment. Keep this cheap and
@@ -1033,9 +1056,10 @@ from typing import Any
 
 import httpx
 
-from braidworks.core import BackendBase
+from braidworks.core import BackendBase, RequestPolicy, fetch_chunked
 from braidworks.core.http_pacing import PacedHTTPClient
 {{RECORD_IMPORT}}
+from {{DBWEAVER}}.vocab import REQUEST_POLICIES
 
 # Base URL of the {{BACKEND}} service.
 BASE_URL = {{SOURCE_URL_PY}}
@@ -1046,6 +1070,9 @@ class {{BACKEND_CLASS}}(BackendBase):
 
     name = "{{BACKEND}}"
     supports_request_pacing = True
+    # Rate, requests at once, ids per request and retries: from [backend.{{BACKEND}}]
+    # in the spec. PacedHTTPClient enforces it; fetch_chunked uses its chunk size.
+    request_policy = REQUEST_POLICIES.get("{{BACKEND}}")
 
     def __init__(
         self, *, base_url: str = BASE_URL, client: httpx.AsyncClient | None = None
@@ -1064,7 +1091,9 @@ class {{BACKEND_CLASS}}(BackendBase):
         """The HTTP client, lazily created if none was injected."""
         if self._client is None:
             self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "{{WEAVER_ID}}", "{{BACKEND}}")
+        return PacedHTTPClient(
+            self._client, "{{WEAVER_ID}}", "{{BACKEND}}", policy=self.request_policy
+        )
 
     def fingerprint(self) -> str:
         # TODO(fingerprint): a STABLE id for this API's contract/version, e.g.
@@ -1081,18 +1110,34 @@ class {{BACKEND_CLASS}}(BackendBase):
         requested_outputs: frozenset[str],
         groups_to_compute: frozenset[str],
     ) -> list[{{RECORD_CLASS}}]:
-        # TODO(fetch): call ``self._http()`` for each input and return one
-        # {{RECORD_CLASS}} PER input query, IN THE SAME ORDER (the dispatch relies on
-        # positional alignment — never drop, reorder, or merge).
+        # fetch_chunked does the batching every source shares: distinct ids, chunks of
+        # the policy's chunk_size sent together, a failed chunk an error for its own ids
+        # only, 400/404 a miss, one record per query in input order. You write two things:
 {{FETCH_HINT}}
-        # HTTP errors: after resp.raise_for_status(), catch httpx.HTTPStatusError and
-        # treat an unmappable-identifier status as a MISS, not an error — import and use
-        # ``from braidworks.core import is_not_found_status`` (True for 400/404) -> set
-        # found=False. Catch httpx.HTTPError (network/timeout, 5xx) as a per-entity
-        # record.error. (build-notes #8: a blanket except turns a 404 NO_MATCH into a
-        # spurious error.)
-        # See: weaverkit/docs/implementing-backends.md#fetch
-        raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
+        policy = self.request_policy or RequestPolicy()
+
+        async def request(ids: list[Any]) -> dict[Any, Any]:
+            # TODO(fetch): ask the API for these ids in ONE request and return
+            # {id: payload} for the ids it found, e.g.
+            #   resp = await self._http().get("/items", params={"ids": ",".join(ids)})
+            #   resp.raise_for_status()
+            #   return {item["id"]: item for item in resp.json()["items"]}
+            # See: weaverkit/docs/implementing-backends.md#fetch
+            raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
+
+        def to_record(query: dict[str, Any], payload: Any) -> {{RECORD_CLASS}}:
+            # TODO(fetch): payload is None for a miss; else map it to output fields.
+            raise NotImplementedError("TODO: map {{BACKEND}} payloads for {{DBWEAVER}}")
+
+        return await fetch_chunked(
+            queries,
+            key=lambda query: next(iter(query.values()), None),  # TODO(fetch): the input id
+            request=request,
+            to_record=to_record,
+            chunk_size=policy.chunk_size,
+            max_in_flight=policy.max_in_flight,
+            source="{{DBWEAVER}}",
+        )
 '''
 
 _FIXTURE_API = '''\

@@ -36,6 +36,7 @@ from uniprot_weaver import mapping
 from uniprot_weaver.backends.description import ANNOTATIONS, SEQUENCE, describe_batch
 from uniprot_weaver.backends.jobs import MappingJobClient
 from uniprot_weaver.backends.validation import _InvalidResponse, _object, _rows
+from uniprot_weaver.vocab import REQUEST_POLICIES
 
 logger = logging.getLogger("uniprot_weaver.api")
 
@@ -243,6 +244,7 @@ class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
         return remote_fingerprint("uniprot_weaver-api", self._base_url, contract="uniprot-rest-v1")
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
@@ -252,7 +254,7 @@ class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
             self._client = httpx.AsyncClient(
                 base_url=self._base_url, timeout=30.0, follow_redirects=True
             )
-        return PacedHTTPClient(self._client, "uniprot")
+        return PacedHTTPClient(self._client, "uniprot", policy=self.request_policy)
 
     async def fetch(
         self,

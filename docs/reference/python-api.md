@@ -111,7 +111,7 @@ bw.demo("proteins").to_pandas()
 ## `Session`
 
 ```python
-class Session(sources: str | Iterable[str] | None = None, *, backend: str = 'local_first', cache: str | PathLike | None = None, runs: str | PathLike | None = None, registry: BraidRegistry | None = None)
+class Session(sources: str | Iterable[str] | None = None, *, backend: str = 'local_first', cache: str | PathLike | None = None, runs: str | PathLike | None = None, registry: BraidRegistry | None = None, max_in_flight: int | None = None)
 ```
 
 Installed sources plus settings, reused across queries.
@@ -123,6 +123,7 @@ Installed sources plus settings, reused across queries.
 - `cache`: Path of an opt-in SQLite lookup cache, reused across sessions.
 - `runs`: Path of an opt-in SQLite run store. Every query then becomes a saved, resumable run (name it with `get(..., run_id=...)`); paused rows and review decisions persist, and `resume` reopens a run from any later session.
 - `registry`: A prebuilt registry (advanced; skips discovery). The session closes it.
+- `max_in_flight`: At most this many requests at once to any one source, below the limit each source declares (for a shared or slow network). Default: the sources' own limits.
 
 #### `Session.registry` (property)
 

@@ -29,8 +29,10 @@ from typing import Any
 
 import httpx
 from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
+from braidworks.core.backend_support import fetch_chunks
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core.request_policy import RequestPolicy
 from braidworks.core.source_identity import remote_fingerprint
 
 from pdbe_weaver.structure_detail import (
@@ -40,6 +42,7 @@ from pdbe_weaver.structure_detail import (
     sifts_residues,
     source_detail,
 )
+from pdbe_weaver.vocab import REQUEST_POLICIES
 
 logger = logging.getLogger("pdbe_weaver.api")
 
@@ -200,12 +203,13 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
         return remote_fingerprint("pdbe-api", endpoint, acquisition="all-structures")
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         self._ensure_open()
         if self._client is None:
             self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "pdbe")
+        return PacedHTTPClient(self._client, "pdbe", policy=self.request_policy)
 
     async def fetch(
         self,
@@ -392,29 +396,28 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
         """
         pids = [str(q.get("pdb.id", "")).strip() for q in queries]
         distinct = sorted({p for p in pids if p})
-        summaries: dict[str, dict[str, Any]] = {}
-        errors: dict[str, str] = {}
-        for start in range(0, len(distinct), _SUMMARY_CHUNK):
-            chunk = distinct[start : start + _SUMMARY_CHUNK]
-            try:
-                resp = await self._http().post(
-                    "/pdb/entry/summary",
-                    content=",".join(chunk),
-                    headers={"Content-Type": "application/x-www-form-urlencoded"},
-                )
-                resp.raise_for_status()
-                body = _validated_mapping(resp.json(), chunk, summaries=True)
-                summaries.update({key.lower(): rows[0] for key, rows in body.items() if rows})
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    errors.update(dict.fromkeys(chunk, f"PDBe API error: {format_exc(exc)}"))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                errors.update(dict.fromkeys(chunk, f"PDBe API error: {format_exc(exc)}"))
+        policy = self.request_policy or RequestPolicy(chunk_size=_SUMMARY_CHUNK)
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            resp = await self._http().post(
+                "/pdb/entry/summary",
+                content=",".join(chunk),
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            resp.raise_for_status()
+            body = _validated_mapping(resp.json(), chunk, summaries=True)
+            asked = {pid.lower(): pid for pid in chunk}  # PDBe answers in lower case
+            return {asked[key.lower()]: rows[0] for key, rows in body.items() if rows}
+
+        # Chunks go out together, within the source's shared limit (#550).
+        found, errors = await fetch_chunks(
+            distinct,
+            request,
+            chunk_size=policy.chunk_size,
+            max_in_flight=policy.max_in_flight,
+            source="PDBe API",
+        )
+        summaries = {pid.lower(): row for pid, row in found.items()}
 
         quality_rows: dict[str, dict[str, Any]] = {}
         if quality:

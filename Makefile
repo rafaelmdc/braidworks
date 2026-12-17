@@ -27,6 +27,7 @@ test-data-reset:
 # data folder unless you set BRAIDWORKS_DATA_DIR yourself (#446).
 TEST_DATA := $(CURDIR)/.test-data
 test test-tools test-core test-kit test-arq test-weavers: export BRAIDWORKS_DATA_DIR ?= $(TEST_DATA)
+test test-tools test-core test-kit test-arq test-weavers: export BRAIDWORKS_RETRY_WAIT_SCALE ?= 0
 
 test-tools:  ## Check package release selection
 	uv run python -m unittest discover -s tools/tests

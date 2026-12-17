@@ -47,6 +47,8 @@ from braidworks.core.source_identity import remote_fingerprint
 from rapidfuzz import fuzz
 from taxonomy_resolver.transforms import binomial_head
 
+from ncbi_weaver.vocab import REQUEST_POLICIES
+
 from .. import vocab
 from ..gene_symbols import date_symbol_candidates
 from ..intermediate import CandidateMatch, LineageEntry, TaxonMatch, TaxonMatchStatus
@@ -333,6 +335,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         )
 
     supports_request_pacing = True
+    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
 
     def _http(self) -> PacedHTTPClient:
         """Return the HTTP client, lazily creating one if none was injected."""
@@ -340,12 +343,14 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         if self._client is None:
             headers = {"api-key": self._api_key} if self._api_key else {}
             self._client = httpx.AsyncClient(base_url=self._base_url, headers=headers, timeout=30.0)
-        return PacedHTTPClient(self._client, "ncbi", default_rate=self.request_rate)
+        return PacedHTTPClient(
+            self._client, "ncbi", policy=self.request_policy, has_key=bool(self._api_key)
+        )
 
     @property
     def request_rate(self) -> float:
         """NCBI's limit: 3 requests/s without an API key, 10 with one (#403)."""
-        return 10.0 if self._api_key else 3.0
+        return self.request_policy.rate_for(has_key=bool(self._api_key))
 
     async def resolve(
         self, capability_id: str, queries: list, *, need_lineage: bool

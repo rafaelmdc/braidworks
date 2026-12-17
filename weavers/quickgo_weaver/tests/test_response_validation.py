@@ -73,7 +73,10 @@ async def test_singleton_wrong_echo_is_error():
 
 
 async def test_detail_chunk_failure_preserves_siblings(monkeypatch):
-    monkeypatch.setattr(api, "_TERM_CHUNK", 1)
+    from braidworks.core.request_policy import RequestPolicy
+
+    # one id per request, from the declared policy (#550)
+    monkeypatch.setattr(api.QuickgoApiBackend, "request_policy", RequestPolicy(chunk_size=1))
     calls = []
 
     def handler(request):
@@ -93,7 +96,7 @@ async def test_detail_chunk_failure_preserves_siblings(monkeypatch):
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),
         )
-    assert calls == ["GO:1", "GO:2", "GO:3"]
+    assert sorted(calls) == ["GO:1", "GO:2", "GO:3"]  # chunks go out together
     assert [r.found for r in records] == [True, False, True, False]
     assert records[1].error == records[3].error and records[1].error
 

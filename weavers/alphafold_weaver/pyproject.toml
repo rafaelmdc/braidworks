@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-alphafold"
-version = "0.3.1"
+version = "0.3.2"
 description = "AlphaFold predicted structure (accession -> model + confidence) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.48.0", "httpx>=0.27"]
+dependencies = ["braidworks-core>=0.51.0", "httpx>=0.27"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

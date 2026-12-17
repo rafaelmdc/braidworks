@@ -95,3 +95,23 @@ a prefix, category or reason, rather than dropping part of it.
 `--strict` each runs against a fixture (`build_<package>_fixture()`) or an
 already-configured backend, so pick inputs resident in that data.
 
+
+## `[backend.<name>]`: how the provider wants to be asked (#550)
+
+One table per API backend; the keys are the fields of `braidworks.core.RequestPolicy`.
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `rate` | requests per second, from the provider's published policy | none |
+| `rate_with_key` | requests per second when the user supplies an API key | `rate` |
+| `max_in_flight` | requests at once, shared by the whole process | 2 |
+| `chunk_size` | ids per request (1: the endpoint takes one id) | 1 |
+| `retry_attempts` | attempts per request on 429/5xx and network errors (1: no retry) | 4 |
+| `retry_statuses` | HTTP statuses that are retried | 429, 500, 502, 503, 504 |
+| `max_retry_wait` | the longest wait, in seconds, a `Retry-After` can ask for | 60 |
+| `policy_url` | where the numbers come from | none (verify warns) |
+
+A `[[capability]]` may set `chunk_size` when its endpoint takes a different number of
+ids per request than the backend's (a paginated list, a per-id lookup). `verify` warns
+when a backend that sends requests declares no policy or `policy_url`, and when a
+capability's `max_batch_size` is smaller than its chunk size.

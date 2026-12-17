@@ -178,7 +178,7 @@ async def test_name_chunks_are_sent_together_within_the_limit_and_keep_order(mon
 
         with request_budget(unpaced):
             matches = await backend.resolve(vocab.RESOLVE_NAME, names, need_lineage=False)
-    assert len(calls) == 5 and peak == 3 and active == 0
+    assert len(calls) == 5 + 3 and peak == 3 and active == 0  # the failing chunk is retried
     assert [m.query for m in matches] == names
     assert matches[-1].status is TaxonMatchStatus.ERROR  # a failed chunk costs only its names
     assert all(m.status is TaxonMatchStatus.NO_MATCH for m in matches[:-1])

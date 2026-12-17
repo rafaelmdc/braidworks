@@ -14,9 +14,10 @@ from braidworks.core import (
     TypeStandard,
     WeaverManifest,
 )
+from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "reactome"
-WEAVER_VERSION = "0.2.4"
+WEAVER_VERSION = "0.2.5"
 WEAVER_TITLE = "Reactome pathways (accession -> pathways)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -57,6 +58,21 @@ TYPE_STANDARDS = {
     ),
     "reaction.reactome.id": TypeStandard(
         prefix="REACT", category="biolink:MolecularActivity", text=False
+    ),
+}
+
+# How each API backend's provider wants to be asked — from [backend.<name>]
+# in the spec; PacedHTTPClient enforces it (rate, in-flight, retries).
+REQUEST_POLICIES = {
+    "api": RequestPolicy(
+        rate=None,
+        rate_with_key=None,
+        max_in_flight=4,
+        chunk_size=100,
+        retry_attempts=4,
+        retry_statuses=(429, 500, 502, 503, 504),
+        max_retry_wait=60.0,
+        policy_url="https://reactome.org/ContentService/",
     ),
 }
 
@@ -134,7 +150,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="evidence", outputs=frozenset({"pathway.reactome.evidence"})),
                 ),
                 backends=backends,
-                max_batch_size=100,
+                max_batch_size=1000,
             ),
             Capability(
                 id="list_reactions",
@@ -158,7 +174,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="detail", outputs=frozenset({"reaction.reactome.detail"})),
                 ),
                 backends=backends,
-                max_batch_size=100,
+                max_batch_size=1000,
             ),
         ),
     )

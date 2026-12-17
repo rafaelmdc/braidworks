@@ -481,12 +481,26 @@ def _persistence_from_args(args):
     )
 
 
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive whole number, not {text!r}")
+    return value
+
+
 def _session(args, registry: BraidRegistry):
     """The same Session the Python API uses, over the CLI's (patchable) registry."""
     from braidworks._session import Session
 
     # `resume` has no --policy: a saved run replays the policy it was prepared with.
-    return Session(registry=registry, backend=getattr(args, "policy", "local_first"))
+    return Session(
+        registry=registry,
+        backend=getattr(args, "policy", "local_first"),
+        max_in_flight=getattr(args, "max_in_flight", None),
+    )
 
 
 def _saved_announcer(args):
@@ -1695,6 +1709,13 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[policy.value for policy in BackendPolicy],
         default="local_first",
         help="backend policy (default: local_first).",
+    )
+    routing.add_argument(
+        "--max-in-flight",
+        type=_positive_int,
+        metavar="N",
+        help="at most N requests at once to any one source, below each source's own "
+        "limit (for a shared or slow network).",
     )
     routing.add_argument(
         "--expand",

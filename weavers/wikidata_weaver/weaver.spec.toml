@@ -6,7 +6,7 @@ db_name = "wikidata"
 weaver_id = "wikidata"
 kind = "resolver"
 title = "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)"
-version = "0.1.13"
+version = "0.1.14"
 license = "CC0-1.0"
 source_url = "https://www.wikidata.org/"
 citation = "Wikidata, the free knowledge base. https://www.wikidata.org/"
@@ -64,6 +64,13 @@ source_sample = """
 # GET wbgetentities ids=Q36341 languages=pt|en props=labels|descriptions|sitelinks|claims (observed subset)
 {"entities":{"Q36341":{"id":"Q36341","labels":{"pt":{"language":"pt","value":"Urso-pardo"},"en":{"language":"en","value":"brown bear"}},"sitelinks":{"enwiki":{"site":"enwiki","title":"Brown bear"}}}}}
 """
+
+# How the provider wants to be asked (#550).
+[backend.api]
+max_in_flight = 3
+chunk_size = 50
+retry_attempts = 1
+policy_url = "https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual#Query_limits"
 
 [[capability]]
 id = "resolve_taxon"

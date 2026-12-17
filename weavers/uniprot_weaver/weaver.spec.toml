@@ -15,7 +15,7 @@ db_name = "uniprot"
 weaver_id = "uniprot"
 kind = "lookup"
 title = "UniProt protein identity, exact sequence/annotation description and ID mapping"
-version = "0.2.18"
+version = "0.2.19"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkac1052"
 bibtex = '''
@@ -85,6 +85,12 @@ source_sample = """
   ]
 }
 """
+
+# How the provider wants to be asked (#550).
+[backend.api]
+max_in_flight = 4
+chunk_size = 25
+policy_url = "https://www.uniprot.org/help/api"
 
 # One query -> one UniProtKB search -> the top reviewed hit. The REST API has no
 # multi-query batch endpoint, so batches fan out into per-query searches.

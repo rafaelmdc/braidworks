@@ -9,7 +9,7 @@ db_name = "bacdive"
 weaver_id = "bacdive"
 kind = "lookup"
 title = "BacDive type-strain phenotypes (scientific name -> microbe traits)"
-version = "0.2.6"
+version = "0.2.7"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkab961"
 bibtex = '''
@@ -62,6 +62,13 @@ source_sample = """
 # GET /v2/fetch/5621; observed collection and genome references
 {"results":{"5621":{"Literature":{"culture collection no.":"DSM 2801, ATCC 4651, IAM 14199, JCM 7458, NCTC 11036, CCUG 7321, LMG 1233, BCRC 10678, CCM 3296, CECT 998, CIP 103105, IFO 14945, NBRC 14945"},"Sequence information":{"Genome sequences":[{"INSDC accession":"GCA_000243275","assembly level":"chromosome"}]}}}}
 """
+
+# How the provider wants to be asked (#550).
+[backend.api]
+rate = 2
+max_in_flight = 4
+chunk_size = 100
+policy_url = "https://api.bacdive.dsmz.de/"
 
 # One name -> one taxon query -> fetch the matching type strain. The API has no
 # multi-name batch endpoint, so batches fan out into per-name taxon lookups.

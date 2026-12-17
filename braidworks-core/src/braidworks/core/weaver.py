@@ -61,6 +61,11 @@ class BaseWeaver(ABC):
     async def __aexit__(self, exc_type, exc, traceback) -> None:
         await self.aclose()
 
+    def request_policy(self, backend: str) -> Any:
+        """The RequestPolicy a backend declares (``request_policy`` attribute), or None."""
+        strat = getattr(self, "_backends", {}).get(backend)
+        return getattr(strat, "request_policy", None)
+
     def supports_request_pacing(self, backend: str) -> bool:
         """Whether every HTTP request on this backend uses the pacing seam."""
         return False

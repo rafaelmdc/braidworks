@@ -10,7 +10,7 @@ db_name = "reactome"
 weaver_id = "reactome"
 kind = "lookup"
 title = "Reactome pathways (accession -> pathways)"
-version = "0.2.4"
+version = "0.2.5"
 license = "CC0-1.0"
 citation = "https://doi.org/10.1093/nar/gkab1028"
 bibtex = '''
@@ -58,6 +58,12 @@ source_sample = """
 [{"peDbId":141433,"displayName":"MAD1L1 [cytosol]","schemaClass":"EntityWithAccessionedSequence","refEntities":[{"dbId":141442,"stId":"uniprot:Q9Y6D9","identifier":"Q9Y6D9","schemaClass":"ReferenceGeneProduct","displayName":"UniProt:Q9Y6D9 MAD1L1"}]}]
 """
 
+# How the provider wants to be asked (#550).
+[backend.api]
+max_in_flight = 4
+chunk_size = 100
+policy_url = "https://reactome.org/ContentService/"
+
 # One accession -> one mapping/pathways call. Reactome has no batch endpoint that
 # preserves per-query grouping, so batches fan out per accession.
 [[capability]]
@@ -67,6 +73,7 @@ totals = { "pathway.reactome.names" = "pathway.reactome.count" }
 lists = ["pathway.reactome.records"]
 consumes = ["protein.uniprot.accession"]
 max_batch_size = 25
+chunk_size = 1  # one accession per request
 # pathway.reactome.id is one→many: the weaver emits every distinct pathway stId, so a
 # caller can fan out (ExpandPolicy) one child per pathway — "protein -> all pathways,
 # each drillable". names/records list every pathway; count is how many.
@@ -86,7 +93,7 @@ set_outputs = ["pathway.reactome.id"]
 [[capability]]
 id = "describe_pathway"
 consumes = ["pathway.reactome.id"]
-max_batch_size = 100  # one request holds 100 ids (#452)
+max_batch_size = 1000  # the backend sends its chunks together (#550)
 
   [[capability.group]]
   id = "detail"
@@ -114,6 +121,7 @@ id = "list_reactions"
 consumes = ["pathway.reactome.id"]
 set_outputs = ["reaction.reactome.id"]
 max_batch_size = 25
+chunk_size = 1  # one pathway per request
   [[capability.group]]
   id = "reactions"
   outputs = ["reaction.reactome.id", "pathway.reactome.reactions"]
@@ -121,7 +129,7 @@ max_batch_size = 25
 [[capability]]
 id = "describe_reaction"
 consumes = ["reaction.reactome.id"]
-max_batch_size = 100  # one request holds 100 ids (#452)
+max_batch_size = 1000  # the backend sends its chunks together (#550)
   [[capability.group]]
   id = "detail"
   outputs = ["reaction.reactome.detail"]
