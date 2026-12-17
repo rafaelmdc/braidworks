@@ -33,8 +33,8 @@ explains how that choice interacts with routing.
 
 A provider that offers no query service, or whose service is too slow or limited for
 batches, can only be used through a local copy. Braidworks never downloads a database
-behind your back: building one is an action you take (`ensure_disbiome_db(auto=True)`,
-`ncbi-weaver ensure`), because it costs bandwidth and disk and decides which release
+behind your back: building one is an action you take (`braidworks setup <source>`, or
+`bw.setup("<source>")`), because it costs bandwidth and disk and decides which release
 your answers come from.
 
 Until a source is set up it stays declared, so routes through it are still planned.

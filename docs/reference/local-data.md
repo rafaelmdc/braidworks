@@ -1,7 +1,7 @@
 # Local-data generations and build ownership
 
 Contracts for operating local SQLite source artifacts. For NCBI acquisition steps,
-see [database setup](../how-to/set-up-ncbi-database.md).
+see [use local data](../how-to/use-local-data.md).
 
 ## Reader generations and build ownership
 

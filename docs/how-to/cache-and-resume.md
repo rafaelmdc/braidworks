@@ -14,7 +14,7 @@ in-memory lookup cache. Install the required sources before running these comman
 
 The files are independent. An archive cannot be passed to `resume`, and a cache hit
 does not record query progress. Provider databases are a fourth kind of storage;
-see [choose and set up sources](choose-sources.md) for acquisition and [NCBI setup](set-up-ncbi-database.md) for taxonomy.
+see [use local data](use-local-data.md).
 
 ## Start and inspect a saved query
 

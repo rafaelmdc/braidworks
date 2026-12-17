@@ -15,7 +15,7 @@ Steps for a task you already have in mind. Each guide assumes Braidworks is
 | Follow every structure, pathway or ortholog | [Follow related entities](follow-related-entities.md) |
 | Check coverage and export results | [Check results](check-results.md) |
 | Choose sources and prepare local data | [Choose and set up sources](choose-sources.md) |
-| Prepare the local NCBI taxonomy | [NCBI database setup](set-up-ncbi-database.md) |
+| Set up local data, and answer only from it | [Use local data](use-local-data.md) |
 | Reuse lookups and continue saved work | [Cache and saved runs](cache-and-resume.md) |
 | Limit requests to upstream services | [Set request rates](set-request-rates.md) |
 | Show Braidworks without a network | [Run the offline demo](run-the-offline-demo.md) |

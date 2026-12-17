@@ -269,7 +269,7 @@ description = "Assembly completeness filter"
   version. `weaverkit verify` checks the declarations. See
   `weaverkit/docs/implementing-backends.md#local-data`.
 - **Never commit data artifacts.** Databases, dumps, and archives are multi-GB and
-  git-ignored (`*.sqlite`, `*.tar.gz`, `/data/`). See `docs/how-to/set-up-ncbi-database.md`.
+  git-ignored (`*.sqlite`, `*.tar.gz`, `/data/`). See `docs/how-to/use-local-data.md`.
 
 ## Connectivity: aim to connect, islands are allowed
 
