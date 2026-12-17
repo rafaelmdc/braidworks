@@ -163,3 +163,16 @@ class TaxonomyCliTests(unittest.TestCase):
         info = tarfile.TarInfo(name=name)
         info.size = len(data)
         archive.addfile(info, fileobj=_BytesReader(data))
+
+
+def test_build_info_defaults_to_the_set_up_database(monkeypatch, tmp_path):
+    import argparse
+
+    from ncbi_weaver.local_data import TAXONOMY
+    from taxonomy_tools import build_info
+
+    monkeypatch.setenv("BRAIDWORKS_DATA_DIR", str(tmp_path))
+    parser = argparse.ArgumentParser()
+    build_info.configure_parser(parser.add_subparsers())
+    args = parser.parse_args(["build-info"])
+    assert args.db == str(TAXONOMY.default_path())

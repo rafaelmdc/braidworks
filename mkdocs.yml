@@ -79,7 +79,7 @@ nav:
           - how-to/cache-and-resume.md
       - Sources and setup:
           - how-to/choose-sources.md
-          - how-to/set-up-ncbi-database.md
+          - how-to/use-local-data.md
           - how-to/set-request-rates.md
           - how-to/run-the-offline-demo.md
       - Contribute and release:

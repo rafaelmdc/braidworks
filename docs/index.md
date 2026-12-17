@@ -51,7 +51,7 @@ including [result shapes](reference/results.md) and [storage contracts](referenc
 | Find input and output field names | [Find a field](how-to/find-a-field.md): `braidworks find pdb structures`, `bw.find(...)` in Python, or the [key index](reference/keys-index.md) |
 | Follow every related structure, pathway, or other entity | [Expansion and relationships](how-to/follow-related-entities.md) |
 | Reuse lookups and continue saved work | [Cache and saved runs](how-to/cache-and-resume.md) |
-| Prepare the optional local NCBI taxonomy database | [NCBI database setup](how-to/set-up-ncbi-database.md) |
+| Set up local data, and answer only from it | [Use local data](how-to/use-local-data.md) |
 | Limit requests to upstream services | [HTTP request pacing](how-to/set-request-rates.md) |
 | Show Braidworks without a network connection | [Offline demo](how-to/run-the-offline-demo.md): `braidworks demo` |
 | Inspect the source network offline | [Network view](network/braidworks-network.html), opened in a browser |

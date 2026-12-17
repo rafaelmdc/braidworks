@@ -40,7 +40,7 @@ Explicit backend selection advertises the wired backends and their supported
 capabilities. Zero-argument construction declares both backends for discovery: the
 API is usable, while local may be unconfigured. A declared route therefore does not
 guarantee a prepared local database. Gene/genome operations remain API-only; history
-is local-only; taxonomy and descendant listing support both. See [docs/how-to/set-up-ncbi-database.md](https://github.com/rafaelmdc/braidworks/blob/main/docs/database.md) for the
+is local-only; taxonomy and descendant listing support both. See [use local data](https://github.com/rafaelmdc/braidworks/blob/main/docs/how-to/use-local-data.md) for the
 local DB. In an app that wires a `WeaverFactory`, `ncbi_weaver.register(factory)` adds it.
 
 ## Run a query
@@ -48,8 +48,8 @@ local DB. In an app that wires a `WeaverFactory`, `ncbi_weaver.register(factory)
 The local backend needs a one-time DB (the `api` backend doesn't):
 
 ```bash
-ncbi-weaver ensure                 # prompt, then download + build the SQLite into the user cache
-ncbi-weaver ensure --yes           # non-interactive (CI/servers)
+braidworks setup ncbi              # prompt, then download + build the SQLite into the user cache
+braidworks setup ncbi --yes        # non-interactive (CI/servers)
 
 braidworks run ncbi ncbi.resolve_name --have organism.name="Homo sapiens"
 braidworks get --have organism.name="Escherichia coli" --want ncbi.taxon.id,ncbi.taxon.lineage

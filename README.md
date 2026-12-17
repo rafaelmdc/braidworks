@@ -89,12 +89,12 @@ Where a weaver has both backends, you can switch between a web API and a prepare
 For example, build a SQLite database from the NCBI taxonomy dump, then resolve a file of organism names against it:
 
 ```bash
-uv run ncbi-weaver ensure
+uv run braidworks setup ncbi
 uv run braidworks get --in-file taxa.txt --in-type organism.name \
   --want ncbi.taxon.id --policy local_only --format tsv > taxonomy.tsv
 ```
 
-`taxa.txt` contains one name per line. `local_only` requires a local route. The default, `local_first`, prefers local steps when available and can use APIs for the rest. [NCBI dump setup](docs/how-to/set-up-ncbi-database.md) · [Local backend availability](docs/reference/sources.md#backends)
+`taxa.txt` contains one name per line. `local_only` requires a local route. The default, `local_first`, prefers local steps when available and can use APIs for the rest. [Use local data](docs/how-to/use-local-data.md) · [Local backend availability](docs/reference/sources.md#backends)
 
 ## Explore the network
 

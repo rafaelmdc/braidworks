@@ -136,7 +136,7 @@ build identity in the artifact. Keep databases/dumps/archives out of git. Docume
 required space, refresh behavior and the need to reopen a backend after replacing its
 pinned data generation. A tiny bundled teaching fixture is a separate case.
 
-[NCBI setup](set-up-ncbi-database.md) shows an implemented acquisition workflow. Reuse a compatible
+[Use local data](use-local-data.md) shows the setup workflow every source shares. Reuse a compatible
 parser only after checking the actual source format; a source's name alone does not
 establish compatibility with NCBI taxdump.
 

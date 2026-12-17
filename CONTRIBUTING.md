@@ -132,7 +132,7 @@ Weavers (and `weaverkit`) depend on the core with a **floor, not a ceiling** —
 
 Never commit taxonomy databases or taxdump archives — they are multi-GB and
 git-ignored (`*.sqlite`, `taxdump.tar.gz`, `/data/`). See
-[docs/how-to/set-up-ncbi-database.md](docs/how-to/set-up-ncbi-database.md) for building them.
+[docs/how-to/use-local-data.md](docs/how-to/use-local-data.md) for building them.
 
 ## Documentation changes
 

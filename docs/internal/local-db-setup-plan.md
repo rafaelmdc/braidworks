@@ -1,7 +1,7 @@
 # Plan: Local taxonomy DB auto-setup
 
 > **Design history.** Status and priority statements below reflect earlier planning.
-> For current behavior, see [NCBI setup](../how-to/set-up-ncbi-database.md).
+> For current behavior, see [NCBI setup](../how-to/use-local-data.md).
 > This record is retained for its rationale; it is not an operating guide.
 
 **Status:** Implemented (2026-06-06). `weavers/ncbi_weaver/src/ncbi_weaver/setup.py`
