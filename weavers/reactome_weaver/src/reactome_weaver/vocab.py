@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "reactome"
-WEAVER_VERSION = "0.2.3"
+WEAVER_VERSION = "0.2.4"
 WEAVER_TITLE = "Reactome pathways (accession -> pathways)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -134,7 +134,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="evidence", outputs=frozenset({"pathway.reactome.evidence"})),
                 ),
                 backends=backends,
-                max_batch_size=25,
+                max_batch_size=100,
             ),
             Capability(
                 id="list_reactions",
@@ -158,7 +158,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="detail", outputs=frozenset({"reaction.reactome.detail"})),
                 ),
                 backends=backends,
-                max_batch_size=25,
+                max_batch_size=100,
             ),
         ),
     )

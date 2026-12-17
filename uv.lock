@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.49.0"
+version = "0.50.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.4.2"
+version = "0.4.3"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -574,7 +574,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-pdbe"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "weavers/pdbe_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -600,7 +600,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-quickgo"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "weavers/quickgo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -626,7 +626,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-reactome"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "weavers/reactome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -704,7 +704,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikidata"
-version = "0.1.12"
+version = "0.1.13"
 source = { editable = "weavers/wikidata_weaver" }
 dependencies = [
     { name = "braidworks-core" },

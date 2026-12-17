@@ -143,3 +143,42 @@ async def test_cancelled_batch_joins_workers_and_starts_no_remaining_requests():
 def test_invalid_concurrency_is_rejected(limit):
     with pytest.raises(ValueError, match="max_concurrency"):
         DatasetsV2Backend(max_concurrency=limit)
+
+
+async def test_name_chunks_are_sent_together_within_the_limit_and_keep_order(monkeypatch):
+    """Each 250-name request takes seconds on NCBI's side; sending them one at a time
+    left the rate budget unused (2,000 names took 71 s) (#547)."""
+    from ncbi_weaver.backends import datasets_v2
+
+    monkeypatch.setattr(datasets_v2, "_TAXON_CHUNK", 2)
+    active = peak = 0
+    calls = []
+
+    async def handler(request):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        calls.append(request)
+        try:
+            await asyncio.sleep(0.02)
+            if b"bad" in request.content:
+                return httpx.Response(500)
+            return httpx.Response(200, json={"reports": []})
+        finally:
+            active -= 1
+
+    names = [f"name {i}" for i in range(8)] + ["zz bad"]  # sorted: the bad one is alone
+    async with httpx.AsyncClient(
+        base_url="https://source", transport=httpx.MockTransport(handler)
+    ) as client:
+        backend = DatasetsV2Backend(client=client, max_concurrency=3, allow_fuzzy=False)
+
+        async def unpaced(*target):  # concurrency, apart from the request rate
+            return None
+
+        with request_budget(unpaced):
+            matches = await backend.resolve(vocab.RESOLVE_NAME, names, need_lineage=False)
+    assert len(calls) == 5 and peak == 3 and active == 0
+    assert [m.query for m in matches] == names
+    assert matches[-1].status is TaxonMatchStatus.ERROR  # a failed chunk costs only its names
+    assert all(m.status is TaxonMatchStatus.NO_MATCH for m in matches[:-1])

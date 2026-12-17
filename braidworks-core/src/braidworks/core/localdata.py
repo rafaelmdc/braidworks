@@ -286,6 +286,13 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+# canonical_json's settings, kept as one encoder for the per-row hot loop.
+_ROW_ENCODER = json.JSONEncoder(
+    sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+)
+_PLAIN_CELLS = (int, str, type(None))
+
+
 def _cell(value: Any) -> Any:
     """A SQLite value in a form canonical JSON can hold without ambiguity."""
     if isinstance(value, bytes):
@@ -323,7 +330,11 @@ def _row_exclusions(exclude: tuple[str, ...]) -> dict[str, set[str]]:
 
 def sqlite_content_id(path: Path, exclude: tuple[str, ...] = ()) -> str:
     """sha256 over every content table's rows in a fixed order, through a canonical
-    encoding; excludes the metadata table and ``exclude``."""
+    encoding; excludes the metadata table and ``exclude``.
+
+    One thread on purpose: reading tables ahead in threads was measured and gained
+    nothing, because turning rows into Python values needs the interpreter lock (#547).
+    """
     digest = hashlib.sha256(f"braidworks-content:{ID_VERSION}\n".encode())
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
@@ -335,10 +346,21 @@ def sqlite_content_id(path: Path, exclude: tuple[str, ...] = ()) -> str:
             order = ", ".join(f'typeof("{c}"), "{c}" COLLATE BINARY' for c in columns)
             digest.update(canonical_json({"table": table, "columns": columns}) + b"\n")
             skip = rows_out.get(table, set())
-            for row in con.execute(f'SELECT {select} FROM "{table}" ORDER BY {order}'):
-                if skip and row[0] in skip:
-                    continue  # a key/value row that varies without the data varying
-                digest.update(canonical_json([_cell(v) for v in row]) + b"\n")
+            cursor = con.execute(f'SELECT {select} FROM "{table}" ORDER BY {order}')
+            # The same bytes canonical_json gives each row, made faster (#452): plain
+            # values skip _cell, one encoder is reused, and rows are hashed in blocks.
+            while block := cursor.fetchmany(10_000):
+                lines = []
+                for row in block:
+                    if skip and row[0] in skip:
+                        continue  # a key/value row that varies without the data varying
+                    lines.append(
+                        _ROW_ENCODER.encode(
+                            [v if type(v) in _PLAIN_CELLS else _cell(v) for v in row]
+                        )
+                    )
+                if lines:
+                    digest.update(("\n".join(lines) + "\n").encode("utf-8"))
     finally:
         con.close()
     return digest.hexdigest()

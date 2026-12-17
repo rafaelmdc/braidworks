@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "pdbe"
-WEAVER_VERSION = "0.2.3"
+WEAVER_VERSION = "0.2.4"
 WEAVER_TITLE = "PDB experimental structures via PDBe (accession -> structures)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -84,7 +84,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="full", outputs=frozenset({"structure.pdb.records"})),
                 ),
                 backends=backends,
-                max_batch_size=25,
+                max_batch_size=100,
                 set_outputs=frozenset({"pdb.id"}),
                 totals={"structure.pdb.ids": "structure.pdb.count"},
                 lists=frozenset({"structure.pdb.records"}),
@@ -128,7 +128,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="coordinates", outputs=frozenset({"structure.pdb.coordinates"})),
                 ),
                 backends=backends,
-                max_batch_size=25,
+                max_batch_size=200,
             ),
         ),
     )

@@ -25,6 +25,30 @@ def validate_json(value: Any) -> None:
     raise TypeError(f"Unsupported JSON value: {type(value).__name__}")
 
 
+_IMMUTABLE = (str, int, float, bool, type(None))
+
+
+def copy_json(value: Any) -> Any:
+    """A deep copy of plain JSON data (dicts, lists, tuples, scalars).
+
+    Same result as ``copy.deepcopy`` for such data, several times faster: it skips the
+    memo bookkeeping that only objects with shared or cyclic references need. Anything
+    else falls back to ``deepcopy``.
+    """
+    kind = type(value)
+    if kind is dict:
+        return {key: copy_json(item) for key, item in value.items()}
+    if kind is list:
+        return [copy_json(item) for item in value]
+    if kind in _IMMUTABLE:
+        return value
+    if kind is tuple:
+        return tuple(copy_json(item) for item in value)
+    from copy import deepcopy
+
+    return deepcopy(value)
+
+
 def canonical_json(value: Any) -> str:
     validate_json(value)
     return json.dumps(

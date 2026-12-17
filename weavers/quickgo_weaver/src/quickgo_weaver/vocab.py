@@ -17,7 +17,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "quickgo"
-WEAVER_VERSION = "0.3.3"
+WEAVER_VERSION = "0.3.4"
 WEAVER_TITLE = "Gene Ontology annotations (accession -> GO terms by aspect)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -182,7 +182,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="hierarchy", outputs=frozenset({"go.term.hierarchy"})),
                 ),
                 backends=backends,
-                max_batch_size=10,
+                max_batch_size=100,
             ),
             Capability(
                 id="list_gene_products",

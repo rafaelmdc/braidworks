@@ -4,9 +4,10 @@ Runtime registry/cache/runner/callback handles are deliberately absent. Snapshot
 capture values after deterministic application, never pre-application progress.
 """
 
-from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
+
+from braidworks.core.cache_codec import copy_json
 
 from .braid import Braid
 from .executor import ExecutionResult, _ExpansionBudget
@@ -60,7 +61,7 @@ class ExecutionState:
             if ss.execution_key is None:
                 raise ValueError("Execution snapshots require stable entity keys")
             entities[ss.execution_key] = ss.to_json()
-        return deepcopy(
+        return copy_json(
             {
                 "version": 1,
                 "braid": self.braid.to_json(),
@@ -117,7 +118,7 @@ class ExecutionState:
         state = cls(
             Braid.from_json(data["braid"]),
             [entities[key] for key in data["inputs"]],
-            deepcopy(data["settings"]),
+            copy_json(data["settings"]),
             budget,
             result,
             data["initialized"],

@@ -548,18 +548,16 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         distinct = sorted({t for t in ids if t})
         terms: dict[str, dict[str, Any]] = {}
         errors: dict[str, str] = {}
+        older: dict[str, str] = {}  # an older (secondary) GO id asked -> its current id
         for start in range(0, len(distinct), _TERM_CHUNK):
             chunk = distinct[start : start + _TERM_CHUNK]
             try:
                 resp = await self._http().get(f"/ontology/go/terms/{','.join(chunk)}")
                 resp.raise_for_status()
                 rows = _validated_results(resp.json(), annotation=False)
-                if any(row["id"] not in chunk for row in rows):
-                    raise _InvalidResponse(
-                        "QuickGO term response contains an unrequested identifier"
-                    )
+                rows = await self._map_older_ids(chunk, rows, older)
                 if relations:
-                    for row in rows:
+                    for row in rows.values():
                         children = row.get("children")
                         if children is not None and (
                             not isinstance(children, list)
@@ -573,7 +571,7 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
                             raise _InvalidResponse(
                                 "QuickGO children must be typed relation objects"
                             )
-                terms.update({row["id"]: row for row in rows})
+                terms.update(rows)
             except httpx.HTTPStatusError as exc:
                 if not is_not_found_status(exc.response.status_code):
                     errors.update(dict.fromkeys(chunk, f"QuickGO API error: {format_exc(exc)}"))
@@ -596,8 +594,39 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
                 values = _describe(term)
                 if relations:
                     values["go.term.relations"] = _relations(term)
-                records.append(LookupRecord(query=query, found=True, values=values))
+                notes = (
+                    (f"{term_id} is an older id of {older[term_id]}; described as that term",)
+                    if term_id in older
+                    else ()
+                )
+                records.append(LookupRecord(query=query, found=True, values=values, warnings=notes))
         return records
+
+    async def _map_older_ids(
+        self, chunk: list[str], rows: list[dict[str, Any]], older: dict[str, str]
+    ) -> dict[str, dict[str, Any]]:
+        """Rows keyed by the id asked for. QuickGO answers an older (secondary) GO id under
+        its current id without saying which one it replaces, and only ``/complete`` lists
+        ``secondaryIds``: so ask it for just the ids that came back missing. A row that
+        answers nothing asked is still an invalid response."""
+        by_id = {row["id"]: row for row in rows if row["id"] in chunk}
+        unasked = {row["id"]: row for row in rows if row["id"] not in chunk}
+        missing = [term_id for term_id in chunk if term_id not in by_id]
+        if unasked and missing:
+            resp = await self._http().get(f"/ontology/go/terms/{','.join(missing)}/complete")
+            resp.raise_for_status()
+            for row in _validated_results(resp.json(), annotation=False):
+                secondary = row.get("secondaryIds") or []
+                if not isinstance(secondary, list):
+                    raise _InvalidResponse("QuickGO secondaryIds must be a list")
+                for term_id in missing:
+                    if term_id in secondary and row["id"] in unasked:
+                        by_id[term_id] = unasked[row["id"]]
+                        older[term_id] = row["id"]
+        explained = {older.get(term_id) for term_id in chunk}
+        if any(term_id not in explained for term_id in unasked):
+            raise _InvalidResponse("QuickGO term response contains an unrequested identifier")
+        return by_id
 
     async def _resolve_one(
         self, query: dict[str, Any], accession: str, *, filters: dict[str, str] | None = None

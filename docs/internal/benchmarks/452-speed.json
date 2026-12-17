@@ -1,0 +1,56 @@
+{
+  "machine": {
+    "python": "3.13.16",
+    "cpus": 20
+  },
+  "startup": {
+    "import_braidworks_s": 0.213,
+    "cli_help_s": 0.217
+  },
+  "core": {
+    "1000_rows_us_per_row": 45.4,
+    "10000_rows_us_per_row": 48.9,
+    "50000_rows_us_per_row": 55.7
+  },
+  "local": {
+    "ncbi_1000": {
+      "ms_per_name": 0.142,
+      "connections_per_name": 0.01,
+      "statements_per_name": 10.0,
+      "found": 992
+    },
+    "ncbi_10000": {
+      "ms_per_name": 0.181,
+      "connections_per_name": 0.006,
+      "statements_per_name": 10.0,
+      "found": 9875
+    }
+  },
+  "content-id": {
+    "ncbi_taxonomy_s": 38.2,
+    "content_id": "f03eff61fde946095eb05722fb0ce7ca377d4a4db4551f333d1089083f758c77"
+  },
+  "api": {
+    "ncbi_names_2000": {
+      "seconds": 32.8,
+      "found": 1969,
+      "requests": 8,
+      "mean_request_s": 14.604,
+      "most_at_once": 4
+    },
+    "wikidata_names_1000": {
+      "seconds": 20.6,
+      "found": 610,
+      "requests": 5,
+      "mean_request_s": 6.291,
+      "most_at_once": 3
+    },
+    "quickgo_terms_2000": {
+      "seconds": 10.4,
+      "found": 1667,
+      "requests": 39,
+      "mean_request_s": 0.26,
+      "most_at_once": 1
+    }
+  }
+}

@@ -449,3 +449,60 @@ async def test_bulk_keeps_per_accession_annotation_cap(monkeypatch):
     assert first["observed_annotations"] == 1 and first["total_annotations"] == 2
     assert second["complete"] is True and second["total_annotations"] == 1
     assert records[0].warnings and not records[1].warnings
+
+
+def _merged_backend(*, complete_rows):
+    """GO:0000037 is an older id of GO:0006633: the basic response answers under the
+    current id and does not say which id it replaces; /complete lists secondaryIds."""
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        current = {"id": "GO:0006633", "name": "fatty acid biosynthetic process",
+                   "aspect": "biological_process"}  # fmt: skip
+        other = {"id": "GO:0006915", "name": "apoptotic process", "aspect": "biological_process"}
+        if request.url.path.endswith("/complete"):
+            return httpx.Response(200, json={"results": complete_rows})
+        return httpx.Response(200, json={"results": [current, other]})
+
+    client = httpx.AsyncClient(
+        base_url="https://q/services", transport=httpx.MockTransport(handler)
+    )
+    return QuickgoApiBackend(client=client), seen
+
+
+async def _describe_many(backend, *term_ids):
+    return await backend.fetch(
+        "describe_go_term",
+        [{"go.term": t} for t in term_ids],
+        requested_outputs=frozenset({"go.term.name"}),
+        groups_to_compute=frozenset(),
+    )
+
+
+async def test_an_older_go_id_is_described_as_its_current_term_with_a_note():
+    complete = [{"id": "GO:0006633", "name": "fatty acid biosynthetic process",
+                 "aspect": "biological_process", "secondaryIds": ["GO:0000037"]}]  # fmt: skip
+    backend, seen = _merged_backend(complete_rows=complete)
+    old, other = await _describe_many(backend, "GO:0000037", "GO:0006915")
+    assert old.found and old.values["go.term.name"] == "fatty acid biosynthetic process"
+    assert any("GO:0006633" in w for w in old.warnings)
+    assert other.found and other.values["go.term.name"] == "apoptotic process"
+    assert seen[-1] == "/services/ontology/go/terms/GO:0000037/complete"  # only the missing id
+
+
+async def test_a_term_that_answers_nothing_asked_still_fails_the_chunk():
+    backend, _seen = _merged_backend(complete_rows=[])  # GO:0006633 replaces nothing asked
+    old, other = await _describe_many(backend, "GO:0000037", "GO:0006915")
+    assert old.error and other.error and "unrequested" in old.error
+
+
+async def test_relations_are_still_checked_after_mapping_older_ids():
+    backend, _seen = _merged_backend(complete_rows=[])
+    records = await backend.fetch(
+        "describe_go_term",
+        [{"go.term": "GO:0006915"}, {"go.term": "GO:0006633"}],
+        requested_outputs=frozenset({"go.term.relations"}),
+        groups_to_compute=frozenset({"relations"}),
+    )
+    assert all(r.found and not r.error for r in records)

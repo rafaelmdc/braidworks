@@ -879,7 +879,7 @@ class LocalExecutor:
                 (b for b in invocation.fallback_backends if weaver.backend_ready(b)),
                 lookup_backend,
             )
-        primary_fingerprint = weaver.backend_fingerprint(lookup_backend)
+        primary_fingerprint = self._fingerprint(invocation.weaver_id, lookup_backend)
         # Validate/default this step's params once (raises on an unknown name / bad enum).
         effective_params = cap.resolve_params(params.get(invocation.capability_id))
 
@@ -952,7 +952,9 @@ class LocalExecutor:
                             weaver_id=invocation.weaver_id,
                             weaver_version=r.weaver_version,
                             backend=r.backend_used,
-                            backend_fingerprint=weaver.backend_fingerprint(r.backend_used),
+                            backend_fingerprint=self._fingerprint(
+                                invocation.weaver_id, r.backend_used
+                            ),
                             params=effective_params,
                         ),
                         cached_result,

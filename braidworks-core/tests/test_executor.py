@@ -487,3 +487,23 @@ async def test_buckets_are_exhaustive_for_mixed_batch():
     assert len(res.review_queue) == 1
     assert len(res.errors) == 2  # weaver ERROR + preflight MissingInputError
     assert res.total() == len(inputs)
+
+
+async def test_a_run_asks_each_backend_for_its_version_once_not_per_row():
+    """Reading a source's version can open its database; per row it cost one connection
+    and three file checks per name on NCBI (#452)."""
+
+    class Counting(ScriptedWeaver):
+        calls = 0
+
+        def backend_fingerprint(self, backend):
+            Counting.calls += 1
+            return super().backend_fingerprint(backend)
+
+    weaver = Counting(lambda ss, b, r: ok_result(r, Strand(ID, "1")))
+    reg = BraidRegistry()
+    reg.register(weaver)
+    names = [f"n{i}" for i in range(50)]
+    res = await LocalExecutor(reg).execute(single_step_braid({ID}), name_strand_sets(*names))
+    assert len(res.resolved) == 50
+    assert Counting.calls <= 2

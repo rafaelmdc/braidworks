@@ -32,6 +32,7 @@ from braidworks.core import (
     LookupRecord,
     MatchStatus,
     ResolverRecord,
+    map_bounded,
 )
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
@@ -96,6 +97,9 @@ _CHUNK = 200
 # one) returns HTTP 200 with a truncated/garbled body that isn't valid JSON. Retry a chunk a
 # few times with exponential backoff before giving up, so a transient hiccup neither crashes
 # the build nor silently drops a whole chunk's enrichment.
+# SPARQL chunks sent at once. The query service allows 5 parallel queries per client;
+# 3 leaves room for other tools on the same machine (#547).
+_PARALLEL = 3
 _MAX_ATTEMPTS = 4
 _BACKOFF_BASE = 0.5  # seconds: 0.5, 1, 2 between attempts
 _RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -322,16 +326,27 @@ class WikidataApiBackend(HTTPClientLifecycle, BackendBase):
         # failure must not nuke the enrichment of every other name in the batch.
         failed: dict[str, str] = {}
 
-        for start in range(0, len(distinct), _CHUNK):
-            chunk = distinct[start : start + _CHUNK]
-            template = (
-                _SPARQL.replace("wdt:P225 ?sname", "wdt:P685 ?sname")
-                if consumed == "ncbi.taxon.id"
-                else _SPARQL
-            )
+        template = (
+            _SPARQL.replace("wdt:P225 ?sname", "wdt:P685 ?sname")
+            if consumed == "ncbi.taxon.id"
+            else _SPARQL
+        )
+        chunks = [distinct[start : start + _CHUNK] for start in range(0, len(distinct), _CHUNK)]
+
+        async def post(chunk: list[str]) -> dict[str, Any] | _ChunkFailed:
             query = template.format(values=" ".join(_sparql_literal(n) for n in chunk))
             try:
-                payload = await self._post_chunk(query)
+                return await self._post_chunk(query)
+            except _ChunkFailed as exc:
+                return exc
+
+        # Chunks go out together (#547), at most _PARALLEL at once; results are applied in
+        # chunk order, so the answer does not depend on which finished first.
+        payloads = await map_bounded(chunks, post, limit=_PARALLEL)
+        for chunk, payload in zip(chunks, payloads, strict=True):
+            try:
+                if isinstance(payload, _ChunkFailed):
+                    raise payload
                 if any(
                     binding["sname"]["value"] not in chunk
                     for binding in payload["results"]["bindings"]
