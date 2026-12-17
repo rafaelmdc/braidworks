@@ -24,11 +24,37 @@ def make(path):
     con.close()
 
 
-def test_the_content_id_of_a_fixed_table_never_changes(tmp_path):
+def _reference_id(path, exclude):
+    """The definition, row by row, as it was written before the faster loop (#452)."""
+    import hashlib
+
+    from braidworks.core import localdata
+
+    digest = hashlib.sha256(f"braidworks-content:{localdata.ID_VERSION}\n".encode())
+    con = sqlite3.connect(path)
+    rows_out = localdata._row_exclusions(exclude)
+    for table in localdata._content_tables(con, exclude):
+        columns = [row[1] for row in con.execute(f'PRAGMA table_info("{table}")')]
+        select = ", ".join(f'"{c}"' for c in columns)
+        order = ", ".join(f'typeof("{c}"), "{c}" COLLATE BINARY' for c in columns)
+        digest.update(localdata.canonical_json({"table": table, "columns": columns}) + b"\n")
+        skip = rows_out.get(table, set())
+        for row in con.execute(f'SELECT {select} FROM "{table}" ORDER BY {order}'):
+            if skip and row[0] in skip:
+                continue
+            digest.update(localdata.canonical_json([localdata._cell(v) for v in row]) + b"\n")
+    con.close()
+    return digest.hexdigest()
+
+
+def test_the_content_id_hashes_exactly_what_the_definition_says(tmp_path):
+    # Compared with the definition in the same environment: how SQLite stores edge
+    # values (-0.0, infinity) can differ between SQLite versions, so a fixed hash of a
+    # table written here would test the local SQLite, not this code.
     path = tmp_path / "golden.sqlite"
     make(path)
-    expected = "bf361833c691386f3e63383ea869c8934bdfc40d8f84b7abf6927a1b06666904"
-    assert sqlite_content_id(path, ("meta[built]",)) == expected
+    assert sqlite_content_id(path, ("meta[built]",)) == _reference_id(path, ("meta[built]",))
+    assert sqlite_content_id(path) == _reference_id(path, ())
 
 
 def test_many_tables_hash_in_a_fixed_order_whatever_finishes_first(tmp_path):
