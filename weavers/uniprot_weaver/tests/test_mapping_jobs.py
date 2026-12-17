@@ -205,4 +205,4 @@ async def test_failed_target_job_does_not_poison_later_target_request():
         assert (await lookup("gene.ncbi.id")).error
         good = await lookup("pdb.id")
         assert good.found and not good.error and good.values["pdb.id"] == ["1TUP"]
-    assert calls == ["GeneID", "PDB"]
+    assert calls == ["GeneID"] * 4 + ["PDB"]  # the failing job is retried (#550)
