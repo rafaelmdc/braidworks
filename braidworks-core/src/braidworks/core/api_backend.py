@@ -51,6 +51,8 @@ __all__ = [
     "Batch",
     "Found",
     "InvalidResponse",
+    "Page",
+    "Pager",
     "handles",
     "wait_until",
 ]
@@ -58,7 +60,7 @@ __all__ = [
 # the chunk size of the capability being handled, for lookup's default
 _capability_chunk: ContextVar[int | None] = ContextVar("braidworks_capability_chunk", default=None)
 
-_OWNED = ("fetch", "http", "lookup", "get_if_found", "scan")
+_OWNED = ("fetch", "http", "lookup", "get_if_found", "scan", "paginate")
 _HANDLES = "__braidworks_handles__"
 
 
@@ -145,6 +147,85 @@ class Batch:
             else:
                 out.append(miss(query))
         return out
+
+
+@dataclass(frozen=True)
+class Page:
+    """One page of a paged answer, as ``next_page`` sees it."""
+
+    response: httpx.Response
+    body: Any
+    number: int  # 1 for the first page
+
+
+class Pager:
+    """Walk a paged answer: ``async for body in pager``; then ``pager.count`` pages were
+    read and ``pager.truncated`` says the page budget stopped it (``at_limit="stop"``).
+
+    A 400/404 on the first page propagates, so ``lookup`` reads it as a miss; a missing
+    later page, a repeated page and, by default, the budget are errors (``complete=false``),
+    so interrupted acquisition never reads as absence."""
+
+    def __init__(
+        self,
+        backend: ApiBackend,
+        url: str,
+        params: Mapping[str, Any] | None,
+        *,
+        next_page: Callable[[Page], tuple[str, Mapping[str, Any] | None] | None],
+        max_pages: int,
+        label: str,
+        parse: Callable[[httpx.Response], Any],
+        at_limit: str,
+    ) -> None:
+        if at_limit not in ("error", "stop"):
+            raise ValueError("at_limit must be 'error' or 'stop'")
+        if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
+            raise ValueError("max_pages must be a positive integer")
+        self._backend = backend
+        self._start = (url, dict(params) if params is not None else None)
+        self._next_page = next_page
+        self._max_pages = max_pages
+        self._label = label
+        self._parse = parse
+        self._at_limit = at_limit
+        self.count = 0
+        self.truncated = False
+        self.last_response: httpx.Response | None = None  # the page being read (headers)
+
+    async def __aiter__(self) -> AsyncIterator[Any]:
+        url, params = self._start
+        visited: set[str] = set()
+        while url is not None:
+            key = json.dumps([str(url), params], sort_keys=True, default=str)
+            if key in visited:
+                raise InvalidResponse(f"{self._label}: pagination repeats a page; complete=false")
+            if self.count >= self._max_pages:
+                if self._at_limit == "stop":
+                    self.truncated = True
+                    return
+                raise InvalidResponse(
+                    f"{self._label}: pagination exceeds {self._max_pages} pages; complete=false"
+                )
+            visited.add(key)
+            if self.count == 0:
+                response = await self._backend.http.get(url, params=params)
+                response.raise_for_status()
+            else:
+                found = await self._backend.get_if_found(url, params=params)
+                if found is None:
+                    raise InvalidResponse(
+                        f"{self._label}: continuation page unavailable; complete=false"
+                    )
+                response = found
+            body = self._parse(response)
+            self.count += 1
+            self.last_response = response
+            yield body
+            following = self._next_page(Page(response, body, self.count))
+            url, params = following if following is not None else (None, None)
+            if params is not None:
+                params = dict(params)
 
 
 class ApiBackend(HTTPClientLifecycle, BackendBase):
@@ -301,6 +382,33 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
             not_found_is_miss=not_found_is_miss,
         )
         return Found(found, failed)
+
+    @final
+    def paginate(
+        self,
+        url: str,
+        *,
+        next_page: Callable[[Page], tuple[str, Mapping[str, Any] | None] | None],
+        max_pages: int,
+        label: str,
+        params: Mapping[str, Any] | None = None,
+        parse: Callable[[httpx.Response], Any] = lambda response: response.json(),
+        at_limit: str = "error",
+    ) -> Pager:
+        """Walk a paged answer one page at a time. ``next_page(page)`` returns the next
+        ``(url, params)`` from a page (a token in the body, a ``Link`` header, a page
+        number) or ``None`` when there is none; ``parse`` reads a page's body. See
+        :class:`Pager` for what is an error."""
+        return Pager(
+            self,
+            url,
+            params,
+            next_page=next_page,
+            max_pages=max_pages,
+            label=label,
+            parse=parse,
+            at_limit=at_limit,
+        )
 
     @final
     async def scan(

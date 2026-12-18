@@ -34,6 +34,7 @@ from braidworks.core import (
     InvalidResponse,
     Listing,
     LookupRecord,
+    Page,
     format_exc,
     handles,
 )
@@ -536,27 +537,60 @@ class QuickgoApiBackend(ApiBackend):
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """Collect bounded pages, retaining the source's pagination/accounting claims."""
         rows: list[dict[str, Any]] = []
-        total_pages: int | None = None
-        total_annotations: int | None = None
-        complete: bool | None = None
-        reason: str | None = None
-        pages_retrieved = 0
+        state: dict[str, Any] = {
+            "complete": None,
+            "reason": None,
+            "total_pages": None,
+            "total_annotations": None,
+        }
         page_cap = max_pages if max_pages is not None else self._max_pages
-        for page in range(1, page_cap + 1):
-            resp = await self.http.get(
-                "/annotation/search",
-                params={
-                    ("goId" if reverse else "geneProductId"): accession,
-                    "limit": str(_PAGE_SIZE),
-                    "page": str(page),
-                    "includeFields": "goName",
-                    **(filters or {}),
-                },
+        params = {
+            ("goId" if reverse else "geneProductId"): accession,
+            "limit": str(_PAGE_SIZE),
+            "page": "1",
+            "includeFields": "goName",
+            **(filters or {}),
+        }
+        expected = set(accession.upper().split(","))
+
+        def next_page(page: Page) -> tuple[str, dict[str, Any]] | None:
+            body, number = page.body, page.number
+            info = body.get("pageInfo") or {}
+            # Live QuickGO uses current=total=0 for a genuine empty result.
+            empty_page = (
+                not body.get("results") and body.get("numberOfHits") == 0 and info.get("total") == 0
             )
-            resp.raise_for_status()
-            body = resp.json()
+            if info.get("current") is not None and info["current"] != number and not empty_page:
+                raise InvalidResponse("QuickGO response echoes a different page")
+            reported_pages = info.get("total")
+            reported_hits = body.get("numberOfHits")
+            if isinstance(reported_hits, int) and not isinstance(reported_hits, bool):
+                state["total_annotations"] = reported_hits
+            if not isinstance(reported_pages, int) or isinstance(reported_pages, bool):
+                state["reason"] = "missing_page_info"
+                return None
+            state["total_pages"] = reported_pages
+            if number >= reported_pages:
+                state["complete"] = True
+                if (
+                    state["total_annotations"] is not None
+                    and len(rows) != state["total_annotations"]
+                ):
+                    state["complete"] = False
+                    state["reason"] = "row_count_mismatch"
+                return None
+            return "/annotation/search", {**params, "page": str(number + 1)}
+
+        pages = self.paginate(
+            "/annotation/search",
+            params=params,
+            next_page=next_page,
+            max_pages=page_cap,
+            label="QuickGO annotations",
+            at_limit="stop",  # a capped download is reported as incomplete, not an error
+        )
+        async for body in pages:
             page_rows = _validated_results(body, annotation=True)
-            expected = set(accession.upper().split(","))
             for row in page_rows:
                 scope = filters or {}
                 if "aspect" in scope and row.get("goAspect") != scope["aspect"]:
@@ -576,30 +610,13 @@ class QuickgoApiBackend(ApiBackend):
                         "QuickGO response cannot be correlated to requested accession"
                     )
             rows.extend(page_rows)
-            pages_retrieved = page
-            info = body.get("pageInfo") or {}
-            # Live QuickGO uses current=total=0 for a genuine empty result.
-            empty_page = not page_rows and body.get("numberOfHits") == 0 and info.get("total") == 0
-            if info.get("current") is not None and info["current"] != page and not empty_page:
-                raise InvalidResponse("QuickGO response echoes a different page")
-            reported_pages = info.get("total")
-            reported_hits = body.get("numberOfHits")
-            if isinstance(reported_hits, int) and not isinstance(reported_hits, bool):
-                total_annotations = reported_hits
-            if not isinstance(reported_pages, int) or isinstance(reported_pages, bool):
-                reason = "missing_page_info"
-                break
-            total_pages = reported_pages
-            if page >= total_pages:
-                complete = True
-                if total_annotations is not None and len(rows) != total_annotations:
-                    complete = False
-                    reason = "row_count_mismatch"
-                break
-        else:
-            complete = False
-            reason = "page_cap"
+        if pages.truncated:
+            state["complete"] = False
+            state["reason"] = "page_cap"
             logger.info("QuickGO annotations for %s truncated at %d pages", accession, page_cap)
+        complete, reason = state["complete"], state["reason"]
+        total_pages, total_annotations = state["total_pages"], state["total_annotations"]
+        pages_retrieved = pages.count
         return rows, {
             "complete": complete,
             "filters": dict(filters or {}),

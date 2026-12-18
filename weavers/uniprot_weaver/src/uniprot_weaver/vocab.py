@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "uniprot"
-WEAVER_VERSION = "0.2.20"
+WEAVER_VERSION = "0.2.21"
 WEAVER_TITLE = "UniProt protein identity, exact sequence/annotation description and ID mapping"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

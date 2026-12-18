@@ -67,13 +67,13 @@ class MappingJobClient:
 
     def __init__(
         self,
-        http: Any,
+        backend: Any,
         *,
         poll_tries: int = 60,
         poll_delay: float = 1.0,
         max_pages: int = 1000,
     ) -> None:
-        self._http = http
+        self._backend = backend  # the UniProt ApiBackend: its paced client and paginate
         self._poll_tries = poll_tries
         self._poll_delay = poll_delay
         self._max_pages = max_pages
@@ -86,7 +86,7 @@ class MappingJobClient:
         """
         if not ids:
             return {}
-        http = self._http
+        http = self._backend.http
         run = await http.post(
             "/idmapping/run", data={"from": from_db, "to": to_db, "ids": ",".join(ids)}
         )
@@ -96,22 +96,20 @@ class MappingJobClient:
             raise InvalidResponse("UniProt job submission must contain jobId")
         await self._await_job(http, job)
 
-        out: dict[str, list[str]] = {}
-        url: str | None = f"/idmapping/results/{job}"
-        req_params: dict[str, Any] | None = {"format": "json", "size": _IDMAP_RESULT_PAGE}
-        visited: set[str] = set()
         requested_ids = frozenset(ids)
-        while url:
-            if url in visited or len(visited) >= self._max_pages:
-                raise InvalidResponse("UniProt mapping result pagination repeats or exceeds budget")
-            visited.add(url)
-            resp = await http.get(url, params=req_params)
-            resp.raise_for_status()
-            page = normalize_mapping_page(resp.json(), requested_ids)
+        out: dict[str, list[str]] = {}
+        pages = self._backend.paginate(
+            f"/idmapping/results/{job}",
+            params={"format": "json", "size": _IDMAP_RESULT_PAGE},
+            # the next page is an absolute URL in the Link header, with no params
+            next_page=lambda page: (link, None) if (link := _next_link(page.response)) else None,
+            max_pages=self._max_pages,
+            label="UniProt mapping results",
+            parse=lambda resp: normalize_mapping_page(resp.json(), requested_ids),
+        )
+        async for page in pages:
             for src, targets in page.items():
                 out.setdefault(src, []).extend(targets)
-            url = _next_link(resp)  # follow paginated results; absolute URL, no params
-            req_params = None
         return {src: sorted(set(targets)) for src, targets in out.items()}
 
     async def _await_job(self, http: Any, job: str) -> None:

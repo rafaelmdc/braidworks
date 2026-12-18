@@ -425,3 +425,120 @@ async def test_an_explicit_chunk_size_still_wins():
 
     await _fetch(Sized(client=_client(_things)), "list_things", list("abcdef"))
     assert sorted(asked) == [1, 5]
+
+
+# --- paginate: one way to walk paged results ----------------------------------------
+
+
+def _paged(pages: dict[str, httpx.Response]):
+    asked = []
+
+    def handler(request):
+        key = request.url.path + ("?" + request.url.query.decode() if request.url.query else "")
+        asked.append(key)
+        return pages[key]
+
+    return handler, asked
+
+
+def _next_token(page):
+    token = page.body.get("next")
+    return ("/items", {"token": token}) if token else None
+
+
+async def test_paginate_follows_the_next_page_until_there_is_none():
+    handler, _ = _paged(
+        {
+            "/items": httpx.Response(200, json={"rows": [1], "next": "b"}),
+            "/items?token=b": httpx.Response(200, json={"rows": [2], "next": "c"}),
+            "/items?token=c": httpx.Response(200, json={"rows": [3]}),
+        }
+    )
+    pager = Toy(client=_client(handler)).paginate(
+        "/items", next_page=_next_token, max_pages=10, label="toy"
+    )
+    rows = [row async for body in pager for row in body["rows"]]
+    assert rows == [1, 2, 3] and pager.count == 3 and not pager.truncated
+
+
+async def test_a_missing_continuation_page_is_an_error_not_absence():
+    handler, _ = _paged(
+        {
+            "/items": httpx.Response(200, json={"rows": [1], "next": "b"}),
+            "/items?token=b": httpx.Response(404),
+        }
+    )
+    pager = Toy(client=_client(handler)).paginate(
+        "/items", next_page=_next_token, max_pages=10, label="toy"
+    )
+    with pytest.raises(InvalidResponse, match="toy: continuation page unavailable; complete=false"):
+        [body async for body in pager]
+
+
+async def test_a_missing_first_page_propagates_for_lookup_to_read_as_a_miss():
+    handler, _ = _paged({"/items": httpx.Response(404)})
+    pager = Toy(client=_client(handler)).paginate(
+        "/items", next_page=_next_token, max_pages=10, label="toy"
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        [body async for body in pager]
+
+
+async def test_a_repeated_page_is_an_error():
+    handler, _ = _paged({"/items": httpx.Response(200, json={"rows": [], "next": "a"}),
+                         "/items?token=a": httpx.Response(200, json={"rows": [], "next": "a"})})  # fmt: skip
+    pager = Toy(client=_client(handler)).paginate(
+        "/items", next_page=_next_token, max_pages=10, label="toy"
+    )
+    with pytest.raises(InvalidResponse, match="repeats a page; complete=false"):
+        [body async for body in pager]
+
+
+async def test_the_page_budget_is_an_error_or_a_stop():
+    pages = {"/items": httpx.Response(200, json={"rows": [1], "next": "b"}),
+             "/items?token=b": httpx.Response(200, json={"rows": [2], "next": "c"})}  # fmt: skip
+    handler, asked = _paged(pages)
+    backend = Toy(client=_client(handler))
+    with pytest.raises(InvalidResponse, match="exceeds 2 pages; complete=false"):
+        [
+            b
+            async for b in backend.paginate(
+                "/items", next_page=_next_token, max_pages=2, label="toy"
+            )
+        ]
+    asked.clear()
+    pager = backend.paginate(
+        "/items", next_page=_next_token, max_pages=2, label="toy", at_limit="stop"
+    )
+    assert [b["rows"] async for b in pager] == [[1], [2]]
+    assert pager.truncated and pager.count == 2 and len(asked) == 2
+
+
+async def test_next_page_sees_the_page_number_and_parse_shapes_the_body():
+    handler, asked = _paged(
+        {f"/items?page={n}": httpx.Response(200, json={"n": n, "pages": 3}) for n in (1, 2, 3)}
+    )
+
+    def by_number(page):
+        return ("/items", {"page": page.number + 1}) if page.number < page.body["pages"] else None
+
+    pager = Toy(client=_client(handler)).paginate(
+        "/items", params={"page": 1}, next_page=by_number, max_pages=5, label="toy",
+        parse=lambda response: {**response.json(), "seen": True},
+    )  # fmt: skip
+    assert [b["n"] async for b in pager] == [1, 2, 3]
+    assert asked == ["/items?page=1", "/items?page=2", "/items?page=3"]
+
+
+def test_paginate_is_owned_by_the_base():
+    with pytest.raises(TypeError, match="paginate"):
+        type("Bad", (Toy,), {"paginate": lambda self: None})
+
+
+async def test_the_pager_exposes_the_current_page_response():
+    handler, _ = _paged({"/items": httpx.Response(200, json={}, headers={"x-release": "7"})})
+    pager = Toy(client=_client(handler)).paginate(
+        "/items", next_page=lambda page: None, max_pages=1, label="toy"
+    )
+    async for _ in pager:
+        assert pager.last_response.headers["x-release"] == "7"

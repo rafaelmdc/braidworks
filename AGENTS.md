@@ -264,7 +264,7 @@ description = "Assembly completeness filter"
   using `self.http` and `self.lookup`. The base class owns `fetch`, the client, batching,
   limits, retries and what a status means, and refuses a subclass that overrides them.
   No private chunk loops, concurrency, clients, exception classes, status checks or
-  waits: `weaverkit verify` (rules BW001–BW006), the conformance tests, Ruff and
+  waits or paging loops: `weaverkit verify` (rules BW001–BW007), the conformance tests, Ruff and
   import-linter flag them, with no opt-out. When a source does not fit, add a hook to
   core. See `weaverkit/docs/implementing-backends.md#extend-apibackend-write-handlers-not-fetch`.
 - **Keep `braidworks-core` domain-neutral.** No taxonomy/protein/etc. assumptions

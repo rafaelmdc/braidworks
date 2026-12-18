@@ -5,6 +5,8 @@ from braidworks.core.api_backend import (
     Batch,
     Found,
     InvalidResponse,
+    Page,
+    Pager,
     handles,
     wait_until,
 )
@@ -203,6 +205,8 @@ __all__ = [
     "NoPathError",
     "NoPlanError",
     "OutputGroup",
+    "Page",
+    "Pager",
     "Parameter",
     "PreparedQuery",
     "Provenance",

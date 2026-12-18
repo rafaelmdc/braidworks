@@ -6,7 +6,6 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
-from braidworks.core.http_pacing import PacedHTTPClient
 from uniprot_weaver import mapping
 from uniprot_weaver.backends.api import UniprotApiBackend
 from uniprot_weaver.backends.jobs import MappingJobClient, normalize_mapping_page
@@ -46,7 +45,7 @@ async def test_poll_budget_or_failed_job_never_fetches_results(status):
     async with httpx.AsyncClient(
         base_url="https://u", transport=httpx.MockTransport(handler)
     ) as client:
-        jobs = MappingJobClient(PacedHTTPClient(client, "uniprot"), poll_tries=2, poll_delay=0)
+        jobs = MappingJobClient(UniprotApiBackend(client=client), poll_tries=2, poll_delay=0)
         with pytest.raises(httpx.HTTPError, match="failed|did not finish"):
             await jobs.run("GeneID", "UniProtKB", ["1"])
     assert paths.count("/idmapping/status/job") == (1 if status == "FAILED" else 2)
@@ -76,11 +75,12 @@ async def test_result_failures_do_not_return_partial_mappings(mode):
         base_url="https://u", transport=httpx.MockTransport(handler)
     ) as client:
         jobs = MappingJobClient(
-            PacedHTTPClient(client, "uniprot"), max_pages=1 if mode == "budget" else 5
+            UniprotApiBackend(client=client), max_pages=1 if mode == "budget" else 5
         )
         with pytest.raises((ValueError, httpx.HTTPError)):
             await jobs.run("GeneID", "UniProtKB", ["1"])
-    assert len(pages) == (2 if mode == "repeat" else 1)
+    # a timeout is retried by the request policy (4 attempts) before the job fails
+    assert len(pages) == {"repeat": 2, "timeout": 4}.get(mode, 1)
 
 
 async def test_success_after_running_status_and_multiple_distinct_inputs():
@@ -104,7 +104,7 @@ async def test_success_after_running_status_and_multiple_distinct_inputs():
     async with httpx.AsyncClient(
         base_url="https://u", transport=httpx.MockTransport(handler)
     ) as client:
-        jobs = MappingJobClient(PacedHTTPClient(client, "uniprot"), poll_delay=0)
+        jobs = MappingJobClient(UniprotApiBackend(client=client), poll_delay=0)
         assert await jobs.run("GeneID", "UniProtKB", ["1", "2"]) == {"2": ["P2"], "1": ["P1"]}
     assert submitted == ["1", "2"] and statuses == 2
 
