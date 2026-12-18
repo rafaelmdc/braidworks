@@ -87,9 +87,11 @@ LINT_PATHS = braidworks-core/src braidworks-core/tests weaverkit/src weaverkit/t
 	$(WEAVER_LINT_PATHS)
 
 RUFF_VERSION := 0.16.10
+IMPORT_LINTER_VERSION := 2.18
 
-lint:  ## Lint all packages and tests with pinned ruff
+lint:  ## Lint all packages and tests with pinned ruff, then check the import contracts
 	uvx ruff==$(RUFF_VERSION) check $(LINT_PATHS)
+	uv run --no-sync --with import-linter==$(IMPORT_LINTER_VERSION) lint-imports
 
 fmt:  ## Auto-format with ruff
 	uvx ruff==$(RUFF_VERSION) format $(LINT_PATHS)

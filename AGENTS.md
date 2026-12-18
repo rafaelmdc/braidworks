@@ -259,13 +259,15 @@ description = "Assembly completeness filter"
   `_dataset_report` / `_gene_reports` / `_genome_reports`. Every API backend that does a
   per-query lookup ships a `test_..._batches_many_into_one_request` test asserting a
   single upstream call for N inputs — add one.
-- **Declare the provider's limits; don't hand-write them.** An API backend declares
-  `[backend.<name>]` in its spec (rate, max_in_flight, chunk_size, policy_url from the
-  provider's published policy), passes `policy=self.request_policy` to
-  `PacedHTTPClient`, and batches with `braidworks.core.fetch_chunked` / `fetch_chunks`.
-  No private chunk loops, concurrency limits or retry loops: core sends chunks together,
-  limits each source across the whole process and retries. See
-  `weaverkit/docs/implementing-backends.md#declare-the-providers-limits-let-core-batch-limit-and-retry`.
+- **An API backend extends `braidworks.core.ApiBackend`; declare the provider's limits.**
+  Declare `[backend.<name>]` in the spec (rate, max_in_flight, chunk_size, policy_url
+  from the provider's published policy) and write one `@handles` method per capability
+  using `self.http` and `self.lookup`. The base class owns `fetch`, the client, batching,
+  limits, retries and what a status means, and refuses a subclass that overrides them.
+  No private chunk loops, concurrency, clients, exception classes, status checks or
+  waits: `weaverkit verify` (rules BW001–BW006), the conformance tests, Ruff and
+  import-linter flag them, with no opt-out. When a source does not fit, add a hook to
+  core. See `weaverkit/docs/implementing-backends.md#extend-apibackend-write-handlers-not-fetch`.
 - **Keep `braidworks-core` domain-neutral.** No taxonomy/protein/etc. assumptions
   leak into core; weaver-specific types stay in the weaver package.
 - **Local data goes through `braidworks setup`.** A backend that reads a local copy of

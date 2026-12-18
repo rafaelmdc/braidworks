@@ -170,6 +170,21 @@ hook.
 - `retry_budget` moves to step 3 with Wikidata, its only user.
 - `lookup` also reports a `TimeoutError` (from `wait_until`) as an error for its ids.
 
+## Calls made while building step 2
+
+- A module counts as an API backend when it uses core's HTTP plumbing (`ApiBackend`,
+  `HTTPClientLifecycle`, `http_pacing`) or builds an HTTP client. Importing `httpx` for an
+  exception type (Agora's local backend) does not count. The scan follows same-package
+  imports but not the package `__init__` (its public re-exports) or `fixture.py`.
+- Ruff does not ban `httpx.AsyncClient`: constructors take one as a type. `verify` flags
+  building one (BW003). Unmoved backends are listed in `per-file-ignores`; each line goes
+  when its source moves.
+- import-linter allows four lazy imports from core to weaverkit (`braidworks demo`,
+  `serve`, Session's demo), listed by name so a new one fails.
+- NCBI's tests do not run `WeaverConformanceTests` at all. It gets the suite when it moves
+  in step 3.
+- The conformance check warns with `BackendPatternWarning`; step 4 makes it fail.
+
 ## Left to the builder
 
 Names of private helpers, the exact `Found` shape, how `keys` normalises (strip by

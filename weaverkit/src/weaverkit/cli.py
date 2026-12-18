@@ -34,6 +34,7 @@ from weaverkit.conformance import (
     request_policy_warnings,
 )
 from weaverkit.index import uncatalogued_outputs, write_index, write_key_index
+from weaverkit.patterns import check_api_backends
 from weaverkit.scaffold import ScaffoldError, scaffold
 from weaverkit.spec import SpecError, WeaverSpec, load_spec, validate_spec
 
@@ -283,6 +284,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     advisories = _provenance_warnings(spec) + _version_drift_warning(spec, args.spec)
     advisories += request_policy_warnings(spec, weaver)
     advisories += description_warnings(weaver.MANIFEST, spec)
+    advisories += check_api_backends(weaver, spec, package)  # errors once sources move (#552)
     for w in advisories:
         print(f"warning: {w}", file=sys.stderr)
 

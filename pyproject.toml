@@ -9,6 +9,42 @@ testpaths = ["braidworks-core/tests"]
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.lint]
+extend-select = ["TID251"]
+
+# Inside a source's backends, ApiBackend owns batching, the client, statuses and waits
+# (#552; weaverkit verify checks the same, rules BW001-BW006).
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"asyncio.gather".msg = "BW001: requests at once by hand; use self.lookup (ApiBackend)"
+"asyncio.create_task".msg = "BW001: requests at once by hand; use self.lookup (ApiBackend)"
+"asyncio.TaskGroup".msg = "BW001: requests at once by hand; use self.lookup (ApiBackend)"
+"braidworks.core.map_bounded".msg = "BW001: requests at once by hand; use self.lookup (ApiBackend)"
+"braidworks.core.concurrency.map_bounded".msg = "BW001: requests at once by hand; use self.lookup (ApiBackend)"
+"braidworks.core.http_pacing.PacedHTTPClient".msg = "BW003: use self.http (ApiBackend)"
+"braidworks.core.is_not_found_status".msg = "BW005: self.lookup decides what a status means"
+"braidworks.core.http.is_not_found_status".msg = "BW005: self.lookup decides what a status means"
+"httpx.HTTPStatusError".msg = "BW005: self.lookup decides what a status means"
+"asyncio.sleep".msg = "BW006: the request policy retries; braidworks.core.wait_until polls"
+"time.sleep".msg = "BW006: the request policy retries; braidworks.core.wait_until polls"
+
+[tool.ruff.lint.per-file-ignores]
+# The bans apply only to a source's backends.
+"!weavers/*/src/*/backends/*.py" = ["TID251"]
+# Not moved onto ApiBackend yet; each line goes when its source moves (#552 step 3).
+"weavers/alphafold_weaver/src/alphafold_weaver/backends/api.py" = ["TID251"]
+"weavers/bacdive_weaver/src/bacdive_weaver/backends/api.py" = ["TID251"]
+"weavers/gtdb_weaver/src/gtdb_weaver/backends/api.py" = ["TID251"]
+"weavers/ncbi_weaver/src/ncbi_weaver/backends/datasets_v2.py" = ["TID251"]
+"weavers/pdbe_weaver/src/pdbe_weaver/backends/api.py" = ["TID251"]
+"weavers/quickgo_weaver/src/quickgo_weaver/backends/api.py" = ["TID251"]
+"weavers/reactome_weaver/src/reactome_weaver/backends/api.py" = ["TID251"]
+"weavers/string_weaver/src/string_weaver/backends/api.py" = ["TID251"]
+"weavers/uniprot_weaver/src/uniprot_weaver/backends/api.py" = ["TID251"]
+"weavers/uniprot_weaver/src/uniprot_weaver/backends/description.py" = ["TID251"]
+"weavers/uniprot_weaver/src/uniprot_weaver/backends/jobs.py" = ["TID251"]
+"weavers/wikidata_weaver/src/wikidata_weaver/backends/api.py" = ["TID251"]
+"weavers/wikipedia_weaver/src/wikipedia_weaver/backends/api.py" = ["TID251"]
+
 [tool.pylint.format]
 max-line-length = 100
 
@@ -26,4 +62,85 @@ disable = [
     "too-many-positional-arguments",
     "too-many-locals",
     "too-many-instance-attributes",
+]
+
+# Architecture contracts, checked by `make lint` (#552).
+[tool.importlinter]
+root_packages = [
+    "braidworks",
+    "weaverkit",
+    "braidworks_arq",
+    "agora_weaver",
+    "alphafold_weaver",
+    "bacdive_weaver",
+    "disbiome_weaver",
+    "example_weaver",
+    "faprotax_weaver",
+    "gmrepo_weaver",
+    "gtdb_weaver",
+    "mondo_weaver",
+    "ncbi_weaver",
+    "pdbe_weaver",
+    "quickgo_weaver",
+    "reactome_weaver",
+    "string_weaver",
+    "uniprot_weaver",
+    "wikidata_weaver",
+    "wikipedia_weaver",
+]
+
+[[tool.importlinter.contracts]]
+name = "Core is domain-neutral: it imports no source, no weaverkit and no adapter"
+type = "forbidden"
+source_modules = ["braidworks"]
+# `braidworks demo` / `serve` and Session's demo hand off to weaverkit (lazy imports).
+ignored_imports = [
+    "braidworks._session -> weaverkit.demo",
+    "braidworks.core.cli -> weaverkit.cli",
+    "braidworks.core.cli -> weaverkit.demo",
+    "braidworks.core.cli -> weaverkit.serve",
+]
+forbidden_modules = [
+    "weaverkit",
+    "braidworks_arq",
+    "agora_weaver",
+    "alphafold_weaver",
+    "bacdive_weaver",
+    "disbiome_weaver",
+    "example_weaver",
+    "faprotax_weaver",
+    "gmrepo_weaver",
+    "gtdb_weaver",
+    "mondo_weaver",
+    "ncbi_weaver",
+    "pdbe_weaver",
+    "quickgo_weaver",
+    "reactome_weaver",
+    "string_weaver",
+    "uniprot_weaver",
+    "wikidata_weaver",
+    "wikipedia_weaver",
+]
+
+[[tool.importlinter.contracts]]
+name = "Sources do not import each other"
+type = "independence"
+modules = [
+    "agora_weaver",
+    "alphafold_weaver",
+    "bacdive_weaver",
+    "disbiome_weaver",
+    "example_weaver",
+    "faprotax_weaver",
+    "gmrepo_weaver",
+    "gtdb_weaver",
+    "mondo_weaver",
+    "ncbi_weaver",
+    "pdbe_weaver",
+    "quickgo_weaver",
+    "reactome_weaver",
+    "string_weaver",
+    "uniprot_weaver",
+    "wikidata_weaver",
+    "wikipedia_weaver",
 ]
