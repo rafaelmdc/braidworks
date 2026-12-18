@@ -1,6 +1,6 @@
 # One required way to write an API backend, checked by verify
 
-Status: approved in conversation 2026-12-18 (P1.16.6). Follows #550
+Status: built 2026-12-18 (P1.16.6, PRs #553, #554, #556, #557, #558, #559 and step 4). Follows #550
 (`2026-12-17-request-execution-design.md`), which built the shared pieces.
 
 ## Why
@@ -294,6 +294,33 @@ Found, not changed (pre-existing, recorded in the baseline): for an invalid taxi
 (999999999) the local backend says no match while the API reports an error, for
 `list_children` and `list_genomes`, because NCBI answers with an error entry that has no
 node. Worth a follow-up.
+
+## As built (step 4)
+
+All eleven API sources extend `ApiBackend`; `weaverkit verify` and
+`WeaverConformanceTests.test_api_backends_use_the_base` now fail on any finding (rules
+BW001–BW006, the wiring check, `source` equal to the weaver id). The Ruff ban has no
+per-file exceptions left; import-linter keeps core free of sources and sources
+independent.
+
+Core hooks added on the way, each for a shape at least one source needed and others can
+use: `get_if_found`, `client_headers`, `follow_redirects`, per-id failures,
+`scan`, `all_or_nothing`, `not_found_is_miss`, `retry_invalid`,
+`RequestPolicy.retry_budget`, `wait_until(attempts=)`, `ResolverRecord.warnings`, review
+candidates for flagged answers, `map_record`.
+
+Speed, live (`tools/benchmark_speed.py api`, 2026-12-18), against the #550 numbers:
+
+| Lookup | #550 | Now |
+| --- | --- | --- |
+| NCBI, 2,000 names | 17.9 s, 1,969 found, 8 requests | 17.9 s, 1,969 found, 8 requests |
+| QuickGO, 2,000 GO terms | 1,688 found | 11.1 s (cold), 1,688 found, 40 requests |
+| Wikidata, 1,000 names | 6.2 s, 610 found | 5.7–27.1 s, 610 found, 5 requests |
+
+Wikidata's query service varied from 3 to 7 s per request during the runs. An A/B with
+the code from before #558, alternating three times: old 12.0 / 6.6 / 9.7 s, new 27.1 /
+10.2 / 5.7 s, the same 5 requests 3 at once; the old code lost a whole chunk in two of
+its three runs (477 and 491 found), the new code found all 610 every time.
 
 ## Left to the builder
 
