@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- NCBI: an unrecognized taxid or an empty genome listing is a miss; live tests never touch real data (#562)
 - Move NCBI onto ApiBackend and the shared runtime, with no lost functionality (#559)
 
 ## 0.3.3 (2026-12-18)
