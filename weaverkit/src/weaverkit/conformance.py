@@ -498,6 +498,24 @@ class WeaverConformanceTests:
         problems = check_request_policies(weaver, self._spec())
         assert not problems, "request policies:\n" + "\n".join(problems)
 
+    def test_api_backends_use_the_base(self) -> None:
+        """Every API backend extends ApiBackend and adds no hand-written batching,
+        clients, status checks or waits (#552). A warning until the sources have moved;
+        then an error."""
+        import warnings
+
+        from weaverkit.patterns import BackendPatternWarning, check_api_backends
+
+        weaver = self.build_weaver()
+        package = type(weaver).__module__.split(".")[0]
+        problems = check_api_backends(weaver, self._spec(), package)
+        if problems:
+            warnings.warn(
+                "API backends (#552):\n" + "\n".join(problems),
+                BackendPatternWarning,
+                stacklevel=1,
+            )
+
     def test_local_data_declared(self) -> None:
         weaver = self.build_weaver()
         package = type(weaver).__module__.split(".")[0]

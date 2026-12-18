@@ -2913,7 +2913,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.30.0"
+version = "0.31.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

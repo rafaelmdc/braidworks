@@ -387,6 +387,24 @@ class PdbeApiBackend(ApiBackend):
 - Paging and job polling are sequential: do them inside a `request` function, with
   `braidworks.core.wait_until` for the wait.
 
+`weaverkit verify` and the conformance tests check the wiring: a backend with a
+`[backend.<name>]` policy extends `ApiBackend`, an `ApiBackend` has one, and its handlers
+match the spec's capabilities for it. They also read the backend's code, and the package
+modules it imports, for the hand-written copies the base class replaces:
+
+| Rule | Flags | Use instead |
+| --- | --- | --- |
+| `BW001` | `asyncio.gather`, `create_task`, `TaskGroup`, `map_bounded` | `self.lookup` |
+| `BW002` | `for … in range(0, len(ids), n)` chunk loops | `self.lookup` |
+| `BW003` | building an `httpx` client or a `PacedHTTPClient` | `self.http` |
+| `BW004` | a class named `*InvalidResponse*` | `braidworks.core.InvalidResponse` |
+| `BW005` | `is_not_found_status`, `except httpx.HTTPStatusError` | `self.lookup` |
+| `BW006` | `asyncio.sleep`, `time.sleep` | the policy's retries, `wait_until` |
+
+There is no comment to switch a rule off: when a source does not fit, core gets a new
+hook. Ruff's `banned-api` flags the same calls in `backends/` as you type. These are
+warnings until every source has moved onto `ApiBackend` (#552), then errors.
+
 ### Declare the provider's limits; let core batch, limit and retry
 
 Don't write chunk loops, concurrency limits or retries in a backend. Declare how the
