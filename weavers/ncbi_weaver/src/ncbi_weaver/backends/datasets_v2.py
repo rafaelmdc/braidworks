@@ -143,8 +143,16 @@ def _validate_node(node: Any) -> None:
             _identifier(parent)
 
 
-def _report_payload(resp: httpx.Response, kind: str) -> dict[str, Any]:
+def _report_payload(
+    resp: httpx.Response, kind: str, *, empty_is_none: bool = False
+) -> dict[str, Any]:
     body = _object(resp.json(), "response")
+    if empty_is_none and not body:
+        # The genome listing answers "no assemblies" with an empty object (protobuf
+        # defaults): seen live for a real taxon whose filters match nothing (9606 with
+        # reference_only + contig) and for an unrecognized taxid. Elsewhere an empty
+        # object stays invalid, so interrupted acquisition never reads as absence.
+        return {"reports": []}
     key = (
         "taxonomy_nodes"
         if kind == "taxonomy" and "reports" not in body and "taxonomy_nodes" in body
@@ -329,7 +337,7 @@ class DatasetsV2Backend(ApiBackend):
     # --- paged reports ------------------------------------------------------
 
     async def _report_pages(
-        self, path: str, params: dict[str, Any], kind: str
+        self, path: str, params: dict[str, Any], kind: str, *, empty_is_none: bool = False
     ) -> AsyncIterator[dict[str, Any]]:
         """Each page of a paged report, within the page budget. A 400/404 on the first page
         propagates (``lookup`` reads it as a miss); on a later page the acquisition is
@@ -352,7 +360,7 @@ class DatasetsV2Backend(ApiBackend):
                         "complete=false"
                     )
                 resp = found
-            body = _report_payload(resp, kind)
+            body = _report_payload(resp, kind, empty_is_none=empty_is_none)
             yield body
             page_token = body.get("next_page_token")
             if not page_token:
@@ -531,7 +539,9 @@ class DatasetsV2Backend(ApiBackend):
             "taxonomy",
         ):
             for entry in body.get("reports") or []:
-                node = entry.get("taxonomy") or {}
+                if entry.get("taxonomy") is None:
+                    continue  # an explicit "not a recognized taxon" entry (validated above)
+                node = entry["taxonomy"]
                 tid = _identifier(node.get("tax_id"))
                 if tid is None or str(tid) == taxid:
                     continue  # skip the queried node itself
@@ -581,7 +591,7 @@ class DatasetsV2Backend(ApiBackend):
         """Paginate genome/taxon/{taxid}/dataset_report into compact assembly rows."""
         out: dict[str, dict[str, Any]] = {}
         async for body in self._report_pages(
-            f"/genome/taxon/{taxid}/dataset_report", base_params, "genome"
+            f"/genome/taxon/{taxid}/dataset_report", base_params, "genome", empty_is_none=True
         ):
             for a in body.get("reports") or []:
                 acc = a.get("accession")

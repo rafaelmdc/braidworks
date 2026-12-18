@@ -26,6 +26,11 @@ from ncbi_weaver.intermediate import TaxonMatchStatus
     ],
 )
 async def test_malformed_responses_become_values(operation, body):
+    if operation == "genomes" and body == b"{}":
+        # Not malformed: the live genome listing answers "no assemblies" with {} (9606
+        # with reference_only + contig, 2026-12-18). Covered as a miss by
+        # test_an_unrecognized_taxid_is_a_miss_like_the_local_backend.
+        pytest.skip("{} is the genome listing's empty answer")
     async with httpx.AsyncClient(
         base_url="https://source",
         transport=httpx.MockTransport(lambda r: httpx.Response(200, content=body)),
@@ -189,3 +194,51 @@ async def test_lineage_chunk_failure_only_affects_dependent_match(monkeypatch):
     assert results[0].status is TaxonMatchStatus.ERROR and "lineage" in results[0].error
     assert results[1].status is TaxonMatchStatus.RESOLVED
     assert results[1].lineage[0].name == "Good ancestor"
+
+
+async def test_an_unrecognized_taxid_is_a_miss_like_the_local_backend():
+    """NCBI answers an unknown taxid with an explicit invalid-identifier entry (children)
+    or an empty object (genomes): both say "nothing here", so both are a miss, as the
+    local backend reports it, never an error. Shapes recorded from the live API."""
+
+    def handler(request):
+        if "/taxonomy/taxon/" in request.url.path:
+            return httpx.Response(
+                200,
+                json={
+                    "reports": [
+                        {
+                            "query": ["999999999"],
+                            "errors": [
+                                {
+                                    "reason": "The taxonomy name you specified (999999999) "
+                                    "is not a recognized NCBI Taxonomy name.",
+                                    "invalid_identifiers": ["999999999"],
+                                }
+                            ],
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(200, json={})
+
+    async with httpx.AsyncClient(
+        base_url="https://source", transport=httpx.MockTransport(handler)
+    ) as client:
+        backend = DatasetsV2Backend(client=client)
+        queries = [{vocab.TAXON_ID: "999999999"}]
+        (children,) = await backend.list_children(queries, rank="species")
+        (genomes,) = await backend.list_genomes(queries)
+    assert not children.found and children.error is None
+    assert not genomes.found and genomes.error is None
+
+
+async def test_a_non_empty_answer_without_reports_is_still_invalid():
+    def handler(request):
+        return httpx.Response(200, json={"unexpected": True})
+
+    async with httpx.AsyncClient(
+        base_url="https://source", transport=httpx.MockTransport(handler)
+    ) as client:
+        (genomes,) = await DatasetsV2Backend(client=client).list_genomes([{vocab.TAXON_ID: "562"}])
+    assert genomes.error and "reports" in genomes.error

@@ -11,8 +11,8 @@ help:  ## Show this help
 test:  ## Run the ncbi_weaver suite (the live E2E self-skips without BRAIDWORKS_RUN_LIVE)
 	uv run --extra test python -m pytest -q
 
-test-live:  ## Run the live NCBI E2E (downloads ~70 MB, builds ~1.2 GB into the user cache)
-	BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest tests/test_e2e_live.py -v
+test-live:  ## Run the live NCBI E2E (builds ~1.2 GB into .live-data/, never your real data)
+	BRAIDWORKS_DATA_DIR="$${BRAIDWORKS_DATA_DIR:-$(abspath ../../.live-data)}" BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest tests/test_e2e_live.py -v
 
 ensure:  ## Build/refresh the local taxonomy DB in the user cache (ncbi-weaver ensure)
 	uv run ncbi-weaver ensure

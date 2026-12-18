@@ -33,7 +33,12 @@ SAMPLE_SEED = 20260606
 
 @pytest.fixture(scope="session")
 def real_db_path() -> Path:
-    """Ensure a real NCBI DB exists (reuse the user cache, else download + build)."""
+    """A real NCBI DB in the test's own data folder (reused, else download + build).
+
+    Never the user's real data: ``make test-live`` sets ``BRAIDWORKS_DATA_DIR`` to
+    ``.live-data/``; without it these tests skip rather than build into the user cache."""
+    if not os.environ.get("BRAIDWORKS_DATA_DIR"):
+        pytest.skip("set BRAIDWORKS_DATA_DIR (make test-live does): never builds into your cache")
     target = default_db_path()
     if db_is_valid(target):
         return target
