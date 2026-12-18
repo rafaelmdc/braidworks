@@ -897,3 +897,16 @@ def test_generated_subset_keeps_full_declaration(tmp_path):
     assert weaver.declared_manifest().capabilities[0].backends == ("api",)
     assert not reg.build_graph().edges
     assert reg.build_graph(declared=True).edges
+
+
+def test_implementation_worklist_points_api_backends_at_handlers(tmp_path):
+    backends = _generate_api(tmp_path, "none")
+    worklist = (backends.parents[2] / "IMPLEMENTATION.md").read_text()
+    api_line = next(
+        line for line in worklist.splitlines() if "- [ ]" in line and "backends/api.py" in line
+    )
+    assert "@handles" in api_line and "ApiBackend" in api_line
+    local_line = next(
+        line for line in worklist.splitlines() if "- [ ]" in line and "backends/local.py" in line
+    )
+    assert "`fetch`" in local_line

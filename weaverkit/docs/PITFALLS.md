@@ -50,12 +50,14 @@ do/don't pair. Keep this list short; if it grows, the important ones get lost.
    `ensure_<db>_db` (downloaded into the user cache), not in the repo. (A *tiny*
    bundled sample like `example_weaver`'s 5-row CSV is fine.)
 
-10. **An HTTP 400/404 is a miss, not an error.**
-    Don't let a blanket `except httpx.HTTPError` turn an unmappable-identifier 404 into
-    `record.error` (→ `ERROR`). Do branch:
-    `is_not_found_status(exc.response.status_code)` (from `braidworks.core`) → 400/404 →
-    `found=False`; 5xx and network/timeout → `record.error`. (This bit STRING; mocks
-    missed it, the live E2E caught it.)
+10. **An HTTP 400/404 is a miss, not an error — and `lookup` decides it.**
+    `ApiBackend.lookup` turns a 400/404 into a miss and 5xx/network/timeouts into an
+    error for that chunk's ids; never catch `httpx.HTTPStatusError` or call
+    `is_not_found_status` yourself (verify rule BW005). Two cases need you to say what a
+    404 means: a follow-up request for an optional part (`self.get_if_found(url)` →
+    `None`), and an endpoint where a 404 never means "no match", like a job API or a
+    query service (`lookup(..., not_found_is_miss=False)`). (A blanket error bit STRING;
+    mocks missed it, the live E2E caught it.)
 
 11. **Make ambiguous picks deterministic.**
     Don't trust the API's relevance ranking to be stable — it isn't. Do sort by an

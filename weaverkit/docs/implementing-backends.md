@@ -249,7 +249,9 @@ time (e.g. in a metadata table) and read it here — mirror `ncbi_weaver`'s
 
 ## fetch
 
-`fetch` is the lookup. Contract:
+`fetch` is the lookup. An API backend does not write it: `ApiBackend` implements it
+and calls your `@handles` methods (see [Extend `ApiBackend`](#extend-apibackend-write-handlers-not-fetch)),
+holding them to the same contract. A local backend writes `fetch` directly. Contract:
 
 ```python
 async def fetch(
@@ -443,29 +445,20 @@ Every request is retried, POST included (the endpoints in use are reads); a back
 calls an endpoint with side effects sets `retry_attempts = 1`. Streamed downloads are
 paced but take no in-flight slot and are not retried.
 
-The generated `vocab.py` carries it as `REQUEST_POLICIES`. In the backend:
-
-```python
-request_policy = REQUEST_POLICIES.get("api")
-
-
-def _http(self):
-    return PacedHTTPClient(self._client, "<id>", "api", policy=self.request_policy)
-```
-
-`PacedHTTPClient` then applies, to every request (pagination and polling included):
+The generated `vocab.py` carries it as `REQUEST_POLICIES`; the backend sets
+`request_policy = REQUEST_POLICIES["api"]`, and `self.http` (the client `ApiBackend`
+builds) applies it to every request (pagination and polling included):
 retries on 429/5xx and network errors with backoff, honouring `Retry-After`; an
 in-flight limit shared by every step and session in the process, which halves on 429/503
 and grows back to the declared limit, never above it; and the rate. Users lower the
 limit with `--max-in-flight` or `bw.Session(max_in_flight=...)`, or per source with
 `BRAIDWORKS_RATE_LIMITS=ncbi:api=3/2` (rate/in-flight).
 
-Batch with `braidworks.core.fetch_chunked` (records) or `fetch_chunks` (`(found,
-failed)` maps, when records need every payload first). You write one function, "ask
-for these ids in one request and return `{id: payload}`"; core deduplicates, chunks,
-sends the chunks together, makes a failed chunk an error for its own ids only, a
-400/404 a miss, and keeps the input order. HTTP errors, `InvalidResponse`, bad JSON and
-timeouts become per-chunk errors; anything else is a bug and propagates.
+Batch with `self.lookup`. You write one function, "ask for these ids in one request and
+return `{id: payload}`"; core deduplicates, chunks, sends the chunks together, makes a
+failed chunk an error for its own ids only, a 400/404 a miss, and `batch.records` keeps
+the input order. HTTP errors, `InvalidResponse`, bad JSON and timeouts become per-chunk
+errors; anything else is a bug and propagates.
 `verify` warns when an API backend declares no policy or `policy_url`, or when a
 capability's `max_batch_size` is smaller than its chunk size; conformance checks each
 backend uses the policy its spec declares. Examples: `quickgo_weaver`'s
@@ -476,23 +469,22 @@ backend uses the policy its spec declares. Examples: `quickgo_weaver`'s
 A web API signals "no data for this identifier" with a status code, and you must
 **not** lump that in with real failures. The shared rule (it held across every bio
 API so far): **400/404 → `NO_MATCH`** (an unmappable/unknown identifier), while
-**5xx and network/timeout → error**. Use the helper so the line is identical
-everywhere:
+**5xx and network/timeout → error**. `self.lookup` applies it, so the line is identical
+everywhere and a backend never writes it:
 
 ```python
-from braidworks.core import is_not_found_status  # True for 400/404
+async def request(ids: list[str]) -> dict[str, Any]:
+    resp = await self.http.get(f"/items/{','.join(ids)}")
+    resp.raise_for_status()   # a 404 here: lookup records a miss for these ids
+    return {row["id"]: row for row in resp.json()["items"]}
 
-try:
-    resp = await self._http().get(path)
-    resp.raise_for_status()
-    payload = resp.json()
-except httpx.HTTPStatusError as exc:
-    if is_not_found_status(exc.response.status_code):
-        return LookupRecord(query=q, found=False)  # a normal miss
-    return LookupRecord(query=q, error=f"... {exc}")  # 5xx etc. is a real error
-except httpx.HTTPError as exc:  # network/timeout
-    return LookupRecord(query=q, error=f"... {exc}")
+found = await self.lookup(ids, request)
 ```
+
+Say otherwise only where the source means otherwise: `self.get_if_found(url)` returns
+`None` for a follow-up part that may be absent (a genome with no taxon history), and
+`lookup(..., not_found_is_miss=False)` makes a 404 an error where it never means "no
+match" (submitting a job, a SPARQL query service).
 
 The trap (build-notes #8): a blanket `except httpx.HTTPError` turns a 404 *miss* into
 a spurious `record.error` → `ERROR`. STRING's live "unknown id → NO_MATCH" test only
