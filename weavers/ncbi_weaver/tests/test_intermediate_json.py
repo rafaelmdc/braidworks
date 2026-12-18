@@ -6,7 +6,6 @@ import pytest
 from braidworks.core import UnsupportedCapability
 from ncbi_weaver.backends.base import GeneBackend, GenomeBackend, ResolutionBackend
 from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
-from ncbi_weaver.dispatch import BackendDispatchWeaver
 from ncbi_weaver.intermediate import CandidateMatch, LineageEntry, TaxonMatch, TaxonMatchStatus
 
 
@@ -46,6 +45,9 @@ def test_resolution_protocol_has_no_unsupported_operations():
     assert isinstance(backend, GenomeBackend) and isinstance(backend, GeneBackend)
 
 
-def test_missing_optional_operation_raises_structural_error():
+async def test_missing_optional_operation_raises_structural_error():
+    from ncbi_weaver import vocab
+    from ncbi_weaver.records import answer
+
     with pytest.raises(UnsupportedCapability, match="list_children"):
-        BackendDispatchWeaver._operation(object(), "list_children")
+        await answer(object(), vocab.LIST_CHILDREN, [{}], groups=frozenset(), params=None)

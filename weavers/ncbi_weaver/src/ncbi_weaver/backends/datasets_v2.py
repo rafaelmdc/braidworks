@@ -321,6 +321,20 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             raise ValueError("max_concurrency must be a positive integer")
         self._max_concurrency = max_concurrency
 
+    async def fetch(
+        self,
+        capability_id: str,
+        queries: list[dict[str, Any]],
+        *,
+        requested_outputs: frozenset[str],
+        groups_to_compute: frozenset[str],
+        params: dict[str, Any] | None = None,
+    ) -> list[Any]:
+        """One record per query, through core's shared dispatch (#552)."""
+        from ..records import answer
+
+        return await answer(self, capability_id, queries, groups=groups_to_compute, params=params)
+
     def is_configured(self) -> bool:
         """The API backend is always usable; it needs no local data."""
         return True

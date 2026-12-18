@@ -83,3 +83,4 @@ class ResolverRecord:
     requires_review: bool = False
     candidates: list[Candidate] = field(default_factory=list)
     error: str | None = None
+    warnings: tuple[str, ...] = ()  # non-fatal source limitations, e.g. a partial lineage

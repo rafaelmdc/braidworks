@@ -20,6 +20,7 @@ from braidworks.core.backend import BackendBase
 from braidworks.core.exceptions import BackendUnavailable
 from braidworks.core.http_pacing import validate_request_pacing
 from braidworks.core.lifecycle import close_backends
+from braidworks.core.mapper import map_record
 from braidworks.core.result import WeaveResult
 from braidworks.core.runner import validate_batch_size
 from braidworks.core.weaver import BaseWeaver
@@ -33,7 +34,8 @@ class BackendDispatchWeaver(BaseWeaver):
     ``staticmethod(map_resolver)``).
     """
 
-    MAPPER: ClassVar[Callable[..., WeaveResult]]
+    # Maps each record with the mapper for its kind; a weaver may set its own.
+    MAPPER: ClassVar[Callable[..., WeaveResult]] = staticmethod(map_record)
 
     def __init__(self, backends: dict[str, BackendBase]) -> None:
         if not backends:

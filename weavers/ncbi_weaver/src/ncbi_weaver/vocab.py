@@ -106,6 +106,7 @@ def resolve_name_capability(*, backends: tuple[str, ...]) -> Capability:
         ),
         backends=backends,
         max_batch_size=MAX_BATCH_SIZE,
+        always_computed_groups=frozenset({"core"}),  # core is computed for every answer
     )
 
 
@@ -121,6 +122,7 @@ def describe_taxon_capability(*, backends: tuple[str, ...]) -> Capability:
         ),
         backends=backends,
         max_batch_size=MAX_BATCH_SIZE,
+        always_computed_groups=frozenset({"core"}),  # core is computed for every answer
     )
 
 

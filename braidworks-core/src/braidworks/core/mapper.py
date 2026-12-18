@@ -171,6 +171,14 @@ def map_resolver(
     if status is WeaveStatus.OK:
         if record.status is MatchStatus.FUZZY_UNIQUE:
             requires_review = True
+        if requires_review:
+            # A flagged answer: show the reviewer what accepting it means. The review item
+            # lists candidates, not strands, so without this a typo's correction
+            # ("Astragalus rubefllus" -> A. rubellus) was invisible (#403).
+            offered = record.candidates or [Candidate(values=record.values, score=record.score)]
+            candidates = tuple(
+                _candidate_result(c, capability, allowed, provenance) for c in offered
+            )
         for type_id, value in record.values.items():
             if type_id in allowed and value is not None:
                 strands.append(
@@ -200,6 +208,14 @@ def map_resolver(
         strands=tuple(strands),
         candidates=candidates,
         errors=errors,
-        warnings=_count_mismatches(strands, capability),
+        warnings=tuple(record.warnings) + _count_mismatches(strands, capability),
         requires_review=requires_review,
     )
+
+
+def map_record(record: LookupRecord | ResolverRecord, **kwargs: Any) -> WeaveResult:
+    """Map either kind of record with its own mapper: for a weaver whose capabilities mix
+    resolver (name -> id) and lookup (id -> data) shapes, like NCBI or Wikidata."""
+    if isinstance(record, ResolverRecord):
+        return map_resolver(record, **kwargs)
+    return map_lookup(record, **kwargs)
