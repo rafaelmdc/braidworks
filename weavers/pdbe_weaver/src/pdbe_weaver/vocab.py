@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "pdbe"
-WEAVER_VERSION = "0.2.5"
+WEAVER_VERSION = "0.2.6"
 WEAVER_TITLE = "PDB experimental structures via PDBe (accession -> structures)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

@@ -18,48 +18,38 @@ against the live API (prediction for P04637 -> AF-P04637-F1).
 
 from __future__ import annotations
 
-import json
-import logging
 import math
 import re
 from typing import Any
 
 import httpx
-from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core import ApiBackend, Batch, InvalidResponse, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
 from alphafold_weaver.vocab import REQUEST_POLICIES
 
-logger = logging.getLogger("alphafold_weaver.api")
-
 DEFAULT_BASE_URL = "https://alphafold.ebi.ac.uk"
-
-
-class _InvalidResponse(ValueError):
-    """Expected source schema or correlation failure, rather than a coding fault."""
 
 
 def _validated_entries(body: Any) -> list[dict[str, Any]]:
     if not isinstance(body, list):
-        raise _InvalidResponse("AlphaFold response must be a list")
+        raise InvalidResponse("AlphaFold response must be a list")
     for entry in body:
         if (
             not isinstance(entry, dict)
             or not isinstance(entry.get("entryId"), str)
             or not entry["entryId"]
         ):
-            raise _InvalidResponse("AlphaFold entry must contain an entryId")
+            raise InvalidResponse("AlphaFold entry must contain an entryId")
         for field in ("uniprotStart", "uniprotEnd"):
             value = entry.get(field)
             if value is not None and (
                 isinstance(value, bool) or not isinstance(value, int) or value < 1
             ):
-                raise _InvalidResponse(f"AlphaFold {field} must be a positive integer or null")
+                raise InvalidResponse(f"AlphaFold {field} must be a positive integer or null")
         for field in ("uniprotSequence", "sequence"):
             if entry.get(field) is not None and not isinstance(entry[field], str):
-                raise _InvalidResponse(f"AlphaFold {field} must be a string or null")
+                raise InvalidResponse(f"AlphaFold {field} must be a string or null")
         start, end = entry.get("uniprotStart"), entry.get("uniprotEnd")
         sequence = entry.get("uniprotSequence")
         if (
@@ -67,10 +57,10 @@ def _validated_entries(body: Any) -> list[dict[str, Any]]:
             and end is not None
             and (start > end or (sequence and end > len(sequence)))
         ):
-            raise _InvalidResponse("AlphaFold residue range is inconsistent with sequence")
+            raise InvalidResponse("AlphaFold residue range is inconsistent with sequence")
         for field in ("pdbUrl", "cifUrl", "paeImageUrl", "paeDocUrl", "plddtDocUrl"):
             if entry.get(field) is not None and not isinstance(entry[field], str):
-                raise _InvalidResponse(f"AlphaFold {field} must be a string or null")
+                raise InvalidResponse(f"AlphaFold {field} must be a string or null")
         for field in (
             "globalMetricValue",
             "latestVersion",
@@ -85,7 +75,7 @@ def _validated_entries(body: Any) -> list[dict[str, Any]]:
                 or not isinstance(value, (int, float))
                 or not math.isfinite(value)
             ):
-                raise _InvalidResponse(f"AlphaFold {field} must be a finite number or null")
+                raise InvalidResponse(f"AlphaFold {field} must be a finite number or null")
     return body
 
 
@@ -151,10 +141,10 @@ def _models(entries: list[dict[str, Any]]) -> dict[str, Any]:
     for entry in entries:
         version = entry.get("latestVersion")
         if isinstance(version, bool) or not isinstance(version, int) or version < 1:
-            raise _InvalidResponse("AlphaFold model enumeration requires a positive version")
+            raise InvalidResponse("AlphaFold model enumeration requires a positive version")
         identity = f"{entry['entryId']}@v{version}"
         if identity in distinct and distinct[identity] != entry:
-            raise _InvalidResponse(f"Conflicting AlphaFold model identity {identity}")
+            raise InvalidResponse(f"Conflicting AlphaFold model identity {identity}")
         distinct[identity] = entry
     identities = sorted(distinct)
     records = []
@@ -176,26 +166,21 @@ def _models(entries: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-class AlphafoldApiBackend(HTTPClientLifecycle, BackendBase):
+class AlphafoldApiBackend(ApiBackend):
     """AlphaFold DB REST backend. Always configured — the API is free, no key."""
 
-    name = "api"
+    source = "alphafold"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
 
     def __init__(
         self,
         *,
         base_url: str = DEFAULT_BASE_URL,
         client: httpx.AsyncClient | None = None,
-        max_concurrency: int = 4,
+        max_concurrency: int | None = None,
     ) -> None:
-        self._configure_client(client, base_url)
-        if max_concurrency < 1:
-            raise ValueError("max_concurrency must be positive")
-        self._max_concurrency = max_concurrency
-
-    def is_configured(self) -> bool:
-        """AlphaFold DB REST needs no key or local data, so it's always usable."""
-        return True
+        super().__init__(base_url=base_url, client=client, max_in_flight=max_concurrency)
 
     def fingerprint(self) -> str:
         """A live service; the fingerprint pins the REST API contract."""
@@ -203,90 +188,59 @@ class AlphafoldApiBackend(HTTPClientLifecycle, BackendBase):
             "alphafold_weaver-api", self._base_url, contract="alphafold-api-v1"
         )
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
+    async def _predictions(self, ids: list[str]):
+        """Each accession's prediction entries. AlphaFold answers 400 for a malformed or
+        unmappable accession and 404 for none: both are misses, as is an empty list."""
 
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "alphafold", policy=self.request_policy)
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        async def resolve(query: dict[str, Any]) -> LookupRecord:
-            if capability_id == "describe_prediction":
-                identity = str(query.get("structure.alphafold.model_id") or "")
-                matched = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._-]*)@v([1-9][0-9]*)", identity)
-                if not matched:
-                    return LookupRecord(query=query, found=False)
-                return await self._resolve_one(
-                    query,
-                    matched[1],
-                    confidence="confidence" in groups_to_compute,
-                    mode=capability_id,
-                    version=int(matched[2]),
-                )
-            return await self._resolve_one(
-                query,
-                str(query.get("protein.uniprot.accession") or "").strip(),
-                confidence="confidence" in groups_to_compute,
-                mode=capability_id,
-            )
-
-        return await map_bounded(queries, resolve, limit=self._max_concurrency)
-
-    async def _resolve_one(
-        self,
-        query: dict[str, Any],
-        accession: str,
-        *,
-        confidence: bool = False,
-        mode: str = "describe_model",
-        version: int | None = None,
-    ) -> LookupRecord:
-        if not accession:
-            return LookupRecord(query=query, found=False)
-        try:
-            resp = await self._http().get(f"/api/prediction/{accession}")
+        async def request(accessions: list[str]) -> dict[str, list[dict[str, Any]]]:
+            (accession,) = accessions  # the endpoint takes one accession
+            resp = await self.http.get(f"/api/prediction/{accession}")
             resp.raise_for_status()
             entries = _validated_entries(resp.json())
-        except httpx.HTTPStatusError as exc:
-            # AlphaFold returns 400 for a malformed/unmappable accession and 404 for none —
-            # both are "no model", a NO_MATCH, not an error. (Coverage is near-universal, so
-            # a well-formed accession almost always has a model.)
-            if is_not_found_status(exc.response.status_code):
-                return LookupRecord(query=query, found=False)
-            logger.warning("AlphaFold lookup failed for %r: %s", accession, exc)
-            return LookupRecord(query=query, error=f"AlphaFold API error: {format_exc(exc)}")
-        except (
-            httpx.HTTPError,
-            json.JSONDecodeError,
-            UnicodeDecodeError,
-            _InvalidResponse,
-        ) as exc:  # expected source failures are values
-            logger.warning("AlphaFold lookup failed for %r: %s", accession, exc)
-            return LookupRecord(query=query, error=f"AlphaFold API error: {format_exc(exc)}")
+            return {accession: entries} if entries else {}
 
-        if not entries:
-            return LookupRecord(query=query, found=False)
-        if mode == "list_models":
+        return await self.lookup(ids, request, source="AlphaFold API")
+
+    @handles("describe_model")
+    async def describe_model(self, batch: Batch) -> list[LookupRecord]:
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self._predictions(ids)
+        confidence = "confidence" in batch.groups
+        return batch.records(
+            ids,
+            found,
+            lambda query, entries: _record(
+                query, _pick(entries, str(query["protein.uniprot.accession"]).strip()), confidence
+            ),
+        )
+
+    @handles("list_models")
+    async def list_models(self, batch: Batch) -> list[LookupRecord]:
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self._predictions(ids)
+
+        def build(query: dict[str, Any], entries: list[dict[str, Any]]) -> LookupRecord:
             try:
                 return LookupRecord(query=query, values=_models(entries), found=True)
-            except _InvalidResponse as exc:
+            except InvalidResponse as exc:
                 return LookupRecord(query=query, error=str(exc))
-        if mode == "describe_prediction":
+
+        return batch.records(ids, found, build)
+
+    @handles("describe_prediction")
+    async def describe_prediction(self, batch: Batch) -> list[LookupRecord]:
+        """A versioned model id (``AF-P04637-F1@v4``): that exact entry and version, never
+        a different one."""
+        ids = batch.keys("structure.alphafold.model_id", normalize=_model_entry)
+        found = await self._predictions(ids)
+        confidence = "confidence" in batch.groups
+
+        def build(query: dict[str, Any], entries: list[dict[str, Any]]) -> LookupRecord:
+            entry_id, version = _model_identity(query)
             candidates = [
                 entry
                 for entry in entries
-                if entry["entryId"] == accession and entry.get("latestVersion") == version
+                if entry["entryId"] == entry_id and entry.get("latestVersion") == version
             ]
             if not candidates:
                 return LookupRecord(
@@ -295,25 +249,42 @@ class AlphafoldApiBackend(HTTPClientLifecycle, BackendBase):
                 )
             if any(entry != candidates[0] for entry in candidates):
                 return LookupRecord(query=query, error="Conflicting AlphaFold model identity")
-            selected = candidates[0]
-        else:
-            selected = _pick(entries, accession)
-        values = _extract(selected)
-        coverage = values["structure.alphafold.records"]["coverage"]
-        if confidence:
-            values["structure.alphafold.confidence"] = {
-                "entry_id": selected["entryId"],
-                "version": selected.get("latestVersion"),
-                "coverage": dict(coverage),
-                "pae_json_url": selected.get("paeDocUrl"),
-                "plddt_json_url": selected.get("plddtDocUrl"),
-                "plddt_scale": [0, 100],
-                "pae_unit": "angstrom",
-                "interpretation": "predicted confidence; pLDDT is local, PAE is relative placement",
-            }
-        warnings = []
-        if coverage["status"] == "partial":
-            warnings.append(
-                "Selected AlphaFold model covers a partial sequence fragment; F1 does not imply full protein coverage"
-            )
-        return LookupRecord(query=query, found=True, values=values, warnings=tuple(warnings))
+            return _record(query, candidates[0], confidence)
+
+        return batch.records(ids, found, build)
+
+
+_MODEL_ID = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]*)@v([1-9][0-9]*)")
+
+
+def _model_identity(query: dict[str, Any]) -> tuple[str, int]:
+    matched = _MODEL_ID.fullmatch(str(query.get("structure.alphafold.model_id") or ""))
+    return (matched[1], int(matched[2])) if matched else ("", 0)
+
+
+def _model_entry(value: Any) -> str:
+    """The entry id to ask for, or "" (a miss) for a malformed model id."""
+    matched = _MODEL_ID.fullmatch(str(value or ""))
+    return matched[1] if matched else ""
+
+
+def _record(query: dict[str, Any], selected: dict[str, Any], confidence: bool) -> LookupRecord:
+    values = _extract(selected)
+    coverage = values["structure.alphafold.records"]["coverage"]
+    if confidence:
+        values["structure.alphafold.confidence"] = {
+            "entry_id": selected["entryId"],
+            "version": selected.get("latestVersion"),
+            "coverage": dict(coverage),
+            "pae_json_url": selected.get("paeDocUrl"),
+            "plddt_json_url": selected.get("plddtDocUrl"),
+            "plddt_scale": [0, 100],
+            "pae_unit": "angstrom",
+            "interpretation": "predicted confidence; pLDDT is local, PAE is relative placement",
+        }
+    warnings = []
+    if coverage["status"] == "partial":
+        warnings.append(
+            "Selected AlphaFold model covers a partial sequence fragment; F1 does not imply full protein coverage"
+        )
+    return LookupRecord(query=query, found=True, values=values, warnings=tuple(warnings))

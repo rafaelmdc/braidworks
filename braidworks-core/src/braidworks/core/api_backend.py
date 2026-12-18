@@ -36,24 +36,25 @@ from typing import Any, ClassVar, final
 import httpx
 
 from braidworks.core.backend import BackendBase
-from braidworks.core.backend_support import fetch_chunks
+from braidworks.core.backend_support import InvalidResponse, fetch_chunks
 from braidworks.core.exceptions import BackendConfigurationError, UnsupportedCapability
+from braidworks.core.http import is_not_found_status
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.records import LookupRecord, MatchStatus, ResolverRecord
 from braidworks.core.request_policy import RequestPolicy
 
-_OWNED = ("fetch", "http", "lookup")
+__all__ = [
+    "ApiBackend",
+    "Batch",
+    "Found",
+    "InvalidResponse",
+    "handles",
+    "wait_until",
+]
+
+_OWNED = ("fetch", "http", "lookup", "get_if_found")
 _HANDLES = "__braidworks_handles__"
-
-
-class InvalidResponse(ValueError):
-    """The source answered, but not in the shape it documents: an error for those ids.
-
-    Raise it from a ``request`` function when a response fails validation. It is a
-    ``ValueError``, like JSON and Unicode decode errors, so ``lookup`` turns all three
-    into an error for the ids of that chunk, never a crash and never a silent miss.
-    """
 
 
 def handles[F: Callable[..., Any]](*capability_ids: str) -> Callable[[F], F]:
@@ -234,6 +235,18 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
                 has_key=self.has_key(),
             )
         return self._paced
+
+    @final
+    async def get_if_found(self, url: str, **kwargs: Any) -> httpx.Response | None:
+        """GET a part of an answer that may be absent: ``None`` on a 400/404 (that part
+        does not exist), the response otherwise; any other failure raises, so ``lookup``
+        reports it. For a follow-up request where "not there" is not a miss, e.g. a genome
+        that exists but has no taxon history."""
+        response = await self.http.get(url, **kwargs)
+        if is_not_found_status(response.status_code):
+            return None
+        response.raise_for_status()
+        return response
 
     @final
     async def lookup(

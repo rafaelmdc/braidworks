@@ -35,6 +35,7 @@ from braidworks.core import (
     format_exc,
     is_not_found_status,
 )
+from braidworks.core.backend_support import InvalidResponse as _InvalidResponse
 from braidworks.core.backend_support import fetch_chunks
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
@@ -56,10 +57,6 @@ _ASPECTS = {
     "biological_process": "go.biological_process",
     "cellular_component": "go.cellular_component",
 }
-
-
-class _InvalidResponse(ValueError):
-    """Expected source schema or correlation failure, rather than a coding fault."""
 
 
 def _validated_results(body: Any, *, annotation: bool) -> list[dict[str, Any]]:

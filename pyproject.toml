@@ -31,11 +31,8 @@ extend-select = ["TID251"]
 # The bans apply only to a source's backends.
 "!weavers/*/src/*/backends/*.py" = ["TID251"]
 # Not moved onto ApiBackend yet; each line goes when its source moves (#552 step 3).
-"weavers/alphafold_weaver/src/alphafold_weaver/backends/api.py" = ["TID251"]
 "weavers/bacdive_weaver/src/bacdive_weaver/backends/api.py" = ["TID251"]
-"weavers/gtdb_weaver/src/gtdb_weaver/backends/api.py" = ["TID251"]
 "weavers/ncbi_weaver/src/ncbi_weaver/backends/datasets_v2.py" = ["TID251"]
-"weavers/pdbe_weaver/src/pdbe_weaver/backends/api.py" = ["TID251"]
 "weavers/quickgo_weaver/src/quickgo_weaver/backends/api.py" = ["TID251"]
 "weavers/reactome_weaver/src/reactome_weaver/backends/api.py" = ["TID251"]
 "weavers/string_weaver/src/string_weaver/backends/api.py" = ["TID251"]
@@ -43,7 +40,6 @@ extend-select = ["TID251"]
 "weavers/uniprot_weaver/src/uniprot_weaver/backends/description.py" = ["TID251"]
 "weavers/uniprot_weaver/src/uniprot_weaver/backends/jobs.py" = ["TID251"]
 "weavers/wikidata_weaver/src/wikidata_weaver/backends/api.py" = ["TID251"]
-"weavers/wikipedia_weaver/src/wikipedia_weaver/backends/api.py" = ["TID251"]
 
 [tool.pylint.format]
 max-line-length = 100

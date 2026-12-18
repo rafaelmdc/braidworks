@@ -7,8 +7,10 @@ import hashlib
 import io
 import xml.etree.ElementTree as ET
 
+from braidworks.core import InvalidResponse
 
-class DetailFormatError(ValueError):
+
+class DetailFormatError(InvalidResponse):
     """A requested source detail cannot establish its schema or identity."""
 
 

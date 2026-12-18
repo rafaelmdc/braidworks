@@ -27,6 +27,7 @@ from typing import Any
 
 import httpx
 from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
+from braidworks.core.backend_support import InvalidResponse as _InvalidResponse
 from braidworks.core.backend_support import fetch_chunks
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
@@ -39,10 +40,6 @@ logger = logging.getLogger("reactome_weaver.api")
 
 DEFAULT_BASE_URL = "https://reactome.org/ContentService"
 _ID_CHUNK = 100  # pathway ids per POST /data/query/ids request (keeps the body bounded)
-
-
-class _InvalidResponse(ValueError):
-    """Expected source schema or correlation failure, rather than a coding fault."""
 
 
 def _validated_rows(body: Any, requested: list[str] | None = None) -> list[dict[str, Any]]:

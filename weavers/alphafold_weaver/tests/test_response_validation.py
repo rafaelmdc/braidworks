@@ -26,7 +26,7 @@ async def test_bad_shape_does_not_abort_siblings(body):
         base_url="https://source", transport=httpx.MockTransport(handler)
     ) as client:
         records = await AlphafoldApiBackend(client=client).fetch(
-            "describe_structure",
+            "describe_model",
             queries,
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),
@@ -47,7 +47,7 @@ async def test_invalid_field_is_error():
         ),
     ) as client:
         records = await AlphafoldApiBackend(client=client).fetch(
-            "describe_structure",
+            "describe_model",
             [{"protein.uniprot.accession": "BAD"}],
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),
@@ -65,7 +65,7 @@ async def test_control_and_programming_faults_propagate(failure):
     ) as client:
         with pytest.raises(failure):
             await AlphafoldApiBackend(client=client).fetch(
-                "describe_structure",
+                "describe_model",
                 [{"protein.uniprot.accession": "BAD"}],
                 requested_outputs=frozenset(),
                 groups_to_compute=frozenset(),

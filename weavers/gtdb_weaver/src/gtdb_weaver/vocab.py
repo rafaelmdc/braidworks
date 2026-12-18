@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "gtdb"
-WEAVER_VERSION = "0.3.2"
+WEAVER_VERSION = "0.3.3"
 WEAVER_TITLE = "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

@@ -272,3 +272,23 @@ def test_kind_must_be_lookup_or_resolver():
 
         class Bad(Toy):
             kind = "fuzzy"
+
+
+async def test_get_if_found_is_none_for_a_missing_part_and_raises_otherwise():
+    def handler(request):
+        return {
+            "/card": httpx.Response(200, json={"ok": True}),
+            "/history": httpx.Response(404),
+            "/broken": httpx.Response(500),
+        }[request.url.path]
+
+    backend = Toy(client=_client(handler))
+    assert (await backend.get_if_found("/card")).json() == {"ok": True}
+    assert await backend.get_if_found("/history") is None
+    with pytest.raises(httpx.HTTPStatusError):
+        await backend.get_if_found("/broken")
+
+
+def test_get_if_found_is_owned_by_the_base():
+    with pytest.raises(TypeError, match="get_if_found"):
+        type("Bad", (Toy,), {"get_if_found": lambda self: None})

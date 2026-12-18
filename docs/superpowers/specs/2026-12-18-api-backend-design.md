@@ -185,6 +185,29 @@ hook.
   in step 3.
 - The conformance check warns with `BackendPatternWarning`; step 4 makes it fail.
 
+## Calls made while building step 3, batch 1 (Wikipedia, GTDB, AlphaFold, PDBe)
+
+- `lookup` no longer treats every `ValueError` as a bad response: only `InvalidResponse`,
+  JSON and Unicode decode errors (plus HTTP, network and timeouts). A plain `ValueError`
+  from inside the HTTP layer is a bug and propagates, as Wikipedia's and AlphaFold's tests
+  require. Source exceptions for bad data (`GenomeFormatError`, `DetailFormatError`) now
+  extend `InvalidResponse`; QuickGO's and Reactome's private class became an alias of it
+  until they move. `InvalidResponse` lives in `backend_support` (re-exported from core).
+- New hook `ApiBackend.get_if_found(url)`: `None` on a 400/404, for a follow-up request
+  where "not there" is not a miss (GTDB's taxon history, its representative-genome
+  search). Sources no longer check statuses themselves.
+- `source` must be the weaver id: it keys the shared limiter and `BRAIDWORKS_RATE_LIMITS`.
+  `verify` checks it. Readable labels go to `lookup(..., source="PDBe API")`.
+- `max_concurrency` constructor arguments now default to `None` (the policy decides) and
+  override `max_in_flight` when given.
+- GTDB's and AlphaFold's response tests called capabilities their specs do not have
+  (`describe_taxonomy`, `describe_structure`); the old backends answered any id. They now
+  call the real ones. A request for an unknown capability raises `UnsupportedCapability`.
+- `lookup` deduplicates ids, so AlphaFold now asks once per distinct accession (it asked
+  once per query before).
+- NCBI's `verify` already fails on main (its hand-written vocab's type descriptions drifted
+  from the spec), unnoticed because NCBI runs no conformance tests. Fixed when NCBI moves.
+
 ## Left to the builder
 
 Names of private helpers, the exact `Found` shape, how `keys` normalises (strip by
