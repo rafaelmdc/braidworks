@@ -176,11 +176,8 @@ def test_handlers_must_match_the_spec_capabilities_for_the_backend():
     assert "list_things" in problem and "local_only" not in problem
 
 
-def test_conformance_warns_about_api_backends_until_they_move():
-    import warnings
-
+def test_conformance_fails_on_an_api_backend_that_does_not_use_the_base():
     from weaverkit.conformance import WeaverConformanceTests
-    from weaverkit.patterns import BackendPatternWarning
 
     class Case(WeaverConformanceTests):
         def build_weaver(self):
@@ -190,13 +187,11 @@ def test_conformance_warns_about_api_backends_until_they_move():
         def _spec(self):
             return _spec(["api"], [("describe_thing", ("api",))])
 
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with pytest.raises(AssertionError, match="ApiBackend"):
         Case().test_api_backends_use_the_base()
-    assert any(issubclass(w.category, BackendPatternWarning) for w in caught)
 
 
-def test_verify_reports_api_backend_findings_as_warnings(tmp_path, capsys, monkeypatch):
+def test_verify_fails_on_a_hand_written_pattern(tmp_path, capsys, monkeypatch):
     import sys
 
     from weaverkit.cli import main
@@ -218,9 +213,9 @@ def test_verify_reports_api_backend_findings_as_warnings(tmp_path, capsys, monke
     finally:
         for name in [m for m in sys.modules if m.split(".")[0] == spec.package]:
             del sys.modules[name]
-    err = capsys.readouterr().err
-    assert code == 0  # warnings until the sources move (#552)
-    assert f"warning: {spec.package}/backends/api.py" in err and "BW001" in err
+    out = capsys.readouterr()
+    assert code == 1
+    assert f"{spec.package}/backends/api.py" in out.out + out.err and "BW001" in out.out + out.err
 
 
 def test_an_api_backend_source_is_the_weaver_id():

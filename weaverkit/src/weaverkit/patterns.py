@@ -270,11 +270,6 @@ def api_backend_problems(weaver: Any, spec: Any) -> list[str]:
     return problems
 
 
-class BackendPatternWarning(UserWarning):
-    """An API backend does not yet follow the one way (#552). Becomes an error once the
-    sources have moved onto ApiBackend."""
-
-
 def check_api_backends(weaver: Any, spec: Any, package: str) -> list[str]:
     """Everything verify reports about API backends: the wiring, then the code."""
     return api_backend_problems(weaver, spec) + [str(f) for f in pattern_findings(package)]

@@ -354,7 +354,7 @@ capability:
 
 ```python
 class PdbeApiBackend(ApiBackend):
-    source = "pdbe"                           # the limiter's and error messages' label
+    source = "pdbe"  # the limiter's and error messages' label
     request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
     default_base_url = "https://www.ebi.ac.uk/pdbe/api"
 
@@ -419,8 +419,8 @@ modules it imports, for the hand-written copies the base class replaces:
 | `BW006` | `asyncio.sleep`, `time.sleep` | the policy's retries, `wait_until` |
 
 There is no comment to switch a rule off: when a source does not fit, core gets a new
-hook. Ruff's `banned-api` flags the same calls in `backends/` as you type. These are
-warnings until every source has moved onto `ApiBackend` (#552), then errors.
+hook. Ruff's `banned-api` flags the same calls in `backends/` as you type. A finding fails
+`weaverkit verify` and the conformance tests, so CI fails too.
 
 ### Declare the provider's limits; let core batch, limit and retry
 

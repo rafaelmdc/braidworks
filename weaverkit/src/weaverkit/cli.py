@@ -277,6 +277,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     conformance += check_fingerprints(weaver, list(spec.backends))
     conformance += check_local_data(package, weaver.MANIFEST, spec)
     conformance += check_request_policies(weaver, spec)
+    conformance += check_api_backends(weaver, spec, package)
     if conformance:
         _print_problems(f"{package} does not conform to {args.spec}:", conformance)
         return 1
@@ -284,7 +285,6 @@ def cmd_verify(args: argparse.Namespace) -> int:
     advisories = _provenance_warnings(spec) + _version_drift_warning(spec, args.spec)
     advisories += request_policy_warnings(spec, weaver)
     advisories += description_warnings(weaver.MANIFEST, spec)
-    advisories += check_api_backends(weaver, spec, package)  # errors once sources move (#552)
     for w in advisories:
         print(f"warning: {w}", file=sys.stderr)
 
