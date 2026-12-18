@@ -68,7 +68,8 @@ Do **not** hand-write a weaver from scratch. Follow the loop:
    > root), run `new-weaver`, and the scaffold writes the spec copy into the package.
 3. **Implement.** The only edits you should need are the spots marked `# TODO`: in an
    API backend, each `@handles` method's `request` (ask for a chunk of ids) and `build`
-   (read one answer) — `ApiBackend` owns `fetch`; in a local backend, `fetch`; and each
+   (read one answer) — `ApiBackend` owns `fetch`; in a local backend, each `@handles`
+   method's `lookup` — `LocalBackend` owns `fetch`; and each
    backend's `fingerprint` (currently a placeholder). Normalize each source result into
    the generated core `LookupRecord` / `ResolverRecord`; the shared core mapper turns it
    into strands. Add real
@@ -271,7 +272,9 @@ description = "Assembly completeness filter"
   leak into core; weaver-specific types stay in the weaver package.
 - **Local data goes through `braidworks setup`.** A backend that reads a local copy of
   a source declares it in the spec's `[[local_data]]` (or `[bulk]`) and implements only
-  `build` (and `fetch` for an API crawl) in the generated `local_data.py`. Never write
+  `build` (and `fetch` for an API crawl) in the generated `local_data.py`; its backend
+  extends `braidworks.core.LocalBackend` (sync `@handles` methods reading the session they
+  are given; the base owns `fetch`, readiness, the fingerprint and the session). Never write
   a private download, lock or `ensure_*` script, and never record build times inside the
   data: core computes a content id from the rows, which runs record as the source's
   version. `weaverkit verify` checks the declarations. See

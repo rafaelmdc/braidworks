@@ -1,5 +1,8 @@
 """Small shared pieces a backend's ``fetch`` can use (#449).
 
+``answer_each`` is superseded by ``LocalBackend.each`` (every local backend extends
+``LocalBackend``); it stays for compatibility until the P4 removals (#539).
+
 Not a new contract: a backend still implements :class:`~braidworks.core.BackendBase`.
 :func:`answer_each` does the part every per-input lookup repeats: look each distinct
 input up once, keep the input order, and turn "nothing found" and a failure for one

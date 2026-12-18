@@ -11,14 +11,13 @@ Guide: weaverkit/docs/implementing-backends.md
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Mapping
 from copy import deepcopy
 from functools import lru_cache
 from importlib.resources import files
 from typing import Any
 
-from braidworks.core import BackendBase, LookupRecord
+from braidworks.core import Batch, LocalBackend, LookupRecord, handles
 
 from faprotax_weaver.rules import RuleError, _evaluate, _parse_groups
 
@@ -65,31 +64,20 @@ def _lineage_names(value: Any) -> list[str]:
     return names
 
 
-class FaprotaxLocalBackend(BackendBase):
+class FaprotaxLocalBackend(LocalBackend):
     """Looks up an organism's functional groups in the bundled FAPROTAX DB.
 
     Always configured — the data ships inside the package, so there is nothing
     to download or open.
     """
 
-    name = "local"
+    source = "faprotax"
+    fingerprint_key = "faprotax"
+    bundled_release = DATA_VERSION
 
-    def is_configured(self) -> bool:
-        return True
-
-    def fingerprint(self) -> str:
-        return f"faprotax-local-{DATA_VERSION}"
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        return await asyncio.to_thread(self._fetch_sync, queries, "evidence" in groups_to_compute)
+    @handles("describe_ecology")
+    def describe_ecology(self, batch: Batch, con: None) -> list[LookupRecord]:
+        return self._fetch_sync(batch.queries, "evidence" in batch.groups)
 
     def _fetch_sync(
         self, queries: list[dict[str, Any]], evidence: bool = False

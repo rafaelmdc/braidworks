@@ -725,11 +725,10 @@ _BACKENDS_INIT = '''\
 _BACKEND_STUB = '''\
 """The {{BACKEND}} backend for {{DBWEAVER}} — IMPLEMENT ME.
 
-This is the novel ~20% the scaffold cannot write for you: the actual lookup
-against the {{BACKEND}} source, normalized into ``{{RECORD_CLASS}}``s. Everything
-else (manifest, dispatch, mapper) is generated and wired. Implement the three
-``# TODO`` spots below; each links to the section of the guide with the full
-contract and an example.
+This is the novel part the scaffold cannot write for you: the lookup against the
+{{BACKEND}} source, normalized into ``{{RECORD_CLASS}}``s. ``LocalBackend``
+(braidworks-core) owns ``fetch`` and runs your ``@handles`` methods off the event loop.
+Implement the ``# TODO`` spots below; each links to the guide.
 
 Guide: weaverkit/docs/implementing-backends.md
 Worked example (copy this shape): weavers/example_weaver/src/example_weaver/backends/local.py
@@ -737,56 +736,35 @@ Worked example (copy this shape): weavers/example_weaver/src/example_weaver/back
 
 from __future__ import annotations
 
+import sqlite3
+from pathlib import Path
 from typing import Any
 
-from braidworks.core import BackendBase
+from braidworks.core import Batch, LocalBackend, handles
 {{RECORD_IMPORT}}
 
 
-class {{BACKEND_CLASS}}(BackendBase):
+class {{BACKEND_CLASS}}(LocalBackend):
     """{{BACKEND}} backend. Not configured until you wire its data source."""
 
     name = "{{BACKEND}}"
+    kind = "{{KIND}}"
+    source = "{{WEAVER_ID}}"
+    # TODO(fingerprint): the name of this data in its fingerprint. With data that
+    # ``braidworks setup`` builds, the fingerprint is its content id; data shipped in
+    # the package sets ``bundled_release`` (a release tag) instead.
+    # See: weaverkit/docs/implementing-backends.md#fingerprint
+    fingerprint_key = "{{DBWEAVER}}-{{BACKEND}}"
 
-    def __init__(self) -> None:
-        # TODO(configured): set True once the data source is actually wired (DB
-        # file opened / API key present). While False, the dispatch raises
-        # BackendUnavailable and conformance golden tests skip this backend.
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        super().__init__(Path(db_path) if db_path else None)
+
+    def data_is_valid(self, path: Path | None) -> bool:
+        # TODO(configured): True once the data is present and readable at ``path``.
+        # While False, the dispatch raises BackendUnavailable and golden tests skip.
         # See: weaverkit/docs/implementing-backends.md#is_configured
-        self._configured = False
-
-    def is_configured(self) -> bool:
-        return self._configured
-
-    def fingerprint(self) -> str:
-        # TODO(fingerprint): return a STABLE, version-specific string for the data
-        # this backend serves — a release tag, dump date, or content checksum.
-        # It is part of the cache key, so it must change when the data changes and
-        # be identical for identical data. NEVER return "" or "unknown" (that
-        # silently disables cache invalidation; conformance rejects it).
-        # Spec's declared source of truth for the version: {{FINGERPRINT_COMMENT}}.
-        # See: weaverkit/docs/implementing-backends.md#fingerprint
-        return "{{DBWEAVER}}-{{BACKEND}}-TODO"
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-    ) -> list[{{RECORD_CLASS}}]:
-        # TODO(fetch): look the inputs up in the {{BACKEND}} source and return one
-        # {{RECORD_CLASS}} PER input query, IN THE SAME ORDER (the dispatch relies
-        # on positional alignment — never drop, reorder, or merge).
-        #   - each ``query`` is {consumed_type_id: value} for one entity;
-{{FETCH_HINT}}
-        # ``capability_id`` tells you which capability is running if the backend
-        # serves more than one; ``requested_outputs`` lets you skip expensive
-        # fields nobody asked for; ``groups_to_compute`` is the resolved set of
-        # triggered group ids — gate expensive paths on membership in it.
-        # See: weaverkit/docs/implementing-backends.md#fetch
-        raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
+        return False
+{{HANDLERS}}
 '''
 
 _LOCAL_DATA = '''\
@@ -858,22 +836,21 @@ _LOCAL_DATA_FETCH_STUB = """
 _BACKEND_STUB_LOCAL_DATA = '''\
 """The {{BACKEND}} backend for {{DBWEAVER}}: reads the local data ``braidworks setup`` built.
 
-Readiness and the fingerprint come from the standard local-data metadata, so they are
-done. Implement ``fetch``: look each input up, and project the rows into fields.
+``LocalBackend`` (braidworks-core) owns ``fetch``, readiness, the fingerprint (the
+content id ``braidworks setup`` records) and the read-only session. You write one
+``@handles`` method per capability: a plain (sync) method that reads one batch from the
+session it is given. Implement the ``# TODO`` spots below.
 
 Guide: weaverkit/docs/implementing-backends.md#local-data
 """
 
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
 from typing import Any
 
-from braidworks.core import BackendBase
-from braidworks.core.backend_support import Answer, answer_each
-from braidworks.core.localdata import bound_fingerprint
-from braidworks.core.source_identity import SourceBinding
-
+from braidworks.core import Batch, LocalBackend, handles
 {{RECORD_IMPORT}}
 from {{DBWEAVER}}.local_data import DATASETS, db_is_valid
 
@@ -887,106 +864,67 @@ def project(rows: list[Any], groups: frozenset[str]) -> dict[str, Any]:
     raise NotImplementedError("TODO: implement the projection for {{DBWEAVER}}")
 
 
-class {{BACKEND_CLASS}}(BackendBase):
+class {{BACKEND_CLASS}}(LocalBackend):
     """{{BACKEND}} backend over the local data built by ``braidworks setup {{WEAVER_ID}}``."""
 
     name = "{{BACKEND}}"
+    kind = "{{KIND}}"
+    source = "{{WEAVER_ID}}"
+    fingerprint_key = DATASET.name
 
     def __init__(self, db_path: str | Path | None = None) -> None:
-        self._db_path = Path(db_path) if db_path else DATASET.default_path()
-        self._configured = db_is_valid(self._db_path)
-        self._source = SourceBinding(self._db_path, lambda con: {})
+        super().__init__(Path(db_path) if db_path else DATASET.default_path())
 
-    def is_configured(self) -> bool:
-        return self._configured
-
-    def fingerprint(self) -> str:
-        if not self._configured:
-            return "unconfigured:{{BACKEND}}"
-        return bound_fingerprint(self._source, {DATASET.name: "{{WEAVER_ID}}"})
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[{{RECORD_CLASS}}]:
-        def lookup(key: Any) -> Answer | None:
-            with self._source.session() as con:
-                # TODO(fetch): select this input's rows, e.g.
-                #   rows = con.execute("SELECT ... WHERE id = ?", (key,)).fetchall()
-                rows: list[Any] = []
-            return Answer(values=project(rows, groups_to_compute)) if rows else None
-
-        # One lookup per distinct input, in order; a miss is found=False, a failure an
-        # error for that input only.
-{{FETCH_HINT}}
-        # See: weaverkit/docs/implementing-backends.md#fetch
-        return answer_each(queries, key=_key, lookup=lookup)
-
-
-def _key(query: dict[str, Any]) -> Any:
-    # TODO(fetch): the input value this backend looks up (one consumed type).
-    raise NotImplementedError("TODO: choose the lookup key for {{DBWEAVER}}")
+    def data_is_valid(self, path: Path | None) -> bool:
+        return path is not None and db_is_valid(path)
+{{HANDLERS}}
 '''
 
 _BACKEND_STUB_BULK = '''\
-"""The {{BACKEND}} backend for {{DBWEAVER}} — reads the bulk local DB. IMPLEMENT ME.
+"""The {{BACKEND}} backend for {{DBWEAVER}}: reads the local data ``braidworks setup`` built.
 
-Auto-configures once ``braidworks setup {{WEAVER_ID}}`` has built the data at the default
-path. Fill in ``fetch`` (query the DB), normalizing each result into a
-``{{RECORD_CLASS}}``; readiness and the fingerprint come from the standard metadata.
+``LocalBackend`` (braidworks-core) owns ``fetch``, readiness, the fingerprint (the
+content id ``braidworks setup`` records) and the read-only session. You write one
+``@handles`` method per capability: a plain (sync) method that reads one batch from the
+session it is given. Implement the ``# TODO`` spots below.
 
-Guide: weaverkit/docs/implementing-backends.md
-Worked example (copy this shape): weavers/example_weaver/src/example_weaver/backends/local.py
+Guide: weaverkit/docs/implementing-backends.md#local-data
 """
 
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
 from typing import Any
 
-from braidworks.core import BackendBase
+from braidworks.core import Batch, LocalBackend, handles
 {{RECORD_IMPORT}}
-from braidworks.core.localdata import bound_fingerprint
-from braidworks.core.source_identity import SourceBinding
 from {{DBWEAVER}}.local_data import DATASETS, db_is_valid
 
+DATASET = DATASETS[0]
 
-class {{BACKEND_CLASS}}(BackendBase):
+
+def project(rows: list[Any], groups: frozenset[str]) -> dict[str, Any]:
+    """Turn this source's rows into Braidworks fields; shared by every backend that
+    reads the same rows."""
+    # TODO(fetch): map the rows to the output types of the requested groups.
+    raise NotImplementedError("TODO: implement the projection for {{DBWEAVER}}")
+
+
+class {{BACKEND_CLASS}}(LocalBackend):
     """{{BACKEND}} backend over the local data built by ``braidworks setup {{WEAVER_ID}}``."""
 
     name = "{{BACKEND}}"
+    kind = "{{KIND}}"
+    source = "{{WEAVER_ID}}"
+    fingerprint_key = DATASET.name
 
     def __init__(self, db_path: str | Path | None = None) -> None:
-        self._db_path = Path(db_path) if db_path else DATASETS[0].default_path()
-        self._configured = db_is_valid(self._db_path)
-        self._source = SourceBinding(self._db_path, lambda con: {})
+        super().__init__(Path(db_path) if db_path else DATASET.default_path())
 
-    def is_configured(self) -> bool:
-        return self._configured
-
-    def fingerprint(self) -> str:
-        if not self._configured:
-            return "unconfigured:{{BACKEND}}"
-        return bound_fingerprint(self._source, {DATASETS[0].name: "{{WEAVER_ID}}"})
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-    ) -> list[{{RECORD_CLASS}}]:
-        # TODO(fetch): open self._db_path and look up each query. Return one
-        # {{RECORD_CLASS}} PER input query, IN THE SAME ORDER.
-{{FETCH_HINT}}
-        # See: weaverkit/docs/implementing-backends.md#fetch
-        raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
+    def data_is_valid(self, path: Path | None) -> bool:
+        return path is not None and db_is_valid(path)
+{{HANDLERS}}
 '''
 
 _BACKEND_STUB_API = """\
@@ -1150,6 +1088,45 @@ _API_HANDLER = """
         found = await self.lookup(ids, request)
         return batch.records(ids, found, build)
 """
+
+
+_LOCAL_HANDLER = """
+    @handles("{{CAPABILITY}}")
+    def {{CAPABILITY}}(self, batch: Batch, con: sqlite3.Connection) -> list[{{RECORD_CLASS}}]:
+        # One lookup per distinct input, in order; ``lookup`` returns the input's output
+        # values, or None for a miss. Raise braidworks.core.InvalidResponse for bad data:
+        # an error for that input only.
+
+        def lookup(key: Any) -> dict[str, Any] | None:
+            # TODO(fetch): select this input's rows from the session, e.g.
+            #   rows = con.execute("SELECT ... WHERE id = ?", (key,)).fetchall()
+{{FETCH_HINT}}
+            # See: weaverkit/docs/implementing-backends.md#fetch
+            raise NotImplementedError("TODO: implement {{CAPABILITY}} for {{DBWEAVER}}")
+
+        return self.each(batch, "{{INPUT}}", lookup)
+"""
+
+
+def _local_handlers(spec: WeaverSpec, backend: str, tokens: dict[str, str]) -> str:
+    """One ``@handles`` method per capability this local backend answers."""
+    out = []
+    for cap in spec.capabilities:
+        if cap.backends and backend not in cap.backends:
+            continue
+        out.append(
+            _render(
+                _LOCAL_HANDLER,
+                {
+                    **tokens,
+                    "CAPABILITY": cap.id.replace(".", "_"),
+                    "INPUT": min(cap.consumes),
+                    "FETCH_HINT": tokens["FETCH_HINT"].replace("        #", "            #"),
+                },
+                artifact="_LOCAL_HANDLER",
+            )
+        )
+    return "".join(out)
 
 
 def _api_handlers(spec: WeaverSpec, backend: str, tokens: dict[str, str]) -> str:
@@ -1488,7 +1465,7 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
     # making every api-weaver author add it by hand.
     has_api = "api" in spec.backends
     # New scaffolds target the runtime verified with this toolkit release.
-    deps = ['"braidworks-core>=0.58.0"']
+    deps = ['"braidworks-core>=0.60.0"']
     if has_api:
         deps.append('"httpx>=0.27"')
     tokens["DEPS"] = ", ".join(deps)
@@ -1618,8 +1595,10 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
         }
         if b in local_backends and spec.kind == "lookup":
             stub = _BACKEND_STUB_LOCAL_DATA
+            bt["HANDLERS"] = _local_handlers(spec, b, bt)
         elif b in local_backends:
             stub = _BACKEND_STUB_BULK
+            bt["HANDLERS"] = _local_handlers(spec, b, bt)
         elif _backend_needs_key(spec, b):
             stub = _BACKEND_STUB_API
             bt.update(_api_key_tokens(spec.api_key, api_key_env))
@@ -1631,6 +1610,7 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
             bt["HANDLERS"] = _api_handlers(spec, b, bt)
         else:
             stub = _BACKEND_STUB
+            bt["HANDLERS"] = _local_handlers(spec, b, bt)
         files[src / "backends" / f"{b}.py"] = _render(
             stub, bt, artifact=f"src/{pkg}/backends/{b}.py"
         )

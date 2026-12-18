@@ -260,3 +260,26 @@ def test_an_api_backend_carries_the_spec_capability_chunk_sizes():
 def test_a_while_loop_without_requests_is_not_paging(tmp_path):
     code = API_HEADER + "def f(xs):\n    while xs:\n        xs.pop()\n"
     assert _rules(tmp_path, {"backends/api.py": code}) == []
+
+
+def test_every_backend_extends_one_of_the_two_bases(tmp_path):
+    from braidworks.core import LocalBackend
+
+    class Local(LocalBackend):
+        source = "toy"
+        fingerprint_key = "toy"
+        bundled_release = "1"
+
+        @handles("local_only")
+        def local_only(self, batch, con):
+            return []
+
+    spec = _spec([], [("local_only", ("local",))])
+    weaver = SimpleNamespace(_backends={"local": Local()})
+    weaver.MANIFEST = SimpleNamespace(weaver_id="toy")
+    assert api_backend_problems(weaver, spec) == []
+    (problem,) = api_backend_problems(SimpleNamespace(_backends={"local": object()}), spec)
+    assert "LocalBackend" in problem and "ApiBackend" in problem
+    spec = _spec([], [("local_only", ("local",)), ("local_two", ("local",))])
+    (problem,) = api_backend_problems(weaver, spec)
+    assert "local_two" in problem

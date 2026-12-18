@@ -628,8 +628,37 @@ content_exclude = ["meta"]             # tables (or "meta[key]" rows) that vary 
 
 `[bulk]` still works as shorthand for one dataset built from one download. The
 scaffold generates `local_data.py` (the declaration, a provider and its entry point in
-`pyproject.toml`) and a local backend whose readiness and fingerprint are already done.
-You implement only:
+`pyproject.toml`) and a local backend that extends `braidworks.core.LocalBackend`, the
+local counterpart of `ApiBackend`. It owns `fetch` (running your handlers off the event
+loop, one record per query), readiness, the fingerprint (the content id `braidworks
+setup` records), and a read-only session with the generation guard, and refuses a
+subclass that overrides them. Each capability is one sync `@handles` method that reads
+from the session it is given:
+
+```python
+class TraitsLocalBackend(LocalBackend):
+    source = "traits"  # the weaver id: `braidworks setup traits`
+    fingerprint_key = DATASET.name
+
+    def data_is_valid(self, path):  # the source's own check: built, readable
+        return path is not None and db_is_valid(path)
+
+    @handles("describe_traits")
+    def describe_traits(self, batch, con):
+        def lookup(taxid):
+            row = con.execute("SELECT ... WHERE taxid = ?", (taxid,)).fetchone()
+            return {"microbe.trait.records": ...} if row else None  # None: a miss
+
+        return self.each(batch, "ncbi.taxon.id", lookup)  # once per distinct input
+```
+
+`self.each` looks each distinct input up once and keeps the input order; raising
+`InvalidResponse` fails that input only. Data that is not one built database has a
+setting: `bundled_release` for data shipped in the package (FAPROTAX), `data_optional`
+for a source that answers without it (AGORA's reaction database), no path for data that
+is not a database (AlphaFold's archives), and `source_identity()` when the fingerprint
+combines several parts. `verify` checks every backend extends `ApiBackend` or
+`LocalBackend` with handlers matching the spec. You implement only:
 
 - **`build(dataset, inputs, params, out, report)`** in `local_data.py`: turn the fetched
   inputs (`inputs[name]` is a local file) into the database at `out`, and return
@@ -638,11 +667,10 @@ You implement only:
   the API and write what it returns to `dest` as one canonical file
   (`braidworks.core.localdata.canonical_json`). Core hashes it and keeps it next to the
   data.
-- **The backend's `fetch`**: select each input's rows and turn them into fields with
-  one `project(rows, groups)` function. `braidworks.core.backend_support.answer_each`
-  looks each distinct input up once, keeps the order, and makes a miss `found=False` and
-  a failure an error for that input only. Share `project` with every backend that reads
-  the same rows, so local and API answers cannot drift apart.
+- **The backend's `@handles` methods**: select each input's rows from the session and
+  turn them into fields with one `project(rows, groups)` function, with `self.each` doing
+  the per-input loop. Share `project` with every backend that reads the same rows, so
+  local and API answers cannot drift apart.
 
 Core does the rest: downloads (with published checksums), consent and licence
 acceptance, the lock, the disk check, the atomic publish, a metadata table in every

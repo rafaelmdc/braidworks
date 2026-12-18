@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import re
@@ -11,7 +10,14 @@ from copy import deepcopy
 from pathlib import Path, PurePosixPath
 from threading import RLock
 
-from braidworks.core import BackendBase, BackendConfigurationError, Listing, LookupRecord
+from braidworks.core import (
+    BackendConfigurationError,
+    Batch,
+    Listing,
+    LocalBackend,
+    LookupRecord,
+    handles,
+)
 
 _MODEL_NAME = re.compile(
     r"(AF-([A-Z0-9]+(?:-[0-9]+)?)-F([1-9][0-9]*))-model_v([1-9][0-9]*)\.(cif|pdb)\.gz"
@@ -113,8 +119,13 @@ def index_archive(path: str | Path, *, max_members=100_000, max_header_bytes=64 
     }
 
 
-class AlphafoldArchiveBackend(BackendBase):
+class AlphafoldArchiveBackend(LocalBackend):
+    """AlphaFold models read from proteome archives the user downloaded (uncompressed
+    tar files), indexed by their headers. No database: handlers get no session."""
+
     name = "archive"
+    source = "alphafold"
+    fingerprint_key = "archive"
 
     def __init__(
         self, archive_paths=None, *, max_members=100_000, max_header_bytes=64 * 1024 * 1024
@@ -131,9 +142,10 @@ class AlphafoldArchiveBackend(BackendBase):
         self._sources = None
         self._models = None
         self._lock = RLock()
+        super().__init__(None)
 
-    def is_configured(self):
-        return bool(self._paths) and all(path.is_file() for path in self._paths)
+    def data_is_valid(self, path):
+        return bool(self._paths) and all(archive.is_file() for archive in self._paths)
 
     def _index(self):
         if not self.is_configured():
@@ -182,9 +194,8 @@ class AlphafoldArchiveBackend(BackendBase):
                     )
             self._sources, self._models = sources, models
 
-    def fingerprint(self):
-        if not self.is_configured():
-            return "unconfigured:alphafold-archive"
+    def source_identity(self):
+        """The archives' header indexes, by content."""
         try:
             self._index()
         except (ArchiveFormatError, OSError) as exc:
@@ -196,10 +207,9 @@ class AlphafoldArchiveBackend(BackendBase):
             + hashlib.sha256(json.dumps(self._sources, sort_keys=True).encode()).hexdigest()
         )
 
-    async def fetch(
-        self, capability_id, queries, *, requested_outputs, groups_to_compute, params=None
-    ):
-        return await asyncio.to_thread(self._fetch, capability_id, queries, groups_to_compute)
+    @handles("describe_model", "list_models", "describe_prediction")
+    def models(self, batch: Batch, con: None) -> list[LookupRecord]:
+        return self._fetch(batch.capability_id, batch.queries, batch.groups)
 
     def _fetch(self, capability_id, queries, groups):
         try:

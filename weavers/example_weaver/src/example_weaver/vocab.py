@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "example"
-WEAVER_VERSION = "1.0.9"
+WEAVER_VERSION = "1.0.10"
 WEAVER_TITLE = "Example reference weaver (taxid -> traits, from a tiny CSV)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

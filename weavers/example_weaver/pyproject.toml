@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-example"
-version = "1.0.9"
+version = "1.0.10"
 description = "Example reference weaver (taxid -> traits, from a tiny CSV) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.41.0"]
+dependencies = ["braidworks-core>=0.60.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"
