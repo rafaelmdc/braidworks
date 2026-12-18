@@ -166,3 +166,84 @@ async def test_each_takes_a_key_built_from_several_inputs(tmp_path):
         groups_to_compute=frozenset(),
     )
     assert [r.values.get("thing.key") for r in records] == ["a", "b", None]
+
+
+# --- data that is bundled, optional, or not a built SQLite -----------------------------
+
+
+async def test_bundled_data_is_always_configured_with_its_release_as_identity():
+    class Bundled(LocalBackend):
+        source = "toy"
+        fingerprint_key = "toy"
+        bundled_release = "toy-1.2"
+
+        @handles("describe_thing")
+        def describe(self, batch, con):
+            assert con is None  # nothing to open
+            return [LookupRecord(q, True, {"thing.name": "x"}) for q in batch.queries]
+
+    backend = Bundled()
+    assert backend.is_configured() and backend.fingerprint() == "toy-local-toy-1.2"
+    (record,) = await _fetch(backend)
+    assert record.found
+
+
+async def test_optional_data_is_configured_without_it_and_hands_no_session(tmp_path):
+    seen = []
+
+    class Optional(Toy):
+        data_optional = True
+
+        def source_identity(self):
+            return "toy-identity-without-data"
+
+        @handles("describe_thing")
+        def describe(self, batch, con):
+            seen.append(con)
+            return [LookupRecord(q) for q in batch.queries]
+
+    backend = Optional(tmp_path / "absent.sqlite")
+    assert backend.is_configured() and backend.fingerprint() == "toy-identity-without-data"
+    await _fetch(backend)
+    assert seen == [None]
+
+
+async def test_a_backend_without_a_database_gets_no_session(tmp_path):
+    archive = tmp_path / "models.tar"
+    archive.write_bytes(b"x")
+
+    class Archive(LocalBackend):
+        source = "toy"
+        fingerprint_key = "archive"
+
+        def __init__(self, paths):
+            self._paths = paths
+            super().__init__(None)
+
+        def data_is_valid(self, path):
+            return bool(self._paths) and all(p.is_file() for p in self._paths)
+
+        def source_identity(self):
+            return "archive:" + ",".join(p.name for p in self._paths)
+
+        @handles("describe_thing")
+        def describe(self, batch, con):
+            assert con is None
+            return [LookupRecord(q) for q in batch.queries]
+
+    backend = Archive([archive])
+    assert backend.is_configured() and backend.fingerprint() == "archive:models.tar"
+    await _fetch(backend)
+    assert not Archive([tmp_path / "absent.tar"]).is_configured()
+
+
+async def test_each_builds_resolved_records_for_a_resolver_backend(tmp_path):
+    from braidworks.core import MatchStatus, ResolverRecord
+
+    class Names(Toy):
+        kind = "resolver"
+
+    found, missing = await _fetch(Names(_db(tmp_path)), ids=["a", "x"])
+    assert isinstance(found, ResolverRecord) and found.status is MatchStatus.RESOLVED
+    assert found.values == {"thing.name": "Alpha"}
+    assert isinstance(missing, ResolverRecord) and missing.status is MatchStatus.NO_MATCH

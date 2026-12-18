@@ -244,7 +244,7 @@ provides-extras = ["pandas", "mcp"]
 
 [[package]]
 name = "braidworks-agora"
-version = "0.4.1"
+version = "0.4.2"
 source = { editable = "weavers/agora_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -270,7 +270,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-alphafold"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "weavers/alphafold_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.59.0"
+version = "0.60.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -424,7 +424,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-example"
-version = "1.0.9"
+version = "1.0.10"
 source = { editable = "weavers/example_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -448,7 +448,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-faprotax"
-version = "0.1.10"
+version = "0.1.11"
 source = { editable = "weavers/faprotax_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -2913,7 +2913,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.37.0"
+version = "0.38.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

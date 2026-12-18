@@ -13,9 +13,8 @@ import csv
 from functools import lru_cache
 from importlib.resources import files
 from io import StringIO
-from typing import Any
 
-from braidworks.core import BackendBase, LookupRecord, format_exc
+from braidworks.core import Batch, LocalBackend, LookupRecord, format_exc, handles
 
 # Bump this whenever the bundled data changes — it is the backend's fingerprint,
 # so it must change when the data changes and stay identical for identical data.
@@ -71,39 +70,30 @@ def _load_table() -> dict[str, dict[str, str]]:
     return _parse_table(raw)
 
 
-class ExampleLocalBackend(BackendBase):
+class ExampleLocalBackend(LocalBackend):
     """Looks up taxon traits in the bundled CSV.
 
     Always configured — the data ships inside the package, so there is nothing to
-    download. A real local backend would instead check that its DB file exists.
+    download or open. A backend that reads data ``braidworks setup`` builds instead sets
+    ``source``/``fingerprint_key``, passes the data's path to ``super().__init__`` and
+    reads from the session each handler is given.
     """
 
-    name = "local"
+    source = "example"
+    fingerprint_key = "example"
+    bundled_release = DATA_VERSION
 
-    def is_configured(self) -> bool:
-        return True
-
-    def fingerprint(self) -> str:
-        return f"example-local-{DATA_VERSION}"
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        # This lookup has no expensive path, so groups_to_compute is unused here;
-        # the mapper still filters to the requested outputs.
+    @handles("describe_traits")
+    def describe_traits(self, batch: Batch, con: None) -> list[LookupRecord]:
+        # This lookup has no expensive path, so batch.groups is unused here; the mapper
+        # still filters to the requested outputs.
         try:
             table = _load_table()
         except (OSError, UnicodeError, _InvalidTable) as exc:
             error = f"Example source error: {format_exc(exc)}"
-            return [LookupRecord(query=query, error=error) for query in queries]
+            return [LookupRecord(query=query, error=error) for query in batch.queries]
         records: list[LookupRecord] = []
-        for query in queries:  # one record per query, in order — never reorder/drop
+        for query in batch.queries:  # one record per query, in order — never reorder/drop
             taxid = str(query.get("ncbi.taxon.id"))
             values = table.get(taxid)
             if values is None:

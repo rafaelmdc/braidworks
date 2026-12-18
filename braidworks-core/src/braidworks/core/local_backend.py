@@ -43,7 +43,7 @@ from braidworks.core.errors import format_exc
 from braidworks.core.exceptions import BackendConfigurationError, UnsupportedCapability
 from braidworks.core.source_identity import SourceBinding
 
-_OWNED = ("fetch", "is_configured", "fingerprint", "session", "each")
+_OWNED = ("fetch", "is_configured", "fingerprint", "content_fingerprint", "session", "each")
 
 
 class LocalBackend(BackendBase):
@@ -54,6 +54,12 @@ class LocalBackend(BackendBase):
     source: ClassVar[str] = ""  # the weaver id: `braidworks setup <source>` rebuilds the data
     fingerprint_key: ClassVar[str] = ""  # the dataset's name in its fingerprint
     identity_table: ClassVar[str] = "meta"  # the table whose rows identify a generation
+    # Data that ships inside the package: always configured, nothing to open, identity
+    # "<source>-local-<release>".
+    bundled_release: ClassVar[str] = ""
+    # The source answers without its database (what it lacks reads as missing values);
+    # handlers then get no session.
+    data_optional: ClassVar[bool] = False
     _handlers: ClassVar[dict[str, str]] = {}
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
@@ -66,31 +72,42 @@ class LocalBackend(BackendBase):
             hint="Write @handles methods that read from the session they are given.",
         )
 
-    def __init__(self, db_path: str | Path, *, components: tuple[Path, ...] = ()) -> None:
+    def __init__(
+        self, db_path: str | Path | None = None, *, components: tuple[Path, ...] = ()
+    ) -> None:
         cls = type(self)
         for attr in ("source", "fingerprint_key"):
             if not isinstance(getattr(cls, attr), str) or not getattr(cls, attr):
                 raise BackendConfigurationError(f"{cls.__name__} must set {attr}")
-        if not cls._handlers:
-            raise BackendConfigurationError(
-                f"{cls.__name__} has no @handles methods; it answers no capability"
-            )
-        self._db_path = Path(db_path)
+        self._db_path = Path(db_path) if db_path is not None else None
         table = cls.identity_table
-        self._source = SourceBinding(
-            self._db_path,
-            lambda con: dict(con.execute(f"SELECT key, value FROM {table}")),
-            components=components,
+        self._source = (
+            SourceBinding(
+                self._db_path,
+                lambda con: dict(con.execute(f"SELECT key, value FROM {table}")),
+                components=components,
+            )
+            if self._db_path is not None
+            else None
         )
-        self._configured = bool(self.data_is_valid(self._db_path))
+        if cls.bundled_release:
+            self._data_ready = self._configured = True
+        else:
+            self._data_ready = bool(self.data_is_valid(self._db_path))
+            self._configured = self._data_ready or cls.data_optional
         self._local_ready = True
 
-    def data_is_valid(self, path: Path) -> bool:
+    def data_is_valid(self, path: Path | None) -> bool:
         """Whether a built, readable copy of the data is at ``path`` (checked once, at
         construction). Override with the source's own check (schema, version)."""
         from braidworks.core.localdata import is_current
 
-        return is_current(path)
+        return path is not None and is_current(path)
+
+    def source_identity(self) -> str | None:
+        """The fingerprint, for data whose identity is not one content id (several files,
+        an archive's headers, an optional database). ``None``: the content id applies."""
+        return None
 
     def fingerprint_extras(self) -> Mapping[str, str]:
         """More parts of the data's identity, beyond its content id (a GTDB tree's bytes)."""
@@ -105,6 +122,17 @@ class LocalBackend(BackendBase):
         """The data's content id (and any extras), read inside a bound session."""
         if not self._configured:
             return f"unconfigured:{self.name}"
+        if type(self).bundled_release:
+            return f"{self.source}-local-{type(self).bundled_release}"
+        custom = self.source_identity()
+        if custom is not None:
+            return custom
+        return self.content_fingerprint()
+
+    @final
+    def content_fingerprint(self) -> str:
+        """The database's content id (and any extras) as a fingerprint, read inside a
+        bound session; for ``source_identity`` to combine with other parts."""
         from braidworks.core.localdata import local_fingerprint, read_metadata_from
 
         with self.session() as con:
@@ -120,9 +148,13 @@ class LocalBackend(BackendBase):
 
     @final
     @contextmanager
-    def session(self) -> Iterator[sqlite3.Connection]:
+    def session(self) -> Iterator[sqlite3.Connection | None]:
         """A read-only connection to the data, with the generation guard (the data must
-        not change while a batch reads it)."""
+        not change while a batch reads it). ``None`` when there is no database to open:
+        bundled data, a backend without one, or optional data that is not built."""
+        if self._source is None or (type(self).data_optional and not self._data_ready):
+            yield None
+            return
         with self._source.session() as con:
             yield con
 
@@ -197,6 +229,10 @@ class LocalBackend(BackendBase):
 
 
 def _found(batch: Batch, query: dict[str, Any], values: Mapping[str, Any]) -> Any:
-    from braidworks.core.records import LookupRecord
+    from braidworks.core.records import LookupRecord, MatchStatus, ResolverRecord
 
+    if batch.resolver:
+        return ResolverRecord(
+            query=query, status=MatchStatus.RESOLVED, values=deepcopy(dict(values))
+        )
     return LookupRecord(query=query, found=True, values=deepcopy(dict(values)))

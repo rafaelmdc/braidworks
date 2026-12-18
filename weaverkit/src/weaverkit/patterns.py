@@ -247,6 +247,41 @@ def pattern_findings(package: str) -> list[Finding]:
     return scan_package(Path(next(iter(found.submodule_search_locations))), package)
 
 
+def _local_backend_problems(
+    name: str, backend: Any, weaver: Any, spec: Any, has_policy: bool
+) -> list[str]:
+    """A backend that is not an ``ApiBackend`` extends ``LocalBackend``, with its source the
+    weaver id and handlers matching the spec's capabilities for it."""
+    from braidworks.core import LocalBackend
+
+    if not isinstance(backend, LocalBackend):
+        if has_policy:
+            return []  # reported above: it should be an ApiBackend
+        return [
+            (
+                f"backend {name!r} ({type(backend).__name__}) extends neither "
+                "braidworks.core.ApiBackend nor braidworks.core.LocalBackend"
+            )
+        ]
+    problems = []
+    weaver_id = getattr(getattr(weaver, "MANIFEST", None), "weaver_id", None)
+    if weaver_id is not None and backend.source != weaver_id:
+        problems.append(
+            f"backend {name!r} has source {backend.source!r}; it must be the weaver id "
+            f"{weaver_id!r} (`braidworks setup {weaver_id}` rebuilds its data)"
+        )
+    expected = {cap.id for cap in spec.capabilities if not cap.backends or name in cap.backends}
+    handled = set(type(backend)._handlers)
+    if handled != expected:
+        missing = ", ".join(sorted(expected - handled)) or "-"
+        extra = ", ".join(sorted(handled - expected)) or "-"
+        problems.append(
+            f"backend {name!r} handlers differ from the spec: missing {missing}; "
+            f"not in the spec {extra}"
+        )
+    return problems
+
+
 def api_backend_problems(weaver: Any, spec: Any) -> list[str]:
     """The wired backends against the spec: a backend with a ``[backend.<name>]`` policy
     is an ``ApiBackend``, an ``ApiBackend`` has one, and it handles exactly the spec's
@@ -266,6 +301,7 @@ def api_backend_problems(weaver: Any, spec: Any) -> list[str]:
                 "does not extend braidworks.core.ApiBackend"
             )
         if not is_api:
+            problems += _local_backend_problems(name, backend, weaver, spec, name in policies)
             continue
         if name not in policies:
             problems.append(

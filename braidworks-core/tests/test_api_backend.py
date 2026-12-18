@@ -199,9 +199,12 @@ def test_source_policy_and_handlers_are_required_to_construct():
         def fingerprint(self):
             return "x"
 
-    for cls, word in [(NoSource, "source"), (NoPolicy, "request_policy"), (NoHandlers, "handles")]:
+    for cls, word in [(NoSource, "source"), (NoPolicy, "request_policy")]:
         with pytest.raises(BackendConfigurationError, match=word):
             cls(base_url="https://x.test")
+    # A backend the spec gives no capability may exist (verify checks the wiring); it
+    # answers nothing.
+    assert NoHandlers(base_url="https://x.test")._handlers == {}
 
 
 async def test_a_subclass_init_must_call_the_base_init():

@@ -119,8 +119,8 @@ def test_the_scaffold_generates_the_declaration_entry_point_and_build_stub(tmp_p
     assert '[project.entry-points."braidworks.local_data"]' in pyproject
     assert f'bulkdemo = "{spec.package}.local_data:local_data"' in pyproject
     backend = (pkg / "backends" / "local.py").read_text()
-    assert "bound_fingerprint" in backend and "TODO(fingerprint)" not in backend
-    assert "answer_each" in backend
+    assert "(LocalBackend):" in backend and "TODO(fingerprint)" not in backend
+    assert "self.each(batch" in backend
 
     sys.path.insert(0, str(dest / "src"))
     for name in [m for m in sys.modules if m == spec.package or m.startswith(spec.package + ".")]:

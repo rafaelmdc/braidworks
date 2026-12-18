@@ -299,10 +299,6 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
             raise BackendConfigurationError(
                 f"{cls.__name__} must set request_policy from the spec's [backend.{cls.name}]"
             )
-        if not cls._handlers:
-            raise BackendConfigurationError(
-                f"{cls.__name__} has no @handles methods; it answers no capability"
-            )
         if max_in_flight is not None and (
             isinstance(max_in_flight, bool)
             or not isinstance(max_in_flight, int)

@@ -19,11 +19,11 @@ async def test_identical_lineages_match_once_per_batch_and_remain_detached(monke
     backend = local.FaprotaxLocalBackend()
     queries = [{"ncbi.taxon.lineage": [name]} for name in ("Methylococcus", "methylococcus")]
     kwargs = {"requested_outputs": frozenset(), "groups_to_compute": frozenset()}
-    records = await backend.fetch("describe_functions", queries, **kwargs)
+    records = await backend.fetch("describe_ecology", queries, **kwargs)
     assert len(calls) == 1 and all(record.found for record in records)
     records[0].values[local._FUNCTIONAL_GROUPS].clear()
     assert records[1].values[local._FUNCTIONAL_GROUPS]
-    assert (await backend.fetch("describe_functions", queries, **kwargs))[0].found
+    assert (await backend.fetch("describe_ecology", queries, **kwargs))[0].found
     assert len(calls) == 2  # no cross-batch query cache
 
 
@@ -45,7 +45,7 @@ async def test_matching_releases_event_loop(monkeypatch):
     monkeypatch.setattr(local, "_functional_groups", match)
     task = asyncio.create_task(
         local.FaprotaxLocalBackend().fetch(
-            "describe_functions",
+            "describe_ecology",
             [{"ncbi.taxon.lineage": ["fixture"]}],
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),

@@ -311,7 +311,7 @@ def test_bulk_backend_uses_the_declared_dataset(tmp_path):
     spec, dest = _generate_bulk(tmp_path)
     local = (dest / "src" / spec.package / "backends" / "local.py").read_text()
     assert "DATASET.default_path()" in local
-    assert "db_is_valid" in local and "bound_fingerprint" in local
+    assert "db_is_valid" in local and "fingerprint_key = DATASET.name" in local
 
 
 def test_bulk_manifest_conformant_and_compiles(tmp_path):
@@ -499,7 +499,7 @@ def test_api_required_backend_reads_env_and_gates_on_key(tmp_path):
     assert "os.environ.get(API_KEY_ENV)" in api
     assert "return self._api_key is not None" in api
     # The local backend stays the plain (no-key) stub.
-    assert "self._configured = False" in (backends / "local.py").read_text()
+    assert "return False" in (backends / "local.py").read_text()  # unconfigured until wired
 
 
 def test_api_optional_backend_is_configured_without_key(tmp_path):
@@ -928,3 +928,17 @@ def test_vocab_carries_capability_chunk_sizes_and_the_backend_uses_them(tmp_path
     assert f"CHUNK_SIZES = {{{first.id!r}: 7}}" in vocab
     api = files[Path(f"src/{spec.package}/backends/api.py")]
     assert "chunk_sizes = CHUNK_SIZES" in api and "chunk_size=7" not in api
+
+
+def test_local_backends_extend_local_backend_with_one_handler_per_capability(tmp_path):
+    # the bulk fixture (local data), a keyed api spec's plain local backend, and the
+    # resolver fixture's local backend
+    _spec, dest = _generate_bulk(tmp_path / "bulk")
+    paths = list((dest / "src").glob("*/backends/local.py"))
+    (tmp_path / "api").mkdir()
+    paths += [_generate_api(tmp_path / "api", "required") / "local.py"]
+    for path in paths:
+        source = path.read_text()
+        assert "(LocalBackend):" in source, path
+        assert "async def fetch(" not in source  # LocalBackend owns fetch
+        assert "@handles(" in source and "self.each(batch" in source
