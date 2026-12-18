@@ -513,12 +513,25 @@ def test_api_key_none_uses_keyless_http_stub(tmp_path):
     backends = _generate_api(tmp_path, "none")
     api = (backends / "api.py").read_text()
     # No api_key need -> the api backend gets the keyless HTTP stub: no env read, but
-    # an injectable httpx client + _http() helper, and configured once a client is set.
+    # an injectable httpx client, an ApiBackend subclass, and configured once a client
+    # is set.
     assert "API_KEY_ENV" not in api
     assert "import httpx" in api
     assert "client: httpx.AsyncClient | None" in api
-    assert "def _http(self)" in api
+    assert "(ApiBackend):" in api
     assert "self._configured or self._client is not None" in api
+
+
+def test_api_backends_extend_api_backend_with_one_handler_per_capability(tmp_path):
+    for api_key in ("none", "required"):
+        (tmp_path / api_key).mkdir()
+        backends = _generate_api(tmp_path / api_key, api_key)
+        api = (backends / "api.py").read_text()
+        assert "(ApiBackend):" in api
+        assert "async def fetch(" not in api  # ApiBackend owns fetch
+        assert "@handles(" in api
+        assert "self.lookup(ids, request" in api
+        assert "batch.records(ids, found, build)" in api
 
 
 def test_api_backend_declares_httpx_dependency(tmp_path):

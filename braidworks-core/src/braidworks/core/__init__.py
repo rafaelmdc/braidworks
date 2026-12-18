@@ -1,5 +1,13 @@
 """Public API for braidworks-core."""
 
+from braidworks.core.api_backend import (
+    ApiBackend,
+    Batch,
+    Found,
+    InvalidResponse,
+    handles,
+    wait_until,
+)
 from braidworks.core.backend import BackendBase
 from braidworks.core.backend_support import fetch_chunked
 from braidworks.core.braid import (
@@ -148,6 +156,7 @@ __all__ = [
     "LICENSE_RULES",
     "NOT_FOUND_STATUSES",
     "RESTRICTED",
+    "ApiBackend",
     "BackendBase",
     "BackendConfigurationError",
     "BackendDispatchWeaver",
@@ -155,6 +164,7 @@ __all__ = [
     "BackendStrategy",
     "BackendUnavailable",
     "BaseWeaver",
+    "Batch",
     "BatchContractError",
     "Braid",
     "BraidRegistry",
@@ -179,9 +189,11 @@ __all__ = [
     "ExpansionTruncation",
     "FallbackCondition",
     "FetchResult",
+    "Found",
     "InMemoryStrandCache",
     "InProcessStepRunner",
     "InvalidManifestError",
+    "InvalidResponse",
     "Listing",
     "LocalExecutor",
     "LookupRecord",
@@ -251,6 +263,7 @@ __all__ = [
     "fetch_remote_md5",
     "format_exc",
     "format_references",
+    "handles",
     "is_greenlightable",
     "is_known_license",
     "is_not_found_status",
@@ -273,4 +286,5 @@ __all__ = [
     "start_query",
     "start_run",
     "validate_manifest",
+    "wait_until",
 ]

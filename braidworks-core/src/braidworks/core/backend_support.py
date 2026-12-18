@@ -124,7 +124,7 @@ async def fetch_chunks(
     returned for keys it was asked about; ``failed`` maps each key of a failed chunk to
     its error message. A 400/404 for a chunk means its keys were not found. Expected
     failures (HTTP and network errors, ``ValueError`` for unparseable or invalid
-    responses, plus ``expected``) become values; anything else is a bug and propagates.
+    responses, ``TimeoutError`` from a job that never finished, plus ``expected``) become values; anything else is a bug and propagates.
     """
     import httpx
 
@@ -142,7 +142,7 @@ async def fetch_chunks(
             if is_not_found_status(exc.response.status_code):
                 return {}
             return f"{source} error: {format_exc(exc)}"
-        except (httpx.HTTPError, ValueError, *expected) as exc:
+        except (httpx.HTTPError, ValueError, TimeoutError, *expected) as exc:
             return f"{source} error: {format_exc(exc)}"
 
     answers = await map_bounded(chunks, ask, limit=max(1, max_in_flight))
