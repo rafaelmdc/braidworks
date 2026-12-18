@@ -175,3 +175,5 @@ braidworks-view.html
 
 # Test runs use this as their local data folder (Makefile)
 .test-data/
+# live E2E data (make test-live); never the user's real data
+.live-data/

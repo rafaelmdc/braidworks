@@ -10,7 +10,7 @@ test:
 	uv run --extra test python -m pytest -q
 
 test-live:
-	BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest -q tests/test_e2e_live.py
+	BRAIDWORKS_DATA_DIR="$${BRAIDWORKS_DATA_DIR:-$(abspath ../../.live-data)}" BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest -q tests/test_e2e_live.py
 
 verify:
 	uv run --extra test weaverkit verify --spec weaver.spec.toml --package disbiome_weaver

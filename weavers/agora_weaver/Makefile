@@ -19,4 +19,4 @@ fmt:
 
 .PHONY: test-live
 test-live:
-	BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest tests/test_model_sbml.py -v
+	BRAIDWORKS_DATA_DIR="$${BRAIDWORKS_DATA_DIR:-$(abspath ../../.live-data)}" BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest tests/test_model_sbml.py -v

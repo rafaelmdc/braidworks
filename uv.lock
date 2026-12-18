@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.4.5"
+version = "0.4.6"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -2913,7 +2913,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.34.0"
+version = "0.35.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

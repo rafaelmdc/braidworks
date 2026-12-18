@@ -475,8 +475,9 @@ everywhere and a backend never writes it:
 ```python
 async def request(ids: list[str]) -> dict[str, Any]:
     resp = await self.http.get(f"/items/{','.join(ids)}")
-    resp.raise_for_status()   # a 404 here: lookup records a miss for these ids
+    resp.raise_for_status()  # a 404 here: lookup records a miss for these ids
     return {row["id"]: row for row in resp.json()["items"]}
+
 
 found = await self.lookup(ids, request)
 ```

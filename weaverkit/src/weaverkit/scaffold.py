@@ -1516,8 +1516,9 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
 
     # Live-E2E Makefile target — only when there's an api backend to test live.
     tokens["LIVE_TARGET"] = (
-        "\ntest-live:\n"
-        "\tBRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest tests/test_e2e_live.py -v\n"
+        "\ntest-live:  ## Live E2E; local data goes to .live-data/, never your real data\n"
+        '\tBRAIDWORKS_DATA_DIR="$${BRAIDWORKS_DATA_DIR:-$(abspath ../../.live-data)}" '
+        "BRAIDWORKS_RUN_LIVE=1 uv run --extra test python -m pytest tests/test_e2e_live.py -v\n"
         if has_api
         else ""
     )
