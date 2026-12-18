@@ -60,5 +60,5 @@ async def test_summary_only_fetches_all_supported_targets(output):
     )[0]
     assert record.found and record.values[COUNT] == 2
     assert {row["db"] for row in record.values[RECORDS]} == {"GeneID", "PDB"}
-    assert calls == [("UniProtKB_AC-ID", db) for db in TO_DB.values()]
+    assert sorted(calls) == sorted(("UniProtKB_AC-ID", db) for db in TO_DB.values())  # together
     await backend._client.aclose()

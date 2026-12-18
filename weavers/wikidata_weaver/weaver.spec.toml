@@ -6,7 +6,7 @@ db_name = "wikidata"
 weaver_id = "wikidata"
 kind = "resolver"
 title = "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)"
-version = "0.1.14"
+version = "0.1.15"
 license = "CC0-1.0"
 source_url = "https://www.wikidata.org/"
 citation = "Wikidata, the free knowledge base. https://www.wikidata.org/"
@@ -69,7 +69,11 @@ source_sample = """
 [backend.api]
 max_in_flight = 3
 chunk_size = 50
-retry_attempts = 1
+# WDQS can ask clients to wait; honour Retry-After, but never spend more than 90 s on one
+# chunk (a run should not stall on a busy service).
+retry_attempts = 4
+max_retry_wait = 90.0
+retry_budget = 90.0
 policy_url = "https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual#Query_limits"
 
 [[capability]]

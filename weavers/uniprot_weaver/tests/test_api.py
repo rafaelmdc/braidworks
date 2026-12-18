@@ -451,4 +451,5 @@ async def test_string_ids_use_exact_bulk_mapping_without_name_search():
         groups_to_compute=frozenset(),
     )
     assert [record.values[ACC] for record in records] == [["P04637"], ["P02340"]]
-    assert calls == [("STRING", "UniProtKB-Swiss-Prot"), ("STRING", "UniProtKB")]
+    # the reviewed and full jobs run together; only which jobs ran is fixed
+    assert sorted(calls) == sorted([("STRING", "UniProtKB-Swiss-Prot"), ("STRING", "UniProtKB")])

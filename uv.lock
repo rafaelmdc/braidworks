@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.54.0"
+version = "0.55.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -678,7 +678,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-uniprot"
-version = "0.2.19"
+version = "0.2.20"
 source = { editable = "weavers/uniprot_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -704,7 +704,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikidata"
-version = "0.1.14"
+version = "0.1.15"
 source = { editable = "weavers/wikidata_weaver" }
 dependencies = [
     { name = "braidworks-core" },

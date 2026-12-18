@@ -68,6 +68,12 @@ def answer_each(
 # --- the batching pattern every API backend shares (#550) ----------------------------
 
 
+class _GroupFailed(Exception):
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
 class InvalidResponse(ValueError):
     """The source answered, but not in the shape it documents: an error for those ids.
 
@@ -125,6 +131,8 @@ async def fetch_chunks(
     max_in_flight: int = 4,
     source: str = "source",
     expected: tuple[type[BaseException], ...] = (),
+    all_or_nothing: bool = False,
+    not_found_is_miss: bool = True,
 ) -> tuple[dict[Any, Any], dict[Any, str]]:
     """The chunk level of :func:`fetch_chunked`, for backends that need every payload
     before building records: ``(found, failed)`` keyed by id.
@@ -134,7 +142,11 @@ async def fetch_chunks(
     returned for keys it was asked about; ``failed`` maps each key of a failed chunk to
     its error message. ``request`` may return an :class:`InvalidResponse` as one key's
     payload when only that key failed (an ambiguous match); it goes to ``failed``. A
-    400/404 for a chunk means its keys were not found. Expected
+    400/404 for a chunk means its keys were not found. With ``all_or_nothing`` (requests
+    that only make sense together, like a pair of mapping jobs) the first failure cancels
+    the other chunks and becomes the error for every key. ``not_found_is_miss=False`` makes a
+    400/404 an error, for requests where it never means "no match" (submitting a job).
+    Expected
     failures become values: HTTP and network errors, :class:`InvalidResponse`, JSON and
     Unicode decode errors, ``TimeoutError`` from a job that never finished, and
     ``expected``. Anything else, a plain ``ValueError`` included, is a bug and propagates.
@@ -158,7 +170,7 @@ async def fetch_chunks(
         try:
             return await request(chunk)
         except httpx.HTTPStatusError as exc:
-            if is_not_found_status(exc.response.status_code):
+            if not_found_is_miss and is_not_found_status(exc.response.status_code):
                 return {}
             return f"{source} error: {format_exc(exc)}"
         except (
@@ -171,7 +183,20 @@ async def fetch_chunks(
         ) as exc:
             return f"{source} error: {format_exc(exc)}"
 
-    answers = await map_bounded(chunks, ask, limit=max(1, max_in_flight))
+    if all_or_nothing:
+
+        async def ask_together(chunk: list[Any]) -> Mapping[Any, Any]:
+            answer = await ask(chunk)
+            if isinstance(answer, str):
+                raise _GroupFailed(answer)  # map_bounded cancels and joins the rest
+            return answer
+
+        try:
+            answers = await map_bounded(chunks, ask_together, limit=max(1, max_in_flight))
+        except _GroupFailed as failure:
+            return {}, dict.fromkeys(distinct, failure.message)
+    else:
+        answers = await map_bounded(chunks, ask, limit=max(1, max_in_flight))
     found: dict[Any, Any] = {}
     failed: dict[Any, str] = {}
     for chunk, answer in zip(chunks, answers, strict=True):

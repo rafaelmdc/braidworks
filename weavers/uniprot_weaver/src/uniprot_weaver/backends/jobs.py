@@ -6,13 +6,12 @@ lifecycle ownership. Normalization stays pure and source-specific.
 
 from __future__ import annotations
 
-import asyncio
 from typing import Any
 
 import httpx
-from braidworks.core.http_pacing import PacedHTTPClient
+from braidworks.core import wait_until
 
-from uniprot_weaver.backends.validation import _InvalidResponse, _object, _rows
+from uniprot_weaver.backends.validation import InvalidResponse, _object, _rows
 
 _IDMAP_RESULT_PAGE = 500
 
@@ -27,7 +26,7 @@ def _next_link(resp: httpx.Response) -> str | None:
             start, end = part.find("<"), part.find(">")
             if 0 <= start < end and part[start + 1 : end].strip():
                 return part[start + 1 : end]
-            raise _InvalidResponse("UniProt next-page link is malformed")
+            raise InvalidResponse("UniProt next-page link is malformed")
     return None
 
 
@@ -36,12 +35,12 @@ def normalize_mapping_page(body: Any, requested_ids: frozenset[str]) -> dict[str
     out: dict[str, list[str]] = {}
     body = _object(body, "mapping results")
     if "results" not in body and "failedIds" not in body:
-        raise _InvalidResponse("UniProt mapping page must contain results or failedIds")
+        raise InvalidResponse("UniProt mapping page must contain results or failedIds")
     failed = body.get("failedIds", [])
     if not isinstance(failed, list) or any(
         not isinstance(src, str) or src not in requested_ids for src in failed
     ):
-        raise _InvalidResponse("UniProt failedIds must identify requested inputs")
+        raise InvalidResponse("UniProt failedIds must identify requested inputs")
     for row in _rows(body.get("results", []), "mapping results"):
         to_val = row.get("to")
         target = (
@@ -56,7 +55,7 @@ def normalize_mapping_page(body: Any, requested_ids: frozenset[str]) -> dict[str
             or not isinstance(target, str)
             or not target
         ):
-            raise _InvalidResponse(
+            raise InvalidResponse(
                 "UniProt mapping row cannot be correlated to requested identifier"
             )
         out.setdefault(src, []).append(target)
@@ -68,7 +67,7 @@ class MappingJobClient:
 
     def __init__(
         self,
-        http: PacedHTTPClient,
+        http: Any,
         *,
         poll_tries: int = 60,
         poll_delay: float = 1.0,
@@ -94,7 +93,7 @@ class MappingJobClient:
         run.raise_for_status()
         job = _object(run.json(), "job submission").get("jobId")
         if not isinstance(job, str) or not job:
-            raise _InvalidResponse("UniProt job submission must contain jobId")
+            raise InvalidResponse("UniProt job submission must contain jobId")
         await self._await_job(http, job)
 
         out: dict[str, list[str]] = {}
@@ -104,9 +103,7 @@ class MappingJobClient:
         requested_ids = frozenset(ids)
         while url:
             if url in visited or len(visited) >= self._max_pages:
-                raise _InvalidResponse(
-                    "UniProt mapping result pagination repeats or exceeds budget"
-                )
+                raise InvalidResponse("UniProt mapping result pagination repeats or exceeds budget")
             visited.add(url)
             resp = await http.get(url, params=req_params)
             resp.raise_for_status()
@@ -117,21 +114,25 @@ class MappingJobClient:
             req_params = None
         return {src: sorted(set(targets)) for src, targets in out.items()}
 
-    async def _await_job(self, http: PacedHTTPClient, job: str) -> None:
+    async def _await_job(self, http: Any, job: str) -> None:
         """Poll ``/idmapping/status/{job}`` until the job finishes (or raise on failure)."""
-        for _ in range(self._poll_tries):
+
+        async def finished() -> bool | None:
             resp = await http.get(f"/idmapping/status/{job}")
             resp.raise_for_status()
             body = _object(resp.json(), "job status")
             status = body.get("jobStatus")
             if status is None:
                 if "results" not in body and "failedIds" not in body:
-                    raise _InvalidResponse("UniProt job status has no state or result evidence")
+                    raise InvalidResponse("UniProt job status has no state or result evidence")
                 _rows(body.get("results", []), "job status results")
             if status is None or status == "FINISHED":  # absent => results inline / ready
-                return
+                return True
             if status in ("RUNNING", "NEW", "QUEUED"):
-                await asyncio.sleep(self._poll_delay)
-                continue
+                return None
             raise httpx.HTTPError(f"ID-mapping job {job} failed with status {status!r}")
-        raise httpx.HTTPError(f"ID-mapping job {job} did not finish in time")
+
+        try:
+            await wait_until(finished, every=self._poll_delay, attempts=self._poll_tries)
+        except TimeoutError as exc:
+            raise httpx.HTTPError(f"ID-mapping job {job} did not finish in time") from exc

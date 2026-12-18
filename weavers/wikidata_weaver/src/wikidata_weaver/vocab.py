@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "wikidata"
-WEAVER_VERSION = "0.1.14"
+WEAVER_VERSION = "0.1.15"
 WEAVER_TITLE = "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -59,10 +59,11 @@ REQUEST_POLICIES = {
         rate_with_key=None,
         max_in_flight=3,
         chunk_size=50,
-        retry_attempts=1,
+        retry_attempts=4,
         retry_statuses=(429, 500, 502, 503, 504),
-        max_retry_wait=60.0,
+        max_retry_wait=90.0,
         policy_url="https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual#Query_limits",
+        retry_budget=90.0,
     ),
 }
 

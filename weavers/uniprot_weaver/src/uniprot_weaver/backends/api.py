@@ -19,26 +19,19 @@ keys, since unreviewed entries omit recommendedName / gene / function.
 
 from __future__ import annotations
 
-import asyncio
-import json
-import logging
 import math
 import re
 from typing import Any
 
 import httpx
-from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core import ApiBackend, Batch, Found, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
 from uniprot_weaver import mapping
 from uniprot_weaver.backends.description import ANNOTATIONS, SEQUENCE, describe_batch
 from uniprot_weaver.backends.jobs import MappingJobClient
-from uniprot_weaver.backends.validation import _InvalidResponse, _object, _rows
+from uniprot_weaver.backends.validation import InvalidResponse, _object, _rows
 from uniprot_weaver.vocab import REQUEST_POLICIES
-
-logger = logging.getLogger("uniprot_weaver.api")
 
 # --- ID-mapping (the map_* capabilities) -------------------------------------
 # The ID-mapping endpoint is async (submit a job, poll, fetch) AND a batch endpoint
@@ -63,22 +56,22 @@ _ACCESSION = re.compile(r"[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]
 
 def _validate_entry(entry: dict[str, Any]) -> None:
     if not isinstance(entry.get("primaryAccession"), str) or not entry["primaryAccession"]:
-        raise _InvalidResponse("UniProt entry must contain primaryAccession")
+        raise InvalidResponse("UniProt entry must contain primaryAccession")
     score = entry.get("annotationScore")
     if score is not None and (
         isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score)
     ):
-        raise _InvalidResponse("UniProt annotationScore must be a finite number")
+        raise InvalidResponse("UniProt annotationScore must be a finite number")
     for field in ("organism", "sequence", "proteinDescription"):
         if entry.get(field) is not None:
             _object(entry[field], field)
     if entry.get("entryType") is not None and not isinstance(entry["entryType"], str):
-        raise _InvalidResponse("UniProt entryType must be a string")
+        raise InvalidResponse("UniProt entryType must be a string")
     organism = entry.get("organism") or {}
     if organism.get("scientificName") is not None and not isinstance(
         organism["scientificName"], str
     ):
-        raise _InvalidResponse("UniProt scientificName must be a string")
+        raise InvalidResponse("UniProt scientificName must be a string")
     for label, value in (
         ("taxonId", organism.get("taxonId")),
         ("length", (entry.get("sequence") or {}).get("length")),
@@ -86,7 +79,7 @@ def _validate_entry(entry: dict[str, Any]) -> None:
         if value is not None and (
             isinstance(value, bool) or not isinstance(value, int) or value < 0
         ):
-            raise _InvalidResponse(f"UniProt {label} must be a non-negative integer")
+            raise InvalidResponse(f"UniProt {label} must be a non-negative integer")
     description = entry.get("proteinDescription") or {}
     names = []
     if description.get("recommendedName") is not None:
@@ -98,19 +91,19 @@ def _validate_entry(entry: dict[str, Any]) -> None:
         if name.get("fullName") is not None:
             full = _object(name["fullName"], "fullName")
             if full.get("value") is not None and not isinstance(full["value"], str):
-                raise _InvalidResponse("UniProt fullName value must be a string")
+                raise InvalidResponse("UniProt fullName value must be a string")
     if entry.get("genes") is not None:
         for gene in _rows(entry["genes"], "genes"):
             if gene.get("geneName") is not None:
                 value = _object(gene["geneName"], "geneName").get("value")
                 if value is not None and not isinstance(value, str):
-                    raise _InvalidResponse("UniProt geneName value must be a string")
+                    raise InvalidResponse("UniProt geneName value must be a string")
     if entry.get("comments") is not None:
         for comment in _rows(entry["comments"], "comments"):
             if comment.get("texts") is not None:
                 for text in _rows(comment["texts"], "texts"):
                     if text.get("value") is not None and not isinstance(text["value"], str):
-                        raise _InvalidResponse("UniProt comment text must be a string")
+                        raise InvalidResponse("UniProt comment text must be a string")
 
 
 def _mapping_record(
@@ -218,96 +211,73 @@ def _extract(entry: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in candidates.items() if v is not None}
 
 
-class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
+class UniprotApiBackend(ApiBackend):
     """UniProtKB REST backend. Always configured — the API is free, no key."""
 
-    name = "api"
+    source = "uniprot"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
+    # the ID-mapping results endpoint 303-redirects to its stream variant when a job ends
+    follow_redirects = True
 
     def __init__(
         self,
         *,
         base_url: str = DEFAULT_BASE_URL,
         client: httpx.AsyncClient | None = None,
-        max_concurrency: int = 4,
+        max_concurrency: int | None = None,
     ) -> None:
-        self._configure_client(client, base_url)
-        if max_concurrency < 1:
-            raise ValueError("max_concurrency must be positive")
-        self._max_concurrency = max_concurrency
-
-    def is_configured(self) -> bool:
-        """UniProtKB REST needs no key or local data, so it's always usable."""
-        return True
+        super().__init__(base_url=base_url, client=client, max_in_flight=max_concurrency)
 
     def fingerprint(self) -> str:
         """A live service; the fingerprint pins the REST API/JSON contract version."""
         return remote_fingerprint("uniprot_weaver-api", self._base_url, contract="uniprot-rest-v1")
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
+    @handles("describe_protein")
+    async def describe_protein(self, batch: Batch) -> list[LookupRecord]:
+        groups = batch.groups | {"identity"}
+        if SEQUENCE in batch.requested_outputs:
+            groups |= {"sequence"}
+        if ANNOTATIONS in batch.requested_outputs:
+            groups |= {"annotations"}
+        return await describe_batch(
+            self,
+            batch,
+            groups=frozenset(groups),
+            fields=_FIELDS,
+            accession_pattern=_ACCESSION,
+            validate_entry=_validate_entry,
+            extract_identity=_extract,
+        )
 
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            # follow_redirects: the ID-mapping results endpoint 303-redirects to its
-            # stream variant when a job finishes.
-            self._client = httpx.AsyncClient(
-                base_url=self._base_url, timeout=30.0, follow_redirects=True
-            )
-        return PacedHTTPClient(self._client, "uniprot", policy=self.request_policy)
+    @handles("resolve_protein")
+    async def resolve_protein(self, batch: Batch) -> list[LookupRecord]:
+        """One search per distinct query; the whole entry arrives at once, so every field
+        is computed and the shared mapper filters to the requested outputs."""
+        organism = str(batch.params.get("organism") or "").strip() or None
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        if capability_id == "describe_protein":
-            groups = groups_to_compute | {"identity"}
-            if SEQUENCE in requested_outputs:
-                groups |= {"sequence"}
-            if ANNOTATIONS in requested_outputs:
-                groups |= {"annotations"}
-            return await describe_batch(
-                self._http(),
-                queries,
-                groups=frozenset(groups),
-                fields=_FIELDS,
-                accession_pattern=_ACCESSION,
-                validate_entry=_validate_entry,
-                extract_identity=_extract,
-            )
-        if capability_id == mapping.TO_ACCESSION:
-            return await self._map_to_accession(queries)
-        if capability_id == mapping.FROM_ACCESSION:
-            return await self._map_from_accession(queries, requested_outputs)
-        # resolve_protein: one search per query; the whole entry arrives at once, so we
-        # compute every field and let the shared mapper filter to requested_outputs.
-        organism = str((params or {}).get("organism") or "").strip() or None
+        async def request(terms: list[str]) -> dict[str, dict[str, Any]]:
+            (term,) = terms
+            entry = await self._best_hit(term, organism)
+            return {} if entry is None else {term: entry}
 
-        async def resolve(query: dict[str, Any]) -> LookupRecord:
-            return await self._resolve_one(
-                query, str(query.get("protein.query", "")).strip(), organism
-            )
-
-        return await map_bounded(queries, resolve, limit=self._max_concurrency)
+        terms = batch.keys("protein.query")
+        found = await self.lookup(terms, request, chunk_size=1, source="UniProt API")
+        return batch.records(terms, found, lambda q, entry: LookupRecord(q, True, _extract(entry)))
 
     # --- ID mapping ----------------------------------------------------------
 
-    async def _map_to_accession(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
+    @handles(mapping.TO_ACCESSION)
+    async def map_to_accession(self, batch: Batch) -> list[LookupRecord]:
         """Any supported id -> UniProt accession(s). Picks the `from` db per input type.
 
-        Queries may carry different alternative inputs, so we group by source db and run
-        the reviewed-first pair (Swiss-Prot + full UniProtKB) per group. Accessions are
-        ordered reviewed-first; a whole-job failure becomes a per-query error.
+        Queries may carry different alternative inputs, so inputs are grouped by source db
+        and each group runs the reviewed-first pair (Swiss-Prot + full UniProtKB) of jobs,
+        all at once. Accessions are ordered reviewed-first; a failed job fails its group.
         """
-        # source value per query + which from db it implies.
         per_query: list[tuple[str, str] | None] = []
         by_db: dict[str, set[str]] = {}
-        for q in queries:
+        for q in batch.queries:
             hit: tuple[str, str] | None = None
             for type_id, from_db in mapping.FROM_DB.items():
                 raw = str(q.get(type_id, "") or "").strip()
@@ -317,80 +287,86 @@ class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
                     break
             per_query.append(hit)
 
-        resolved: dict[str, dict[str, list[str]]] = {}
-        reviewed: dict[str, dict[str, list[str]]] = {}
-        errors: dict[str, str] = {}
+        targets = (mapping.UNIPROT_TO_REVIEWED, mapping.UNIPROT_TO)
+        results: dict[str, Found] = {}
         for from_db, ids in by_db.items():
-            try:
-                jobs = [
-                    asyncio.create_task(self._idmap(from_db, target, sorted(ids)))
-                    for target in (mapping.UNIPROT_TO_REVIEWED, mapping.UNIPROT_TO)
-                ]
-                try:
-                    rev, allm = await asyncio.gather(*jobs)
-                finally:
-                    # A failed pair must not leave its other HTTP job running after
-                    # returning an error or propagating cancellation/programming faults.
-                    for job in jobs:
-                        if not job.done():
-                            job.cancel()
-                    await asyncio.gather(*jobs, return_exceptions=True)
-                reviewed[from_db] = rev
-                resolved[from_db] = allm
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                errors[from_db] = f"UniProt ID-mapping error: {format_exc(exc)}"
+
+            async def job(chunk: list[str], from_db: str = from_db, ids: set[str] = ids):
+                (target,) = chunk
+                return {target: await self._idmap(from_db, target, sorted(ids))}
+
+            # the pair only makes sense together: one failed job cancels the other
+            results[from_db] = await self.lookup(
+                list(targets),
+                job,
+                chunk_size=1,
+                source="UniProt ID-mapping",
+                all_or_nothing=True,
+                not_found_is_miss=False,  # a 404 from a job endpoint is a failed job
+            )
 
         records: list[LookupRecord] = []
-        for q, hit in zip(queries, per_query):
+        for q, hit in zip(batch.queries, per_query):
             if hit is None:
                 records.append(LookupRecord(query=q, found=False))
                 continue
             from_db, src = hit
-            if from_db in errors:
-                records.append(LookupRecord(query=q, error=errors[from_db]))
+            pair = results[from_db]
+            if pair.failed:
+                records.append(LookupRecord(query=q, error=next(iter(pair.failed.values()))))
                 continue
-            rev = sorted(set(reviewed[from_db].get(src, [])))
+            rev = sorted(set(pair.get(mapping.UNIPROT_TO_REVIEWED, {}).get(src, [])))
             rev_set = set(rev)
-            ordered = rev + sorted(set(resolved[from_db].get(src, [])) - rev_set)
+            ordered = rev + sorted(set(pair.get(mapping.UNIPROT_TO, {}).get(src, [])) - rev_set)
             records.append(_mapping_record(q, mapping.ACCESSION, ordered, reviewed_set=rev_set))
         return records
 
-    async def _map_from_accession(
-        self, queries: list[dict[str, Any]], requested_outputs: frozenset[str]
-    ) -> list[LookupRecord]:
-        """UniProt accession -> any requested target id type(s). Picks the `to` db per output."""
+    @handles(mapping.FROM_ACCESSION)
+    async def map_from_accession(self, batch: Batch) -> list[LookupRecord]:
+        """UniProt accession -> any requested target id type(s); one job per target type,
+        all at once. A failed job fails every accession asked about."""
+        requested_outputs = batch.requested_outputs
         summary = bool(requested_outputs & {mapping.MAPPING_COUNT, mapping.MAPPING_RECORDS})
         targets = {t: db for t, db in mapping.TO_DB.items() if summary or t in requested_outputs}
         if not targets:
-            return [LookupRecord(query=q, found=False) for q in queries]
+            return [LookupRecord(query=q, found=False) for q in batch.queries]
 
-        accs = sorted({str(q.get(mapping.ACCESSION, "") or "").strip() for q in queries} - {""})
-        try:
-            maps: dict[str, dict[str, list[str]]] = {}
-            for type_id, to_db in targets.items():
-                maps[type_id] = await self._idmap(mapping.UNIPROT_FROM, to_db, accs) if accs else {}
-        except (httpx.HTTPError, json.JSONDecodeError, UnicodeDecodeError, _InvalidResponse) as exc:
-            logger.warning("UniProt ID-mapping (from accession) failed: %s", exc)
-            err = f"UniProt ID-mapping error: {format_exc(exc)}"
+        accs = sorted(
+            {str(q.get(mapping.ACCESSION, "") or "").strip() for q in batch.queries} - {""}
+        )
+
+        async def job(chunk: list[str]) -> dict[str, dict[str, list[str]]]:
+            (type_id,) = chunk
+            return {type_id: await self._idmap(mapping.UNIPROT_FROM, targets[type_id], accs)}
+
+        maps = (
+            await self.lookup(
+                list(targets),
+                job,
+                chunk_size=1,
+                source="UniProt ID-mapping",
+                all_or_nothing=True,
+                not_found_is_miss=False,  # a 404 from a job endpoint is a failed job
+            )
+            if accs
+            else Found()
+        )
+        if maps.failed:
+            err = next(iter(maps.failed.values()))
             return [
                 LookupRecord(query=q, error=err)
                 if str(q.get(mapping.ACCESSION) or "").strip()
                 else LookupRecord(query=q, found=False)
-                for q in queries
+                for q in batch.queries
             ]
 
         records: list[LookupRecord] = []
-        for q in queries:
+        for q in batch.queries:
             acc = str(q.get(mapping.ACCESSION, "") or "").strip()
             values: dict[str, Any] = {}
             recs: list[dict[str, Any]] = []
             for type_id, to_db in targets.items():
-                ids = maps[type_id].get(acc, [])
+                ids = (maps.get(type_id) or {}).get(acc, [])
                 if ids:
                     values[type_id] = ids
                     recs.extend({"id": i, "db": to_db} for i in ids)
@@ -408,28 +384,8 @@ class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
         if not ids:
             return {}
         return await MappingJobClient(
-            self._http(), poll_tries=_IDMAP_POLL_TRIES, poll_delay=_IDMAP_POLL_DELAY
+            self.http, poll_tries=_IDMAP_POLL_TRIES, poll_delay=_IDMAP_POLL_DELAY
         ).run(from_db, to_db, ids)
-
-    async def _resolve_one(
-        self, query: dict[str, Any], term: str, organism: str | None = None
-    ) -> LookupRecord:
-        if not term:
-            return LookupRecord(query=query, found=False)
-        try:
-            entry = await self._best_hit(term, organism)
-        except (
-            httpx.HTTPError,
-            json.JSONDecodeError,
-            UnicodeDecodeError,
-            _InvalidResponse,
-        ) as exc:  # network/HTTP problem is a per-entity error
-            logger.warning("UniProt lookup failed for %r: %s", term, exc)
-            return LookupRecord(query=query, error=f"UniProt API error: {format_exc(exc)}")
-
-        if entry is None:
-            return LookupRecord(query=query, found=False)
-        return LookupRecord(query=query, found=True, values=_extract(entry))
 
     async def _best_hit(self, term: str, organism: str | None = None) -> dict[str, Any] | None:
         """Preserve explicit accessions; otherwise prefer reviewed gene/text hits.
@@ -471,7 +427,7 @@ class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
         q = f"({base}) AND reviewed:true" if reviewed else f"({base})"
         if organism:
             q = f"{q} AND organism_id:{organism}"
-        resp = await self._http().get(
+        resp = await self.get_if_found(
             "/uniprotkb/search",
             params={
                 "query": q,
@@ -481,9 +437,8 @@ class UniprotApiBackend(HTTPClientLifecycle, BackendBase):
                 "sort": "annotation_score desc",
             },
         )
-        if is_not_found_status(resp.status_code):
+        if resp is None:  # a 400/404: no hits for this clause
             return []
-        resp.raise_for_status()
         body = _object(resp.json(), "search response")
         rows = _rows(body.get("results"), "search results")
         for row in rows:

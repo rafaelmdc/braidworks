@@ -236,6 +236,28 @@ Also:
   facts through `fetch` and `http`. Chunk-order assertions became size assertions, since
   chunks go out together.
 
+## Calls made while building step 3, batch 3a (UniProt, Wikidata)
+
+Core hooks, each answering a test that pins the old behaviour:
+- `lookup(..., all_or_nothing=True)`: UniProt's reviewed and full mapping jobs only make
+  sense as a pair; one failing cancels and drains the other (it never keeps running).
+- `lookup(..., not_found_is_miss=False)`: a 404 from a job endpoint or the SPARQL service
+  is a failed request, never "no match".
+- `lookup(..., retry_invalid=True)`: Wikidata's query service sometimes returns a
+  truncated 200 (the "reptilia JSONDecodeError crash"); the chunk is asked again within
+  the policy's attempts. The retry budget covers each HTTP request; repeated parse
+  retries are bounded by the attempts, not the budget.
+- `RequestPolicy.retry_budget` (seconds, spec `[backend.<name>] retry_budget`): one
+  request's attempts and waits together never take longer; a slow attempt is cut at the
+  budget, and a server asking to wait past it ends the retries at once
+  (`RetryBudgetExceeded`, an `httpx.HTTPError`). Wikidata declares `retry_attempts = 4`,
+  `max_retry_wait = 90`, `retry_budget = 90`, its old loop's numbers, and its private
+  retry loop is gone.
+- `follow_redirects` (UniProt's ID-mapping results redirect) and `wait_until(...,
+  attempts=)` (UniProt's job poll budget counts tries).
+- Paired jobs and per-target jobs now run together rather than one after another, so
+  tests that pinned submission order compare as sets.
+
 ## Left to the builder
 
 Names of private helpers, the exact `Found` shape, how `keys` normalises (strip by

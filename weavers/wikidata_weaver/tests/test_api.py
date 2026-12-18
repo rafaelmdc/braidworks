@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from urllib.parse import unquote_plus
 
+import braidworks.core.http_pacing as pacing
 import httpx
 from braidworks.core import MatchStatus, Strand, StrandSet, WeaveStatus
 from wikidata_weaver import factory
@@ -101,7 +102,7 @@ async def _fetch(be, *names):
 async def test_retries_recover_from_a_bad_json_response(monkeypatch):
     # WDQS returns HTTP 200 with a truncated body twice, then a valid one — the chunk
     # should retry and recover (this is the reptilia "JSONDecodeError" crash).
-    monkeypatch.setattr(api.asyncio, "sleep", lambda _t: _noop())
+    monkeypatch.setattr(pacing, "_retry_sleep", lambda _t: _noop())
     calls = {"n": 0}
 
     def handler(request):
@@ -120,7 +121,7 @@ async def test_retries_recover_from_a_bad_json_response(monkeypatch):
 
 
 async def test_persistent_failure_errors_instead_of_crashing(monkeypatch):
-    monkeypatch.setattr(api.asyncio, "sleep", lambda _t: _noop())
+    monkeypatch.setattr(pacing, "_retry_sleep", lambda _t: _noop())
     recs = await _fetch(_backend(lambda r: httpx.Response(503)), "Ursus arctos")
     assert recs[0].status is MatchStatus.ERROR  # not an unhandled exception
 
@@ -129,7 +130,7 @@ async def test_chunk_failure_is_scoped_to_its_own_names(monkeypatch):
     # One name's chunk fails permanently; another's succeeds. The failure must NOT poison
     # the whole batch (the bug behind many fish silently losing enrichment).
     monkeypatch.setattr(api, "_CHUNK", 1)
-    monkeypatch.setattr(api.asyncio, "sleep", lambda _t: _noop())
+    monkeypatch.setattr(pacing, "_retry_sleep", lambda _t: _noop())
 
     def handler(request):
         body = unquote_plus(request.content.decode("utf-8", "ignore"))
@@ -195,7 +196,7 @@ async def test_sparql_chunks_are_sent_together_within_the_limit(monkeypatch):
     """Each chunk takes seconds on the query service; one at a time, 1,000 names took
     18 s (#547). The service allows 5 queries at once per client; we use at most 3."""
     monkeypatch.setattr(api, "_CHUNK", 1)
-    monkeypatch.setattr(api.asyncio, "sleep", lambda _t: _noop())
+    monkeypatch.setattr(pacing, "_retry_sleep", lambda _t: _noop())
     active = peak = 0
 
     async def handler(request):
@@ -214,7 +215,7 @@ async def test_sparql_chunks_are_sent_together_within_the_limit(monkeypatch):
 
     names = [f"Species {i}" for i in range(6)] + ["Bad name"]
     recs = await _fetch(_backend(handler), *names)
-    assert peak == api._PARALLEL == 3 and active == 0
+    assert peak == api.WikidataApiBackend.request_policy.max_in_flight == 3 and active == 0
     assert [r.query["organism.scientific_name"] for r in recs] == names
     assert recs[-1].status is MatchStatus.ERROR
     assert all(r.status is MatchStatus.RESOLVED for r in recs[:-1])
