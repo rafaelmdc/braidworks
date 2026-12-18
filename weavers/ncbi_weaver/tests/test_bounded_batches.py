@@ -6,7 +6,7 @@ import httpx
 import pytest
 from braidworks.core.http_pacing import request_budget
 from ncbi_weaver import vocab
-from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend, _enrich
+from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
 from ncbi_weaver.intermediate import TaxonMatch, TaxonMatchStatus
 
 
@@ -83,26 +83,42 @@ async def test_fuzzy_fallbacks_keep_exact_bulk_and_bound_distinct_names(monkeypa
     assert peak == 2 and [r.query for r in records] == names
 
 
-async def test_optional_enrichment_is_bounded_and_deduplicated():
+async def test_optional_enrichment_is_bounded_and_deduplicated(monkeypatch):
+    """Product reports (one request per gene) go out together, at most the limit at once,
+    once per distinct gene; a failed one fails only its own gene."""
+    monkeypatch.setenv("BRAIDWORKS_RATE_LIMITS", "ncbi:api=1000")  # pacing would serialize
     active = peak = 0
     calls = []
 
-    async def fetch(identifier):
+    async def handler(request):
         nonlocal active, peak
-        calls.append(identifier)
+        if request.url.path.endswith("dataset_report"):
+            ids = request.url.path.split("/")[-2].split(",")
+            return httpx.Response(
+                200, json={"reports": [{"gene": {"gene_id": int(i)}} for i in ids]}
+            )
+        gid = request.url.path.split("/")[-2]
+        calls.append(gid)
         active += 1
         peak = max(peak, active)
         try:
-            await asyncio.sleep(0.01)
-            if identifier == "bad":
-                raise httpx.ConnectError("unavailable")
-            return [{"id": identifier}]
+            await asyncio.sleep(0.05)
+            if gid == "3":
+                return httpx.Response(200, content=b"null")  # an invalid answer: not retried
+            return httpx.Response(200, json={"reports": []})
         finally:
             active -= 1
 
-    values, errors = await _enrich(fetch, ["a", "bad", "a", "b"], limit=2)
-    assert peak == 2 and len(calls) == 3 and active == 0
-    assert set(values) == {"a", "b"} and set(errors) == {"bad"}
+    async with httpx.AsyncClient(
+        base_url="https://source", transport=httpx.MockTransport(handler)
+    ) as client:
+        backend = DatasetsV2Backend(client=client, max_concurrency=2)
+        records = await backend.describe_gene(
+            [{vocab.GENE_ID: g} for g in ["1", "3", "1", "2"]], groups=frozenset({"products"})
+        )
+    assert peak == 2 and active == 0 and sorted(calls) == ["1", "2", "3"]
+    assert [bool(r.error) for r in records] == [False, True, False, False]
+    assert "NCBI products error" in records[1].error
 
 
 async def test_cancelled_batch_joins_workers_and_starts_no_remaining_requests():

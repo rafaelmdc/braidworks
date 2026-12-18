@@ -22,9 +22,8 @@ The HTTP client is injectable (``client=``) so tests drive it with an
 
 from __future__ import annotations
 
-import json
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any
@@ -32,17 +31,16 @@ from urllib.parse import quote
 
 import httpx
 from braidworks.core import (
+    ApiBackend,
+    Batch,
     Candidate,
+    InvalidResponse,
     LookupRecord,
     MatchStatus,
     ResolverRecord,
-    format_exc,
-    is_not_found_status,
-    map_bounded,
+    handles,
 )
 from braidworks.core.exceptions import BackendConfigurationError
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.source_identity import remote_fingerprint
 from rapidfuzz import fuzz
 from taxonomy_resolver.transforms import binomial_head
@@ -103,31 +101,27 @@ def _ambiguous_exact(query: str, nodes: list[dict[str, Any]]) -> TaxonMatch:
     )
 
 
-class _InvalidResponse(ValueError):
-    """Malformed NCBI data or response correlation, rather than a programming fault."""
-
-
 def _object(value: Any, label: str) -> dict[str, Any]:
     if not isinstance(value, dict):
-        raise _InvalidResponse(f"NCBI {label} must be an object")
+        raise InvalidResponse(f"NCBI {label} must be an object")
     return value
 
 
 def _objects(value: Any, label: str) -> list[dict[str, Any]]:
     if not isinstance(value, list) or any(not isinstance(row, dict) for row in value):
-        raise _InvalidResponse(f"NCBI {label} must be an object list")
+        raise InvalidResponse(f"NCBI {label} must be an object list")
     return value
 
 
 def _identifier(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, (str, int)) or not str(value).isdigit():
-        raise _InvalidResponse("NCBI identifier must be a positive integer")
+        raise InvalidResponse("NCBI identifier must be a positive integer")
     try:
         result = int(value)
     except ValueError as exc:
-        raise _InvalidResponse("NCBI identifier is too large") from exc
+        raise InvalidResponse("NCBI identifier is too large") from exc
     if result < 1:
-        raise _InvalidResponse("NCBI identifier must be positive")
+        raise InvalidResponse("NCBI identifier must be positive")
     return result
 
 
@@ -136,15 +130,15 @@ def _validate_node(node: Any) -> None:
     _identifier(node.get("tax_id"))
     for field in ("rank", "organism_name"):
         if node.get(field) is not None and not isinstance(node[field], str):
-            raise _InvalidResponse(f"NCBI {field} must be a string")
+            raise InvalidResponse(f"NCBI {field} must be a string")
     if node.get("current_scientific_name") is not None:
         name = _object(node["current_scientific_name"], "scientific name").get("name")
         if name is not None and not isinstance(name, str):
-            raise _InvalidResponse("NCBI scientific name must be a string")
+            raise InvalidResponse("NCBI scientific name must be a string")
     parents = node.get("parents", node.get("lineage", []))
     if parents is not None:
         if not isinstance(parents, list):
-            raise _InvalidResponse("NCBI parents must be an identifier list")
+            raise InvalidResponse("NCBI parents must be an identifier list")
         for parent in parents:
             _identifier(parent)
 
@@ -159,7 +153,7 @@ def _report_payload(resp: httpx.Response, kind: str) -> dict[str, Any]:
     rows = _objects(body.get(key), key)
     token = body.get("next_page_token")
     if token is not None and not isinstance(token, str):
-        raise _InvalidResponse("NCBI next_page_token must be a string")
+        raise InvalidResponse("NCBI next_page_token must be a string")
     for row in rows:
         if kind == "taxonomy":
             if row.get("taxonomy") is not None:
@@ -171,17 +165,17 @@ def _report_payload(resp: httpx.Response, kind: str) -> dict[str, Any]:
                     or not error["invalid_identifiers"]
                     for error in errors
                 ):
-                    raise _InvalidResponse(
+                    raise InvalidResponse(
                         "NCBI taxonomy report lacks node or explicit invalid-identifier absence"
                     )
             if row.get("query") is not None and (
                 not isinstance(row["query"], list)
                 or any(not isinstance(q, (str, int)) or isinstance(q, bool) for q in row["query"])
             ):
-                raise _InvalidResponse("NCBI query must be an identifier list")
+                raise InvalidResponse("NCBI query must be an identifier list")
         elif kind == "genome":
             if not isinstance(row.get("accession"), str) or not row["accession"]:
-                raise _InvalidResponse("NCBI genome report must contain accession")
+                raise InvalidResponse("NCBI genome report must contain accession")
             for field in ("assembly_info", "assembly_stats", "annotation_info", "organism"):
                 if row.get(field) is not None:
                     _object(row[field], field)
@@ -192,39 +186,18 @@ def _report_payload(resp: httpx.Response, kind: str) -> dict[str, Any]:
             _identifier(gene.get("gene_id"))
             for field in ("symbol", "description", "type", "taxname"):
                 if gene.get(field) is not None and not isinstance(gene[field], str):
-                    raise _InvalidResponse(f"NCBI gene {field} must be a string")
+                    raise InvalidResponse(f"NCBI gene {field} must be a string")
             if row.get("query") is not None and (
                 not isinstance(row["query"], list)
                 or any(not isinstance(q, str) for q in row["query"])
             ):
-                raise _InvalidResponse("NCBI gene query must be a string list")
+                raise InvalidResponse("NCBI gene query must be a string list")
         elif kind == "product":
             product = _object(row.get("product"), "product")
             for transcript in _objects(product.get("transcripts", []), "transcripts"):
                 if transcript.get("protein") is not None:
                     _object(transcript["protein"], "protein")
     return body
-
-
-async def _enrich(
-    fetcher: Callable[[str], Awaitable[list[dict[str, Any]]]],
-    identifiers: list[str],
-    *,
-    limit: int = 4,
-) -> tuple[dict[str, list[dict[str, Any]]], dict[str, str]]:
-    """Isolate expected enrichment failures; propagate cancellation and coding faults."""
-
-    async def one(identifier):
-        try:
-            return identifier, await fetcher(identifier), None
-        except (httpx.HTTPError, json.JSONDecodeError, UnicodeDecodeError, _InvalidResponse) as exc:
-            return identifier, None, format_exc(exc)
-
-    fetched = await map_bounded(list(dict.fromkeys(identifiers)), one, limit=limit)
-    return (
-        {key: value for key, value, error in fetched if error is None},
-        {key: error for key, value, error in fetched if error is not None},
-    )
 
 
 def _node_name(node: dict[str, Any]) -> str | None:
@@ -265,18 +238,11 @@ class _PageGuard:
 
     def check(self, token: str | None) -> None:
         if token in self.seen or len(self.seen) >= self.limit:
-            raise _InvalidResponse(
+            raise InvalidResponse(
                 f"incomplete report acquisition: pages={len(self.seen)}, "
                 f"limit={self.limit}, complete=false; repeated token or page budget"
             )
         self.seen.add(token)
-
-    def check_response(self, response: httpx.Response) -> None:
-        if len(self.seen) > 1 and is_not_found_status(response.status_code):
-            raise _InvalidResponse(
-                "incomplete report acquisition: continuation page unavailable; complete=false"
-            )
-        response.raise_for_status()
 
 
 def _rescore(query: str, name: str | None) -> float:
@@ -286,10 +252,13 @@ def _rescore(query: str, name: str | None) -> float:
     return float(fuzz.token_set_ratio(query.lower(), name.lower()))
 
 
-class DatasetsV2Backend(HTTPClientLifecycle):
+class DatasetsV2Backend(ApiBackend):
     """Resolution backend backed by the NCBI Datasets v2 REST API."""
 
-    name = "api"
+    source = "ncbi"
+    kind = "resolver"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
 
     def __init__(
         self,
@@ -299,12 +268,20 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         client: httpx.AsyncClient | None = None,
         allow_fuzzy: bool = True,
         max_report_pages: int = 1000,
-        max_concurrency: int = 4,
+        max_concurrency: int | None = None,
     ) -> None:
-        self._configure_client(client, base_url)
+        if max_concurrency is not None and (
+            isinstance(max_concurrency, bool)
+            or not isinstance(max_concurrency, int)
+            or max_concurrency < 1
+        ):
+            raise ValueError("max_concurrency must be a positive integer")
+        super().__init__(base_url=base_url, client=client, max_in_flight=max_concurrency)
         if client is not None and api_key is not None and client.headers.get("api-key") != api_key:
             raise BackendConfigurationError("Set api-key on the injected client or omit api_key")
         self._api_key = api_key
+        # the client this backend builds sends the key (NCBI's higher rate)
+        self.client_headers = {"api-key": api_key} if api_key else {}
         self._allow_fuzzy = allow_fuzzy
         if (
             isinstance(max_report_pages, bool)
@@ -313,31 +290,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         ):
             raise ValueError("max_report_pages must be a positive integer")
         self._max_report_pages = max_report_pages
-        if (
-            isinstance(max_concurrency, bool)
-            or not isinstance(max_concurrency, int)
-            or max_concurrency < 1
-        ):
-            raise ValueError("max_concurrency must be a positive integer")
-        self._max_concurrency = max_concurrency
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[Any]:
-        """One record per query, through core's shared dispatch (#552)."""
-        from ..records import answer
-
-        return await answer(self, capability_id, queries, groups=groups_to_compute, params=params)
-
-    def is_configured(self) -> bool:
-        """The API backend is always usable; it needs no local data."""
-        return True
+    def has_key(self) -> bool:
+        return bool(self._api_key)
 
     def fingerprint(self) -> str:
         """Datasets v2 is a live service, so the fingerprint is a fixed identifier."""
@@ -348,23 +303,83 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             allow_fuzzy=self._allow_fuzzy,
         )
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
-
-    def _http(self) -> PacedHTTPClient:
-        """Return the HTTP client, lazily creating one if none was injected."""
-        self._ensure_open()
-        if self._client is None:
-            headers = {"api-key": self._api_key} if self._api_key else {}
-            self._client = httpx.AsyncClient(base_url=self._base_url, headers=headers, timeout=30.0)
-        return PacedHTTPClient(
-            self._client, "ncbi", policy=self.request_policy, has_key=bool(self._api_key)
-        )
-
     @property
     def request_rate(self) -> float:
         """NCBI's limit: 3 requests/s without an API key, 10 with one (#403)."""
         return self.request_policy.rate_for(has_key=bool(self._api_key))
+
+    @handles(
+        vocab.RESOLVE_NAME,
+        vocab.DESCRIBE_TAXON,
+        vocab.LIST_CHILDREN,
+        vocab.LIST_GENOMES,
+        vocab.DESCRIBE_GENOME,
+        vocab.RESOLVE_GENE,
+        vocab.DESCRIBE_GENE,
+        vocab.LIST_ORTHOLOGS,
+    )
+    async def run(self, batch: Batch) -> list[Any]:
+        """Every API capability, through the routing the local backend shares."""
+        from ..records import answer
+
+        return await answer(
+            self, batch.capability_id, batch.queries, groups=batch.groups, params=batch.params
+        )
+
+    # --- paged reports ------------------------------------------------------
+
+    async def _report_pages(
+        self, path: str, params: dict[str, Any], kind: str
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Each page of a paged report, within the page budget. A 400/404 on the first page
+        propagates (``lookup`` reads it as a miss); on a later page the acquisition is
+        incomplete, an error rather than absence."""
+        guard = _PageGuard(self._max_report_pages)
+        page_token: str | None = None
+        while True:
+            guard.check(page_token)
+            page_params = dict(params)
+            if page_token:
+                page_params["page_token"] = page_token
+            if len(guard.seen) == 1:
+                resp = await self.http.get(path, params=page_params)
+                resp.raise_for_status()
+            else:
+                found = await self.get_if_found(path, params=page_params)
+                if found is None:
+                    raise InvalidResponse(
+                        "incomplete report acquisition: continuation page unavailable; "
+                        "complete=false"
+                    )
+                resp = found
+            body = _report_payload(resp, kind)
+            yield body
+            page_token = body.get("next_page_token")
+            if not page_token:
+                return
+
+    async def _per_query(
+        self,
+        queries: list[dict[str, Any]],
+        key: str,
+        fetch_one: Callable[[str], Awaitable[dict[str, Any] | None]],
+        *,
+        source: str,
+    ) -> list[LookupRecord]:
+        """One request per distinct identifier, together; ``fetch_one`` returns the
+        record's values or ``None`` for nothing found."""
+
+        async def request(ids: list[str]) -> dict[str, dict[str, Any]]:
+            (identifier,) = ids
+            values = await fetch_one(identifier)
+            return {} if values is None else {identifier: values}
+
+        ids = [str(q.get(key, "") or "").strip() for q in queries]
+        found = await self.lookup(ids, request, chunk_size=1, source=source)
+        batch = Batch("", queries)
+        return batch.records(ids, found, lambda q, values: LookupRecord(q, True, deepcopy(values)))
+
+    # --- taxonomy -----------------------------------------------------------
 
     async def resolve(
         self, capability_id: str, queries: list, *, need_lineage: bool
@@ -390,112 +405,49 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         for q in queries:
             if not key(q):
                 matches[key(q)] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
-        # One request per chunk, so a failed request costs only its own names. Chunks go
-        # out together (up to max_concurrency, still paced); each takes seconds on NCBI's
-        # side (#547). Results are handled in chunk order, so output is unchanged.
-        chunks = [
-            distinct[start : start + _TAXON_CHUNK]
-            for start in range(0, len(distinct), _TAXON_CHUNK)
-        ]
 
-        async def report(chunk: list[str]) -> tuple[Any, BaseException | None]:
-            try:
-                return await self._dataset_report(chunk), None
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                return None, exc
+        async def report(chunk: list[str]) -> dict[str, list[dict]]:
+            # every name asked gets an entry: [] means "asked, no node" (then fuzzy),
+            # while a 400/404 for the whole chunk is a plain miss
+            nodes = await self._dataset_report(chunk)
+            return {q: nodes.get(q, []) for q in chunk}
 
-        reports = await map_bounded(chunks, report, limit=self._max_concurrency)
-        for chunk, (nodes, failure) in zip(chunks, reports, strict=True):
-            try:
-                if failure is not None:
-                    raise failure
-            except httpx.HTTPStatusError as exc:
-                status = (
-                    TaxonMatchStatus.NO_MATCH
-                    if is_not_found_status(exc.response.status_code)
-                    else TaxonMatchStatus.ERROR
+        # One request per chunk, so a failed request costs only its own names (#547).
+        exact = await self.lookup(distinct, report, chunk_size=_TAXON_CHUNK, source="NCBI taxonomy")
+        for q in distinct:
+            if q in exact.failed:
+                matches[q] = TaxonMatch(
+                    query=q, status=TaxonMatchStatus.ERROR, error=exact.failed[q]
                 )
-                for q in chunk:
-                    matches[q] = TaxonMatch(
-                        query=q,
-                        status=status,
-                        error=None
-                        if status is TaxonMatchStatus.NO_MATCH
-                        else f"NCBI taxonomy error: {format_exc(exc)}",
-                    )
                 continue
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                for q in chunk:
-                    matches[q] = TaxonMatch(
-                        query=q,
-                        status=TaxonMatchStatus.ERROR,
-                        error=f"NCBI taxonomy error: {format_exc(exc)}",
-                    )
+            if q not in exact:
+                matches[q] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
                 continue
-            for q in chunk:
-                found = nodes.get(q, [])
-                if len(found) == 1:
-                    matches[q] = self._node_match(q, found[0], match_type="exact")
-                elif len(found) > 1 and (named := _scientific_match(q, found)) is not None:
-                    matches[q] = self._node_match(q, named, match_type="exact")
-                elif len(found) > 1:
-                    # A name NCBI gives to several taxa (a homonym): never pick one.
-                    matches[q] = _ambiguous_exact(q, found)
-                elif capability_id == vocab.RESOLVE_NAME and self._allow_fuzzy:
-                    fuzzy_queries.append(q)
-                else:
-                    matches[q] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
-
-        async def fuzzy_one(q):
-            try:
-                return await self._fuzzy_match(q)
-            except httpx.HTTPStatusError as exc:
-                status = (
-                    TaxonMatchStatus.NO_MATCH
-                    if is_not_found_status(exc.response.status_code)
-                    else TaxonMatchStatus.ERROR
-                )
-                return TaxonMatch(
-                    query=q,
-                    status=status,
-                    error=None
-                    if status is TaxonMatchStatus.NO_MATCH
-                    else f"NCBI suggestion error: {format_exc(exc)}",
-                )
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                return TaxonMatch(
-                    query=q,
-                    status=TaxonMatchStatus.ERROR,
-                    error=f"NCBI suggestion error: {format_exc(exc)}",
-                )
+            found = exact.get(q)
+            if len(found) == 1:
+                matches[q] = self._node_match(q, found[0], match_type="exact")
+            elif len(found) > 1 and (named := _scientific_match(q, found)) is not None:
+                matches[q] = self._node_match(q, named, match_type="exact")
+            elif len(found) > 1:
+                # A name NCBI gives to several taxa (a homonym): never pick one.
+                matches[q] = _ambiguous_exact(q, found)
+            elif capability_id == vocab.RESOLVE_NAME and self._allow_fuzzy:
+                fuzzy_queries.append(q)
+            else:
+                matches[q] = TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
 
         if capability_id == vocab.RESOLVE_NAME:
             variants = {q: _lookup_name(q) for q in fuzzy_queries if _lookup_name(q) != q}
             if variants:
-                try:
-                    found_variants = await self._dataset_report(sorted(set(variants.values())))
-                except (
-                    httpx.HTTPError,
-                    json.JSONDecodeError,
-                    UnicodeDecodeError,
-                    _InvalidResponse,
-                ):
-                    found_variants = {}  # the fuzzy fallback below still runs
+                # a failure here is not an answer: the fuzzy fallback below still runs
+                found_variants = (
+                    await self.lookup(
+                        sorted(set(variants.values())),
+                        self._dataset_report,
+                        chunk_size=_TAXON_CHUNK,
+                        source="NCBI taxonomy",
+                    )
+                ).payloads
                 for q, variant in variants.items():
                     nodes = found_variants.get(variant, [])
                     if len(nodes) == 1:
@@ -510,13 +462,17 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         # and offer it for review before falling back to NCBI's autocomplete (#403).
         heads = {q: head for q in fuzzy_queries if (head := binomial_head(q.split()))}
         if heads:
-            found: dict[str, list[dict]] = {}
-            try:
-                found = await self._dataset_report(sorted(set(heads.values())))
-            except (httpx.HTTPError, json.JSONDecodeError, UnicodeDecodeError, _InvalidResponse):
-                found = {}  # the autocomplete fallback below still runs
+            # a failure here is not an answer: the autocomplete fallback below still runs
+            found_heads = (
+                await self.lookup(
+                    sorted(set(heads.values())),
+                    self._dataset_report,
+                    chunk_size=_TAXON_CHUNK,
+                    source="NCBI taxonomy",
+                )
+            ).payloads
             for q, head in heads.items():
-                nodes = found.get(head, [])
+                nodes = found_heads.get(head, [])
                 if len(nodes) == 1:
                     match = self._node_match(q, nodes[0], match_type="species_from_strain_label")
                     matches[q] = replace(
@@ -524,8 +480,18 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     )
             fuzzy_queries = [q for q in fuzzy_queries if q not in matches]
 
-        fuzzy_matches = await map_bounded(fuzzy_queries, fuzzy_one, limit=self._max_concurrency)
-        matches.update(zip(fuzzy_queries, fuzzy_matches))
+        async def suggest(names: list[str]) -> dict[str, TaxonMatch]:
+            (name,) = names
+            return {name: await self._fuzzy_match(name)}
+
+        fuzzy = await self.lookup(fuzzy_queries, suggest, chunk_size=1, source="NCBI suggestion")
+        for q in fuzzy_queries:
+            if q in fuzzy.failed:
+                matches[q] = TaxonMatch(
+                    query=q, status=TaxonMatchStatus.ERROR, error=fuzzy.failed[q]
+                )
+            else:
+                matches[q] = fuzzy.get(q) or TaxonMatch(query=q, status=TaxonMatchStatus.NO_MATCH)
 
         if need_lineage:
             await self._attach_lineage(matches)
@@ -537,80 +503,33 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             out.append(match if match.query == q else replace(match, query=q))
         return out
 
-    async def _distinct_queries(
-        self,
-        queries: list[dict[str, Any]],
-        key: str,
-        operation: Callable[[dict[str, Any]], Awaitable[LookupRecord]],
-    ) -> list[LookupRecord]:
-        """Share source work by normalized identifier; preserve each caller's query."""
-        keys = [str(q.get(key, "") or "").strip() for q in queries]
-        representatives = dict(zip(keys, queries))
-        distinct = list(representatives)
-
-        async def one(identifier):
-            return await operation(representatives[identifier])
-
-        records = await map_bounded(distinct, one, limit=self._max_concurrency)
-        by_key = dict(zip(distinct, records))
-        return [
-            replace(by_key[key], query=q, values=deepcopy(by_key[key].values))
-            for key, q in zip(keys, queries)
-        ]
-
     async def list_children(
         self, queries: list[dict[str, Any]], *, rank: str
     ) -> list[LookupRecord]:
         """One taxid -> its descendant taxids of ``rank`` (walks the subtree)."""
         rank_norm = (rank or "species").strip().lower()
 
-        async def one(q):
-            taxid = str(q.get(vocab.TAXON_ID, "") or "").strip()
-            if not taxid:
-                return LookupRecord(query=q, found=False)
-            try:
-                children = await self._fetch_children(taxid, rank_norm)
-            except httpx.HTTPStatusError as exc:
-                if is_not_found_status(exc.response.status_code):
-                    return LookupRecord(query=q, found=False)
-                logger.warning("NCBI children failed for %r: %s", taxid, exc)
-                return LookupRecord(query=q, error=f"NCBI children error: {format_exc(exc)}")
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                logger.warning("NCBI children failed for %r: %s", taxid, exc)
-                return LookupRecord(query=q, error=f"NCBI children error: {format_exc(exc)}")
+        async def one(taxid: str) -> dict[str, Any] | None:
+            children = await self._fetch_children(taxid, rank_norm)
             if not children:
-                return LookupRecord(query=q, found=False)
+                return None
             ids = [c["taxid"] for c in children]
-            return LookupRecord(
-                query=q,
-                found=True,
-                values={
-                    vocab.TAXON_ID: ids,
-                    vocab.CHILDREN_COUNT: len(ids),
-                    vocab.CHILDREN_RECORDS: children,
-                },
-            )
+            return {
+                vocab.TAXON_ID: ids,
+                vocab.CHILDREN_COUNT: len(ids),
+                vocab.CHILDREN_RECORDS: children,
+            }
 
-        return await self._distinct_queries(queries, vocab.TAXON_ID, one)
+        return await self._per_query(queries, vocab.TAXON_ID, one, source="NCBI children")
 
     async def _fetch_children(self, taxid: str, rank: str) -> list[dict[str, Any]]:
         """Walk dataset_report?children=true, keep distinct descendants of ``rank``."""
         out: dict[int, dict[str, Any]] = {}
-        page_token: str | None = None
-        guard = _PageGuard(self._max_report_pages)
-        while True:
-            guard.check(page_token)
-            params: dict[str, Any] = {"children": "true", "page_size": 1000}
-            if page_token:
-                params["page_token"] = page_token
-            resp = await self._http().get(f"/taxonomy/taxon/{taxid}/dataset_report", params=params)
-            guard.check_response(resp)
-            body = _report_payload(resp, "taxonomy")
+        async for body in self._report_pages(
+            f"/taxonomy/taxon/{taxid}/dataset_report",
+            {"children": "true", "page_size": 1000},
+            "taxonomy",
+        ):
             for entry in body.get("reports") or []:
                 node = entry.get("taxonomy") or {}
                 tid = _identifier(node.get("tax_id"))
@@ -624,9 +543,6 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                         "name": _node_name(node),
                         "rank": (node.get("rank") or "").lower(),
                     }
-            page_token = body.get("next_page_token")
-            if not page_token:
-                break
         # Deterministic order: ascending taxid.
         return [out[k] for k in sorted(out)]
 
@@ -649,50 +565,24 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         if assembly_level:
             params["filters.assembly_level"] = assembly_level
 
-        async def one(q):
-            taxid = str(q.get(vocab.TAXON_ID, "") or "").strip()
-            if not taxid:
-                return LookupRecord(query=q, found=False)
-            try:
-                assemblies = await self._fetch_genomes(taxid, params)
-            except httpx.HTTPStatusError as exc:
-                if is_not_found_status(exc.response.status_code):
-                    return LookupRecord(query=q, found=False)
-                return LookupRecord(query=q, error=f"NCBI genomes error: {format_exc(exc)}")
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                return LookupRecord(query=q, error=f"NCBI genomes error: {format_exc(exc)}")
+        async def one(taxid: str) -> dict[str, Any] | None:
+            assemblies = await self._fetch_genomes(taxid, params)
             if not assemblies:
-                return LookupRecord(query=q, found=False)
-            return LookupRecord(
-                query=q,
-                found=True,
-                values={
-                    vocab.GENOME_ACCESSION: [a["accession"] for a in assemblies],
-                    vocab.ASSEMBLY_COUNT: len(assemblies),
-                    vocab.ASSEMBLY_RECORDS: assemblies,
-                },
-            )
+                return None
+            return {
+                vocab.GENOME_ACCESSION: [a["accession"] for a in assemblies],
+                vocab.ASSEMBLY_COUNT: len(assemblies),
+                vocab.ASSEMBLY_RECORDS: assemblies,
+            }
 
-        return await self._distinct_queries(queries, vocab.TAXON_ID, one)
+        return await self._per_query(queries, vocab.TAXON_ID, one, source="NCBI genomes")
 
     async def _fetch_genomes(self, taxid: str, base_params: dict) -> list[dict[str, Any]]:
         """Paginate genome/taxon/{taxid}/dataset_report into compact assembly rows."""
         out: dict[str, dict[str, Any]] = {}
-        page_token: str | None = None
-        guard = _PageGuard(self._max_report_pages)
-        while True:
-            guard.check(page_token)
-            params = dict(base_params)
-            if page_token:
-                params["page_token"] = page_token
-            resp = await self._http().get(f"/genome/taxon/{taxid}/dataset_report", params=params)
-            guard.check_response(resp)
-            body = _report_payload(resp, "genome")
+        async for body in self._report_pages(
+            f"/genome/taxon/{taxid}/dataset_report", base_params, "genome"
+        ):
             for a in body.get("reports") or []:
                 acc = a.get("accession")
                 if not acc or acc in out:
@@ -708,9 +598,6 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     "refseq_category": info.get("refseq_category"),
                     "release_date": info.get("release_date"),
                 }
-            page_token = body.get("next_page_token")
-            if not page_token:
-                break
         # Deterministic: accession ascending.
         return [out[k] for k in sorted(out)]
 
@@ -719,100 +606,61 @@ class DatasetsV2Backend(HTTPClientLifecycle):
     ) -> list[LookupRecord]:
         """Genome accessions -> assembly detail (+ sequences if that group was asked).
 
-        Assembly reports for the whole batch are fetched with chunked multi-accession
-        ``dataset_report`` requests; per-sequence reports — a genuinely per-accession
-        endpoint — are then fetched concurrently.
+        Assembly reports come from chunked multi-accession ``dataset_report`` requests;
+        per-sequence reports, a genuinely per-accession endpoint, are fetched together.
         """
         want_sequences = "sequences" in groups
         accs = [str(q.get(vocab.GENOME_ACCESSION, "") or "").strip() for q in queries]
-        distinct = sorted({a for a in accs if a})
-        reports: dict[str, dict[str, Any]] = {}
-        source_errors: dict[str, str] = {}
-        for start in range(0, len(distinct), _ACC_CHUNK):
-            chunk = distinct[start : start + _ACC_CHUNK]
-            try:
-                reports.update(await self._genome_reports(chunk))
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    source_errors.update(
-                        dict.fromkeys(chunk, f"NCBI report error: {format_exc(exc)}")
-                    )
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                source_errors.update(dict.fromkeys(chunk, f"NCBI report error: {format_exc(exc)}"))
-
-        sequences: dict[str, list[dict[str, Any]]] = {}
-        enrichment_errors: dict[str, str] = {}
+        reports = await self.lookup(
+            accs, self._genome_reports, chunk_size=_ACC_CHUNK, source="NCBI report"
+        )
+        sequences = None
         if want_sequences:
-            found = [a for a in distinct if a in reports]
-            sequences, enrichment_errors = await _enrich(
-                self._fetch_sequences, found, limit=self._max_concurrency
+
+            async def request(chunk: list[str]) -> dict[str, list[dict[str, Any]]]:
+                (acc,) = chunk
+                return {acc: await self._fetch_sequences(acc)}
+
+            sequences = await self.lookup(
+                sorted(reports.payloads),
+                request,
+                chunk_size=1,
+                source="NCBI sequences",
+                not_found_is_miss=False,
             )
 
-        records: list[LookupRecord] = []
-        for q, acc in zip(queries, accs):
-            if acc in source_errors:
-                records.append(LookupRecord(query=q, error=source_errors[acc]))
-                continue
-            report = reports.get(acc) if acc else None
-            if report is None:
-                records.append(LookupRecord(query=q, found=False))
-                continue
-            if acc in enrichment_errors:
-                records.append(
-                    LookupRecord(query=q, error=f"NCBI sequences error: {enrichment_errors[acc]}")
-                )
-                continue
+        def build(q: dict[str, Any], report: dict[str, Any]) -> LookupRecord:
+            acc = str(q.get(vocab.GENOME_ACCESSION, "") or "").strip()
+            if sequences is not None and acc in sequences.failed:
+                return LookupRecord(query=q, error=sequences.failed[acc])
             values = self._genome_values(report)
-            if want_sequences and acc in sequences:
-                values[vocab.SEQUENCE_RECORDS] = sequences[acc]
+            if sequences is not None and acc in sequences:
+                rows = sequences.get(acc)
+                values[vocab.SEQUENCE_RECORDS] = rows
                 values[vocab.SEQUENCE_COVERAGE] = {
                     "complete": True,
-                    "observed_records": len(sequences[acc]),
-                    "returned_records": len(sequences[acc]),
+                    "observed_records": len(rows),
+                    "returned_records": len(rows),
                     "scope": "sequence_reports",
                 }
-            records.append(LookupRecord(query=q, found=True, values=values))
-        return records
+            return LookupRecord(query=q, found=True, values=values)
+
+        return Batch("", queries).records(accs, reports, build)
 
     async def _genome_reports(self, accs: list[str]) -> dict[str, dict[str, Any]]:
-        """Batch-fetch assembly reports by accession, keyed by ``accession`` (the genome
-        analogue of :meth:`_dataset_report`).
-
-        Hits the multi-accession ``genome/accession/{accs}/dataset_report`` endpoint,
-        chunked and paginated — one request per chunk instead of one per accession.
-        """
+        """Assembly reports for one chunk of accessions, keyed by ``accession``: the
+        multi-accession ``genome/accession/{accs}/dataset_report`` endpoint, paginated."""
         out: dict[str, dict[str, Any]] = {}
-        for start in range(0, len(accs), _ACC_CHUNK):
-            chunk = accs[start : start + _ACC_CHUNK]
-            if not chunk:
-                continue
-            page_token: str | None = None
-            guard = _PageGuard(self._max_report_pages)
-            while True:
-                guard.check(page_token)
-                params: dict[str, Any] = {"page_size": _PAGE_LIMIT}
-                if page_token:
-                    params["page_token"] = page_token
-                resp = await self._http().get(
-                    f"/genome/accession/{','.join(chunk)}/dataset_report", params=params
-                )
-                guard.check_response(resp)
-                body = _report_payload(resp, "genome")
-                for a in body.get("reports") or []:
-                    acc = a.get("accession")
-                    if acc not in chunk:
-                        raise _InvalidResponse(
-                            "NCBI genome response contains unrequested accession"
-                        )
-                    out[acc] = a
-                page_token = body.get("next_page_token")
-                if not page_token:
-                    break
+        async for body in self._report_pages(
+            f"/genome/accession/{','.join(accs)}/dataset_report",
+            {"page_size": _PAGE_LIMIT},
+            "genome",
+        ):
+            for a in body.get("reports") or []:
+                acc = a.get("accession")
+                if acc not in accs:
+                    raise InvalidResponse("NCBI genome response contains unrequested accession")
+                out[acc] = a
         return out
 
     @staticmethod
@@ -846,18 +694,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
     async def _fetch_sequences(self, acc: str) -> list[dict[str, Any]]:
         """Per-sequence reports for an assembly (chromosomes/plasmids/contigs)."""
         out: list[dict[str, Any]] = []
-        page_token: str | None = None
-        guard = _PageGuard(self._max_report_pages)
-        while True:
-            guard.check(page_token)
-            params: dict[str, Any] = {"page_size": 1000}
-            if page_token:
-                params["page_token"] = page_token
-            resp = await self._http().get(
-                f"/genome/accession/{acc}/sequence_reports", params=params
-            )
-            guard.check_response(resp)
-            body = _report_payload(resp, "sequence")
+        async for body in self._report_pages(
+            f"/genome/accession/{acc}/sequence_reports", {"page_size": 1000}, "sequence"
+        ):
             for s in body.get("reports") or []:
                 out.append(
                     {
@@ -868,9 +707,6 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                         "genbank_accession": s.get("genbank_accession"),
                     }
                 )
-            page_token = body.get("next_page_token")
-            if not page_token:
-                break
         return out
 
     # --- gene capabilities --------------------------------------------------
@@ -904,10 +740,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         """Gene symbols (in ``taxon``) -> their NCBI gene ids, or genes to review.
 
         All symbols in the batch share one ``taxon`` (a per-call param), so the whole
-        batch is resolved with chunked multi-symbol ``dataset_report`` requests instead
-        of one request per symbol. Each report echoes its input ``query``, so results map
-        back to the requested symbol even when NCBI resolves an alias to a different
-        official symbol.
+        batch is resolved with chunked multi-symbol ``dataset_report`` requests. Each
+        report echoes its input ``query``, so results map back to the requested symbol
+        even when NCBI resolves an alias to a different official symbol.
 
         Resolved only when one gene's official symbol is the input. An alias or previous
         symbol (``SEPT2`` -> SEPTIN2) and a symbol a spreadsheet turned into a date
@@ -917,61 +752,41 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         symbols = [str(q.get(vocab.PROTEIN_QUERY, "") or "").strip() for q in queries]
         lookups = {s: (date_symbol_candidates(s) or [s]) for s in symbols if s}
         distinct = sorted({x for xs in lookups.values() for x in xs})
-        by_symbol: dict[str, dict[str, dict[str, Any]]] = {}
-        errors: dict[str, str] = {}
-        for start in range(0, len(distinct), _SYMBOL_CHUNK):
-            chunk = distinct[start : start + _SYMBOL_CHUNK]
-            try:
-                # NCBI pages the reports (20 by default): read every page, or the
-                # genes of later symbols in the chunk are silently lost.
-                reports: list[dict[str, Any]] = []
-                page_token = None
-                while True:
-                    params: dict[str, Any] = {"page_size": 1000}
-                    if page_token:
-                        params["page_token"] = page_token
-                    resp = await self._http().get(
-                        f"/gene/symbol/{','.join(quote(c, safe='') for c in chunk)}"
-                        f"/taxon/{tx}/dataset_report",
-                        params=params,
-                    )
-                    resp.raise_for_status()
-                    body = _report_payload(resp, "gene")
-                    reports += [
-                        r
-                        for r in body.get("reports") or []
-                        if r.get("gene") and r["gene"].get("gene_id") is not None
-                    ]
-                    page_token = body.get("next_page_token")
-                    if not page_token:
-                        break
-                correlated = 0
-                for r in reports:
-                    gene = r["gene"]
-                    echoed_queries = r.get("query")
-                    if not isinstance(echoed_queries, list) or not echoed_queries:
-                        raise _InvalidResponse("NCBI gene report does not echo its query")
-                    # NCBI sometimes echoes the taxon ("9606") instead of the symbol
-                    # (seen for PTP4A3 and VPS4A, 2026-12-10): such a report cannot be
-                    # attributed to an input, so it is skipped, never guessed.
-                    echoed_queries = [echo for echo in echoed_queries if echo in chunk]
-                    correlated += bool(echoed_queries)
-                    for echoed in echoed_queries:
-                        by_symbol.setdefault(echoed, {})[str(gene["gene_id"])] = gene
-                if reports and not correlated:
-                    raise _InvalidResponse(
-                        "NCBI gene report cannot be correlated to requested symbol"
-                    )
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    errors.update(dict.fromkeys(chunk, f"NCBI gene error: {format_exc(exc)}"))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                errors.update(dict.fromkeys(chunk, f"NCBI gene error: {format_exc(exc)}"))
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, dict[str, Any]]]:
+            # NCBI pages the reports (20 by default): read every page, or the genes of
+            # later symbols in the chunk are silently lost.
+            reports: list[dict[str, Any]] = []
+            async for body in self._report_pages(
+                f"/gene/symbol/{','.join(quote(c, safe='') for c in chunk)}"
+                f"/taxon/{tx}/dataset_report",
+                {"page_size": 1000},
+                "gene",
+            ):
+                reports += [
+                    r
+                    for r in body.get("reports") or []
+                    if r.get("gene") and r["gene"].get("gene_id") is not None
+                ]
+            by_symbol: dict[str, dict[str, dict[str, Any]]] = {}
+            correlated = 0
+            for r in reports:
+                gene = r["gene"]
+                echoed_queries = r.get("query")
+                if not isinstance(echoed_queries, list) or not echoed_queries:
+                    raise InvalidResponse("NCBI gene report does not echo its query")
+                # NCBI sometimes echoes the taxon ("9606") instead of the symbol (seen for
+                # PTP4A3 and VPS4A, 2026-12-10): such a report cannot be attributed to an
+                # input, so it is skipped, never guessed.
+                echoed_queries = [echo for echo in echoed_queries if echo in chunk]
+                correlated += bool(echoed_queries)
+                for echoed in echoed_queries:
+                    by_symbol.setdefault(echoed, {})[str(gene["gene_id"])] = gene
+            if reports and not correlated:
+                raise InvalidResponse("NCBI gene report cannot be correlated to requested symbol")
+            return by_symbol
+
+        found = await self.lookup(distinct, request, chunk_size=_SYMBOL_CHUNK, source="NCBI gene")
 
         def values(gene: dict[str, Any]) -> dict[str, Any]:
             return {
@@ -984,13 +799,13 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         records: list[ResolverRecord] = []
         for q, symbol in zip(queries, symbols):
             looked_up = lookups.get(symbol, [])
-            failed = next((errors[x] for x in looked_up if x in errors), None)
+            failed = next((found.failed[x] for x in looked_up if x in found.failed), None)
             if failed:
                 records.append(ResolverRecord(query=q, status=MatchStatus.ERROR, error=failed))
                 continue
             genes: dict[str, dict[str, Any]] = {}
             for x in looked_up:
-                genes.update(by_symbol.get(x, {}))
+                genes.update(found.get(x) or {})
             ordered = sorted(genes.values(), key=lambda g: int(g["gene_id"]))
             official = [
                 g for g in ordered if str(g.get("symbol", "")).casefold() == symbol.casefold()
@@ -1004,9 +819,8 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     ResolverRecord(query=q, status=MatchStatus.RESOLVED, values=values(official[0]))
                 )
             else:
-                # One gene or several, offered for review. A single suggestion is still
-                # a candidate the reviewer accepts, as for organism names (#403); the
-                # mapper shows candidates only for an ambiguous record.
+                # One gene or several, offered for review. A single suggestion is still a
+                # candidate the reviewer accepts, as for organism names (#403).
                 records.append(
                     ResolverRecord(
                         query=q,
@@ -1022,114 +836,67 @@ class DatasetsV2Backend(HTTPClientLifecycle):
     ) -> list[LookupRecord]:
         """Gene ids -> summaries (+ products if that group was requested).
 
-        The whole batch is resolved with chunked multi-id ``dataset_report`` requests
-        (one per ``_GENE_ID_CHUNK`` genes) instead of one request per gene; product
-        reports — a genuinely per-gene endpoint — are then fetched concurrently.
+        Summaries come from chunked multi-id ``dataset_report`` requests; product reports,
+        a genuinely per-gene endpoint, are fetched together.
         """
         want_products = "products" in groups
         gids = [str(q.get(vocab.GENE_ID, "") or "").strip() for q in queries]
-        distinct = sorted({g for g in gids if g})
-        summaries: dict[str, dict[str, Any]] = {}
-        source_errors: dict[str, str] = {}
-        for start in range(0, len(distinct), _GENE_ID_CHUNK):
-            chunk = distinct[start : start + _GENE_ID_CHUNK]
-            try:
-                summaries.update(await self._gene_reports(chunk))
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    source_errors.update(
-                        dict.fromkeys(chunk, f"NCBI report error: {format_exc(exc)}")
-                    )
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                source_errors.update(dict.fromkeys(chunk, f"NCBI report error: {format_exc(exc)}"))
-
-        products: dict[str, list[dict[str, Any]]] = {}
-        enrichment_errors: dict[str, str] = {}
+        summaries = await self.lookup(
+            gids, self._gene_reports, chunk_size=_GENE_ID_CHUNK, source="NCBI report"
+        )
+        products = None
         if want_products:
-            found = [g for g in distinct if g in summaries]
-            products, enrichment_errors = await _enrich(
-                self._fetch_gene_products, found, limit=self._max_concurrency
+
+            async def request(chunk: list[str]) -> dict[str, list[dict[str, Any]]]:
+                (gid,) = chunk
+                return {gid: await self._fetch_gene_products(gid)}
+
+            products = await self.lookup(
+                sorted(summaries.payloads),
+                request,
+                chunk_size=1,
+                source="NCBI products",
+                not_found_is_miss=False,
             )
 
-        records: list[LookupRecord] = []
-        for q, gid in zip(queries, gids):
-            if gid in source_errors:
-                records.append(LookupRecord(query=q, error=source_errors[gid]))
-                continue
-            gene = summaries.get(gid) if gid else None
-            if gene is None:
-                records.append(LookupRecord(query=q, found=False))
-                continue
-            if gid in enrichment_errors:
-                records.append(
-                    LookupRecord(query=q, error=f"NCBI products error: {enrichment_errors[gid]}")
-                )
-                continue
+        def build(q: dict[str, Any], gene: dict[str, Any]) -> LookupRecord:
+            gid = str(q.get(vocab.GENE_ID, "") or "").strip()
+            if products is not None and gid in products.failed:
+                return LookupRecord(query=q, error=products.failed[gid])
             values = self._gene_summary(gene)
-            if want_products and gid in products:
-                values[vocab.GENE_PRODUCTS] = products[gid]
+            if products is not None and gid in products:
+                rows = products.get(gid)
+                values[vocab.GENE_PRODUCTS] = rows
                 values[vocab.GENE_PRODUCT_COVERAGE] = {
                     "complete": True,
-                    "observed_records": len(products[gid]),
-                    "returned_records": len(products[gid]),
+                    "observed_records": len(rows),
+                    "returned_records": len(rows),
                     "scope": "product_report_transcripts",
                 }
-            records.append(LookupRecord(query=q, found=True, values=values))
-        return records
+            return LookupRecord(query=q, found=True, values=values)
+
+        return Batch("", queries).records(gids, summaries, build)
 
     async def _gene_reports(self, gids: list[str]) -> dict[str, dict[str, Any]]:
-        """Batch-fetch gene summaries by id, keyed by ``gene_id`` (the gene analogue
-        of :meth:`_dataset_report`).
-
-        Hits the multi-id ``gene/id/{ids}/dataset_report`` endpoint with a
-        comma-separated id list, chunked to keep the URL bounded and paginated via
-        ``next_page_token`` — one request per chunk instead of one per gene.
-        """
+        """Gene summaries for one chunk of ids, keyed by ``gene_id``: the multi-id
+        ``gene/id/{ids}/dataset_report`` endpoint, paginated."""
         out: dict[str, dict[str, Any]] = {}
-        for start in range(0, len(gids), _GENE_ID_CHUNK):
-            chunk = gids[start : start + _GENE_ID_CHUNK]
-            if not chunk:
-                continue
-            page_token: str | None = None
-            guard = _PageGuard(self._max_report_pages)
-            while True:
-                guard.check(page_token)
-                params: dict[str, Any] = {"page_size": _PAGE_LIMIT}
-                if page_token:
-                    params["page_token"] = page_token
-                resp = await self._http().get(
-                    f"/gene/id/{','.join(chunk)}/dataset_report", params=params
-                )
-                guard.check_response(resp)
-                body = _report_payload(resp, "gene")
-                for r in body.get("reports") or []:
-                    gene = r.get("gene")
-                    if str(gene["gene_id"]) not in chunk:
-                        raise _InvalidResponse("NCBI gene response contains unrequested identifier")
-                    out[str(gene["gene_id"])] = gene
-                page_token = body.get("next_page_token")
-                if not page_token:
-                    break
+        async for body in self._report_pages(
+            f"/gene/id/{','.join(gids)}/dataset_report", {"page_size": _PAGE_LIMIT}, "gene"
+        ):
+            for r in body.get("reports") or []:
+                gene = r.get("gene")
+                if str(gene["gene_id"]) not in gids:
+                    raise InvalidResponse("NCBI gene response contains unrequested identifier")
+                out[str(gene["gene_id"])] = gene
         return out
 
     async def _fetch_gene_products(self, gid: str) -> list[dict[str, Any]]:
         """Transcript + protein products of a gene (compact rows)."""
         out: list[dict[str, Any]] = []
-        token: str | None = None
-        guard = _PageGuard(self._max_report_pages)
-        while True:
-            guard.check(token)
-            params: dict[str, Any] = {"page_size": 1000}
-            if token:
-                params["page_token"] = token
-            resp = await self._http().get(f"/gene/id/{gid}/product_report", params=params)
-            guard.check_response(resp)
-            body = _report_payload(resp, "product")
+        async for body in self._report_pages(
+            f"/gene/id/{gid}/product_report", {"page_size": 1000}, "product"
+        ):
             for report in body["reports"]:
                 product = report.get("product") or {}
                 for transcript in product.get("transcripts") or []:
@@ -1142,61 +909,32 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                             "protein_name": protein.get("name"),
                         }
                     )
-            token = body.get("next_page_token")
-            if not token:
-                return out
+        return out
 
     async def list_orthologs(
         self, queries: list[dict[str, Any]], *, taxon_filter: str | None = None
     ) -> list[LookupRecord]:
         """One gene id -> its ortholog gene ids across taxa (excludes the query gene)."""
 
-        async def one(q):
-            gid = str(q.get(vocab.GENE_ID, "") or "").strip()
-            if not gid:
-                return LookupRecord(query=q, found=False)
-            try:
-                orthologs = await self._fetch_orthologs(gid, taxon_filter)
-            except httpx.HTTPStatusError as exc:
-                if is_not_found_status(exc.response.status_code):
-                    return LookupRecord(query=q, found=False)
-                return LookupRecord(query=q, error=f"NCBI orthologs error: {format_exc(exc)}")
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                return LookupRecord(query=q, error=f"NCBI orthologs error: {format_exc(exc)}")
+        async def one(gid: str) -> dict[str, Any] | None:
+            orthologs = await self._fetch_orthologs(gid, taxon_filter)
             if not orthologs:
-                return LookupRecord(query=q, found=False)
-            return LookupRecord(
-                query=q,
-                found=True,
-                values={
-                    vocab.GENE_ID: [o["gene_id"] for o in orthologs],
-                    vocab.ORTHOLOG_COUNT: len(orthologs),
-                    vocab.ORTHOLOG_RECORDS: orthologs,
-                },
-            )
+                return None
+            return {
+                vocab.GENE_ID: [o["gene_id"] for o in orthologs],
+                vocab.ORTHOLOG_COUNT: len(orthologs),
+                vocab.ORTHOLOG_RECORDS: orthologs,
+            }
 
-        return await self._distinct_queries(queries, vocab.GENE_ID, one)
+        return await self._per_query(queries, vocab.GENE_ID, one, source="NCBI orthologs")
 
     async def _fetch_orthologs(self, gid: str, taxon_filter: str | None) -> list[dict[str, Any]]:
         """Paginate gene/id/{id}/orthologs, excluding the query gene; distinct + ordered."""
         out: dict[int, dict[str, Any]] = {}
-        page_token: str | None = None
-        guard = _PageGuard(self._max_report_pages)
-        while True:
-            guard.check(page_token)
-            params: dict[str, Any] = {"page_size": 1000}
-            if taxon_filter:
-                params["taxon_filter"] = taxon_filter
-            if page_token:
-                params["page_token"] = page_token
-            resp = await self._http().get(f"/gene/id/{gid}/orthologs", params=params)
-            guard.check_response(resp)
-            body = _report_payload(resp, "gene")
+        params: dict[str, Any] = {"page_size": 1000}
+        if taxon_filter:
+            params["taxon_filter"] = taxon_filter
+        async for body in self._report_pages(f"/gene/id/{gid}/orthologs", params, "gene"):
             for r in body.get("reports") or []:
                 g = r.get("gene") or {}
                 oid = _identifier(g.get("gene_id"))
@@ -1207,9 +945,6 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     "symbol": g.get("symbol"),
                     "organism": g.get("taxname"),
                 }
-            page_token = body.get("next_page_token")
-            if not page_token:
-                break
         return [out[k] for k in sorted(out)]
 
     # --- HTTP shape parsing ------------------------------------------------
@@ -1221,11 +956,9 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         animal genus); every distinct node is kept, in taxid order.
         """
         out: dict[str, list[dict]] = {}
-        for start in range(0, len(taxons), _TAXON_CHUNK):
-            chunk = taxons[start : start + _TAXON_CHUNK]
-            if not chunk:
-                continue
-            resp = await self._http().post("/taxonomy/dataset_report", json={"taxons": chunk})
+        chunk = taxons  # one request; callers chunk through self.lookup
+        if chunk:
+            resp = await self.http.post("/taxonomy/dataset_report", json={"taxons": chunk})
             resp.raise_for_status()
             payload = _report_payload(resp, "taxonomy")
             # Datasets v2 now returns "reports"; older responses used "taxonomy_nodes".
@@ -1237,7 +970,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     or not echoed
                     or any(str(q) not in chunk for q in echoed)
                 ):
-                    raise _InvalidResponse(
+                    raise InvalidResponse(
                         "NCBI taxonomy report cannot be correlated to requested input"
                     )
                 if node is None:
@@ -1249,7 +982,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
                     if any(
                         str(identifier) not in {str(q) for q in echoed} for identifier in invalid
                     ):
-                        raise _InvalidResponse(
+                        raise InvalidResponse(
                             "NCBI taxonomy absence contains unrequested identifiers"
                         )
                     continue
@@ -1262,7 +995,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         return out
 
     async def _fuzzy_match(self, query: str) -> TaxonMatch:
-        resp = await self._http().get(
+        resp = await self.http.get(
             # Encoded: a name may contain "/" ("Bifidobacterium sp. MRM_5/18").
             f"/taxonomy/taxon_suggest/{quote(query, safe='')}",
             params={"exact_match": "false"},
@@ -1271,13 +1004,13 @@ class DatasetsV2Backend(HTTPClientLifecycle):
         body = _object(resp.json(), "suggestions response")
         # The live suggest endpoint returns {} for zero suggestions (protobuf defaults).
         if body and "sci_name_and_ids" not in body:
-            raise _InvalidResponse("NCBI suggestions response lacks sci_name_and_ids")
+            raise InvalidResponse("NCBI suggestions response lacks sci_name_and_ids")
         suggestions = _objects(body.get("sci_name_and_ids", []), "suggestions")
         for suggestion in suggestions:
             _identifier(suggestion.get("tax_id"))
             for field in ("sci_name", "rank"):
                 if suggestion.get(field) is not None and not isinstance(suggestion[field], str):
-                    raise _InvalidResponse(f"NCBI suggestion {field} must be a string")
+                    raise InvalidResponse(f"NCBI suggestion {field} must be a string")
         if not suggestions:
             return TaxonMatch(query=query, status=TaxonMatchStatus.NO_MATCH)
         candidates = [
@@ -1335,23 +1068,23 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             ancestor_ids.update(m.lineage_taxids)
         if not ancestor_ids:
             return
-        nodes: dict[str, dict] = {}
-        failed_ancestors: dict[int, str] = {}
-        identifiers = [str(t) for t in sorted(ancestor_ids)]
-        for start in range(0, len(identifiers), _PAGE_LIMIT):
-            chunk = identifiers[start : start + _PAGE_LIMIT]
-            try:
-                found = await self._dataset_report(chunk)
-                nodes.update({taxid: found_nodes[0] for taxid, found_nodes in found.items()})
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                failed_ancestors.update(dict.fromkeys((int(t) for t in chunk), format_exc(exc)))
+
+        async def ancestors(taxids: list[int]) -> dict[int, list[dict]]:
+            nodes = await self._dataset_report([str(t) for t in taxids])
+            return {int(t): found_nodes for t, found_nodes in nodes.items()}
+
+        # integer ids, so chunks go out in taxid order
+        found = await self.lookup(
+            sorted(ancestor_ids),
+            ancestors,
+            chunk_size=_TAXON_CHUNK,
+            source="NCBI lineage",
+            not_found_is_miss=False,
+        )
+        failed_ancestors = dict(found.failed)
         by_taxid: dict[int, dict] = {}
-        for node in nodes.values():
+        for found_nodes in found.payloads.values():
+            node = found_nodes[0]
             tid = node.get("tax_id")
             if tid is not None:
                 by_taxid[int(tid)] = node
@@ -1363,7 +1096,7 @@ class DatasetsV2Backend(HTTPClientLifecycle):
             )
             if failed is not None:
                 m.status = TaxonMatchStatus.ERROR
-                m.error = f"NCBI lineage error: {failed}"
+                m.error = failed
                 continue
             entries = [
                 LineageEntry(

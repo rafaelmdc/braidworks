@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "wikidata"
-WEAVER_VERSION = "0.1.15"
+WEAVER_VERSION = "0.1.16"
 WEAVER_TITLE = "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

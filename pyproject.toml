@@ -30,8 +30,6 @@ extend-select = ["TID251"]
 [tool.ruff.lint.per-file-ignores]
 # The bans apply only to a source's backends.
 "!weavers/*/src/*/backends/*.py" = ["TID251"]
-# Not moved onto ApiBackend yet; each line goes when its source moves (#552 step 3).
-"weavers/ncbi_weaver/src/ncbi_weaver/backends/datasets_v2.py" = ["TID251"]
 
 [tool.pylint.format]
 max-line-length = 100

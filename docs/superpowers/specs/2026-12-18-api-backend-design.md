@@ -258,6 +258,43 @@ Core hooks, each answering a test that pins the old behaviour:
 - Paired jobs and per-target jobs now run together rather than one after another, so
   tests that pinned submission order compare as sets.
 
+## Step 3, batch 3b: NCBI, the test of the API
+
+The owner's rule: NCBI is a good test of whether the API is well built; where it fits,
+rework it to match, and lose no functionality. Proof method: before any change, every
+NCBI capability (both backends, full and minimal outputs, parameters; 26 cases, 104
+results) was run against real NCBI responses recorded into a cassette, then replayed
+after each phase. Phase A (structure) matched byte for byte. Phase B (the API backend)
+matched in 100 of 104 results; the other 4 differ only in the exception's class name
+inside an error message (`_InvalidResponse` became core's `InvalidResponse`).
+
+Gaps NCBI exposed, now in core:
+- `ResolverRecord.warnings`: a resolver source could not report a limitation.
+- A flagged answer (fuzzy or `requires_review`) shows the reviewer what accepting it
+  means: the record's candidates, else the answer itself (#403's lesson, now for every
+  resolver).
+- `map_record`, the default mapper of `BackendDispatchWeaver`: one weaver can mix
+  resolver and lookup capabilities (NCBI; Wikidata had its own copy of this switch,
+  now deleted).
+
+NCBI now: both backends implement `fetch`; the API backend is an `ApiBackend` with one
+`@handles` for its eight capabilities, routed through the same `records.answer` the local
+backend uses; its typed `TaxonMatch` stays (it keeps local and API output identical) and
+becomes a `ResolverRecord` at the edge (`records.taxon_record`). Its own `dispatch.py` and
+`mapper.py` are compatible wrappers over core (they are public names on PyPI). Seven
+copies of a paged-report loop became one `_report_pages` helper; `_enrich`,
+`_distinct_queries`, private chunk loops and status checks became `lookup` calls with the
+same error text. Ancestor lookups pass integer ids so chunks keep taxid order.
+
+NCBI also runs `WeaverConformanceTests` for the first time (both backends wired; golden
+on the fixture DB), which found its hand-written vocab had drifted: no
+`always_computed_groups`, an outdated `organism.name` description. Both fixed.
+
+Found, not changed (pre-existing, recorded in the baseline): for an invalid taxid
+(999999999) the local backend says no match while the API reports an error, for
+`list_children` and `list_genomes`, because NCBI answers with an error entry that has no
+node. Worth a follow-up.
+
 ## Left to the builder
 
 Names of private helpers, the exact `Found` shape, how `keys` normalises (strip by

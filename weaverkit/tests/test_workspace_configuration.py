@@ -94,7 +94,7 @@ def test_ncbi_api_settings_alone_are_forwarded_and_do_not_expose_key():
     assert set(weaver._backends) == {"api"}
     backend = weaver._backends["api"]
     assert backend._api_key == "secret" and not backend._allow_fuzzy
-    assert backend._max_report_pages == 7 and backend._max_concurrency == 2
+    assert backend._max_report_pages == 7 and backend._max_in_flight == 2
     assert "secret" not in backend.fingerprint()
     assert backend.fingerprint() != module.build_ncbi_weaver().backend_fingerprint("api")
 

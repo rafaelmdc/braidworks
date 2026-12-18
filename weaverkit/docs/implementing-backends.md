@@ -578,29 +578,23 @@ clade — so `verify --strict` is green with no 1.2 GB build.
 
 ---
 
-## Advanced: conform with your own plumbing
+## Advanced: a typed domain record, projected at the seam
 
-weaverkit defines a **contract**, not an implementation (decisions.md, the
-unifying principle). The **default** is the shared runtime in `braidworks-core`
-(`BackendDispatchWeaver` + `map_lookup`/`map_resolver` + `LookupRecord`/
-`ResolverRecord` + `BackendBase`), which the generated weaver imports. But what
-`verify` checks is only the *manifest* (capabilities / consumes / produces / groups
-/ reachability), real fingerprints, and golden — **not** that you used the shared
-runtime. Two blessed patterns follow:
+Every weaver runs on the shared runtime in `braidworks-core` (`BackendDispatchWeaver`,
+`map_record` over `LookupRecord`/`ResolverRecord`, `BackendBase`, and `ApiBackend` for
+API backends). NCBI used to be the "bring your own plumbing" exception, with its own
+dispatch and mapper; moving it onto the shared runtime (#552) found four gaps in core
+(resolver warnings, review candidates for a flagged answer, mixed record kinds in one
+weaver, retry budgets), which core now has. A weaver that needs something the runtime
+cannot express gets a new hook in core, not its own copy.
 
-- **Bring your own dispatch/mapper/records.** A rich weaver may implement
-  `BaseWeaver` directly with hand-tuned internals and still conform, as long as
-  `MANIFEST` matches the spec and golden passes. `ncbi_weaver` is the worked example:
-  its own `BackendDispatchWeaver`, a typed `TaxonMatch`, and a resolver-specific
-  mapper — and it passes `weaverkit verify --strict`. The shared core runtime is the
-  *default*, not a requirement.
-- **Typed domain record → project to `values` at the seam.** The generic mapper is
-  keyed by `type_id → value` (it must stay domain-neutral). If you want real typing,
-  keep a typed intermediate in your weaver (like `TaxonMatch` with `taxid`,
-  `scientific_name`, …) and flatten it into `record.values` only at the mapper
-  boundary. Typed where your logic lives; dynamic at the framework seam.
+What stays yours is **typing where your logic lives**. The generic mapper is keyed by
+`type_id → value` (it must stay domain-neutral). If you want real typing, keep a typed
+intermediate in your weaver and turn it into a record only at the edge: NCBI resolves
+both its backends into a typed `TaxonMatch` (so local and API emit identical shapes)
+and `ncbi_weaver.records.taxon_record` turns it into a `ResolverRecord`.
 
-If you go this route, the contract you must still honor is unchanged: one record
+Either way, the contract is unchanged: one record
 per input in order, miss-is-data, never-`unknown` fingerprints, emit only produced
 `type_id`s, and `is_configured()` reflecting data presence.
 

@@ -4,14 +4,14 @@ NCBI Taxonomy resolver (name/taxid → taxonomy + lineage). Source:
 https://www.ncbi.nlm.nih.gov/taxonomy (Public Domain). Kind: `resolver`.
 Capabilities: ncbi.resolve_name, describe_taxon, list_children, list_genomes, describe_genome, resolve_gene, describe_gene, list_orthologs. weaver_id: `ncbi`.
 
-> **This is the "bring your own plumbing" reference weaver** (see
-> [../../weaverkit/docs/decisions.md](../../weaverkit/docs/decisions.md)). Unlike a
-> scaffolded weaver, it does **not** use the shared `braidworks.core` runtime: it has
-> its own `dispatch.py`, a typed `TaxonMatch` intermediate, and a resolver-specific
-> `mapper.py`, and its `vocab.py` is **hand-written** (not generated). So the generic
-> "regenerate vocab with `weaverkit new --force`" recipe does **not** apply here —
-> edit `vocab.py` / `mapper.py` / the backends directly, keeping the manifest in sync
-> with `weaver.spec.toml` (`weaverkit verify` checks that).
+> **NCBI runs on the shared `braidworks.core` runtime** like every weaver (#552): core's
+> `BackendDispatchWeaver` and mappers, and `ApiBackend` for the Datasets v2 backend. What
+> is its own: a typed `TaxonMatch` that both backends resolve into (so local and API emit
+> identical shapes), turned into a core `ResolverRecord` at the edge (`records.py`), and a
+> **hand-written** `vocab.py` (not generated). So the generic "regenerate vocab with
+> `weaverkit new --force`" recipe does **not** apply here: edit `vocab.py` and the
+> backends directly, keeping the manifest in sync with `weaver.spec.toml` (`weaverkit
+> verify` and the conformance tests check that).
 
 After any change, re-verify (runs golden against the mini fixture — no 1.2 GB build):
 
