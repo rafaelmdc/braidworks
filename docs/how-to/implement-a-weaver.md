@@ -102,8 +102,9 @@ for a small offline implementation. Preserve these behaviors:
   `unknown`. Local identities must change with the served artifact. Live API identity
   describes its contract and effective scope; it does not freeze provider contents.
 - Represent per-input misses and failures as records. HTTP 400/404 are no-match under
-  the project's fetch convention; 5xx/network failures are errors. Use
-  `is_not_found_status` and preserve source-specific interpretation where needed.
+  the project's fetch convention; 5xx/network failures are errors. An API backend's
+  `self.lookup` applies this; say otherwise only where the source means otherwise
+  (`get_if_found` for an optional part, `not_found_is_miss=False` for a job API).
   Structural faults use the documented configuration/capability/backend exceptions.
 - Order candidates deterministically with an identifier tiebreak. Deduplicate and sort
   lists and return all of them, never cut for display; declare them in the spec's

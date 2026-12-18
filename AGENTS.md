@@ -66,19 +66,20 @@ Do **not** hand-write a weaver from scratch. Follow the loop:
    > `weavers/<db>_weaver/` holding only the spec makes every `uv run …` fail with
    > "missing a pyproject.toml". Put the spec in a scratch path (e.g. `/tmp` or repo
    > root), run `new-weaver`, and the scaffold writes the spec copy into the package.
-3. **Implement.** The only edits you should need are the spots marked `# TODO`:
-   each backend's `fetch` (currently `NotImplementedError`) and its `fingerprint`
-   (currently a placeholder). Normalize each source result into the generated
-   core `LookupRecord` / `ResolverRecord`; the shared core mapper turns it into
-   strands. Add real
+3. **Implement.** The only edits you should need are the spots marked `# TODO`: in an
+   API backend, each `@handles` method's `request` (ask for a chunk of ids) and `build`
+   (read one answer) — `ApiBackend` owns `fetch`; in a local backend, `fetch`; and each
+   backend's `fingerprint` (currently a placeholder). Normalize each source result into
+   the generated core `LookupRecord` / `ResolverRecord`; the shared core mapper turns it
+   into strands. Add real
    golden examples to the spec. For real-world use add a *configured* builder
    alongside the generated zero-config `build_<package>()` (two-builder convention —
    the generated `factory.py` has a commented skeleton); if no backend reads
    bundled data, add a `build_<package>_fixture()` so `verify --strict` can run
    golden against a tiny deterministic dataset.
    > For HTTP backends, follow the **Fetch patterns** in
-   > `weaverkit/docs/implementing-backends.md`: classify 400/404 as `NO_MATCH` with
-   > `braidworks.core.is_not_found_status` (5xx/network → error), make ambiguous picks
+   > `weaverkit/docs/implementing-backends.md`: `self.lookup` already makes a 400/404 a
+   > `NO_MATCH` and 5xx/network an error (never check statuses yourself), make ambiguous picks
    > deterministic (sort + id tiebreak), and dedup→sort "list" outputs. **Return
    > the whole list you retrieved — never slice for display**; declare it in the
    > spec's `lists = [...]` so it reads back as a `braidworks.Listing` that knows its
