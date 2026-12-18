@@ -331,3 +331,53 @@ async def test_scan_lets_a_failure_end_the_scan():
 def test_scan_is_owned_by_the_base():
     with pytest.raises(TypeError, match="scan"):
         type("Bad", (Toy,), {"scan": lambda self: None})
+
+
+async def test_follow_redirects_is_set_on_the_client_the_base_builds():
+    class Redirecting(Toy):
+        follow_redirects = True
+
+    backend = Redirecting()
+    assert backend.http._client.follow_redirects is True
+    await backend.aclose()
+
+
+async def test_wait_until_stops_after_its_attempts():
+    calls = 0
+
+    async def check():
+        nonlocal calls
+        calls += 1
+
+    with pytest.raises(TimeoutError):
+        await wait_until(check, every=0, attempts=2)
+    assert calls == 2
+
+
+async def test_retry_invalid_asks_again_when_an_answer_does_not_parse(monkeypatch):
+    import braidworks.core.http_pacing as pacing
+
+    waits = []
+
+    async def no_wait(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(pacing, "_retry_sleep", no_wait)
+    calls = 0
+
+    async def request(chunk):
+        nonlocal calls
+        calls += 1
+        if calls <= 2:
+            raise json.JSONDecodeError("truncated", "{", 1)
+        return {"a": "ok"}
+
+    class Four(Toy):
+        request_policy = RequestPolicy(retry_attempts=4)
+
+    backend = Four(client=_client(_things))
+    found = await backend.lookup(["a"], request, retry_invalid=True)
+    assert found.get("a") == "ok" and calls == 3 and len(waits) == 2
+    calls = -10  # never parses within the attempts: an error, not a crash
+    found = await backend.lookup(["a"], request, retry_invalid=True)
+    assert "a" in found.failed and calls == -6

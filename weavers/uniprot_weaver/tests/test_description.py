@@ -131,8 +131,9 @@ async def test_chunk_failure_preserves_other_chunk_and_original_order():
     ids = [f"P{i:05d}" for i in range(26)]
     queries = [{ACC: acc} for acc in reversed(ids)]
     records = await lookup(handler, queries)
-    # the failing chunk is retried (3 more attempts, #550); the other is asked once
-    assert calls == [ids[:25]] * 4 + [ids[25:]]
+    # the failing chunk is retried (3 more attempts, #550); the other is asked once.
+    # Chunks go out together, so only the set of calls is fixed, not their order.
+    assert sorted(map(tuple, calls)) == sorted([tuple(ids[:25])] * 4 + [tuple(ids[25:])])
     assert records[0].found and not records[0].error
     assert all(record.error and not record.found for record in records[1:])
     assert [record.query for record in records] == queries

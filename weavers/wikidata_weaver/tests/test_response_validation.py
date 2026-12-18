@@ -3,6 +3,7 @@
 import asyncio
 import json
 
+import braidworks.core.http_pacing as pacing
 import httpx
 import pytest
 from braidworks.core import MatchStatus
@@ -45,7 +46,6 @@ async def fetch(handler, names=("Bad species", "Good species")):
 )
 async def test_invalid_payload_is_scoped_to_chunk(monkeypatch, body):
     monkeypatch.setattr(api, "_CHUNK", 1)
-    monkeypatch.setattr(api, "_BACKOFF_BASE", 0)
 
     def handler(request):
         if "Good" in request.content.decode():
@@ -54,7 +54,7 @@ async def test_invalid_payload_is_scoped_to_chunk(monkeypatch, body):
 
     records = await fetch(handler)
     assert [r.status for r in records] == [MatchStatus.ERROR, MatchStatus.RESOLVED]
-    assert "malformed response" in records[0].error
+    assert "Wikidata query error" in records[0].error  # asked again, then reported
 
 
 @pytest.mark.parametrize("status", [400, 404, 401])
@@ -83,7 +83,7 @@ async def test_retry_after_honored_within_budget(monkeypatch):
     async def sleep(delay):
         waits.append(delay)
 
-    monkeypatch.setattr(api.asyncio, "sleep", sleep)
+    monkeypatch.setattr(pacing, "_retry_sleep", sleep)
 
     def handler(request):
         calls.append(request)
@@ -134,7 +134,10 @@ async def test_control_and_programming_faults_propagate(failure):
 
 
 async def test_elapsed_budget_bounds_slow_request(monkeypatch):
-    monkeypatch.setattr(api, "_RETRY_BUDGET", 0.01)
+    from dataclasses import replace
+
+    policy = replace(api.WikidataApiBackend.request_policy, retry_budget=0.01)
+    monkeypatch.setattr(api.WikidataApiBackend, "request_policy", policy)
 
     async def handler(request):
         await asyncio.sleep(1)

@@ -13,29 +13,25 @@ Guide: weaverkit/docs/implementing-backends.md
 
 from __future__ import annotations
 
-import asyncio
 import json
-import math
 import re
-import time
 from copy import deepcopy
 from dataclasses import replace
 from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import unquote
 
 import httpx
 from braidworks.core import (
-    BackendBase,
+    ApiBackend,
+    Batch,
     Candidate,
+    InvalidResponse,
     LookupRecord,
     MatchStatus,
     ResolverRecord,
-    map_bounded,
+    handles,
 )
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.source_identity import remote_fingerprint
 
 from wikidata_weaver.entities import InvalidEntityResponse, entity_records
@@ -94,23 +90,10 @@ def _sparql_literal(value: str) -> str:
 # chunks so a single query stays well within the query service's time/size budget.
 _CHUNK = 200
 
-# WDQS is flaky under batch load — it intermittently times out, 429/503s, or (the nasty
-# one) returns HTTP 200 with a truncated/garbled body that isn't valid JSON. Retry a chunk a
-# few times with exponential backoff before giving up, so a transient hiccup neither crashes
-# the build nor silently drops a whole chunk's enrichment.
-# SPARQL chunks sent at once. The query service allows 5 parallel queries per client;
-# 3 leaves room for other tools on the same machine (#547).
-_PARALLEL = 3
-_MAX_ATTEMPTS = 4
-_BACKOFF_BASE = 0.5  # seconds: 0.5, 1, 2 between attempts
-_RETRY_STATUS = {429, 500, 502, 503, 504}
-
-
-_RETRY_BUDGET = 90.0  # elapsed seconds per chunk, including server-advised waits
-
-
-class _InvalidResponse(ValueError):
-    """A malformed or uncorrelatable SPARQL source response."""
+# WDQS is flaky under batch load: it times out, answers 429/503, or (the nasty one)
+# returns HTTP 200 with a truncated body that is not valid JSON. Core retries a chunk on all
+# three (retry_invalid for the last) within the policy's attempts and 90 s budget, so a
+# transient hiccup neither crashes a run nor drops a chunk's names.
 
 
 def _validated_payload(body: Any) -> dict[str, Any]:
@@ -119,52 +102,39 @@ def _validated_payload(body: Any) -> dict[str, Any]:
         or not isinstance(body.get("results"), dict)
         or not isinstance(body["results"].get("bindings"), list)
     ):
-        raise _InvalidResponse("SPARQL response must contain results.bindings")
+        raise InvalidResponse("SPARQL response must contain results.bindings")
     for binding in body["results"]["bindings"]:
         if not isinstance(binding, dict):
-            raise _InvalidResponse("SPARQL binding must be an object")
+            raise InvalidResponse("SPARQL binding must be an object")
         for key in ("sname", "item"):
             if key not in binding:
-                raise _InvalidResponse(f"SPARQL binding must contain {key}")
+                raise InvalidResponse(f"SPARQL binding must contain {key}")
         for key in ("sname", "item", "article", "sitelinks", "vn", "rankLabel"):
             if key in binding and (
                 not isinstance(binding[key], dict) or not isinstance(binding[key].get("value"), str)
             ):
-                raise _InvalidResponse(f"SPARQL {key} binding must contain a string value")
+                raise InvalidResponse(f"SPARQL {key} binding must contain a string value")
         if not re.fullmatch(
             r"https?://www\.wikidata\.org/entity/Q[1-9][0-9]*", binding["item"]["value"]
         ):
-            raise _InvalidResponse("SPARQL item must be a Wikidata entity URI")
+            raise InvalidResponse("SPARQL item must be a Wikidata entity URI")
         if "article" in binding and not binding["article"]["value"].startswith(
             "https://en.wikipedia.org/wiki/"
         ):
-            raise _InvalidResponse("SPARQL article must be an English Wikipedia URI")
+            raise InvalidResponse("SPARQL article must be an English Wikipedia URI")
         if "sitelinks" in binding and not binding["sitelinks"]["value"].isdigit():
-            raise _InvalidResponse("SPARQL sitelinks must be a non-negative integer")
+            raise InvalidResponse("SPARQL sitelinks must be a non-negative integer")
     return body
 
 
-def _retry_after(value: str | None) -> float | None:
-    if value is None:
-        return None
-    try:
-        seconds = float(value)
-    except ValueError:
-        try:
-            seconds = (parsedate_to_datetime(value) - datetime.now(UTC)).total_seconds()
-        except (ValueError, TypeError, OverflowError):
-            return None
-    return max(0.0, seconds) if math.isfinite(seconds) else None
-
-
-class _ChunkFailed(Exception):
-    """A chunk that exhausted its retries — its names are marked ERROR, others are unaffected."""
-
-
-class WikidataApiBackend(HTTPClientLifecycle, BackendBase):
+class WikidataApiBackend(ApiBackend):
     """api backend — calls the keyless Wikidata Query Service."""
 
-    name = "api"
+    source = "wikidata"
+    kind = "resolver"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = BASE_URL
+    timeout = 60.0
 
     def __init__(
         self,
@@ -173,21 +143,8 @@ class WikidataApiBackend(HTTPClientLifecycle, BackendBase):
         client: httpx.AsyncClient | None = None,
         entity_api_url: str = "https://www.wikidata.org/w/api.php",
     ) -> None:
-        self._configure_client(client, base_url)
+        super().__init__(base_url=base_url, client=client)
         self._entity_api_url = entity_api_url
-        self._configured = True  # keyless service — always usable
-
-    def is_configured(self) -> bool:
-        return self._configured or self._client is not None
-
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
-
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=60.0)
-        return PacedHTTPClient(self._client, "wikidata", policy=self.request_policy)
 
     def fingerprint(self) -> str:
         # Wikidata is continuously edited; bucket the cache by query month so results
@@ -199,239 +156,151 @@ class WikidataApiBackend(HTTPClientLifecycle, BackendBase):
             contract="wikidata-api-" + datetime.now(UTC).strftime("%Y-%m"),
         )
 
-    async def _post_chunk(self, query: str) -> dict[str, Any]:
-        """POST one chunk and return the parsed SPARQL JSON, retrying transient failures.
-
-        SPARQL 400/404 are service/query errors, not biological absence. Honor
-        Retry-After within an elapsed budget; cancellation propagates unchanged."""
-        last = "unknown error"
-        deadline = time.monotonic() + _RETRY_BUDGET
-        for attempt in range(_MAX_ATTEMPTS):
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                last = f"retry elapsed budget exhausted: {last}"
-                break
-            delay = _BACKOFF_BASE * (2**attempt)
-            try:
-                # POST (not GET) so a large VALUES batch isn't capped by URL length.
-                async with asyncio.timeout(remaining):
-                    resp = await self._http().post(
-                        "/sparql",
-                        data={"query": query, "format": "json"},
-                        timeout=min(60.0, remaining),
-                        headers={
-                            "Accept": "application/sparql-results+json",
-                            "User-Agent": _USER_AGENT,
-                        },
-                    )
-                resp.raise_for_status()
-                return _validated_payload(resp.json())
-            except httpx.HTTPStatusError as exc:
-                code = exc.response.status_code
-                last = f"HTTP {code}"
-                if code not in _RETRY_STATUS:
-                    break
-                advice = _retry_after(exc.response.headers.get("Retry-After"))
-                if advice is not None:
-                    delay = max(delay, advice)
-            except TimeoutError:
-                last = "retry elapsed budget exhausted during request"
-                break
-            except httpx.HTTPError as exc:  # timeouts, connection resets, …
-                last = str(exc)
-            except (json.JSONDecodeError, UnicodeDecodeError, _InvalidResponse) as exc:
-                last = f"malformed response: {exc}"
-            if attempt < _MAX_ATTEMPTS - 1:
-                if delay >= deadline - time.monotonic():
-                    last = f"retry wait exceeds elapsed budget: {last}"
-                    break
-                await asyncio.sleep(delay)
-        raise _ChunkFailed(last)
-
-    async def _describe_entities(
-        self, queries: list[dict[str, Any]], params: dict[str, Any]
-    ) -> list[LookupRecord]:
-        language = params.get("language", "en")
+    @handles("describe_taxon")
+    async def describe_taxon(self, batch: Batch) -> list[LookupRecord]:
+        """QIDs -> labels, descriptions, sitelinks and claims, 50 per wbgetentities call."""
+        language = batch.params.get("language", "en")
         if not isinstance(language, str) or not re.fullmatch(
             r"[a-z]{2,3}(?:-[a-z0-9]{2,8})*", language
         ):
             return [
                 LookupRecord(query=q, error="Wikidata language must be a lowercase language code")
-                for q in queries
+                for q in batch.queries
             ]
-        identifiers = [str(q.get("wikidata.qid", "")).strip() for q in queries]
-        distinct = sorted({qid for qid in identifiers if re.fullmatch(r"Q[1-9][0-9]*", qid)})
-        resolved = {}
-        for start in range(0, len(distinct), 50):
-            chunk = distinct[start : start + 50]
-            try:
-                response = await self._http().get(
-                    self._entity_api_url,
-                    params={
-                        "action": "wbgetentities",
-                        "ids": "|".join(chunk),
-                        "props": "labels|descriptions|sitelinks|claims",
-                        "languages": "|".join(dict.fromkeys([language, "en"])),
-                        "redirects": "yes",
-                        "format": "json",
-                    },
-                    headers={"User-Agent": _USER_AGENT},
-                )
-                response.raise_for_status()
-                resolved.update(entity_records(response.json(), chunk, language))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                InvalidEntityResponse,
-            ) as exc:
-                resolved.update(
-                    {
-                        qid: LookupRecord(
-                            query={"wikidata.qid": qid},
-                            error=f"Wikibase entity query failed: {exc}",
-                        )
-                        for qid in chunk
-                    }
-                )
-        return [
-            replace(resolved[qid], query=query, values=deepcopy(resolved[qid].values))
-            if qid in resolved
-            else LookupRecord(
-                query=query, error="Wikidata QID must be Q followed by positive digits"
+
+        async def request(chunk: list[str]) -> dict[str, LookupRecord]:
+            response = await self.http.get(
+                self._entity_api_url,
+                params={
+                    "action": "wbgetentities",
+                    "ids": "|".join(chunk),
+                    "props": "labels|descriptions|sitelinks|claims",
+                    "languages": "|".join(dict.fromkeys([language, "en"])),
+                    "redirects": "yes",
+                    "format": "json",
+                },
+                headers={"User-Agent": _USER_AGENT},
             )
-            for qid, query in zip(identifiers, queries)
-        ]
+            response.raise_for_status()
+            return entity_records(response.json(), chunk, language)
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[ResolverRecord] | list[LookupRecord]:
-        if capability_id == "describe_taxon":
-            return await self._describe_entities(queries, params or {})
-        consumed = (
-            "ncbi.taxon.id" if capability_id == "map_from_taxid" else "organism.scientific_name"
+        def key(value: Any) -> str:
+            qid = str(value or "").strip()
+            return qid if re.fullmatch(r"Q[1-9][0-9]*", qid) else ""
+
+        qids = batch.keys("wikidata.qid", normalize=key)
+        found = await self.lookup(
+            qids,
+            request,
+            source="Wikibase entity query",
+            expected=(InvalidEntityResponse,),
+            not_found_is_miss=False,
         )
-        names = [str(q.get(consumed, "")).strip() for q in queries]
-        if consumed == "ncbi.taxon.id":
-            names = [str(int(n)) if n.isdigit() and int(n) > 0 else "" for n in names]
+        return batch.records(
+            qids,
+            found,
+            lambda query, record: replace(record, query=query, values=deepcopy(record.values)),
+            on_miss=lambda query: LookupRecord(
+                query=query, error="Wikidata QID must be Q followed by positive digits"
+            ),
+            on_error=lambda query, message: LookupRecord(query=query, error=message),
+        )
 
-        # Distinct, non-empty names for the VALUES clause (dedup the wire request).
-        distinct = sorted({n for n in names if n})
-        rows_by_name: dict[str, dict[str, dict[str, Any]]] = {n: {} for n in distinct}
-        # A chunk that exhausts its retries marks ONLY its own names ERROR — a transient WDQS
-        # failure must not nuke the enrichment of every other name in the batch.
-        failed: dict[str, str] = {}
+    @handles("resolve_taxon")
+    async def resolve_taxon(self, batch: Batch) -> list[ResolverRecord]:
+        return await self._resolve(batch, "organism.scientific_name")
 
+    @handles("map_from_taxid")
+    async def map_from_taxid(self, batch: Batch) -> list[ResolverRecord]:
+        return await self._resolve(batch, "ncbi.taxon.id")
+
+    async def _resolve(self, batch: Batch, consumed: str) -> list[ResolverRecord]:
+        """Names (or NCBI taxids) -> Wikidata items via one SPARQL VALUES query per chunk.
+        A query-service 400/404 is a failed query, never absence."""
         template = (
             _SPARQL.replace("wdt:P225 ?sname", "wdt:P685 ?sname")
             if consumed == "ncbi.taxon.id"
             else _SPARQL
         )
-        chunks = [distinct[start : start + _CHUNK] for start in range(0, len(distinct), _CHUNK)]
 
-        async def post(chunk: list[str]) -> dict[str, Any] | _ChunkFailed:
+        async def request(chunk: list[str]) -> dict[str, dict[str, dict[str, Any]]]:
             query = template.format(values=" ".join(_sparql_literal(n) for n in chunk))
-            try:
-                return await self._post_chunk(query)
-            except _ChunkFailed as exc:
-                return exc
+            # POST (not GET) so a large VALUES batch isn't capped by URL length.
+            resp = await self.http.post(
+                "/sparql",
+                data={"query": query, "format": "json"},
+                headers={
+                    "Accept": "application/sparql-results+json",
+                    "User-Agent": _USER_AGENT,
+                },
+            )
+            resp.raise_for_status()
+            payload = _validated_payload(resp.json())
+            if any(b["sname"]["value"] not in chunk for b in payload["results"]["bindings"]):
+                raise InvalidResponse("SPARQL response contains an unrequested name")
+            rows: dict[str, dict[str, dict[str, Any]]] = {n: {} for n in chunk}
+            _accumulate(payload, rows)
+            return {name: items for name, items in rows.items() if items}
 
-        # Chunks go out together (#547), at most _PARALLEL at once; results are applied in
-        # chunk order, so the answer does not depend on which finished first.
-        payloads = await map_bounded(chunks, post, limit=_PARALLEL)
-        for chunk, payload in zip(chunks, payloads, strict=True):
-            try:
-                if isinstance(payload, _ChunkFailed):
-                    raise payload
-                if any(
-                    binding["sname"]["value"] not in chunk
-                    for binding in payload["results"]["bindings"]
-                ):
-                    raise _ChunkFailed("SPARQL response contains an unrequested name")
-                _accumulate(payload, rows_by_name)
-            except _ChunkFailed as exc:
-                failed.update(dict.fromkeys(chunk, str(exc)))
+        def key(value: Any) -> str:
+            name = str(value if value is not None else "").strip()
+            if consumed == "ncbi.taxon.id":
+                return str(int(name)) if name.isdigit() and int(name) > 0 else ""
+            return name
 
+        names = batch.keys(consumed, normalize=key)
+        found = await self.lookup(
+            names,
+            request,
+            chunk_size=_CHUNK,
+            source="Wikidata query",
+            not_found_is_miss=False,
+            retry_invalid=True,
+        )
         # Optional disambiguator: when a name resolves to several items, prefer the one
         # whose taxon rank (P105) matches this. Omitted (default) → historical behaviour.
-        expected_rank = str((params or {}).get("expected_rank") or "").strip().lower()
+        expected_rank = str(batch.params.get("expected_rank") or "").strip().lower()
+        return batch.records(
+            names, found, lambda query, items: _resolution(query, items, expected_rank)
+        )
 
-        records: list[ResolverRecord] = []
-        for name, query in zip(names, queries):
-            if name in failed:
-                records.append(
-                    ResolverRecord(
-                        query=query,
-                        status=MatchStatus.ERROR,
-                        values={},
-                        candidates=[],
-                        error=f"Wikidata query failed: {failed[name]}",
-                    )
-                )
-                continue
-            items = rows_by_name.get(name, {})
-            conflicts = {
-                qid: fields["conflicts"]
-                for qid, fields in sorted(items.items())
-                if fields.get("conflicts")
-            }
-            if conflicts:
-                records.append(
-                    ResolverRecord(
-                        query=query,
-                        status=MatchStatus.ERROR,
-                        values={},
-                        candidates=[],
-                        error="Conflicting Wikidata bindings: "
-                        + json.dumps(conflicts, sort_keys=True),
-                    )
-                )
-                continue
-            # Homonym across nomenclature codes ("Pholidota" = orchid genus + pangolin
-            # order): if the caller told us the expected rank and exactly one candidate
-            # has it, collapse to that one — a single RESOLVED instead of AMBIGUOUS.
-            if len(items) > 1 and expected_rank:
-                ranked = {
-                    qid: fields
-                    for qid, fields in items.items()
-                    if (fields.get("rank") or "").lower() == expected_rank
-                }
-                if len(ranked) == 1:
-                    items = ranked
-            if not items:
-                records.append(
-                    ResolverRecord(
-                        query=query, status=MatchStatus.NO_MATCH, values={}, candidates=[]
-                    )
-                )
-            elif len(items) == 1:
-                ((qid, fields),) = items.items()
-                records.append(
-                    ResolverRecord(
-                        query=query,
-                        status=MatchStatus.RESOLVED,
-                        values=_values(qid, fields),
-                        candidates=[],
-                    )
-                )
-            else:
-                # Same scientific name on several items (homonym across nomenclature
-                # codes, or duplicate items) — return all for review, deterministically.
-                candidates = [
-                    Candidate(values=_values(qid, fields)) for qid, fields in sorted(items.items())
-                ]
-                records.append(
-                    ResolverRecord(
-                        query=query, status=MatchStatus.AMBIGUOUS, values={}, candidates=candidates
-                    )
-                )
-        return records
+
+def _resolution(
+    query: dict[str, Any], items: dict[str, dict[str, Any]], expected_rank: str
+) -> ResolverRecord:
+    conflicts = {
+        qid: fields["conflicts"] for qid, fields in sorted(items.items()) if fields.get("conflicts")
+    }
+    if conflicts:
+        return ResolverRecord(
+            query=query,
+            status=MatchStatus.ERROR,
+            values={},
+            candidates=[],
+            error="Conflicting Wikidata bindings: " + json.dumps(conflicts, sort_keys=True),
+        )
+    # Homonym across nomenclature codes ("Pholidota" = orchid genus + pangolin order): if
+    # the caller gave the expected rank and exactly one candidate has it, collapse to that
+    # one — a single RESOLVED instead of AMBIGUOUS.
+    if len(items) > 1 and expected_rank:
+        ranked = {
+            qid: fields
+            for qid, fields in items.items()
+            if (fields.get("rank") or "").lower() == expected_rank
+        }
+        if len(ranked) == 1:
+            items = ranked
+    if len(items) == 1:
+        ((qid, fields),) = items.items()
+        return ResolverRecord(
+            query=query, status=MatchStatus.RESOLVED, values=_values(qid, fields), candidates=[]
+        )
+    # Same scientific name on several items (homonym across nomenclature codes, or
+    # duplicate items) — return all for review, deterministically.
+    candidates = [Candidate(values=_values(qid, fields)) for qid, fields in sorted(items.items())]
+    return ResolverRecord(
+        query=query, status=MatchStatus.AMBIGUOUS, values={}, candidates=candidates
+    )
 
 
 def _accumulate(

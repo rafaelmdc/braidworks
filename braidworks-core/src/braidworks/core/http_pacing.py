@@ -13,12 +13,15 @@ from threading import Lock
 from time import monotonic
 from typing import Any
 
+import httpx
+
 from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.request_policy import (
     THROTTLE_STATUSES,
     RequestPolicy,
     limiter_for,
     retry_wait,
+    server_wait,
 )
 
 logger = logging.getLogger(__name__)
@@ -35,6 +38,12 @@ async def _scaled_retry_sleep(seconds: float) -> None:
 
 
 _retry_sleep = _scaled_retry_sleep  # tests may replace it
+
+
+class RetryBudgetExceeded(httpx.HTTPError):
+    """A request ran out of its policy's ``retry_budget``: an HTTP error, so ``lookup``
+    reports it as an error for the ids asked about, like any other failed request."""
+
 
 RequestBudget = Callable[[str, str], Awaitable[None]]
 _budget: ContextVar[RequestBudget | None] = ContextVar("braidworks_request_budget", default=None)
@@ -215,9 +224,8 @@ class PacedHTTPClient:
 
     async def _with_policy(self, operation: Any, args: tuple, kwargs: dict) -> Any:
         """Retry outermost; each attempt holds an in-flight slot; the rate hook fires
-        inside ``send`` for every attempt (and every redirect)."""
-        import httpx
-
+        inside ``send`` for every attempt (and every redirect). With a ``retry_budget``,
+        the attempts and waits together never take longer than it."""
         policy = self._policy
         assert policy is not None
         weaver_id, backend, _rate = self._target
@@ -227,6 +235,8 @@ class PacedHTTPClient:
             raise BackendConfigurationError(str(exc)) from exc
         ceiling = env.get(f"{weaver_id}:{backend}", env.get(weaver_id, policy.max_in_flight))
         limiter = limiter_for(weaver_id, backend, ceiling)
+        budget = policy.retry_budget
+        deadline = None if budget is None else monotonic() + budget
         attempt = 0
         while True:
             attempt += 1
@@ -235,24 +245,38 @@ class PacedHTTPClient:
             throttled = False
             answered = False
             try:
-                response = await operation(*args, **kwargs)
+                if deadline is None:
+                    response = await operation(*args, **kwargs)
+                else:
+                    try:
+                        async with asyncio.timeout(max(0.0, deadline - monotonic())):
+                            response = await operation(*args, **kwargs)
+                    except TimeoutError as exc:
+                        raise RetryBudgetExceeded(
+                            f"retry budget exhausted during request ({budget:g}s)"
+                        ) from exc
                 answered = True
                 status = getattr(response, "status_code", 200)
                 throttled = status in THROTTLE_STATUSES
             except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
                 if last:
                     raise
-                wait = retry_wait(attempt, None, policy)
+                wait, advised, outcome = retry_wait(attempt, None, policy), None, "network error"
             else:
                 if last or status not in policy.retry_statuses:
                     return response
                 wait = retry_wait(attempt, response, policy)
+                advised, outcome = server_wait(response), f"HTTP {status}"
                 close = getattr(response, "aclose", None)
                 if close is not None:
                     await close()
             finally:
                 # whatever happened (an answer, an error, a cancellation), the slot goes back
                 limiter.release(throttled=throttled, answered=answered)
+            if deadline is not None and max(wait, advised or 0.0) >= deadline - monotonic():
+                raise RetryBudgetExceeded(
+                    f"retry wait exceeds the {budget:g}s retry budget after {outcome}"
+                )
             limiter.record_retry(wait)
             logger.info(
                 "%s:%s request retried (attempt %d of %d) after %.1fs",

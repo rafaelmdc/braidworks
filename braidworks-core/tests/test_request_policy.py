@@ -264,3 +264,54 @@ def test_the_cli_refuses_a_zero_in_flight_limit():
         build_parser().parse_args(
             ["get", "x", "--have", "a", "--want", "b", "--max-in-flight", "0"]
         )
+
+
+# --- an overall time limit for one request's retries (retry_budget) -------------------
+
+
+def test_the_retry_budget_must_be_positive():
+    assert RequestPolicy(retry_budget=90).retry_budget == 90
+    for bad in (0, -1, float("inf"), True):
+        with pytest.raises(ValueError, match="retry_budget"):
+            RequestPolicy(retry_budget=bad)
+    assert RequestPolicy.from_json(RequestPolicy(retry_budget=5).to_json()).retry_budget == 5
+
+
+async def test_a_server_wait_past_the_budget_stops_without_retrying(fresh_limiters):
+    from braidworks.core.http_pacing import RetryBudgetExceeded
+
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(503, headers={"Retry-After": "3600"})
+
+    client = _client(handler, policy=RequestPolicy(retry_budget=90, max_retry_wait=90))
+    with pytest.raises(RetryBudgetExceeded, match="budget.*503"):
+        await client.get("/q")
+    assert len(calls) == 1 and fresh_limiters == []
+
+
+async def test_a_wait_within_the_budget_is_honoured(fresh_limiters):
+    answers = iter([httpx.Response(429, headers={"Retry-After": "3"}), httpx.Response(200)])
+    client = _client(lambda request: next(answers), policy=RequestPolicy(retry_budget=90))
+    assert (await client.get("/q")).status_code == 200
+    assert fresh_limiters == [3.0]
+
+
+async def test_a_slow_request_is_cut_at_the_budget():
+    from braidworks.core.http_pacing import RetryBudgetExceeded
+
+    async def handler(request):
+        await _real_sleep(1)
+        return httpx.Response(200)
+
+    client = _client(handler, policy=RequestPolicy(retry_budget=0.01))
+    with pytest.raises(RetryBudgetExceeded, match="during request"):
+        await client.get("/q")
+
+
+def test_retry_budget_exceeded_is_an_http_error():
+    from braidworks.core.http_pacing import RetryBudgetExceeded
+
+    assert issubclass(RetryBudgetExceeded, httpx.HTTPError)

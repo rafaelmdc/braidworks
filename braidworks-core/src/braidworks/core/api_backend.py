@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -42,7 +43,7 @@ from braidworks.core.http import is_not_found_status
 from braidworks.core.http_pacing import PacedHTTPClient
 from braidworks.core.lifecycle import HTTPClientLifecycle
 from braidworks.core.records import LookupRecord, MatchStatus, ResolverRecord
-from braidworks.core.request_policy import RequestPolicy
+from braidworks.core.request_policy import RequestPolicy, retry_wait
 
 __all__ = [
     "ApiBackend",
@@ -152,6 +153,7 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
     default_base_url: ClassVar[str] = ""
     timeout: ClassVar[float] = 30.0
     client_headers: ClassVar[Mapping[str, str]] = {}  # sent by the client the base builds
+    follow_redirects: ClassVar[bool] = False  # for the client the base builds
     supports_request_pacing: ClassVar[bool] = True
     _handlers: ClassVar[dict[str, str]] = {}
 
@@ -227,7 +229,10 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
         self._ensure_open()
         if self._client is None:
             self._client = httpx.AsyncClient(
-                base_url=self._base_url, timeout=self.timeout, headers=dict(self.client_headers)
+                base_url=self._base_url,
+                timeout=self.timeout,
+                headers=dict(self.client_headers),
+                follow_redirects=self.follow_redirects,
             )
         if self._paced is None:
             self._paced = PacedHTTPClient(
@@ -260,13 +265,22 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
         chunk_size: int | None = None,
         source: str | None = None,
         expected: tuple[type[BaseException], ...] = (),
+        all_or_nothing: bool = False,
+        not_found_is_miss: bool = True,
+        retry_invalid: bool = False,
     ) -> Found:
         """Ask for many ids: distinct, sorted, in chunks (``chunk_size`` or the policy's)
         sent together within the source's limit. ``request(chunk)`` returns
         ``{id: payload}`` for the ids found. A 400/404 is a miss; an HTTP, network or
-        invalid-response failure is an error for that chunk's ids only."""
+        invalid-response failure is an error for that chunk's ids only; with
+        ``all_or_nothing`` the first failure cancels the rest and fails every id. Pass
+        ``not_found_is_miss=False`` when a 400/404 never means "no match" (a job API), and
+        ``retry_invalid=True`` to ask again, within the policy's attempts, when an answer
+        does not parse (a service that sometimes cuts a slow response short)."""
         policy = self.request_policy
         assert policy is not None
+        if retry_invalid:
+            request = _retrying_invalid(request, policy)
         found, failed = await fetch_chunks(
             ids,
             request,
@@ -274,6 +288,8 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
             max_in_flight=self._max_in_flight or policy.max_in_flight,
             source=source or self.source,
             expected=expected,
+            all_or_nothing=all_or_nothing,
+            not_found_is_miss=not_found_is_miss,
         )
         return Found(found, failed)
 
@@ -330,20 +346,50 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
         return records
 
 
+def _retrying_invalid(
+    request: Callable[[list[Any]], Awaitable[Mapping[Any, Any]]], policy: RequestPolicy
+) -> Callable[[list[Any]], Awaitable[Mapping[Any, Any]]]:
+    """``request``, asked again with the policy's backoff while its answer does not parse."""
+    from braidworks.core import http_pacing
+
+    async def ask(chunk: list[Any]) -> Mapping[Any, Any]:
+        for attempt in range(1, policy.retry_attempts + 1):
+            try:
+                return await request(chunk)
+            except (InvalidResponse, json.JSONDecodeError, UnicodeDecodeError):
+                if attempt == policy.retry_attempts:
+                    raise
+                await http_pacing._retry_sleep(retry_wait(attempt, None, policy))
+        raise AssertionError("unreachable")  # pragma: no cover
+
+    return ask
+
+
 _wait_sleep = asyncio.sleep  # tests may replace it
 
 
 async def wait_until[T](
-    check: Callable[[], Awaitable[T | None]], *, every: float, timeout: float
+    check: Callable[[], Awaitable[T | None]],
+    *,
+    every: float,
+    timeout: float | None = None,
+    attempts: int | None = None,
 ) -> T:
     """Call ``check`` every ``every`` seconds until it returns something other than
-    ``None`` (a job finished); ``TimeoutError`` after ``timeout`` seconds. For APIs that
-    answer with a job to poll; ``lookup`` reports the timeout as an error for its ids."""
-    deadline = time.monotonic() + timeout
+    ``None`` (a job finished). ``TimeoutError`` after ``timeout`` seconds or ``attempts``
+    checks, whichever comes first. For APIs that answer with a job to poll; ``lookup``
+    reports the timeout as an error for its ids."""
+    if timeout is None and attempts is None:
+        raise ValueError("wait_until needs a timeout or a number of attempts")
+    deadline = None if timeout is None else time.monotonic() + timeout
+    tries = 0
     while True:
         answer = await check()
+        tries += 1
         if answer is not None:
             return answer
-        if time.monotonic() + every > deadline:
+        if attempts is not None and tries >= attempts:
+            raise TimeoutError(f"no answer after {tries} checks")
+        if deadline is not None and time.monotonic() + every > deadline:
             raise TimeoutError(f"no answer within {timeout:g}s")
         await _wait_sleep(every)

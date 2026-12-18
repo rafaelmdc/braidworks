@@ -52,6 +52,7 @@ class RequestPolicy:
     retry_statuses: tuple[int, ...] = RETRY_STATUSES
     max_retry_wait: float = 60.0  # seconds; a longer Retry-After is capped
     policy_url: str = ""  # where the numbers come from
+    retry_budget: float | None = None  # seconds for one request, all attempts and waits
 
     def __post_init__(self) -> None:
         for name in ("rate", "rate_with_key"):
@@ -73,6 +74,13 @@ class RequestPolicy:
             raise ValueError("policy_url must be text")  # noqa: TRY004 - one error type for bad values
         if not (math.isfinite(self.max_retry_wait) and self.max_retry_wait >= 0):
             raise ValueError("max_retry_wait must be a non-negative number")
+        if self.retry_budget is not None and (
+            isinstance(self.retry_budget, bool)
+            or not isinstance(self.retry_budget, (int, float))
+            or not math.isfinite(self.retry_budget)
+            or self.retry_budget <= 0
+        ):
+            raise ValueError("retry_budget must be a positive number of seconds")
         object.__setattr__(self, "retry_statuses", tuple(self.retry_statuses))
 
     def rate_for(self, *, has_key: bool = False) -> float | None:
@@ -203,22 +211,27 @@ def request_stats() -> dict[str, dict[str, Any]]:
 _jitter = random.Random()
 
 
+def server_wait(response: Any) -> float | None:
+    """The wait a response's ``Retry-After`` asks for, in seconds, uncapped; ``None`` when
+    it sent none or one that is neither a number nor a date."""
+    headers = getattr(response, "headers", None)
+    header = headers.get("retry-after") if headers is not None else None
+    if not header:
+        return None
+    try:
+        seconds = float(header)
+    except ValueError:
+        try:
+            seconds = email.utils.parsedate_to_datetime(header).timestamp() - time.time()
+        except (TypeError, ValueError):
+            return None
+    return max(0.0, seconds) if math.isfinite(seconds) else None
+
+
 def retry_wait(attempt: int, response: Any, policy: RequestPolicy) -> float:
     """Seconds to wait before attempt ``attempt + 1``: Retry-After if the server sent one,
     else exponential backoff with full jitter (0.5 s, 1 s, 2 s ... before jitter)."""
-    header = None
-    headers = getattr(response, "headers", None)
-    if headers is not None:
-        header = headers.get("retry-after")
-    if header:
-        try:
-            seconds = float(header)
-        except ValueError:
-            try:
-                parsed = email.utils.parsedate_to_datetime(header)
-                seconds = parsed.timestamp() - time.time()
-            except (TypeError, ValueError):  # not a number or a date: use the backoff
-                seconds = math.nan
-        if math.isfinite(seconds):
-            return max(0.0, min(seconds, policy.max_retry_wait))
+    advised = server_wait(response)
+    if advised is not None:
+        return min(advised, policy.max_retry_wait)
     return min(_jitter.uniform(0, 0.5 * 2 ** (attempt - 1)), policy.max_retry_wait)

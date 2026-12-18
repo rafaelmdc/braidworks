@@ -10,7 +10,7 @@ from braidworks.core.http_pacing import PacedHTTPClient
 from uniprot_weaver import mapping
 from uniprot_weaver.backends.api import UniprotApiBackend
 from uniprot_weaver.backends.jobs import MappingJobClient, normalize_mapping_page
-from uniprot_weaver.backends.validation import _InvalidResponse
+from uniprot_weaver.backends.validation import InvalidResponse
 
 
 def test_page_normalization_is_pure_distinct_and_correlated():
@@ -29,7 +29,7 @@ def test_page_normalization_is_pure_distinct_and_correlated():
 
 @pytest.mark.parametrize("failed", [["other"], [1], "1", None])
 def test_uncorrelated_failed_ids_are_rejected(failed):
-    with pytest.raises(_InvalidResponse):
+    with pytest.raises(InvalidResponse):
         normalize_mapping_page({"failedIds": failed}, frozenset({"1"}))
 
 
@@ -166,7 +166,9 @@ async def test_many_distinct_and_duplicate_inputs_share_two_bulk_requests():
             ["P2"],
             ["P3"],
         ]
-        assert calls == [("GeneID", mapping.UNIPROT_TO_REVIEWED), ("GeneID", mapping.UNIPROT_TO)]
+        assert sorted(calls) == sorted(  # the pair runs together
+            [("GeneID", mapping.UNIPROT_TO_REVIEWED), ("GeneID", mapping.UNIPROT_TO)]
+        )
     finally:
         await backend._client.aclose()
 

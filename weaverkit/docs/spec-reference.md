@@ -109,6 +109,7 @@ One table per API backend; the keys are the fields of `braidworks.core.RequestPo
 | `retry_attempts` | attempts per request on 429/5xx and network errors (1: no retry) | 4 |
 | `retry_statuses` | HTTP statuses that are retried | 429, 500, 502, 503, 504 |
 | `max_retry_wait` | the longest wait, in seconds, a `Retry-After` can ask for | 60 |
+| `retry_budget` | the most seconds one request may take, all attempts and waits together; a server asking to wait longer ends the retries | none |
 | `policy_url` | where the numbers come from | none (verify warns) |
 
 A `[[capability]]` may set `chunk_size` when its endpoint takes a different number of

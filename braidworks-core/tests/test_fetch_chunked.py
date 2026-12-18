@@ -166,3 +166,39 @@ async def test_integer_ids_are_chunked_in_numeric_order():
 
     await fetch_chunks([10, 2, 1, 100], request, chunk_size=2, max_in_flight=1)
     assert asked == [[1, 2], [10, 100]]
+
+
+async def test_all_or_nothing_cancels_the_rest_on_the_first_failure():
+    import asyncio
+
+    from braidworks.core.backend_support import fetch_chunks
+
+    drained = asyncio.Event()
+
+    async def request(ids):
+        if ids == ["a"]:
+            await asyncio.sleep(0)
+            raise InvalidResponse("job a failed")
+        try:
+            await asyncio.Event().wait()  # never answers on its own
+        finally:
+            drained.set()
+
+    found, failed = await asyncio.wait_for(
+        fetch_chunks(["a", "b"], request, chunk_size=1, source="Toy", all_or_nothing=True), 2
+    )
+    assert found == {}
+    assert failed == {"a": "Toy error: InvalidResponse: job a failed", "b": failed["a"]}
+    assert drained.is_set()
+
+
+async def test_a_404_can_be_an_error_when_it_never_means_no_match():
+    from braidworks.core.backend_support import fetch_chunks
+
+    async def request(ids):
+        raise httpx.HTTPStatusError(
+            "gone", request=httpx.Request("POST", "https://x/run"), response=httpx.Response(404)
+        )
+
+    found, failed = await fetch_chunks(["a"], request, source="Jobs", not_found_is_miss=False)
+    assert found == {} and failed["a"].startswith("Jobs error: HTTPStatusError")

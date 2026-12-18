@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-uniprot"
-version = "0.2.19"
+version = "0.2.20"
 description = "UniProt protein identity (gene/protein query -> accession + taxid + annotation) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.51.0", "httpx>=0.27"]
+dependencies = ["braidworks-core>=0.55.0", "httpx>=0.27"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

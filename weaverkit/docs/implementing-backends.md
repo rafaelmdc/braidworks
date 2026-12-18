@@ -392,6 +392,15 @@ class PdbeApiBackend(ApiBackend):
   returns `None` on a 400/404 (a genome with no taxon history).
 - `source` is the weaver id: it keys the shared limiter and `BRAIDWORKS_RATE_LIMITS`. Pass a
   readable label to `lookup(..., source="PDBe API")` for error messages.
+- When only one id of a chunk failed (an ambiguous match), return `InvalidResponse("...")`
+  as that id's payload; `lookup` makes it that id's error.
+- More `lookup` options: `all_or_nothing=True` for requests that only make sense together
+  (the first failure cancels the rest), `not_found_is_miss=False` where a 400/404 never
+  means "no match" (a job API, a query service), `retry_invalid=True` to ask again when an
+  answer does not parse.
+- `self.scan(ids, request)` asks one chunk at a time, in order, so you can stop early.
+- Class settings for the client the base builds: `client_headers`, `follow_redirects`,
+  `timeout`. A spec's `retry_budget` caps the total time of one request's retries.
 - Paging and job polling are sequential: do them inside a `request` function, with
   `braidworks.core.wait_until` for the wait.
 

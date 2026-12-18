@@ -2,18 +2,18 @@
 
 from typing import Any
 
+from braidworks.core import InvalidResponse
 
-class _InvalidResponse(ValueError):
-    """An invalid UniProt search or mapping-job source response."""
+__all__ = ["InvalidResponse", "_object", "_rows"]
 
 
 def _object(value: Any, label: str) -> dict[str, Any]:
     if not isinstance(value, dict):
-        raise _InvalidResponse(f"UniProt {label} must be an object")
+        raise InvalidResponse(f"UniProt {label} must be an object")
     return value
 
 
 def _rows(value: Any, label: str) -> list[dict[str, Any]]:
     if not isinstance(value, list) or any(not isinstance(row, dict) for row in value):
-        raise _InvalidResponse(f"UniProt {label} must be an object list")
+        raise InvalidResponse(f"UniProt {label} must be an object list")
     return value
