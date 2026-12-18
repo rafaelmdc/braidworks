@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import MappingProxyType
 
 import httpx
 import pytest
@@ -292,3 +293,41 @@ async def test_get_if_found_is_none_for_a_missing_part_and_raises_otherwise():
 def test_get_if_found_is_owned_by_the_base():
     with pytest.raises(TypeError, match="get_if_found"):
         type("Bad", (Toy,), {"get_if_found": lambda self: None})
+
+
+async def test_client_headers_are_sent_by_the_client_the_base_builds():
+    class Polite(Toy):
+        client_headers = MappingProxyType({"Accept": "application/json"})
+
+    backend = Polite()
+    assert backend.http._client.headers["Accept"] == "application/json"
+    await backend.aclose()
+
+
+async def test_scan_asks_one_chunk_at_a_time_in_order_and_can_stop_early():
+    asked = []
+
+    async def request(chunk):
+        asked.append(chunk)
+        return {i: i.upper() for i in chunk}
+
+    backend = Toy(client=_client(_things))
+    async for chunk, payloads in backend.scan(["a", "b", "c", "d", "e"], request, chunk_size=2):
+        if "C" in payloads.values():
+            break
+    assert asked == [["a", "b"], ["c", "d"]]
+
+
+async def test_scan_lets_a_failure_end_the_scan():
+    async def request(chunk):
+        raise InvalidResponse("bad page")
+
+    backend = Toy(client=_client(_things))
+    with pytest.raises(InvalidResponse):
+        async for _ in backend.scan(["a"], request):
+            pass
+
+
+def test_scan_is_owned_by_the_base():
+    with pytest.raises(TypeError, match="scan"):
+        type("Bad", (Toy,), {"scan": lambda self: None})

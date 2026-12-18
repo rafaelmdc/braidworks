@@ -29,7 +29,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import time
-from collections.abc import Awaitable, Callable, Hashable, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, final
 
@@ -53,7 +53,7 @@ __all__ = [
     "wait_until",
 ]
 
-_OWNED = ("fetch", "http", "lookup", "get_if_found")
+_OWNED = ("fetch", "http", "lookup", "get_if_found", "scan")
 _HANDLES = "__braidworks_handles__"
 
 
@@ -151,6 +151,7 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
     request_policy: ClassVar[RequestPolicy | None] = None
     default_base_url: ClassVar[str] = ""
     timeout: ClassVar[float] = 30.0
+    client_headers: ClassVar[Mapping[str, str]] = {}  # sent by the client the base builds
     supports_request_pacing: ClassVar[bool] = True
     _handlers: ClassVar[dict[str, str]] = {}
 
@@ -225,7 +226,9 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
         """The HTTP client, paced, limited and retried by ``request_policy``."""
         self._ensure_open()
         if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=self.timeout)
+            self._client = httpx.AsyncClient(
+                base_url=self._base_url, timeout=self.timeout, headers=dict(self.client_headers)
+            )
         if self._paced is None:
             self._paced = PacedHTTPClient(
                 self._client,
@@ -273,6 +276,25 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
             expected=expected,
         )
         return Found(found, failed)
+
+    @final
+    async def scan(
+        self,
+        ids: Sequence[Any],
+        request: Callable[[list[Any]], Awaitable[Mapping[Any, Any]]],
+        *,
+        chunk_size: int | None = None,
+    ) -> AsyncIterator[tuple[list[Any], Mapping[Any, Any]]]:
+        """Ask for ``ids`` one chunk at a time, in the order given, yielding each chunk with
+        its answer, so the caller can stop as soon as it has what it needs (a type strain
+        among a species' strains). Use ``lookup`` when every id is needed. A failure ends
+        the scan; the ``lookup`` around it reports it."""
+        policy = self.request_policy
+        assert policy is not None
+        size = chunk_size or policy.chunk_size
+        for start in range(0, len(ids), size):
+            chunk = list(ids[start : start + size])
+            yield chunk, await request(chunk)
 
     @final
     async def fetch(

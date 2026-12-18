@@ -24,22 +24,19 @@ import json
 import logging
 import re
 from copy import deepcopy
-from dataclasses import replace
-from typing import Any
+from typing import Any, ClassVar
 
 import httpx
 from braidworks.core import (
-    BackendBase,
+    ApiBackend,
+    Batch,
+    Found,
+    InvalidResponse,
     Listing,
     LookupRecord,
     format_exc,
-    is_not_found_status,
+    handles,
 )
-from braidworks.core.backend_support import InvalidResponse as _InvalidResponse
-from braidworks.core.backend_support import fetch_chunks
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
-from braidworks.core.request_policy import RequestPolicy
 from braidworks.core.source_identity import remote_fingerprint
 
 from quickgo_weaver.vocab import REQUEST_POLICIES
@@ -61,23 +58,23 @@ _ASPECTS = {
 
 def _validated_results(body: Any, *, annotation: bool) -> list[dict[str, Any]]:
     if not isinstance(body, dict) or not isinstance(body.get("results"), list):
-        raise _InvalidResponse("QuickGO response must contain a results list")
+        raise InvalidResponse("QuickGO response must contain a results list")
     for row in body["results"]:
         key = "goId" if annotation else "id"
         if not isinstance(row, dict) or not isinstance(row.get(key), str) or not row[key]:
-            raise _InvalidResponse(f"QuickGO row must contain {key}")
+            raise InvalidResponse(f"QuickGO row must contain {key}")
         for field in (
             ("goName", "goAspect", "geneProductId", "id") if annotation else ("name", "aspect")
         ):
             if row.get(field) is not None and not isinstance(row[field], str):
-                raise _InvalidResponse(f"QuickGO {field} must be a string or null")
+                raise InvalidResponse(f"QuickGO {field} must be a string or null")
         if not annotation:
             definition = row.get("definition")
             if definition is not None and (
                 not isinstance(definition, dict)
                 or (definition.get("text") is not None and not isinstance(definition["text"], str))
             ):
-                raise _InvalidResponse("QuickGO definition must be an object with string text")
+                raise InvalidResponse("QuickGO definition must be an object with string text")
     if annotation:
         for row in body["results"]:
             qualifier = row.get("qualifier")
@@ -86,20 +83,20 @@ def _validated_results(body: Any, *, annotation: bool) -> list[dict[str, Any]]:
                 or isinstance(qualifier, list)
                 and all(isinstance(value, str) for value in qualifier)
             ):
-                raise _InvalidResponse("QuickGO qualifier must be a string or string list")
+                raise InvalidResponse("QuickGO qualifier must be a string or string list")
         info = body.get("pageInfo")
         if info is not None:
             if not isinstance(info, dict):
-                raise _InvalidResponse("QuickGO pageInfo must be an object")
+                raise InvalidResponse("QuickGO pageInfo must be an object")
             for key in ("total", "current"):
                 value = info.get(key)
                 if value is not None and (
                     isinstance(value, bool) or not isinstance(value, int) or value < 0
                 ):
-                    raise _InvalidResponse(f"QuickGO pageInfo.{key} must be a non-negative integer")
+                    raise InvalidResponse(f"QuickGO pageInfo.{key} must be a non-negative integer")
         hits = body.get("numberOfHits")
         if hits is not None and (isinstance(hits, bool) or not isinstance(hits, int) or hits < 0):
-            raise _InvalidResponse("QuickGO numberOfHits must be a non-negative integer")
+            raise InvalidResponse("QuickGO numberOfHits must be a non-negative integer")
     return body["results"]
 
 
@@ -180,10 +177,13 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return values
 
 
-class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
+class QuickgoApiBackend(ApiBackend):
     """QuickGO REST backend. Always configured — the API is free, no key."""
 
-    name = "api"
+    source = "quickgo"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
+    client_headers: ClassVar[dict[str, str]] = {"Accept": "application/json"}
 
     def __init__(
         self,
@@ -192,14 +192,10 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         client: httpx.AsyncClient | None = None,
         max_pages: int = _MAX_PAGES,
     ) -> None:
-        self._configure_client(client, base_url)
+        super().__init__(base_url=base_url, client=client)
         if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
             raise ValueError("max_pages must be a positive integer")
         self._max_pages = max_pages
-
-    def is_configured(self) -> bool:
-        """QuickGO REST needs no key or local data, so it's always usable."""
-        return True
 
     def fingerprint(self) -> str:
         """Identify the effective endpoint and result-affecting policy, not live contents."""
@@ -210,318 +206,67 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         )
         return remote_fingerprint("quickgo-api", endpoint, max_pages=self._max_pages)
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
+    # --- annotation filters shared by both list capabilities --------------------------
 
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            self._client = httpx.AsyncClient(
-                base_url=self._base_url, timeout=30.0, headers={"Accept": "application/json"}
-            )
-        return PacedHTTPClient(self._client, "quickgo", policy=self.request_policy)
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        # describe_go_term drills GO ids; list_go_terms lists a protein's terms.
-        if capability_id == "describe_go_term":
-            records = await self._describe_terms(
-                queries, relations="relations" in groups_to_compute
-            )
-            if "hierarchy" in groups_to_compute:
-                return await self._hierarchy(records)
-            return records
-        options = params or {}
+    @staticmethod
+    def _filters(options: dict[str, Any]) -> dict[str, str] | str:
+        """QuickGO query filters from the parameters, or the error message for all rows."""
         evidence = options.get("evidence_code")
         usage = options.get("evidence_usage", "exact")
         if (
             evidence is not None
             and (not isinstance(evidence, str) or not re.fullmatch(r"ECO:[0-9]{7}", evidence))
         ) or usage not in {"exact", "descendants"}:
-            return [
-                LookupRecord(
-                    query=q,
-                    error="QuickGO evidence_code must be an ECO ID with exact/descendants usage",
-                )
-                for q in queries
-            ]
+            return "QuickGO evidence_code must be an ECO ID with exact/descendants usage"
         filters = {}
-        for source, target in [
+        for name, target in [
             ("evidence_code", "evidenceCode"),
             ("qualifier", "qualifier"),
             ("aspect", "aspect"),
         ]:
-            if source in options:
-                if not isinstance(options[source], str) or not options[source]:
-                    return [
-                        LookupRecord(query=q, error="QuickGO filters must be nonempty strings")
-                        for q in queries
-                    ]
-                filters[target] = options[source]
+            if name in options:
+                if not isinstance(options[name], str) or not options[name]:
+                    return "QuickGO filters must be nonempty strings"
+                filters[target] = options[name]
         if evidence is not None:
             filters["evidenceCodeUsage"] = usage
-        if capability_id == "list_gene_products":
-            taxon = options.get("taxon_id")
-            if taxon is not None:
-                if isinstance(taxon, bool) or not isinstance(taxon, int) or taxon < 1:
-                    return [
-                        LookupRecord(query=q, error="taxon_id must be a positive integer")
-                        for q in queries
-                    ]
-                filters["taxonId"] = str(taxon)
-            filters.update({"goUsage": "exact", "geneProductType": "protein"})
-            return await self._reverse_annotations(queries, filters)
-        return await self._list_annotations(queries, filters=filters)
+        return filters
 
-    async def _hierarchy(self, records: list[LookupRecord]) -> list[LookupRecord]:
-        distinct = {
-            str(record.query.get("go.term", "")).strip(): record
-            for record in records
-            if record.found and not record.error
-        }
-        fetched = {}
-        ids = sorted(distinct)
-        for start in range(0, len(ids), _TERM_CHUNK):
-            chunk = ids[start : start + _TERM_CHUNK]
-            complete, ancestors, grouped_paths = {}, {}, {key: [] for key in chunk}
-            try:
-                for suffix, target in [("complete", complete), ("ancestors", ancestors)]:
-                    response = await self._http().get(
-                        f"/ontology/go/terms/{','.join(chunk)}/{suffix}"
-                    )
-                    response.raise_for_status()
-                    for row in _validated_results(response.json(), annotation=False):
-                        if row["id"] not in chunk or (
-                            row["id"] in target and target[row["id"]] != row
-                        ):
-                            raise _InvalidResponse("QuickGO hierarchy identity mismatch")
-                        target[row["id"]] = row
-                    if set(target) != set(chunk):
-                        raise _InvalidResponse("QuickGO hierarchy omitted a requested identity")
-                response = await self._http().get(
-                    f"/ontology/go/terms/{','.join(chunk)}/paths/GO:0008150,GO:0003674,GO:0005575",
-                    params={"relations": "is_a,part_of"},
-                )
-                response.raise_for_status()
-                body = response.json()
-                if not isinstance(body, dict):
-                    raise _InvalidResponse("QuickGO paths response must be an object")
-                paths = body.get("results")
-                if not isinstance(paths, list) or any(not isinstance(path, list) for path in paths):
-                    raise _InvalidResponse("QuickGO paths must be lists")
-                for path in paths:
-                    if not path:
-                        continue
-                    if not isinstance(path[0], dict) or path[0].get("child") not in grouped_paths:
-                        raise _InvalidResponse("QuickGO path origin cannot be correlated")
-                    grouped_paths[path[0]["child"]].append(path)
-            except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-                fetched.update(
-                    {
-                        key: LookupRecord(
-                            query=distinct[key].query,
-                            error=f"QuickGO hierarchy error: {format_exc(exc)}",
-                        )
-                        for key in chunk
-                    }
-                )
-                continue
-            for term_id in chunk:
-                record = distinct[term_id]
-                paths = grouped_paths[term_id]
-                try:
-                    fetched[term_id] = self._hierarchy_record(
-                        record, term_id, complete, ancestors, paths
-                    )
-                except (ValueError, KeyError, TypeError) as exc:
-                    fetched[term_id] = LookupRecord(
-                        query=record.query, error=f"QuickGO hierarchy error: {format_exc(exc)}"
-                    )
-        return [
-            replace(
-                fetched[str(record.query.get("go.term", "")).strip()],
-                query=record.query,
-                values=deepcopy(fetched[str(record.query.get("go.term", "")).strip()].values),
-            )
-            if record.found and not record.error
-            else record
-            for record in records
-        ]
+    @handles("list_go_terms")
+    async def list_go_terms(self, batch: Batch) -> list[LookupRecord]:
+        """A protein's annotations. Accessions share bounded multi-accession queries
+        (``_ACCESSION_CHUNK``), grouped back by the echoed ``geneProductId``."""
+        filters = self._filters(batch.params)
+        if isinstance(filters, str):
+            return [batch.error(q, filters) for q in batch.queries]
 
-    @staticmethod
-    def _hierarchy_record(record, term_id, complete, ancestors, paths):
-        term = complete[term_id]
-        ancestor_ids = ancestors[term_id].get("ancestors")
-        if ancestor_ids is not None and (
-            not isinstance(ancestor_ids, list) or any(not isinstance(x, str) for x in ancestor_ids)
-        ):
-            raise _InvalidResponse("QuickGO ancestors must be identifiers")
-        parents = set()
-        for path in paths:
-            for edge in path:
-                if not isinstance(edge, dict) or any(
-                    not isinstance(edge.get(key), str)
-                    for key in ("child", "parent", "relationship")
-                ):
-                    raise _InvalidResponse("QuickGO paths need typed edges")
-                if edge["child"] == term_id:
-                    parents.add((edge["parent"], edge["relationship"]))
-        for field in ("replacements", "replaces"):
-            value = term.get(field)
-            if value is not None and (
-                not isinstance(value, list)
-                or any(
-                    not isinstance(row, dict)
-                    or not isinstance(row.get("id"), str)
-                    or not isinstance(row.get("type"), str)
-                    for row in value
-                )
-            ):
-                raise _InvalidResponse("QuickGO replacement history needs typed records")
-        values = deepcopy(record.values)
-        values["go.term.hierarchy"] = {
-            "id": term_id,
-            "parents": [
-                {"id": identifier, "relation": relation} for identifier, relation in sorted(parents)
-            ],
-            "parent_scope": "observed is_a/part_of paths to the three GO aspect roots",
-            "ancestors": sorted(set(ancestor_ids)) if ancestor_ids is not None else None,
-            "ancestor_scope": "provider ancestor endpoint default relations, including self",
-            "replacements": term.get("replacements"),
-            "replaces": term.get("replaces"),
-            "history": term.get("history"),
-            "is_obsolete": term.get("isObsolete"),
-            "paths": paths,
-            "source": "QuickGO complete, ancestors and paths endpoints",
-        }
-        return replace(record, values=values)
-
-    async def _reverse_annotations(self, queries, filters):
-        ids = [str(q.get("go.term", "")).strip() for q in queries]
-        records = {}
-        distinct = sorted(set(ids) - {""})
-        for start in range(0, len(distinct), _ACCESSION_CHUNK):
-            chunk = distinct[start : start + _ACCESSION_CHUNK]
-            try:
-                rows, coverage = await self._all_annotations(
-                    ",".join(chunk), filters=filters, reverse=True
-                )
-                for term_id in chunk:
-                    selected = [row for row in rows if row["goId"] == term_id]
-                    products = sorted(
-                        {
-                            row["geneProductId"].split(":", 1)[1]
-                            for row in selected
-                            if not _negative(row) and row["geneProductId"].startswith("UniProtKB:")
-                        }
-                    )
-                    if not selected and coverage["complete"] is True:
-                        records[term_id] = LookupRecord(query={}, found=False)
-                    elif not selected:
-                        records[term_id] = LookupRecord(
-                            query={},
-                            error="QuickGO reverse coverage incomplete before any annotations for this term were retrieved",
-                        )
-                    else:
-                        annotations = deepcopy(selected)
-                        if coverage["complete"] is not True:  # what the capped pages held
-                            products = Listing(products, total=None, complete=False)
-                            annotations = Listing(annotations, total=None, complete=False)
-                        values = {
-                            "protein.uniprot.accession": products,
-                            "go.reverse.annotations": annotations,
-                            "go.reverse.coverage": {**coverage, "query_scope": chunk},
-                        }
-                        warnings = (
-                            ()
-                            if coverage["complete"] is True
-                            else ("QuickGO reverse annotation coverage incomplete or unknown",)
-                        )
-                        records[term_id] = LookupRecord(
-                            query={}, found=True, values=values, warnings=warnings
-                        )
-            except httpx.HTTPStatusError as exc:
-                records.update(
-                    {
-                        term_id: LookupRecord(query={}, found=False)
-                        if is_not_found_status(exc.response.status_code)
-                        else LookupRecord(query={}, error=f"QuickGO API error: {format_exc(exc)}")
-                        for term_id in chunk
-                    }
-                )
-            except (httpx.HTTPError, ValueError, _InvalidResponse) as exc:
-                records.update(
-                    {
-                        term_id: LookupRecord(
-                            query={}, error=f"QuickGO API error: {format_exc(exc)}"
-                        )
-                        for term_id in chunk
-                    }
-                )
-        return [
-            replace(records[term_id], query=query, values=deepcopy(records[term_id].values))
-            if term_id
-            else LookupRecord(query=query, found=False)
-            for query, term_id in zip(queries, ids)
-        ]
-
-    async def _list_annotations(
-        self, queries: list[dict[str, Any]], *, filters: dict[str, str] | None = None
-    ) -> list[LookupRecord]:
-        ids = [str(q.get("protein.uniprot.accession", "")).strip().upper() for q in queries]
-        distinct = sorted({accession for accession in ids if accession})
-        by_id: dict[str, LookupRecord] = {}
-        for start in range(0, len(distinct), _ACCESSION_CHUNK):
-            chunk = distinct[start : start + _ACCESSION_CHUNK]
+        async def request(chunk: list[str]) -> dict[str, tuple[list, dict]]:
             if len(chunk) == 1:
-                query = {"protein.uniprot.accession": chunk[0]}
-                by_id[chunk[0]] = await self._resolve_one(query, chunk[0], filters=filters)
-            else:
-                by_id.update(await self._resolve_batch(chunk, filters=filters))
-        return [
-            replace(by_id[accession], query=query, values=deepcopy(by_id[accession].values))
-            if accession
-            else LookupRecord(query=query, found=False)
-            for query, accession in zip(queries, ids)
-        ]
+                rows, coverage = await self._all_annotations(chunk[0], filters=filters)
+                return {chunk[0]: (rows, coverage)}
+            return await self._annotations_by_accession(chunk, filters)
 
-    async def _resolve_batch(
-        self, accessions: list[str], *, filters: dict[str, str] | None = None
-    ) -> dict[str, LookupRecord]:
-        queries = {accession: {"protein.uniprot.accession": accession} for accession in accessions}
-        try:
-            rows, source_coverage = await self._all_annotations(
-                ",".join(accessions),
-                max_pages=self._max_pages * len(accessions),
-                filters=filters,
-            )
-        except httpx.HTTPStatusError as exc:
-            if is_not_found_status(exc.response.status_code):
-                return {a: LookupRecord(query=q, found=False) for a, q in queries.items()}
-            return {
-                a: LookupRecord(query=q, error=f"QuickGO API error: {format_exc(exc)}")
-                for a, q in queries.items()
-            }
-        except (httpx.HTTPError, json.JSONDecodeError, UnicodeDecodeError, _InvalidResponse) as exc:
-            return {
-                a: LookupRecord(query=q, error=f"QuickGO API error: {format_exc(exc)}")
-                for a, q in queries.items()
-            }
+        ids = batch.keys("protein.uniprot.accession", normalize=lambda v: _plain(v).upper())
+        found = await self.lookup(ids, request, chunk_size=_ACCESSION_CHUNK, source="QuickGO API")
+        return batch.records(
+            ids, found, lambda query, got: self._annotation_record(query, got[0], got[1])
+        )
+
+    async def _annotations_by_accession(
+        self, accessions: list[str], filters: dict[str, str]
+    ) -> dict[str, tuple[list, dict]]:
+        rows, source_coverage = await self._all_annotations(
+            ",".join(accessions), max_pages=self._max_pages * len(accessions), filters=filters
+        )
         grouped: dict[str, list[dict[str, Any]]] = {a: [] for a in accessions}
         for row in rows:
             echoed = str(row.get("geneProductId") or "").rsplit(":", 1)[-1].upper()
             if echoed not in grouped:
-                message = "QuickGO bulk response cannot be correlated: missing or unexpected geneProductId"
-                return {a: LookupRecord(query=q, error=message) for a, q in queries.items()}
+                raise InvalidResponse(
+                    "QuickGO bulk response cannot be correlated: missing or unexpected geneProductId"
+                )
             grouped[echoed].append(row)
-        records = {}
+        out = {}
         for accession, annotation_rows in grouped.items():
             cap = self._max_pages * _PAGE_SIZE
             selected = annotation_rows[:cap]
@@ -535,24 +280,82 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
             if len(annotation_rows) > cap:
                 coverage["complete"] = False
                 coverage["reason"] = "per_accession_cap"
-            records[accession] = self._annotation_record(queries[accession], selected, coverage)
-        return records
+            out[accession] = (selected, coverage)
+        return out
 
-    async def _describe_terms(
-        self, queries: list[dict[str, Any]], *, relations: bool = False
-    ) -> list[LookupRecord]:
-        """GO ids -> their details via the multi-id ``/ontology/go/terms/{ids}`` endpoint.
+    @handles("list_gene_products")
+    async def list_gene_products(self, batch: Batch) -> list[LookupRecord]:
+        """The proteins annotated to a GO term (reverse annotation search), terms sharing
+        bounded multi-term queries."""
+        filters = self._filters(batch.params)
+        if isinstance(filters, str):
+            return [batch.error(q, filters) for q in batch.queries]
+        taxon = batch.params.get("taxon_id")
+        if taxon is not None:
+            if isinstance(taxon, bool) or not isinstance(taxon, int) or taxon < 1:
+                return [
+                    batch.error(q, "taxon_id must be a positive integer") for q in batch.queries
+                ]
+            filters["taxonId"] = str(taxon)
+        filters.update({"goUsage": "exact", "geneProductType": "protein"})
 
-        The whole batch is fetched with chunked comma-separated requests (one per
-        ``_TERM_CHUNK`` ids) instead of one request per term.
-        """
-        ids = [str(q.get("go.term", "")).strip() for q in queries]
-        distinct = sorted({t for t in ids if t})
+        async def request(chunk: list[str]) -> dict[str, Any]:
+            rows, coverage = await self._all_annotations(
+                ",".join(chunk), filters=filters, reverse=True
+            )
+            out: dict[str, Any] = {}
+            for term_id in chunk:
+                selected = [row for row in rows if row["goId"] == term_id]
+                if not selected:
+                    if coverage["complete"] is not True:
+                        out[term_id] = InvalidResponse(
+                            "QuickGO reverse coverage incomplete before any annotations for "
+                            "this term were retrieved"
+                        )
+                    continue  # complete and empty: a miss
+                products = sorted(
+                    {
+                        row["geneProductId"].split(":", 1)[1]
+                        for row in selected
+                        if not _negative(row) and row["geneProductId"].startswith("UniProtKB:")
+                    }
+                )
+                annotations = deepcopy(selected)
+                if coverage["complete"] is not True:  # what the capped pages held
+                    products = Listing(products, total=None, complete=False)
+                    annotations = Listing(annotations, total=None, complete=False)
+                values = {
+                    "protein.uniprot.accession": products,
+                    "go.reverse.annotations": annotations,
+                    "go.reverse.coverage": {**coverage, "query_scope": chunk},
+                }
+                warnings = (
+                    ()
+                    if coverage["complete"] is True
+                    else ("QuickGO reverse annotation coverage incomplete or unknown",)
+                )
+                out[term_id] = (values, warnings)
+            return out
+
+        ids = batch.keys("go.term")
+        found = await self.lookup(ids, request, chunk_size=_ACCESSION_CHUNK, source="QuickGO API")
+        return batch.records(
+            ids,
+            found,
+            lambda query, got: LookupRecord(query, True, deepcopy(got[0]), warnings=got[1]),
+        )
+
+    # --- describe_go_term -------------------------------------------------------------
+
+    @handles("describe_go_term")
+    async def describe_go_term(self, batch: Batch) -> list[LookupRecord]:
+        """GO ids -> their details via the multi-id ``/ontology/go/terms/{ids}`` endpoint,
+        chunked; an older (secondary) id is described as its current term."""
+        relations = "relations" in batch.groups
         older: dict[str, str] = {}  # an older (secondary) GO id asked -> its current id
-        policy = self.request_policy or RequestPolicy(chunk_size=_TERM_CHUNK)
 
         async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
-            resp = await self._http().get(f"/ontology/go/terms/{','.join(chunk)}")
+            resp = await self.http.get(f"/ontology/go/terms/{','.join(chunk)}")
             resp.raise_for_status()
             rows = _validated_results(resp.json(), annotation=False)
             rows = await self._map_older_ids(chunk, rows, older)
@@ -568,36 +371,81 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
                             for child in children
                         )
                     ):
-                        raise _InvalidResponse("QuickGO children must be typed relation objects")
+                        raise InvalidResponse("QuickGO children must be typed relation objects")
             return rows
 
-        # Chunks go out together, within the source's shared limit (#550).
-        terms, errors = await fetch_chunks(
-            distinct,
-            request,
-            chunk_size=policy.chunk_size,
-            max_in_flight=policy.max_in_flight,
-            source="QuickGO API",
-        )
+        ids = batch.keys("go.term")
+        found = await self.lookup(ids, request, source="QuickGO API")
+        hierarchy = Found()
+        if "hierarchy" in batch.groups:
+            hierarchy = await self._hierarchy(sorted(found.payloads))
+            found = found | Found(failed=hierarchy.failed)
 
-        records: list[LookupRecord] = []
-        for query, term_id in zip(queries, ids):
-            term = terms.get(term_id) if term_id else None
-            if term_id in errors:
-                records.append(LookupRecord(query=query, error=errors[term_id]))
-            elif term is None:
-                records.append(LookupRecord(query=query, found=False))
-            else:
-                values = _describe(term)
-                if relations:
-                    values["go.term.relations"] = _relations(term)
-                notes = (
-                    (f"{term_id} is an older id of {older[term_id]}; described as that term",)
-                    if term_id in older
-                    else ()
-                )
-                records.append(LookupRecord(query=query, found=True, values=values, warnings=notes))
-        return records
+        def build(query: dict[str, Any], term: dict[str, Any]) -> LookupRecord:
+            term_id = _plain(query.get("go.term"))
+            values = _describe(term)
+            if relations:
+                values["go.term.relations"] = _relations(term)
+            if "hierarchy" in batch.groups:
+                values["go.term.hierarchy"] = deepcopy(hierarchy.get(term_id))
+            notes = (
+                (f"{term_id} is an older id of {older[term_id]}; described as that term",)
+                if term_id in older
+                else ()
+            )
+            return LookupRecord(query=query, found=True, values=values, warnings=notes)
+
+        return batch.records(ids, found, build)
+
+    async def _hierarchy(self, ids: list[str]) -> Found:
+        """Each term's parents, ancestors and replacement history from the complete,
+        ancestors and paths endpoints, in chunks of ``_TERM_CHUNK``."""
+
+        async def request(chunk: list[str]) -> dict[str, Any]:
+            complete, ancestors, grouped_paths = {}, {}, {key: [] for key in chunk}
+            for suffix, target in [("complete", complete), ("ancestors", ancestors)]:
+                response = await self.http.get(f"/ontology/go/terms/{','.join(chunk)}/{suffix}")
+                response.raise_for_status()
+                for row in _validated_results(response.json(), annotation=False):
+                    if row["id"] not in chunk or (row["id"] in target and target[row["id"]] != row):
+                        raise InvalidResponse("QuickGO hierarchy identity mismatch")
+                    target[row["id"]] = row
+                if set(target) != set(chunk):
+                    raise InvalidResponse("QuickGO hierarchy omitted a requested identity")
+            response = await self.http.get(
+                f"/ontology/go/terms/{','.join(chunk)}/paths/GO:0008150,GO:0003674,GO:0005575",
+                params={"relations": "is_a,part_of"},
+            )
+            response.raise_for_status()
+            body = response.json()
+            if not isinstance(body, dict):
+                raise InvalidResponse("QuickGO paths response must be an object")
+            paths = body.get("results")
+            if not isinstance(paths, list) or any(not isinstance(path, list) for path in paths):
+                raise InvalidResponse("QuickGO paths must be lists")
+            for path in paths:
+                if not path:
+                    continue
+                if not isinstance(path[0], dict) or path[0].get("child") not in grouped_paths:
+                    raise InvalidResponse("QuickGO path origin cannot be correlated")
+                grouped_paths[path[0]["child"]].append(path)
+            out: dict[str, Any] = {}
+            for term_id in chunk:
+                try:
+                    out[term_id] = _hierarchy_value(
+                        term_id, complete, ancestors, grouped_paths[term_id]
+                    )
+                except (ValueError, KeyError, TypeError) as exc:  # this term's record only
+                    out[term_id] = InvalidResponse(format_exc(exc))
+            return out
+
+        return await self.lookup(
+            ids,
+            request,
+            chunk_size=_TERM_CHUNK,
+            source="QuickGO hierarchy",
+            expected=(KeyError, TypeError, ValueError),
+        )
 
     async def _map_older_ids(
         self, chunk: list[str], rows: list[dict[str, Any]], older: dict[str, str]
@@ -613,48 +461,24 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         # for too, so it need not show up as unasked (the answer for one id must not
         # depend on the other ids in its batch).
         if missing:
-            resp = await self._http().get(f"/ontology/go/terms/{','.join(missing)}/complete")
-            if is_not_found_status(resp.status_code):
+            resp = await self.get_if_found(f"/ontology/go/terms/{','.join(missing)}/complete")
+            if resp is None:
                 # nothing to map: the missing ids stay misses, rows we cannot place
                 # are dropped rather than failing the terms that did come back
                 return by_id
-            resp.raise_for_status()
             returned = {**unasked, **by_id}
             for row in _validated_results(resp.json(), annotation=False):
                 secondary = row.get("secondaryIds") or []
                 if not isinstance(secondary, list):
-                    raise _InvalidResponse("QuickGO secondaryIds must be a list")
+                    raise InvalidResponse("QuickGO secondaryIds must be a list")
                 for term_id in missing:
                     if term_id in secondary and row["id"] in returned:
                         by_id[term_id] = returned[row["id"]]
                         older[term_id] = row["id"]
         explained = {older.get(term_id) for term_id in chunk}
         if any(term_id not in explained for term_id in unasked):
-            raise _InvalidResponse("QuickGO term response contains an unrequested identifier")
+            raise InvalidResponse("QuickGO term response contains an unrequested identifier")
         return by_id
-
-    async def _resolve_one(
-        self, query: dict[str, Any], accession: str, *, filters: dict[str, str] | None = None
-    ) -> LookupRecord:
-        if not accession:
-            return LookupRecord(query=query, found=False)
-        try:
-            rows, coverage = await self._all_annotations(accession, filters=filters)
-        except httpx.HTTPStatusError as exc:
-            if is_not_found_status(exc.response.status_code):
-                return LookupRecord(query=query, found=False)
-            logger.warning("QuickGO lookup failed for %r: %s", accession, exc)
-            return LookupRecord(query=query, error=f"QuickGO API error: {format_exc(exc)}")
-        except (
-            httpx.HTTPError,
-            json.JSONDecodeError,
-            UnicodeDecodeError,
-            _InvalidResponse,
-        ) as exc:  # network/HTTP problem is a per-entity error
-            logger.warning("QuickGO lookup failed for %r: %s", accession, exc)
-            return LookupRecord(query=query, error=f"QuickGO API error: {format_exc(exc)}")
-
-        return self._annotation_record(query, rows, coverage)
 
     @staticmethod
     def _annotation_record(
@@ -719,7 +543,7 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
         pages_retrieved = 0
         page_cap = max_pages if max_pages is not None else self._max_pages
         for page in range(1, page_cap + 1):
-            resp = await self._http().get(
+            resp = await self.http.get(
                 "/annotation/search",
                 params={
                     ("goId" if reverse else "geneProductId"): accession,
@@ -736,19 +560,19 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
             for row in page_rows:
                 scope = filters or {}
                 if "aspect" in scope and row.get("goAspect") != scope["aspect"]:
-                    raise _InvalidResponse("QuickGO response violates requested aspect")
+                    raise InvalidResponse("QuickGO response violates requested aspect")
                 if (
                     scope.get("evidenceCodeUsage") == "exact"
                     and row.get("evidenceCode") != scope["evidenceCode"]
                 ):
-                    raise _InvalidResponse("QuickGO response violates exact ECO evidence filter")
+                    raise InvalidResponse("QuickGO response violates exact ECO evidence filter")
                 echo = row.get("geneProductId")
                 if not echo or (
                     row["goId"] not in expected
                     if reverse
                     else echo.rsplit(":", 1)[-1].upper() not in expected
                 ):
-                    raise _InvalidResponse(
+                    raise InvalidResponse(
                         "QuickGO response cannot be correlated to requested accession"
                     )
             rows.extend(page_rows)
@@ -757,7 +581,7 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
             # Live QuickGO uses current=total=0 for a genuine empty result.
             empty_page = not page_rows and body.get("numberOfHits") == 0 and info.get("total") == 0
             if info.get("current") is not None and info["current"] != page and not empty_page:
-                raise _InvalidResponse("QuickGO response echoes a different page")
+                raise InvalidResponse("QuickGO response echoes a different page")
             reported_pages = info.get("total")
             reported_hits = body.get("numberOfHits")
             if isinstance(reported_hits, int) and not isinstance(reported_hits, bool):
@@ -786,3 +610,53 @@ class QuickgoApiBackend(HTTPClientLifecycle, BackendBase):
             "total_annotations": total_annotations,
             "observed_annotations": len(rows),
         }
+
+
+def _plain(value: Any) -> str:
+    return str(value if value is not None else "").strip()
+
+
+def _hierarchy_value(term_id, complete, ancestors, paths) -> dict[str, Any]:
+    """One term's ``go.term.hierarchy`` value."""
+    term = complete[term_id]
+    ancestor_ids = ancestors[term_id].get("ancestors")
+    if ancestor_ids is not None and (
+        not isinstance(ancestor_ids, list) or any(not isinstance(x, str) for x in ancestor_ids)
+    ):
+        raise InvalidResponse("QuickGO ancestors must be identifiers")
+    parents = set()
+    for path in paths:
+        for edge in path:
+            if not isinstance(edge, dict) or any(
+                not isinstance(edge.get(key), str) for key in ("child", "parent", "relationship")
+            ):
+                raise InvalidResponse("QuickGO paths need typed edges")
+            if edge["child"] == term_id:
+                parents.add((edge["parent"], edge["relationship"]))
+    for field in ("replacements", "replaces"):
+        value = term.get(field)
+        if value is not None and (
+            not isinstance(value, list)
+            or any(
+                not isinstance(row, dict)
+                or not isinstance(row.get("id"), str)
+                or not isinstance(row.get("type"), str)
+                for row in value
+            )
+        ):
+            raise InvalidResponse("QuickGO replacement history needs typed records")
+    return {
+        "id": term_id,
+        "parents": [
+            {"id": identifier, "relation": relation} for identifier, relation in sorted(parents)
+        ],
+        "parent_scope": "observed is_a/part_of paths to the three GO aspect roots",
+        "ancestors": sorted(set(ancestor_ids)) if ancestor_ids is not None else None,
+        "ancestor_scope": "provider ancestor endpoint default relations, including self",
+        "replacements": term.get("replacements"),
+        "replaces": term.get("replaces"),
+        "history": term.get("history"),
+        "is_obsolete": term.get("isObsolete"),
+        "paths": paths,
+        "source": "QuickGO complete, ancestors and paths endpoints",
+    }

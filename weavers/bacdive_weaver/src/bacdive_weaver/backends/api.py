@@ -24,46 +24,37 @@ read collects all observations through ``_as_list``.
 from __future__ import annotations
 
 import json
-import logging
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any
 from urllib.parse import quote
 
 import httpx
-from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core import ApiBackend, Batch, Found, InvalidResponse, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
 from bacdive_weaver.identifiers import collection_id, genome_id, project_identifiers
 from bacdive_weaver.vocab import REQUEST_POLICIES
 
-logger = logging.getLogger("bacdive_weaver.api")
-
 DEFAULT_BASE_URL = "https://api.bacdive.dsmz.de/v2"
 _FETCH_BATCH = 100  # /fetch accepts up to 100 semicolon-joined ids per call
 
 
-class _InvalidResponse(ValueError):
-    """A malformed BacDive source response."""
-
-
 def _strain_id(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, (str, int)) or not str(value).isdigit():
-        raise _InvalidResponse("BacDive strain identifier must be a positive integer")
+        raise InvalidResponse("BacDive strain identifier must be a positive integer")
     try:
         result = int(value)
     except ValueError as exc:
-        raise _InvalidResponse("BacDive strain identifier is too large") from exc
+        raise InvalidResponse("BacDive strain identifier is too large") from exc
     if result < 1:
-        raise _InvalidResponse("BacDive strain identifier must be positive")
+        raise InvalidResponse("BacDive strain identifier must be positive")
     return result
 
 
 def _validated_record(record: Any) -> dict[str, Any]:
     if not isinstance(record, dict) or "Name and taxonomic classification" not in record:
-        raise _InvalidResponse("BacDive strain must contain taxonomic classification")
+        raise InvalidResponse("BacDive strain must contain taxonomic classification")
     for section in (
         "Name and taxonomic classification",
         "Morphology",
@@ -75,10 +66,10 @@ def _validated_record(record: Any) -> dict[str, Any]:
             not isinstance(value, (dict, list))
             or (isinstance(value, list) and any(not isinstance(row, dict) for row in value))
         ):
-            raise _InvalidResponse(f"BacDive {section} must be an object or object list")
+            raise InvalidResponse(f"BacDive {section} must be an object or object list")
     for row in _as_list(record["Name and taxonomic classification"]):
         if row.get("type strain") is not None and not isinstance(row["type strain"], str):
-            raise _InvalidResponse("BacDive type strain flag must be a string or null")
+            raise InvalidResponse("BacDive type strain flag must be a string or null")
     for section, keys in (
         ("Morphology", ("cell morphology",)),
         ("Physiology and metabolism", ("oxygen tolerance", "spore formation")),
@@ -91,7 +82,7 @@ def _validated_record(record: Any) -> dict[str, Any]:
                     not isinstance(value, (dict, list))
                     or (isinstance(value, list) and any(not isinstance(row, dict) for row in value))
                 ):
-                    raise _InvalidResponse(f"BacDive {key} must be an object or object list")
+                    raise InvalidResponse(f"BacDive {key} must be an object or object list")
     return record
 
 
@@ -110,7 +101,7 @@ def _is_type_strain(record: dict[str, Any]) -> bool:
         for row in _as_list(record.get("Name and taxonomic classification"))
     }
     if "yes" in flags and "no" in flags:
-        raise _InvalidResponse("Conflicting BacDive type-strain flags require review")
+        raise InvalidResponse("Conflicting BacDive type-strain flags require review")
     return "yes" in flags
 
 
@@ -194,10 +185,15 @@ def _split_name(name: str) -> tuple[str, str | None]:
     return genus, species
 
 
-class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
+_BINOMIAL_ONLY = {"sp.", "spp.", "cf.", "aff."}
+
+
+class BacdiveApiBackend(ApiBackend):
     """BacDive v2 REST backend. Always configured — the v2 API is free, no key."""
 
-    name = "api"
+    source = "bacdive"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
 
     def __init__(
         self,
@@ -205,9 +201,15 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         base_url: str = DEFAULT_BASE_URL,
         client: httpx.AsyncClient | None = None,
         max_strains_scanned: int = 1000,
-        max_concurrency: int = 4,
+        max_concurrency: int | None = None,
     ) -> None:
-        self._configure_client(client, base_url)
+        if max_concurrency is not None and (
+            isinstance(max_concurrency, bool)
+            or not isinstance(max_concurrency, int)
+            or max_concurrency < 1
+        ):
+            raise ValueError("max_concurrency must be a positive integer")
+        super().__init__(base_url=base_url, client=client, max_in_flight=max_concurrency)
         if (
             isinstance(max_strains_scanned, bool)
             or not isinstance(max_strains_scanned, int)
@@ -215,17 +217,6 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         ):
             raise ValueError("max_strains_scanned must be a positive integer")
         self._max_strains_scanned = max_strains_scanned
-        if (
-            isinstance(max_concurrency, bool)
-            or not isinstance(max_concurrency, int)
-            or max_concurrency < 1
-        ):
-            raise ValueError("max_concurrency must be a positive integer")
-        self._max_concurrency = max_concurrency
-
-    def is_configured(self) -> bool:
-        """The BacDive v2 API needs no key or local data, so it's always usable."""
-        return True
 
     def fingerprint(self) -> str:
         """BacDive v2 is a live service; the fingerprint pins the API contract version."""
@@ -235,279 +226,141 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
             contract=f"bacdive-api-v2:source={self._base_url}:scan={self._max_strains_scanned}",
         )
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
+    @handles("describe_traits")
+    async def describe_traits(self, batch: Batch) -> list[LookupRecord]:
+        """A species' type strain and its traits. The whole record arrives in one fetch,
+        so every trait is computed and the shared mapper filters to what was asked."""
 
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "bacdive", policy=self.request_policy)
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        if capability_id == "map_to_strain":
-            return await self._map_to_strain(queries)
-        if capability_id == "map_from_strain":
-            results = await self._describe_strains(queries)
-            for index, result in enumerate(results):
-                if result.found:
-                    try:
-                        result = replace(
-                            result,
-                            values=deepcopy(
-                                project_identifiers(
-                                    result.values["microbe.trait.records"]["source"]
-                                )
-                            ),
-                        )
-                    except ValueError as exc:
-                        result = replace(result, found=False, values={}, error=str(exc))
-                results[index] = result
-            return results
-        if capability_id == "describe_strain":
-            return await self._describe_strains(queries)
-        if capability_id == "list_strains":
-            return await self._list_strains(queries)
-        # The whole record arrives in one fetch, so we compute every trait and let
-        # the shared mapper filter to requested_outputs; no per-group gating needed.
-        names = [str(q.get("organism.scientific_name", "")).strip() for q in queries]
-        representatives = dict(zip(names, queries))
-        distinct = list(representatives)
-
-        async def one(name):
-            return await self._resolve_one(representatives[name], name)
-
-        records = await map_bounded(distinct, one, limit=self._max_concurrency)
-        by_name = dict(zip(distinct, records))
-        return [
-            replace(by_name[name], query=q, values=deepcopy(by_name[name].values))
-            for name, q in zip(names, queries)
-        ]
-
-    async def _map_to_strain(self, queries):
-        normalized = []
-        for query in queries:
-            if query.get("culture.collection.id") is not None:
-                value = collection_id(query["culture.collection.id"])
-                normalized.append(("culturecollectionno", value))
-            else:
-                normalized.append(("sequence_genome", genome_id(query.get("genome.accession"))))
-
-        async def one(key):
-            endpoint, value = key
-            if value is None:
-                return LookupRecord(query={}, found=False)
-            try:
-                ids = await self._ids_for_path(f"/{endpoint}/{quote(value, safe='')}")
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                return LookupRecord(query={}, error=f"BacDive identifier mapping failed: {exc}")
-            return LookupRecord(
-                query={},
-                found=bool(ids),
-                values={
-                    "microbe.bacdive.strain_id": ids,
-                    "microbe.bacdive.strain_coverage": {
-                        "input": value,
-                        "source_endpoint": endpoint,
-                        "scope": "exact provider identifier listing; multiplicity retained",
-                    },
-                }
-                if ids
-                else {},
-            )
-
-        distinct = list(dict.fromkeys(normalized))
-        records = await map_bounded(distinct, one, limit=self._max_concurrency)
-        by_key = dict(zip(distinct, records))
-        return [
-            replace(by_key[key], query=query, values=deepcopy(by_key[key].values))
-            for key, query in zip(normalized, queries)
-        ]
-
-    async def _list_strains(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
-        names = [str(q.get("organism.scientific_name", "")).strip() for q in queries]
-
-        async def one(name: str) -> LookupRecord:
-            query = {"organism.scientific_name": name}
+        async def request(names: list[str]) -> dict[str, Any]:
+            (name,) = names
             genus, species = _split_name(name)
             if not genus:
-                return LookupRecord(query=query, found=False)
-            if len(name.split()) != 2 or species.lower() in {"sp.", "spp.", "cf.", "aff."}:
-                return LookupRecord(
-                    query=query,
-                    error="BacDive strain listing requires an unqualified binomial species name",
-                )
-            try:
-                ids = await self._strain_ids(genus, species)
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                return LookupRecord(query=query, error=f"BacDive listing failed: {exc}")
-            return LookupRecord(
-                query=query,
-                found=bool(ids),
-                values={
-                    "microbe.bacdive.strain_id": ids,
+                return {}
+            if len(name.split()) != 2 or species.lower() in _BINOMIAL_ONLY:
+                return {
+                    name: InvalidResponse(
+                        "BacDive type-strain lookup requires an unqualified binomial species "
+                        "name; genus/subspecies/strain inputs are unsupported"
+                    )
+                }
+            type_strain = await self._find_type_strain(genus, species)
+            return {} if type_strain is None else {name: type_strain}
+
+        names = batch.keys("organism.scientific_name")
+        found = await self.lookup(names, request, chunk_size=1, source="BacDive API")
+        return batch.records(names, found, lambda query, strain: _type_strain_record(query, strain))
+
+    @handles("list_strains")
+    async def list_strains(self, batch: Batch) -> list[LookupRecord]:
+        async def request(names: list[str]) -> dict[str, Any]:
+            (name,) = names
+            genus, species = _split_name(name)
+            if not genus:
+                return {}
+            if len(name.split()) != 2 or species.lower() in _BINOMIAL_ONLY:
+                return {
+                    name: InvalidResponse(
+                        "BacDive strain listing requires an unqualified binomial species name"
+                    )
+                }
+            ids = await self._strain_ids(genus, species)
+            return {name: ids} if ids else {}
+
+        names = batch.keys("organism.scientific_name")
+        found = await self.lookup(names, request, chunk_size=1, source="BacDive listing")
+        return batch.records(
+            names,
+            found,
+            lambda query, ids: LookupRecord(
+                query,
+                True,
+                {
+                    "microbe.bacdive.strain_id": list(ids),
                     "microbe.bacdive.strain_coverage": {
                         "scope": "observed provider binomial listing; type and non-type strains",
                     },
                 },
-            )
-
-        distinct = sorted(set(names))
-        values = await map_bounded(distinct, one, limit=self._max_concurrency)
-        by_name = dict(zip(distinct, values))
-        return [
-            replace(by_name[name], query=query, values=deepcopy(by_name[name].values))
-            for name, query in zip(names, queries)
-        ]
-
-    async def _describe_strains(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
-        identifiers = []
-        errors = {}
-        for index, query in enumerate(queries):
-            try:
-                identifiers.append(_strain_id(query.get("microbe.bacdive.strain_id")))
-            except _InvalidResponse as exc:
-                identifiers.append(None)
-                errors[index] = str(exc)
-        distinct = sorted({identifier for identifier in identifiers if identifier is not None})
-        records = {}
-        source_errors = {}
-        for start in range(0, len(distinct), _FETCH_BATCH):
-            chunk = distinct[start : start + _FETCH_BATCH]
-            try:
-                records.update(await self._fetch_records(chunk, allow_missing=True))
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    source_errors.update(dict.fromkeys(chunk, f"BacDive exact fetch failed: {exc}"))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                source_errors.update(dict.fromkeys(chunk, f"BacDive exact fetch failed: {exc}"))
-        results = []
-        for index, (query, identifier) in enumerate(zip(queries, identifiers)):
-            error = errors.get(index) or source_errors.get(identifier)
-            if error:
-                results.append(LookupRecord(query=query, error=error))
-            elif identifier not in records:
-                results.append(LookupRecord(query=query, found=False))
-            else:
-                record = records[identifier]
-                values, conflicts = _trait_projection(record)
-                values["microbe.trait.records"] = {
-                    "scope": "exact_strain",
-                    "strain_id": identifier,
-                    "matched_taxonomy": _canonical_evidence(
-                        record["Name and taxonomic classification"]
-                    ),
-                    "conflicts": conflicts,
-                    "source": _canonical_evidence(record),
-                }
-                taxonomy = _as_list(record["Name and taxonomic classification"])
-                flags = {
-                    row.get("type strain") for row in taxonomy if row.get("type strain") is not None
-                }
-                literature = record.get("Literature")
-                sequences = record.get("Sequence information")
-                values["microbe.bacdive.strain"] = {
-                    "strain_id": identifier,
-                    "taxonomy": deepcopy(taxonomy),
-                    "type_strain": next(iter(flags)) if len(flags) == 1 else None,
-                    "culture_collection_references": [
-                        {
-                            "source_text": row["culture collection no."],
-                            "source_reference": row.get("@ref"),
-                        }
-                        for row in _as_list(literature)
-                        if isinstance(row, dict) and row.get("culture collection no.")
-                    ]
-                    if literature is not None
-                    else None,
-                    "sequence_references": deepcopy(sequences),
-                    "isolation_references": deepcopy(
-                        record.get("Isolation, sampling and environmental information")
-                    ),
-                    "source": deepcopy(record),
-                    "scope": "this exact BacDive strain; traits do not apply to every strain of its species",
-                }
-                results.append(
-                    LookupRecord(
-                        query=query,
-                        found=True,
-                        values=values,
-                        warnings=tuple(
-                            f"Conflicting BacDive observations for {key}; scalar omitted: {observed}"
-                            for key, observed in conflicts.items()
-                        ),
-                    )
-                )
-        return results
-
-    async def _resolve_one(self, query: dict[str, Any], name: str) -> LookupRecord:
-        genus, species = _split_name(name)
-        if not genus:
-            return LookupRecord(query=query, found=False)
-        if len(name.split()) != 2 or species.lower() in {"sp.", "spp.", "cf.", "aff."}:
-            return LookupRecord(
-                query=query,
-                error="BacDive type-strain lookup requires an unqualified binomial species name; genus/subspecies/strain inputs are unsupported",
-            )
-        try:
-            type_strain = await self._find_type_strain(genus, species)
-        except (
-            httpx.HTTPError,
-            json.JSONDecodeError,
-            UnicodeDecodeError,
-            _InvalidResponse,
-        ) as exc:  # expected source failures are values
-            logger.warning("BacDive lookup failed for %r: %s", name, exc)
-            return LookupRecord(query=query, error=f"BacDive API error: {format_exc(exc)}")
-
-        if type_strain is None:
-            return LookupRecord(query=query, found=False)
-        values, conflicts = _trait_projection(type_strain)
-        values["microbe.trait.records"] = {
-            "scope": "type_strain_representative",
-            "strain_id": type_strain["_braidworks_strain_id"],
-            "matched_taxonomy": _canonical_evidence(
-                type_strain["Name and taxonomic classification"]
-            ),
-            "conflicts": conflicts,
-            "source": {
-                key: _canonical_evidence(value)
-                for key, value in type_strain.items()
-                if key != "_braidworks_strain_id"
-            },
-        }
-        return LookupRecord(
-            query=query,
-            found=True,
-            values=values,
-            warnings=tuple(
-                f"Conflicting BacDive observations for {key}; scalar omitted: {observed}"
-                for key, observed in conflicts.items()
             ),
         )
+
+    @handles("map_to_strain")
+    async def map_to_strain(self, batch: Batch) -> list[LookupRecord]:
+        """A culture collection number or genome accession -> the BacDive strains listed
+        under it (multiplicity kept)."""
+
+        def key(query: dict[str, Any]) -> Any:
+            if query.get("culture.collection.id") is not None:
+                value = collection_id(query["culture.collection.id"])
+                return ("culturecollectionno", value) if value else ""
+            value = genome_id(query.get("genome.accession"))
+            return ("sequence_genome", value) if value else ""
+
+        async def request(keys: list[tuple[str, str]]) -> dict[Any, Any]:
+            ((endpoint, value),) = keys
+            ids = await self._ids_for_path(f"/{endpoint}/{quote(value, safe='')}")
+            return {(endpoint, value): ids} if ids else {}
+
+        keys = [key(query) for query in batch.queries]
+        found = await self.lookup(keys, request, chunk_size=1, source="BacDive identifier mapping")
+        return batch.records(
+            keys,
+            found,
+            lambda query, ids: LookupRecord(
+                query,
+                True,
+                {
+                    "microbe.bacdive.strain_id": list(ids),
+                    "microbe.bacdive.strain_coverage": {
+                        "input": key(query)[1],
+                        "source_endpoint": key(query)[0],
+                        "scope": "exact provider identifier listing; multiplicity retained",
+                    },
+                },
+            ),
+        )
+
+    @handles("describe_strain")
+    async def describe_strain(self, batch: Batch) -> list[LookupRecord]:
+        return await self._describe_strains(batch)
+
+    @handles("map_from_strain")
+    async def map_from_strain(self, batch: Batch) -> list[LookupRecord]:
+        results = await self._describe_strains(batch)
+        for index, result in enumerate(results):
+            if result.found:
+                try:
+                    result = replace(
+                        result,
+                        values=deepcopy(
+                            project_identifiers(result.values["microbe.trait.records"]["source"])
+                        ),
+                    )
+                except ValueError as exc:
+                    result = replace(result, found=False, values={}, error=str(exc))
+            results[index] = result
+        return results
+
+    async def _describe_strains(self, batch: Batch) -> list[LookupRecord]:
+        """Exact strain ids -> their records, up to 100 per ``/fetch`` request. A strain id
+        that is not a positive integer is an error for that query alone."""
+        keys: list[Any] = []
+        invalid: dict[Any, str] = {}
+        for index, query in enumerate(batch.queries):
+            try:
+                keys.append(_strain_id(query.get("microbe.bacdive.strain_id")))
+            except InvalidResponse as exc:
+                keys.append(("invalid", index))
+                invalid[("invalid", index)] = str(exc)
+        valid = [k for k in keys if isinstance(k, int)]
+
+        async def request(chunk: list[int]) -> dict[int, dict[str, Any]]:
+            return await self._fetch_records(chunk, allow_missing=True)
+
+        found = await self.lookup(
+            valid, request, chunk_size=_FETCH_BATCH, source="BacDive exact fetch"
+        )
+        found = found | Found(failed=invalid)
+        return batch.records(keys, found, _strain_record)
 
     async def _strain_ids(self, genus: str, species: str) -> list[int]:
         return await self._ids_for_path(f"/taxon/{genus}/{species}")
@@ -517,21 +370,20 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         identifiers: set[int] = set()
         while path:
             if path in seen_pages or len(seen_pages) >= self._max_strains_scanned:
-                raise _InvalidResponse(
+                raise InvalidResponse(
                     "incomplete strain scan: pagination cycle/budget; complete=false"
                 )
             seen_pages.add(path)
-            resp = await self._http().get(path)
-            if is_not_found_status(resp.status_code):
+            resp = await self.get_if_found(path)
+            if resp is None:
                 if len(seen_pages) > 1:
-                    raise _InvalidResponse("incomplete strain scan: continuation page unavailable")
+                    raise InvalidResponse("incomplete strain scan: continuation page unavailable")
                 return []
-            resp.raise_for_status()
             page = resp.json()
             if not isinstance(page, dict) or not isinstance(page.get("results"), list):
-                raise _InvalidResponse("BacDive taxon response must contain an identifier list")
+                raise InvalidResponse("BacDive taxon response must contain an identifier list")
             if page.get("next") is not None and not isinstance(page["next"], str):
-                raise _InvalidResponse("BacDive next page must be a URL string or null")
+                raise InvalidResponse("BacDive next page must be a URL string or null")
             identifiers.update(_strain_id(identifier) for identifier in page["results"])
             path = page.get("next")
         return sorted(identifiers)
@@ -548,15 +400,17 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         nominate = f"{subspecies}{str(species).casefold()}"
         nominate_type: dict[str, Any] | None = None
         matched_any = False
-        for start in range(0, len(budgeted), _FETCH_BATCH):
-            chunk = budgeted[start : start + _FETCH_BATCH]
-            records = await self._fetch_records(chunk)
+        # One chunk at a time, in id order: the smallest matching type strain wins, so
+        # the scan stops as soon as it is found.
+        async for chunk, records in self.scan(
+            budgeted, self._fetch_records, chunk_size=_FETCH_BATCH
+        ):
             for identifier in chunk:
                 record = records[identifier]
                 taxonomy_rows = _as_list(record["Name and taxonomic classification"])
                 names = {str(row.get("species") or "").strip().casefold() for row in taxonomy_rows}
                 if not names or "" in names:
-                    raise _InvalidResponse("BacDive record lacks matched species identity")
+                    raise InvalidResponse("BacDive record lacks matched species identity")
                 if any(
                     name != expected and not name.startswith(subspecies) for name in names
                 ) or any(
@@ -580,9 +434,9 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
             return nominate_type
         if budgeted and not matched_any:
             # Not one listed record is this species: the listing is not about it.
-            raise _InvalidResponse("BacDive record species conflicts with requested binomial")
+            raise InvalidResponse("BacDive record species conflicts with requested binomial")
         if len(ids) > len(budgeted):
-            raise _InvalidResponse(
+            raise InvalidResponse(
                 f"incomplete strain scan: scanned={len(budgeted)}, limit={self._max_strains_scanned}, complete=false; type-strain absence is not established"
             )
         return None
@@ -594,28 +448,102 @@ class BacdiveApiBackend(HTTPClientLifecycle, BackendBase):
         if not strain_ids:
             return {}
         joined = ";".join(str(i) for i in strain_ids)
-        resp = await self._http().get(f"/fetch/{joined}")
-        resp.raise_for_status()
+        resp = await self.get_if_found(f"/fetch/{joined}")
+        if resp is None:  # a 400/404
+            if allow_missing:
+                return {}
+            # the listing named these strains, so their records must exist
+            raise InvalidResponse("BacDive listed strain records are unavailable")
         body = resp.json()
         if not isinstance(body, dict) or not isinstance(body.get("results"), dict):
-            raise _InvalidResponse("BacDive fetch response must contain records keyed by strain id")
+            raise InvalidResponse("BacDive fetch response must contain records keyed by strain id")
         results = {
             _strain_id(key): _validated_record(value) for key, value in body["results"].items()
         }
         for identifier, record in results.items():
             general = record.get("General")
             if general is not None and not isinstance(general, dict):
-                raise _InvalidResponse("BacDive General section must be an object")
+                raise InvalidResponse("BacDive General section must be an object")
             if (
                 general
                 and general.get("BacDive-ID") is not None
                 and _strain_id(general["BacDive-ID"]) != identifier
             ):
-                raise _InvalidResponse("BacDive record ID conflicts with keyed identity")
+                raise InvalidResponse("BacDive record ID conflicts with keyed identity")
         if set(results) - set(strain_ids) or (
             not allow_missing and set(results) != set(strain_ids)
         ):
-            raise _InvalidResponse(
+            raise InvalidResponse(
                 "BacDive fetch response does not match requested strain identifiers"
             )
         return results
+
+
+def _type_strain_record(query: dict[str, Any], type_strain: dict[str, Any]) -> LookupRecord:
+    values, conflicts = _trait_projection(type_strain)
+    values["microbe.trait.records"] = {
+        "scope": "type_strain_representative",
+        "strain_id": type_strain["_braidworks_strain_id"],
+        "matched_taxonomy": _canonical_evidence(type_strain["Name and taxonomic classification"]),
+        "conflicts": conflicts,
+        "source": {
+            key: _canonical_evidence(value)
+            for key, value in type_strain.items()
+            if key != "_braidworks_strain_id"
+        },
+    }
+    return LookupRecord(
+        query=query,
+        found=True,
+        values=values,
+        warnings=tuple(
+            f"Conflicting BacDive observations for {key}; scalar omitted: {observed}"
+            for key, observed in conflicts.items()
+        ),
+    )
+
+
+def _strain_record(query: dict[str, Any], record: dict[str, Any]) -> LookupRecord:
+    identifier = _strain_id(query.get("microbe.bacdive.strain_id"))
+    values, conflicts = _trait_projection(record)
+    values["microbe.trait.records"] = {
+        "scope": "exact_strain",
+        "strain_id": identifier,
+        "matched_taxonomy": _canonical_evidence(record["Name and taxonomic classification"]),
+        "conflicts": conflicts,
+        "source": _canonical_evidence(record),
+    }
+    taxonomy = _as_list(record["Name and taxonomic classification"])
+    flags = {row.get("type strain") for row in taxonomy if row.get("type strain") is not None}
+    literature = record.get("Literature")
+    sequences = record.get("Sequence information")
+    values["microbe.bacdive.strain"] = {
+        "strain_id": identifier,
+        "taxonomy": deepcopy(taxonomy),
+        "type_strain": next(iter(flags)) if len(flags) == 1 else None,
+        "culture_collection_references": [
+            {
+                "source_text": row["culture collection no."],
+                "source_reference": row.get("@ref"),
+            }
+            for row in _as_list(literature)
+            if isinstance(row, dict) and row.get("culture collection no.")
+        ]
+        if literature is not None
+        else None,
+        "sequence_references": deepcopy(sequences),
+        "isolation_references": deepcopy(
+            record.get("Isolation, sampling and environmental information")
+        ),
+        "source": deepcopy(record),
+        "scope": "this exact BacDive strain; traits do not apply to every strain of its species",
+    }
+    return LookupRecord(
+        query=query,
+        found=True,
+        values=values,
+        warnings=tuple(
+            f"Conflicting BacDive observations for {key}; scalar omitted: {observed}"
+            for key, observed in conflicts.items()
+        ),
+    )

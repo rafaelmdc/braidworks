@@ -132,7 +132,9 @@ async def fetch_chunks(
     Distinct non-empty keys are sorted, cut into chunks of ``chunk_size`` and sent
     together, at most ``max_in_flight`` at once. ``found`` holds the payloads the source
     returned for keys it was asked about; ``failed`` maps each key of a failed chunk to
-    its error message. A 400/404 for a chunk means its keys were not found. Expected
+    its error message. ``request`` may return an :class:`InvalidResponse` as one key's
+    payload when only that key failed (an ambiguous match); it goes to ``failed``. A
+    400/404 for a chunk means its keys were not found. Expected
     failures become values: HTTP and network errors, :class:`InvalidResponse`, JSON and
     Unicode decode errors, ``TimeoutError`` from a job that never finished, and
     ``expected``. Anything else, a plain ``ValueError`` included, is a bug and propagates.
@@ -145,7 +147,11 @@ async def fetch_chunks(
     from braidworks.core.errors import format_exc
     from braidworks.core.http import is_not_found_status
 
-    distinct = sorted({k for k in keys if k not in (None, "")}, key=str)
+    wanted = {k for k in keys if k not in (None, "")}
+    try:
+        distinct = sorted(wanted)  # numbers in numeric order, text in text order
+    except TypeError:
+        distinct = sorted(wanted, key=str)  # mixed kinds: a stable text order
     chunks = [distinct[i : i + chunk_size] for i in range(0, len(distinct), chunk_size)]
 
     async def ask(chunk: list[Any]) -> Mapping[Any, Any] | str:
@@ -173,5 +179,11 @@ async def fetch_chunks(
             failed.update(dict.fromkeys(chunk, answer))
         else:
             asked = set(chunk)
-            found.update({k: v for k, v in answer.items() if k in asked})
+            for k, v in answer.items():
+                if k not in asked:
+                    continue
+                if isinstance(v, InvalidResponse):  # this id alone failed (ambiguous, say)
+                    failed[k] = f"{source} error: {v}"
+                else:
+                    found[k] = v
     return found, failed

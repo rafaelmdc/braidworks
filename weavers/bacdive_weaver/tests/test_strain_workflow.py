@@ -65,7 +65,7 @@ async def test_exact_strain_fetch_chunks_at_provider_hundred_id_limit():
             requested_outputs=frozenset(),
             groups_to_compute=frozenset({"identity"}),
         )
-        assert [len(chunk) for chunk in calls] == [100, 1]
+        assert sorted(len(chunk) for chunk in calls) == [1, 100]  # chunks go out together
         assert len(records) == 101 and all(record.found for record in records)
 
 
