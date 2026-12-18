@@ -37,6 +37,7 @@ from braidworks.core import (
     InvalidResponse,
     LookupRecord,
     MatchStatus,
+    Page,
     ResolverRecord,
     handles,
 )
@@ -237,22 +238,6 @@ def _node_rank(node: dict[str, Any]) -> str | None:
     return rank.lower() if isinstance(rank, str) else rank
 
 
-class _PageGuard:
-    """Bound one report traversal; interrupted acquisition must not become absence."""
-
-    def __init__(self, limit: int) -> None:
-        self.limit = limit
-        self.seen: set[str | None] = set()
-
-    def check(self, token: str | None) -> None:
-        if token in self.seen or len(self.seen) >= self.limit:
-            raise InvalidResponse(
-                f"incomplete report acquisition: pages={len(self.seen)}, "
-                f"limit={self.limit}, complete=false; repeated token or page budget"
-            )
-        self.seen.add(token)
-
-
 def _rescore(query: str, name: str | None) -> float:
     """RapidFuzz token-set ratio on the 0..100 scale, matching the local fuzzy scale."""
     if not name:
@@ -339,32 +324,22 @@ class DatasetsV2Backend(ApiBackend):
     async def _report_pages(
         self, path: str, params: dict[str, Any], kind: str, *, empty_is_none: bool = False
     ) -> AsyncIterator[dict[str, Any]]:
-        """Each page of a paged report, within the page budget. A 400/404 on the first page
-        propagates (``lookup`` reads it as a miss); on a later page the acquisition is
-        incomplete, an error rather than absence."""
-        guard = _PageGuard(self._max_report_pages)
-        page_token: str | None = None
-        while True:
-            guard.check(page_token)
-            page_params = dict(params)
-            if page_token:
-                page_params["page_token"] = page_token
-            if len(guard.seen) == 1:
-                resp = await self.http.get(path, params=page_params)
-                resp.raise_for_status()
-            else:
-                found = await self.get_if_found(path, params=page_params)
-                if found is None:
-                    raise InvalidResponse(
-                        "incomplete report acquisition: continuation page unavailable; "
-                        "complete=false"
-                    )
-                resp = found
-            body = _report_payload(resp, kind, empty_is_none=empty_is_none)
+        """Each page of a paged Datasets report (``next_page_token``), within the page
+        budget; core's ``paginate`` decides what an interrupted acquisition is."""
+
+        def next_page(page: Page) -> tuple[str, dict[str, Any]] | None:
+            token = page.body.get("next_page_token")
+            return (path, {**params, "page_token": token}) if token else None
+
+        async for body in self.paginate(
+            path,
+            params=params,
+            next_page=next_page,
+            max_pages=self._max_report_pages,
+            label="NCBI report",
+            parse=lambda resp: _report_payload(resp, kind, empty_is_none=empty_is_none),
+        ):
             yield body
-            page_token = body.get("next_page_token")
-            if not page_token:
-                return
 
     async def _per_query(
         self,

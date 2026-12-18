@@ -403,8 +403,12 @@ class PdbeApiBackend(ApiBackend):
 - `self.scan(ids, request)` asks one chunk at a time, in order, so you can stop early.
 - Class settings for the client the base builds: `client_headers`, `follow_redirects`,
   `timeout`. A spec's `retry_budget` caps the total time of one request's retries.
-- Paging and job polling are sequential: do them inside a `request` function, with
-  `braidworks.core.wait_until` for the wait.
+- Page through results with `self.paginate(url, next_page=..., max_pages=..., label=...)`:
+  you say how to find the next page (a token in the body, a `Link` header, a page number);
+  core owns the page budget, repeated pages and a missing later page (an error, never
+  absence). `at_limit="stop"` makes the budget a reported truncation (`pager.truncated`)
+  instead of an error. Poll a job with `braidworks.core.wait_until`. Both run inside a
+  `request` function.
 
 `weaverkit verify` and the conformance tests check the wiring: a backend with a
 `[backend.<name>]` policy extends `ApiBackend`, an `ApiBackend` has one, and its handlers
@@ -419,6 +423,7 @@ modules it imports, for the hand-written copies the base class replaces:
 | `BW004` | a class named `*InvalidResponse*` | `braidworks.core.InvalidResponse` |
 | `BW005` | `is_not_found_status`, `except httpx.HTTPStatusError` | `self.lookup` |
 | `BW006` | `asyncio.sleep`, `time.sleep` | the policy's retries, `wait_until` |
+| `BW007` | a `while` loop that makes requests (hand-written paging) | `self.paginate` |
 
 There is no comment to switch a rule off: when a source does not fit, core gets a new
 hook. Ruff's `banned-api` flags the same calls in `backends/` as you type. A finding fails
@@ -527,6 +532,8 @@ Clients show "25 of 321" / "25+". Never silently drop items, and never put list
 sizes in a `coverage` blob — the `Listing` is their one home.
 
 ### Bounded pagination
+
+Use `self.paginate` (above); what follows is why it behaves as it does.
 
 For an endpoint that pages (QuickGO returns ~1 row per annotation evidence), loop
 `page`/`limit` up to a **cap**, accumulate, and `log()` when you truncate at the cap —

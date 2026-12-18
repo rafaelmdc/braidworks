@@ -384,7 +384,7 @@ class UniprotApiBackend(ApiBackend):
         if not ids:
             return {}
         return await MappingJobClient(
-            self.http, poll_tries=_IDMAP_POLL_TRIES, poll_delay=_IDMAP_POLL_DELAY
+            self, poll_tries=_IDMAP_POLL_TRIES, poll_delay=_IDMAP_POLL_DELAY
         ).run(from_db, to_db, ids)
 
     async def _best_hit(self, term: str, organism: str | None = None) -> dict[str, Any] | None:

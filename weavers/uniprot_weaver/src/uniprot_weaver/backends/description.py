@@ -9,7 +9,7 @@ from re import Pattern
 from typing import Any
 
 import httpx
-from braidworks.core import ApiBackend, Batch, LookupRecord, format_exc
+from braidworks.core import ApiBackend, Batch, LookupRecord, Page, format_exc
 
 from uniprot_weaver.backends.jobs import _next_link
 from uniprot_weaver.backends.validation import InvalidResponse, _object, _rows
@@ -103,33 +103,31 @@ async def describe_batch(
     whole chunk, an invalid entry only that accession."""
 
     async def request(chunk: list[str]) -> dict[str, Any]:
-        url: str | None = "/uniprotkb/search"
-        params: dict[str, Any] | None = {
+        params: dict[str, Any] = {
             "query": " OR ".join(f"accession:{acc}" for acc in chunk),
             "format": "json",
             "size": "500",
         }
         if "annotations" not in groups:
             params["fields"] = fields + (",sequence" if "sequence" in groups else "")
-        visited: set[str] = set()
         out: dict[str, Any] = {}
-        while url:
-            if url in visited or len(visited) >= _MAX_PAGES:
-                raise InvalidResponse("UniProt description pagination repeats or exceeds budget")
-            visited.add(url)
-            response = await backend.get_if_found(url, params=params)
-            if response is None:  # a 400/404
-                if len(visited) > 1:
-                    raise InvalidResponse("UniProt description continuation is unavailable")
-                break
-            body = _object(response.json(), "description response")
+        pages = backend.paginate(
+            "/uniprotkb/search",
+            params=params,
+            next_page=_next_description_page,
+            max_pages=_MAX_PAGES,
+            label="UniProt description",
+        )
+        async for body in pages:
+            response_headers = pages.last_response.headers
+            body = _object(body, "description response")
             release = {
-                k: response.headers[h]
+                k: response_headers[h]
                 for k, h in (
                     ("version", "x-uniprot-release"),
                     ("date", "x-uniprot-release-date"),
                 )
-                if h in response.headers
+                if h in response_headers
             }
             for entry in _rows(body.get("results"), "description results"):
                 acc = entry.get("primaryAccession")
@@ -147,18 +145,6 @@ async def describe_batch(
                     )
                 except InvalidResponse as exc:  # this accession alone
                     out[acc] = InvalidResponse(format_exc(exc))
-            url = _next_link(response)
-            if url is not None:
-                try:
-                    next_url = response.url.join(url)
-                except httpx.InvalidURL as exc:
-                    raise InvalidResponse(
-                        "UniProt description continuation URL is invalid"
-                    ) from exc
-                if next_url.scheme not in {"http", "https"} or not next_url.host:
-                    raise InvalidResponse("UniProt description continuation must use HTTP(S)")
-                url = str(next_url)
-            params = None
         return out
 
     def key(value: Any) -> str:
@@ -170,3 +156,17 @@ async def describe_batch(
     return batch.records(
         ids, found, lambda query, values: LookupRecord(query, True, deepcopy(values))
     )
+
+
+def _next_description_page(page: Page) -> tuple[str, None] | None:
+    """The next page from the ``Link`` header: an HTTP(S) URL, relative ones joined."""
+    url = _next_link(page.response)
+    if url is None:
+        return None
+    try:
+        next_url = page.response.url.join(url)
+    except httpx.InvalidURL as exc:
+        raise InvalidResponse("UniProt description continuation URL is invalid") from exc
+    if next_url.scheme not in {"http", "https"} or not next_url.host:
+        raise InvalidResponse("UniProt description continuation must use HTTP(S)")
+    return str(next_url), None

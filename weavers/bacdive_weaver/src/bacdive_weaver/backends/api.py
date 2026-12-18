@@ -366,26 +366,26 @@ class BacdiveApiBackend(ApiBackend):
         return await self._ids_for_path(f"/taxon/{genus}/{species}")
 
     async def _ids_for_path(self, path: str) -> list[int]:
-        seen_pages: set[str] = set()
-        identifiers: set[int] = set()
-        while path:
-            if path in seen_pages or len(seen_pages) >= self._max_strains_scanned:
-                raise InvalidResponse(
-                    "incomplete strain scan: pagination cycle/budget; complete=false"
-                )
-            seen_pages.add(path)
-            resp = await self.get_if_found(path)
-            if resp is None:
-                if len(seen_pages) > 1:
-                    raise InvalidResponse("incomplete strain scan: continuation page unavailable")
-                return []
+        """Every strain id a BacDive listing names, across its pages (``next`` URLs),
+        within the scan budget; a missing or repeated page is an incomplete scan."""
+
+        def parse(resp: httpx.Response) -> dict[str, Any]:
             page = resp.json()
             if not isinstance(page, dict) or not isinstance(page.get("results"), list):
                 raise InvalidResponse("BacDive taxon response must contain an identifier list")
             if page.get("next") is not None and not isinstance(page["next"], str):
                 raise InvalidResponse("BacDive next page must be a URL string or null")
+            return page
+
+        identifiers: set[int] = set()
+        async for page in self.paginate(
+            path,
+            next_page=lambda page: (page.body["next"], None) if page.body.get("next") else None,
+            max_pages=self._max_strains_scanned,
+            label="BacDive incomplete strain scan",
+            parse=parse,
+        ):
             identifiers.update(_strain_id(identifier) for identifier in page["results"])
-            path = page.get("next")
         return sorted(identifiers)
 
     async def _find_type_strain(self, genus: str, species: str | None) -> dict[str, Any] | None:

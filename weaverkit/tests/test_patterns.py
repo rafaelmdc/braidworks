@@ -65,6 +65,20 @@ def test_a_clean_api_backend_has_no_findings(tmp_path):
         ("def f():\n    try: pass\n    except (httpx.HTTPStatusError, ValueError): pass", "BW005"),
         ("import asyncio\nasync def f(): await asyncio.sleep(1)", "BW006"),
         ("import time\ndef f(): time.sleep(1)", "BW006"),
+        (
+            (
+                "async def f(self, url):\n    while url:\n        r = await self.http.get(url)\n"
+                "        url = r.json().get('next')"
+            ),
+            "BW007",
+        ),
+        (
+            (
+                "async def f(self, url):\n    while url:\n"
+                "        r = await self.get_if_found(url)\n        url = None"
+            ),
+            "BW007",
+        ),
     ],
 )
 def test_each_rule_flags_its_pattern(tmp_path, code, rule):
@@ -241,3 +255,8 @@ def test_an_api_backend_carries_the_spec_capability_chunk_sizes():
 
     weaver = SimpleNamespace(_backends={"api": Sized(base_url="https://t.test")})
     assert api_backend_problems(weaver, spec) == []
+
+
+def test_a_while_loop_without_requests_is_not_paging(tmp_path):
+    code = API_HEADER + "def f(xs):\n    while xs:\n        xs.pop()\n"
+    assert _rules(tmp_path, {"backends/api.py": code}) == []

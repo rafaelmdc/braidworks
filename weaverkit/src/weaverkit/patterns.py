@@ -26,6 +26,7 @@ RULES = {
     "BW004": "defines its own invalid-response exception; raise braidworks.core.InvalidResponse",
     "BW005": "decides by hand what an HTTP status means; self.lookup does (a 400/404 is a miss)",
     "BW006": "waits by hand; the request policy retries, braidworks.core.wait_until polls",
+    "BW007": "pages through results by hand; use self.paginate",
 }
 
 _CONCURRENCY = {
@@ -105,6 +106,21 @@ def _is_chunk_range(call: ast.AST) -> bool:
     )
 
 
+def _is_request(node: ast.AST) -> bool:
+    """A call to ``self.http.<verb>`` or ``self.get_if_found``."""
+    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+        return False
+    func = node.func
+    if func.attr == "get_if_found":
+        return True
+    owner = func.value
+    return (
+        func.attr in {"get", "post", "put", "patch", "delete", "request", "stream"}
+        and isinstance(owner, ast.Attribute)
+        and owner.attr == "http"
+    )
+
+
 def _except_types(handler: ast.ExceptHandler) -> list[ast.AST]:
     if handler.type is None:
         return []
@@ -127,6 +143,9 @@ def _findings(tree: ast.Module) -> Iterator[tuple[str, int]]:
         elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
             if _is_chunk_range(node.iter):
                 yield "BW002", getattr(node, "lineno", node.iter.lineno)
+        elif isinstance(node, ast.While):
+            if any(_is_request(inner) for inner in ast.walk(node)):
+                yield "BW007", node.lineno
         elif isinstance(node, ast.ClassDef) and "InvalidResponse" in node.name:
             yield "BW004", node.lineno
         elif isinstance(node, ast.ExceptHandler) and any(
