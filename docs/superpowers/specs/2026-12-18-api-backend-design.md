@@ -1,0 +1,176 @@
+# One required way to write an API backend, checked by verify
+
+Status: approved in conversation 2026-12-18 (P1.16.6). Follows #550
+(`2026-12-17-request-execution-design.md`), which built the shared pieces.
+
+## Why
+
+#550 put batching, limits and retries in core, but only 3 of the 11 API sources use all of
+it. The rest still copy the same code:
+
+| Copied pattern | Where |
+| --- | --- |
+| a private `_InvalidResponse` exception | 11 sources |
+| an `except (httpx.HTTPError, json.JSONDecodeError, …)` tuple | 28 places |
+| a not-found block (`is_not_found_status` → miss) | 26, in 9 sources |
+| a hand-written `for start in range(0, len(ids), CHUNK)` loop | 7 |
+| a per-id `map_bounded` loop | 9 |
+| a private retry loop (Wikidata) | 1 |
+
+Each copy decides on its own what a failure means, so two sources can report the same
+upstream problem differently, and nothing stops a new source from adding another copy.
+The owner wants the framework to leave no choice, the way Rust does: the right way is the
+only way that loads.
+
+## Goals
+
+- One base class, `ApiBackend`, that every API backend must extend. It owns `fetch`, the
+  HTTP client, batching, limits, retries and failure handling. A source writes only how
+  to ask for a chunk of ids and how to read the answer.
+- Breaking the rules fails as early as Python allows: when the class is defined, then in
+  `weaverkit verify` and the conformance tests, then in `make lint`.
+- No opt-out. When a source does not fit, the base class gets a new hook (a reviewed core
+  change every source then shares).
+- Behaviour unchanged: same found / not found / error status for every input, same values.
+
+## Non-goals
+
+- Local backends. Local data already goes through `braidworks setup` and `[[local_data]]`.
+  They are covered only by the shared rules below (no `gather`, no raw clients).
+- Removing the `ensure_*` shims (#539). That is a breaking removal and stays at P4.
+- Semgrep, pytest-archon or other new checkers. `verify`, Ruff and import-linter cover it.
+
+## Anti-goals
+
+- A base class that grows into a framework inside the framework. It stays one level deep
+  and small: a final `fetch`, the client, and `lookup`.
+- Changing error *status* while standardising error *text*. Error messages become
+  `"<source> error: <exception>"`; tests that pin an old message are updated, tests that
+  pin a status are not.
+
+## Approaches considered
+
+1. **Optional base class, checks enforce outcomes.** Easier to keep working for odd
+   sources, but leaves two ways to write a backend. Rejected by the owner.
+2. **Required base class, checked at class definition and in verify (chosen).** One way.
+   Odd shapes push changes into core, which is the right pressure inside a framework.
+3. **Checkers only (Semgrep or AST rules, no base class).** Catches copies after the fact
+   but does not remove them; every source still writes its own fetch.
+
+## Design
+
+### The source's side
+
+```python
+class PdbeApiBackend(ApiBackend):
+    source = "pdbe"                       # limiter and error label
+    request_policy = REQUEST_POLICIES["api"]
+    default_base_url = "https://www.ebi.ac.uk/pdbe/api"
+
+    def fingerprint(self) -> str: ...
+
+    @handles("describe_structure")
+    async def describe_structure(self, batch: Batch) -> list[LookupRecord]:
+        async def summaries(chunk: list[str]) -> dict[str, dict]:
+            resp = await self.http.post("/pdb/entry/summary", content=",".join(chunk))
+            resp.raise_for_status()
+            return {...}                  # {id: payload}; raise InvalidResponse on bad shape
+        ids = batch.keys("pdb.id")
+        found = await self.lookup(ids, summaries)
+        return batch.records(ids, found, lambda query, row: _describe(row))
+```
+
+- **`@handles("<capability>")`** marks one async method per capability. The base's final
+  `fetch` routes `capability_id` to it and raises `UnsupportedCapability` otherwise.
+- **`self.http`** is the `PacedHTTPClient` built from `request_policy` (final property).
+- **`self.lookup(ids, request, *, chunk_size=None, source=None, expected=())`** is
+  `fetch_chunks` with the policy filled in: distinct ids, sorted, chunked (capability
+  `chunk_size`, else the policy's), sent together within the source's limit; a 400/404
+  means not found; an expected failure becomes an error for that chunk's ids only. It
+  returns a `Found` (payloads and failures by id). A handler may call it several times
+  (a list, then its details); failures accumulate per id.
+- **`batch`** carries `queries`, `groups`, `requested_outputs`, `params` and
+  `capability_id`, plus `keys(field)` (one normalised key per query) and
+  `records(keys, found, build, *, on_error=None)` (one record per query, in order: error,
+  miss, or `build(query, payload)`).
+- **`InvalidResponse(ValueError)`** in core replaces the 11 private classes. JSON and
+  Unicode decode errors are `ValueError`s already, so the except tuples go away.
+- Paging and job polling are sequential by nature and live inside a `request` function
+  (`lookup` with chunk size 1). Polling waits use a core `wait_until` helper, not a raw
+  `asyncio.sleep`.
+- Constructor arguments the sources take today (`max_concurrency`, keys, windows) stay.
+  `max_concurrency` becomes an override of the policy's `max_in_flight`.
+
+### What the base class enforces
+
+`ApiBackend.__init_subclass__` raises `TypeError` when a subclass:
+- overrides `fetch`, `http`, `lookup` or `_client_for` (also `@typing.final`);
+- has no `@handles` method, or a handler that is not `async`, or two handlers for one id;
+- does not set `source` (a non-empty string) or `request_policy` (a `RequestPolicy`).
+
+`fetch` also checks at run time that the handler returned exactly one record per query.
+
+### Checks outside the class
+
+**`weaverkit verify`** (new `weaverkit/patterns.py`, also run by a repo test over every
+source and by `WeaverConformanceTests.test_api_backends_use_the_base`):
+- every backend with a `[backend.<name>]` policy in the spec is an `ApiBackend`, and
+  every `ApiBackend` has one; its handled ids match the spec's capabilities for it;
+- in a package's `backends/` modules and the package modules they import, it flags:
+
+| Rule | Flags | Use instead |
+| --- | --- | --- |
+| `BW001` | `asyncio.gather`, `TaskGroup`, `create_task`, `map_bounded` | `self.lookup` |
+| `BW002` | `for … in range(0, len(x), n)` chunk loops | `self.lookup` |
+| `BW003` | constructing `httpx.AsyncClient`/`Client` or `PacedHTTPClient` | `self.http` |
+| `BW004` | a class named `*InvalidResponse*` | `braidworks.core.InvalidResponse` |
+| `BW005` | `is_not_found_status`, `except httpx.HTTPStatusError` | `self.lookup` |
+| `BW006` | `asyncio.sleep`, `time.sleep` | policy retries, `wait_until` |
+
+There is no allow-comment. During steps 2–3 the rules are warnings; step 4 makes them
+errors (`verify` and `verify --strict` both fail).
+
+**Ruff `banned-api` (TID251)** bans the same calls with the same messages, so editors flag
+them; `per-file-ignores` exempt core, weaverkit, tests and fixtures.
+
+**import-linter** (dev dependency, `make lint`): core imports no source and no weaverkit;
+sources do not import each other.
+
+### Wikidata's retry
+
+Its private loop exists for an elapsed-time budget and for retrying truncated SPARQL
+JSON. The budget becomes a policy field (`retry_budget`, seconds); retrying a malformed
+answer is kept only if a live run shows it is needed, as a `lookup(..., retry_invalid=…)`
+hook.
+
+## Delivery
+
+1. **Core and scaffold.** `InvalidResponse`, `Batch`, `Found`, `handles`, `ApiBackend`,
+   `wait_until`; scaffold templates generate `ApiBackend` subclasses with one handler
+   per capability; tests. Core 0.52.0, weaverkit 0.30.0.
+2. **Checks as warnings.** `weaverkit/patterns.py` and verify wiring, the conformance test
+   (warning), the repo test, Ruff TID251, import-linter.
+3. **Migrations,** smallest first, about four sources per PR (Wikipedia, GTDB, AlphaFold,
+   PDBe; Reactome, STRING, QuickGO, BacDive; UniProt, Wikidata, NCBI). Each: existing
+   tests green (status unchanged), its batching test, live E2E, patch bump, core floor.
+   `answer_each` is adopted by at least three local backends or deleted.
+4. **Errors and docs.** Warnings become errors; `implementing-backends.md`, `AGENTS.md`,
+   PITFALLS; benchmark rerun; "As built" note here.
+
+## Calls made while building step 1
+
+- Overriding an owned method, a sync handler, two handlers for one capability and a bad
+  `kind` fail when the class is defined. A missing `source`, `request_policy` or handler
+  fails when the backend is constructed, so a shared intermediate base class is possible.
+- To replace an inherited handler, redefine it under the same name; a second name for the
+  same capability is refused.
+- `kind = "resolver"` makes `batch.records` return `ResolverRecord` misses and errors.
+- A capability's `chunk_size` from the spec is passed explicitly to `self.lookup` (the
+  scaffold writes it in); core does not carry per-capability sizes at run time.
+- `retry_budget` moves to step 3 with Wikidata, its only user.
+- `lookup` also reports a `TimeoutError` (from `wait_until`) as an error for its ids.
+
+## Left to the builder
+
+Names of private helpers, the exact `Found` shape, how `keys` normalises (strip by
+default, a callable for case), and which existing tests need message updates.

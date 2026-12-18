@@ -964,41 +964,54 @@ class {{BACKEND_CLASS}}(BackendBase):
         raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
 '''
 
-_BACKEND_STUB_API = '''\
-"""The {{BACKEND}} backend for {{DBWEAVER}} — calls a remote API. IMPLEMENT ME.
+_BACKEND_STUB_API = """\
+\"\"\"The {{BACKEND}} backend for {{DBWEAVER}} — calls a remote API. IMPLEMENT ME.
 
 This backend talks to a remote API that {{API_KEY_PHRASE}}. The key is read from
-the ``{{API_KEY_ENV}}`` environment variable (or passed to ``__init__``); everything
-else (manifest, dispatch, mapper) is generated and wired. Implement the three
-``# TODO`` spots below; each links to the section of the guide with the full contract.
+the ``{{API_KEY_ENV}}`` environment variable (or passed to ``__init__``). ApiBackend
+(braidworks-core) owns fetch, the HTTP client, batching, limits and retries; you write
+one ``@handles`` method per capability: how to ask for a chunk of ids and read the
+answer. Implement the ``# TODO`` spots below.
 
 Guide: weaverkit/docs/implementing-backends.md
-Worked example (copy this shape): weavers/example_weaver/src/example_weaver/backends/local.py
-"""
+\"\"\"
 
 from __future__ import annotations
 
 import os
 from typing import Any
 
-from braidworks.core import BackendBase
+import httpx
+
+from braidworks.core import ApiBackend, Batch, RequestPolicy, handles
 {{RECORD_IMPORT}}
 from {{DBWEAVER}}.vocab import REQUEST_POLICIES
 
 # Environment variable holding the API key for the {{BACKEND}} backend.
 API_KEY_ENV = "{{API_KEY_ENV}}"
+# Base URL of the {{BACKEND}} service.
+BASE_URL = {{SOURCE_URL_PY}}
 
 
-class {{BACKEND_CLASS}}(BackendBase):
-    """{{BACKEND}} backend — calls the remote API ({{API_KEY_PHRASE}})."""
+class {{BACKEND_CLASS}}(ApiBackend):
+    \"\"\"{{BACKEND}} backend — calls the remote API ({{API_KEY_PHRASE}}).\"\"\"
 
     name = "{{BACKEND}}"
+    kind = "{{KIND}}"
+    source = "{{WEAVER_ID}}"
+    default_base_url = BASE_URL
     # Rate, requests at once, ids per request and retries: from [backend.{{BACKEND}}]
-    # in the spec. Send requests through PacedHTTPClient(..., policy=self.request_policy)
-    # and batch with braidworks.core.fetch_chunked (see the keyless template's fetch).
-    request_policy = REQUEST_POLICIES.get("{{BACKEND}}")
+    # in the spec (declare it; verify warns while it is missing).
+    request_policy = REQUEST_POLICIES.get("{{BACKEND}}") or RequestPolicy()
 
-    def __init__(self, api_key: str | None = None) -> None:
+    def __init__(
+        self,
+        api_key: str | None = None,
+        *,
+        base_url: str | None = None,
+        client: httpx.AsyncClient | None = None,
+    ) -> None:
+        super().__init__(base_url=base_url, client=client)
         # Key precedence: explicit arg > environment. Keep this cheap and
         # side-effect-free — it may be called just to decide routing.
         self._api_key = api_key or os.environ.get(API_KEY_ENV)
@@ -1008,6 +1021,9 @@ class {{BACKEND_CLASS}}(BackendBase):
         # See: weaverkit/docs/implementing-backends.md#is_configured
         return {{API_KEY_CONFIGURED_EXPR}}
 
+    def has_key(self) -> bool:
+        return self._api_key is not None
+
     def fingerprint(self) -> str:
         # TODO(fingerprint): return a STABLE, version-specific string for this API's
         # data/contract. A live API with no version surface: name the contract, not
@@ -1015,40 +1031,24 @@ class {{BACKEND_CLASS}}(BackendBase):
         # Spec's declared source of truth for the version: {{FINGERPRINT_COMMENT}}.
         # See: weaverkit/docs/implementing-backends.md#fingerprint
         return "{{DBWEAVER}}-{{BACKEND}}-TODO"
+{{HANDLERS}}"""
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-    ) -> list[{{RECORD_CLASS}}]:
-        # TODO(fetch): call the API for each input and return one {{RECORD_CLASS}}
-        # PER input query, IN THE SAME ORDER (the dispatch relies on positional
-        # alignment — never drop, reorder, or merge). Send the key with each request,
-        # e.g. headers={"Authorization": f"Bearer {self._api_key}"} (use the scheme
-        # the API expects). If results come back keyed by id, re-expand to input order.
-{{FETCH_HINT}}
-        # See: weaverkit/docs/implementing-backends.md#fetch
-        raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
-'''
-
-_BACKEND_STUB_API_KEYLESS = '''\
-"""The {{BACKEND}} backend for {{DBWEAVER}} — a keyless remote HTTP API. IMPLEMENT ME.
+_BACKEND_STUB_API_KEYLESS = """\
+\"\"\"The {{BACKEND}} backend for {{DBWEAVER}} — a keyless remote HTTP API. IMPLEMENT ME.
 
 The API needs no key (api_key = "none"), so the backend is usable as-is. The HTTP
 client is **injectable** (``client=``) so tests drive it with an ``httpx.MockTransport``
-offline — see ``fixture.py`` / ``build_{{DBWEAVER}}_fixture``. Implement the three
-``# TODO`` spots; everything else (manifest, dispatch, mapper) is generated.
+offline — see ``fixture.py`` / ``build_{{DBWEAVER}}_fixture``. ApiBackend
+(braidworks-core) owns fetch, the HTTP client, batching, limits and retries; you write
+one ``@handles`` method per capability: how to ask for a chunk of ids and read the
+answer. Implement the ``# TODO`` spots below.
 
 > A keyless API is *always configured*, so once you flip ``_configured`` to True the
 > generated golden/order tests stop skipping and would hit the live network. Point
 > them at ``build_{{DBWEAVER}}_fixture()`` (see IMPLEMENTATION.md) to keep them offline.
 
 Guide: weaverkit/docs/implementing-backends.md
-Worked example: weavers/ncbi_weaver/src/ncbi_weaver/backends/datasets_v2.py
-"""
+\"\"\"
 
 from __future__ import annotations
 
@@ -1056,8 +1056,7 @@ from typing import Any
 
 import httpx
 
-from braidworks.core import BackendBase, RequestPolicy, fetch_chunked
-from braidworks.core.http_pacing import PacedHTTPClient
+from braidworks.core import ApiBackend, Batch, RequestPolicy, handles
 {{RECORD_IMPORT}}
 from {{DBWEAVER}}.vocab import REQUEST_POLICIES
 
@@ -1065,35 +1064,28 @@ from {{DBWEAVER}}.vocab import REQUEST_POLICIES
 BASE_URL = {{SOURCE_URL_PY}}
 
 
-class {{BACKEND_CLASS}}(BackendBase):
-    """{{BACKEND}} backend — calls a keyless remote HTTP API."""
+class {{BACKEND_CLASS}}(ApiBackend):
+    \"\"\"{{BACKEND}} backend — calls a keyless remote HTTP API.\"\"\"
 
     name = "{{BACKEND}}"
-    supports_request_pacing = True
+    kind = "{{KIND}}"
+    source = "{{WEAVER_ID}}"
+    default_base_url = BASE_URL
     # Rate, requests at once, ids per request and retries: from [backend.{{BACKEND}}]
-    # in the spec. PacedHTTPClient enforces it; fetch_chunked uses its chunk size.
-    request_policy = REQUEST_POLICIES.get("{{BACKEND}}")
+    # in the spec (declare it; verify warns while it is missing).
+    request_policy = REQUEST_POLICIES.get("{{BACKEND}}") or RequestPolicy()
 
     def __init__(
-        self, *, base_url: str = BASE_URL, client: httpx.AsyncClient | None = None
+        self, *, base_url: str | None = None, client: httpx.AsyncClient | None = None
     ) -> None:
-        self._base_url = base_url.rstrip("/")
-        self._client = client
+        super().__init__(base_url=base_url, client=client)
         # TODO(configured): a keyless API is usable as-is — return True for the real
         # backend. Left False so a fresh scaffold's golden/order tests SKIP until you
-        # implement fetch; an injected client (the fixture) already counts as configured.
+        # implement the handlers; an injected client (the fixture) already counts.
         self._configured = False
 
     def is_configured(self) -> bool:
         return self._configured or self._client is not None
-
-    def _http(self) -> PacedHTTPClient:
-        """The HTTP client, lazily created if none was injected."""
-        if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(
-            self._client, "{{WEAVER_ID}}", "{{BACKEND}}", policy=self.request_policy
-        )
 
     def fingerprint(self) -> str:
         # TODO(fingerprint): a STABLE id for this API's contract/version, e.g.
@@ -1101,44 +1093,59 @@ class {{BACKEND_CLASS}}(BackendBase):
         # Spec's declared source of truth for the version: {{FINGERPRINT_COMMENT}}.
         # See: weaverkit/docs/implementing-backends.md#fingerprint
         return "{{DBWEAVER}}-{{BACKEND}}-TODO"
+{{HANDLERS}}"""
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-    ) -> list[{{RECORD_CLASS}}]:
-        # fetch_chunked does the batching every source shares: distinct ids, chunks of
-        # the policy's chunk_size sent together, a failed chunk an error for its own ids
-        # only, 400/404 a miss, one record per query in input order. You write two things:
-{{FETCH_HINT}}
-        policy = self.request_policy or RequestPolicy()
+_API_HANDLER = """
+    @handles("{{CAPABILITY}}")
+    async def {{CAPABILITY}}(self, batch: Batch) -> list[{{RECORD_CLASS}}]:
+        # self.lookup sends the distinct ids in chunks together, within the source's
+        # limit and with retries; a 400/404 is a miss, a failed chunk an error for its
+        # own ids only. batch.records gives one record per query, in input order.
 
-        async def request(ids: list[Any]) -> dict[Any, Any]:
-            # TODO(fetch): ask the API for these ids in ONE request and return
+        async def request(ids: list[str]) -> dict[str, Any]:
+            # TODO(fetch): ask the API for these ids in ONE request; return
             # {id: payload} for the ids it found, e.g.
-            #   resp = await self._http().get("/items", params={"ids": ",".join(ids)})
+            #   resp = await self.http.get("/items", params={"ids": ",".join(ids)})
             #   resp.raise_for_status()
-            #   return {item["id"]: item for item in resp.json()["items"]}
+            #   body = resp.json()
+            #   if not isinstance(body, dict):  # braidworks.core.InvalidResponse
+            #       raise InvalidResponse("items response must be an object")
+            #   return {item["id"]: item for item in body["items"]}
             # See: weaverkit/docs/implementing-backends.md#fetch
-            raise NotImplementedError("TODO: implement {{BACKEND}} fetch for {{DBWEAVER}}")
+            raise NotImplementedError("TODO: implement {{CAPABILITY}} for {{DBWEAVER}}")
 
-        def to_record(query: dict[str, Any], payload: Any) -> {{RECORD_CLASS}}:
-            # TODO(fetch): payload is None for a miss; else map it to output fields.
-            raise NotImplementedError("TODO: map {{BACKEND}} payloads for {{DBWEAVER}}")
+        def build(query: dict[str, Any], payload: Any) -> {{RECORD_CLASS}}:
+            # TODO(fetch): map one found payload to this capability's outputs:
+{{FETCH_HINT}}
+            raise NotImplementedError("TODO: map {{CAPABILITY}} payloads for {{DBWEAVER}}")
 
-        return await fetch_chunked(
-            queries,
-            key=lambda query: next(iter(query.values()), None),  # TODO(fetch): the input id
-            request=request,
-            to_record=to_record,
-            chunk_size=policy.chunk_size,
-            max_in_flight=policy.max_in_flight,
-            source="{{DBWEAVER}}",
+        ids = batch.keys("{{INPUT}}")
+        found = await self.lookup(ids, request{{CHUNK_ARG}})
+        return batch.records(ids, found, build)
+"""
+
+
+def _api_handlers(spec: WeaverSpec, backend: str, tokens: dict[str, str]) -> str:
+    """One ``@handles`` method per capability this backend answers."""
+    out = []
+    for cap in spec.capabilities:
+        if cap.backends and backend not in cap.backends:
+            continue
+        out.append(
+            _render(
+                _API_HANDLER,
+                {
+                    **tokens,
+                    "CAPABILITY": cap.id,
+                    "INPUT": min(cap.consumes),
+                    "CHUNK_ARG": f", chunk_size={cap.chunk_size}" if cap.chunk_size else "",
+                    "FETCH_HINT": tokens["FETCH_HINT"].replace("        #", "            #"),
+                },
+                artifact="_API_HANDLER",
+            )
         )
-'''
+    return "".join(out)
+
 
 _FIXTURE_API = '''\
 """A tiny, deterministic stand-in for the api backend — for offline tests.
@@ -1443,6 +1450,7 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
     fetch_hint = _FETCH_HINT_RESOLVER if is_resolver else _FETCH_HINT_LOOKUP
     tokens["MAPPER"] = "map_resolver" if is_resolver else "map_lookup"
     tokens["RECORD_CLASS"] = "ResolverRecord" if is_resolver else "LookupRecord"
+    tokens["KIND"] = "resolver" if is_resolver else "lookup"
     tokens["RECORD_IMPORT"] = (
         "from braidworks.core import Candidate, MatchStatus, ResolverRecord"
         if is_resolver
@@ -1454,7 +1462,7 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
     # making every api-weaver author add it by hand.
     has_api = "api" in spec.backends
     # New scaffolds target the runtime verified with this toolkit release.
-    deps = ['"braidworks-core>=0.28.0"']
+    deps = ['"braidworks-core>=0.52.0"']
     if has_api:
         deps.append('"httpx>=0.27"')
     tokens["DEPS"] = ", ".join(deps)
@@ -1588,10 +1596,12 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
         elif _backend_needs_key(spec, b):
             stub = _BACKEND_STUB_API
             bt.update(_api_key_tokens(spec.api_key, api_key_env))
+            bt["HANDLERS"] = _api_handlers(spec, b, bt)
         elif b == "api":
             # Keyless HTTP API ("api" backend, api_key="none"): an http-aware,
             # injectable stub (so the offline fixture can drive it).
             stub = _BACKEND_STUB_API_KEYLESS
+            bt["HANDLERS"] = _api_handlers(spec, b, bt)
         else:
             stub = _BACKEND_STUB
         files[src / "backends" / f"{b}.py"] = _render(

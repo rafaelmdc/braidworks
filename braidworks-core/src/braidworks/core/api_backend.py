@@ -1,0 +1,314 @@
+"""ApiBackend: the one way to write a backend that calls a web API (#552).
+
+A source writes only what is specific to it: one ``@handles`` method per capability,
+and inside it, how to ask for a chunk of ids and read the answer. The base class owns
+the rest and does not let a subclass replace it: ``fetch`` (routing, one record per
+query), the HTTP client (paced, limited and retried by the declared ``RequestPolicy``)
+and ``lookup`` (distinct ids, chunked, sent together, failures as values)::
+
+    class PdbeApiBackend(ApiBackend):
+        source = "pdbe"
+        request_policy = REQUEST_POLICIES["api"]
+        default_base_url = "https://www.ebi.ac.uk/pdbe/api"
+
+        @handles("describe_structure")
+        async def describe_structure(self, batch: Batch) -> list[LookupRecord]:
+            async def summaries(chunk):
+                resp = await self.http.post("/pdb/entry/summary", content=",".join(chunk))
+                resp.raise_for_status()
+                return {...}  # {id: payload}; raise InvalidResponse on a bad shape
+            ids = batch.keys("pdb.id")
+            found = await self.lookup(ids, summaries)
+            return batch.records(ids, found, lambda query, row: ...)
+
+Design: docs/superpowers/specs/2026-12-18-api-backend-design.md.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import inspect
+import time
+from collections.abc import Awaitable, Callable, Hashable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, ClassVar, final
+
+import httpx
+
+from braidworks.core.backend import BackendBase
+from braidworks.core.backend_support import fetch_chunks
+from braidworks.core.exceptions import BackendConfigurationError, UnsupportedCapability
+from braidworks.core.http_pacing import PacedHTTPClient
+from braidworks.core.lifecycle import HTTPClientLifecycle
+from braidworks.core.records import LookupRecord, MatchStatus, ResolverRecord
+from braidworks.core.request_policy import RequestPolicy
+
+_OWNED = ("fetch", "http", "lookup")
+_HANDLES = "__braidworks_handles__"
+
+
+class InvalidResponse(ValueError):
+    """The source answered, but not in the shape it documents: an error for those ids.
+
+    Raise it from a ``request`` function when a response fails validation. It is a
+    ``ValueError``, like JSON and Unicode decode errors, so ``lookup`` turns all three
+    into an error for the ids of that chunk, never a crash and never a silent miss.
+    """
+
+
+def handles[F: Callable[..., Any]](*capability_ids: str) -> Callable[[F], F]:
+    """Mark an ``async def name(self, batch) -> list[record]`` method as the handler for
+    one or more capabilities."""
+    if not capability_ids or not all(isinstance(c, str) and c for c in capability_ids):
+        raise TypeError("@handles needs at least one capability id")
+
+    def mark(method: F) -> F:
+        setattr(method, _HANDLES, tuple(capability_ids))
+        return method
+
+    return mark
+
+
+@dataclass(frozen=True)
+class Found:
+    """What ``lookup`` got back: payloads for the ids the source had, and an error
+    message for each id whose request failed. ``a | b`` merges two lookups; a failure
+    in either wins."""
+
+    payloads: Mapping[Any, Any] = field(default_factory=dict)
+    failed: Mapping[Any, str] = field(default_factory=dict)
+
+    def __or__(self, other: Found) -> Found:
+        return Found({**self.payloads, **other.payloads}, {**self.failed, **other.failed})
+
+    def get(self, key: Any, default: Any = None) -> Any:
+        return self.payloads.get(key, default)
+
+    def __contains__(self, key: object) -> bool:
+        return key in self.payloads
+
+
+def _strip(value: Any) -> str:
+    return str(value if value is not None else "").strip()
+
+
+@dataclass(frozen=True)
+class Batch:
+    """One call to a capability: the queries and what was asked of them."""
+
+    capability_id: str
+    queries: list[dict[str, Any]]
+    requested_outputs: frozenset[str] = frozenset()
+    groups: frozenset[str] = frozenset()
+    params: dict[str, Any] = field(default_factory=dict)
+    resolver: bool = False  # the backend's kind: misses and errors are ResolverRecords
+
+    def miss(self, query: dict[str, Any]) -> Any:
+        """The record for "the source has nothing for this input"."""
+        return ResolverRecord(query=query) if self.resolver else LookupRecord(query=query)
+
+    def error(self, query: dict[str, Any], message: str) -> Any:
+        """The record for "asking the source about this input failed"."""
+        if self.resolver:
+            return ResolverRecord(query=query, status=MatchStatus.ERROR, error=message)
+        return LookupRecord(query=query, error=message)
+
+    def keys(self, field_name: str, normalize: Callable[[Any], Hashable] = _strip) -> list[Any]:
+        """One key per query, in order (stripped text by default; ``""`` is a miss)."""
+        return [normalize(query.get(field_name)) for query in self.queries]
+
+    def records[R](
+        self,
+        keys: Sequence[Any],
+        found: Found,
+        build: Callable[[dict[str, Any], Any], R],
+        *,
+        on_miss: Callable[[dict[str, Any]], R] | None = None,
+        on_error: Callable[[dict[str, Any], str], R] | None = None,
+    ) -> list[R]:
+        """One record per query, in order: an error if its id failed, a miss if the
+        source had nothing, else ``build(query, payload)``."""
+        miss = on_miss or self.miss
+        error = on_error or self.error
+        out = []
+        for query, key in zip(self.queries, keys, strict=True):
+            if key in found.failed:
+                out.append(error(query, found.failed[key]))
+            elif key in found.payloads and found.payloads[key] is not None:
+                out.append(build(query, found.payloads[key]))
+            else:
+                out.append(miss(query))
+        return out
+
+
+class ApiBackend(HTTPClientLifecycle, BackendBase):
+    """Base class every API backend extends. See the module docstring."""
+
+    name: ClassVar[str] = "api"
+    kind: ClassVar[str] = "lookup"  # or "resolver", as the spec's kind
+    source: ClassVar[str] = ""
+    request_policy: ClassVar[RequestPolicy | None] = None
+    default_base_url: ClassVar[str] = ""
+    timeout: ClassVar[float] = 30.0
+    supports_request_pacing: ClassVar[bool] = True
+    _handlers: ClassVar[dict[str, str]] = {}
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if cls.kind not in ("lookup", "resolver"):
+            raise TypeError(f"{cls.__name__}.kind must be 'lookup' or 'resolver'")
+        for owned in _OWNED:
+            if owned in cls.__dict__:
+                raise TypeError(
+                    f"{cls.__name__} overrides {owned!r}; ApiBackend owns it. Write "
+                    "@handles methods and use self.http and self.lookup instead."
+                )
+        # a method this class redefines no longer handles what its parent's version did
+        handlers = {k: v for k, v in cls._handlers.items() if v not in cls.__dict__}
+        for attr, value in cls.__dict__.items():
+            ids = getattr(value, _HANDLES, None)
+            if ids is None:
+                continue
+            if not inspect.iscoroutinefunction(value):
+                raise TypeError(f"{cls.__name__}.{attr} handles {ids} but is not async")
+            for capability_id in ids:
+                owner = handlers.get(capability_id)
+                if owner is not None and owner != attr:
+                    raise TypeError(
+                        f"{cls.__name__}: {capability_id!r} has two handlers ({owner} and "
+                        f"{attr}); to replace one, redefine it under the same name"
+                    )
+                handlers[capability_id] = attr
+        cls._handlers = handlers
+
+    def __init__(
+        self,
+        *,
+        base_url: str | None = None,
+        client: httpx.AsyncClient | None = None,
+        max_in_flight: int | None = None,
+    ) -> None:
+        cls = type(self)
+        if not isinstance(cls.source, str) or not cls.source:
+            raise BackendConfigurationError(f"{cls.__name__} must set source (e.g. 'pdbe')")
+        if not isinstance(cls.request_policy, RequestPolicy):
+            raise BackendConfigurationError(
+                f"{cls.__name__} must set request_policy from the spec's [backend.{cls.name}]"
+            )
+        if not cls._handlers:
+            raise BackendConfigurationError(
+                f"{cls.__name__} has no @handles methods; it answers no capability"
+            )
+        if max_in_flight is not None and (
+            isinstance(max_in_flight, bool)
+            or not isinstance(max_in_flight, int)
+            or max_in_flight < 1
+        ):
+            raise ValueError("max_in_flight must be a positive integer")
+        self._configure_client(client, base_url or cls.default_base_url)
+        self._max_in_flight = max_in_flight
+        self._paced: PacedHTTPClient | None = None
+        self._api_ready = True
+
+    def is_configured(self) -> bool:
+        """A keyless API is always usable; a backend that needs a key overrides this."""
+        return True
+
+    def has_key(self) -> bool:
+        """Whether the user supplied an API key (selects ``rate_with_key``)."""
+        return False
+
+    @final
+    @property
+    def http(self) -> PacedHTTPClient:
+        """The HTTP client, paced, limited and retried by ``request_policy``."""
+        self._ensure_open()
+        if self._client is None:
+            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=self.timeout)
+        if self._paced is None:
+            self._paced = PacedHTTPClient(
+                self._client,
+                self.source,
+                self.name,
+                policy=self.request_policy,
+                has_key=self.has_key(),
+            )
+        return self._paced
+
+    @final
+    async def lookup(
+        self,
+        ids: Sequence[Any],
+        request: Callable[[list[Any]], Awaitable[Mapping[Any, Any]]],
+        *,
+        chunk_size: int | None = None,
+        source: str | None = None,
+        expected: tuple[type[BaseException], ...] = (),
+    ) -> Found:
+        """Ask for many ids: distinct, sorted, in chunks (``chunk_size`` or the policy's)
+        sent together within the source's limit. ``request(chunk)`` returns
+        ``{id: payload}`` for the ids found. A 400/404 is a miss; an HTTP, network or
+        invalid-response failure is an error for that chunk's ids only."""
+        policy = self.request_policy
+        assert policy is not None
+        found, failed = await fetch_chunks(
+            ids,
+            request,
+            chunk_size=chunk_size or policy.chunk_size,
+            max_in_flight=self._max_in_flight or policy.max_in_flight,
+            source=source or self.source,
+            expected=expected,
+        )
+        return Found(found, failed)
+
+    @final
+    async def fetch(
+        self,
+        capability_id: str,
+        queries: list[dict[str, Any]],
+        *,
+        requested_outputs: frozenset[str],
+        groups_to_compute: frozenset[str],
+        params: dict[str, Any] | None = None,
+    ) -> list[Any]:
+        if not getattr(self, "_api_ready", False):
+            raise BackendConfigurationError(
+                f"{type(self).__name__}.__init__ must call ApiBackend.__init__"
+            )
+        attr = self._handlers.get(capability_id)
+        if attr is None:
+            raise UnsupportedCapability(f"{type(self).__name__} does not handle {capability_id!r}")
+        batch = Batch(
+            capability_id,
+            list(queries),
+            frozenset(requested_outputs),
+            frozenset(groups_to_compute),
+            dict(params or {}),
+            resolver=self.kind == "resolver",
+        )
+        records = list(await getattr(self, attr)(batch))
+        if len(records) != len(queries):
+            raise RuntimeError(
+                f"{type(self).__name__}.{attr} must return one record per query "
+                f"({len(records)} for {len(queries)})"
+            )
+        return records
+
+
+_wait_sleep = asyncio.sleep  # tests may replace it
+
+
+async def wait_until[T](
+    check: Callable[[], Awaitable[T | None]], *, every: float, timeout: float
+) -> T:
+    """Call ``check`` every ``every`` seconds until it returns something other than
+    ``None`` (a job finished); ``TimeoutError`` after ``timeout`` seconds. For APIs that
+    answer with a job to poll; ``lookup`` reports the timeout as an error for its ids."""
+    deadline = time.monotonic() + timeout
+    while True:
+        answer = await check()
+        if answer is not None:
+            return answer
+        if time.monotonic() + every > deadline:
+            raise TimeoutError(f"no answer within {timeout:g}s")
+        await _wait_sleep(every)

@@ -345,6 +345,48 @@ Recurring shapes that came up building the molecular weavers (UniProt, STRING,
 QuickGO, PDBe, AlphaFold, Reactome). Reach for these so a new backend is
 deterministic and classifies failures the same way as its neighbours.
 
+### Extend `ApiBackend`: write handlers, not `fetch`
+
+Every API backend extends `braidworks.core.ApiBackend` (#552; the scaffold generates it).
+The base class owns `fetch`, the HTTP client and batching, and refuses a subclass that
+overrides them: the class fails when it is defined. You write one `@handles` method per
+capability:
+
+```python
+class PdbeApiBackend(ApiBackend):
+    source = "pdbe"                           # the limiter's and error messages' label
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = "https://www.ebi.ac.uk/pdbe/api"
+
+    def fingerprint(self) -> str: ...
+
+    @handles("describe_structure")
+    async def describe_structure(self, batch: Batch) -> list[LookupRecord]:
+        async def summaries(chunk: list[str]) -> dict[str, dict]:
+            resp = await self.http.post("/pdb/entry/summary", content=",".join(chunk))
+            resp.raise_for_status()
+            body = resp.json()
+            if not isinstance(body, dict):
+                raise InvalidResponse("summary response must be an object")
+            return {pid: rows[0] for pid, rows in body.items() if rows}
+
+        ids = batch.keys("pdb.id")
+        found = await self.lookup(ids, summaries)
+        return batch.records(ids, found, lambda query, row: LookupRecord(query, True, {...}))
+```
+
+- `self.http` is the paced client built from the policy. Don't construct clients.
+- `self.lookup(ids, request, chunk_size=None, source=None)` deduplicates, chunks, sends the
+  chunks together within the source's limit, and returns a `Found`: payloads and, for a
+  failed chunk, an error per id. A 400/404 is a miss. Call it more than once for a list
+  and its details; merge with `found | more`.
+- `batch.records(ids, found, build)` gives one record per query, in order: an error, a
+  miss, or `build(query, payload)`. Set `kind = "resolver"` for resolver weavers.
+- Raise `braidworks.core.InvalidResponse` when a response has the wrong shape. Don't
+  define your own exception, catch HTTP errors or check `is_not_found_status`.
+- Paging and job polling are sequential: do them inside a `request` function, with
+  `braidworks.core.wait_until` for the wait.
+
 ### Declare the provider's limits; let core batch, limit and retry
 
 Don't write chunk loops, concurrency limits or retries in a backend. Declare how the
