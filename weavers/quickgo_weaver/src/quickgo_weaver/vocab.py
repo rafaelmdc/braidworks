@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "quickgo"
-WEAVER_VERSION = "0.3.6"
+WEAVER_VERSION = "0.3.7"
 WEAVER_TITLE = "Gene Ontology annotations (accession -> GO terms by aspect)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

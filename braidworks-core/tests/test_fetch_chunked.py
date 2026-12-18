@@ -142,3 +142,27 @@ async def test_a_plain_value_error_is_a_bug_and_propagates():
         await fetch_chunked(
             [{"id": "a"}], key=lambda q: q["id"], request=request, to_record=_record
         )
+
+
+async def test_a_returned_invalid_response_fails_only_that_id():
+    from braidworks.core.backend_support import fetch_chunks
+
+    async def request(ids):
+        return {i: InvalidResponse(f"{i} is ambiguous") if i == "b" else i for i in ids}
+
+    found, failed = await fetch_chunks(["a", "b", "c"], request, chunk_size=3, source="Toy")
+    assert found == {"a": "a", "c": "c"}
+    assert failed == {"b": "Toy error: b is ambiguous"}
+
+
+async def test_integer_ids_are_chunked_in_numeric_order():
+    from braidworks.core.backend_support import fetch_chunks
+
+    asked = []
+
+    async def request(ids):
+        asked.append(ids)
+        return {}
+
+    await fetch_chunks([10, 2, 1, 100], request, chunk_size=2, max_in_flight=1)
+    assert asked == [[1, 2], [10, 100]]

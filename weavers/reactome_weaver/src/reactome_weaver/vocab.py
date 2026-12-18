@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "reactome"
-WEAVER_VERSION = "0.2.6"
+WEAVER_VERSION = "0.2.7"
 WEAVER_TITLE = "Reactome pathways (accession -> pathways)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

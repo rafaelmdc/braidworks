@@ -10,7 +10,7 @@ db_name = "quickgo"
 weaver_id = "quickgo"
 kind = "lookup"
 title = "Gene Ontology annotations (accession -> GO terms by aspect)"
-version = "0.3.6"
+version = "0.3.7"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/bioinformatics/btp536"
 bibtex = '''
@@ -250,7 +250,7 @@ consumes = ["go.term"]
 set_outputs = ["protein.uniprot.accession"]
 lists = ["go.reverse.annotations"]
 max_batch_size = 10
-chunk_size = 1  # one GO term per paginated query
+chunk_size = 10  # _ACCESSION_CHUNK: GO terms per paginated reverse-annotation query
 
   [[capability.group]]
   id = "products"

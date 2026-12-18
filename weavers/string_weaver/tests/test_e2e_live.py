@@ -76,7 +76,7 @@ async def test_live_unknown_accession_is_no_match():
 async def test_live_pinned_service_reports_expected_release():
     weaver = build_string_weaver()
     backend = weaver._backends["api"]
-    response = await backend._http().get("/json/version")
+    response = await backend.http.get("/json/version")
     response.raise_for_status()
     assert response.json()[0]["string_version"] == "12.5"
     assert response.json()[0]["stable_address"] == "https://version-12-5.string-db.org"

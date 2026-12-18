@@ -208,6 +208,34 @@ hook.
 - NCBI's `verify` already fails on main (its hand-written vocab's type descriptions drifted
   from the spec), unnoticed because NCBI runs no conformance tests. Fixed when NCBI moves.
 
+## Calls made while building step 3, batch 2 (Reactome, STRING, QuickGO, BacDive)
+
+Three more hooks in core, each for a shape more than one source has:
+- `client_headers`: headers the client the base builds sends (Reactome and QuickGO ask for
+  JSON).
+- A `request` may return an `InvalidResponse` as one id's payload when only that id
+  failed; `lookup` records it as that id's error. Used for STRING's ambiguous identities,
+  QuickGO's incomplete reverse coverage and per-term hierarchy errors, and BacDive's
+  non-binomial names.
+- `scan(ids, request)`: one chunk at a time, in order, so a source can stop early. BacDive
+  scans a species' strains for the smallest type strain and stops when it finds it, so
+  large species do not cost ten requests instead of one.
+
+Also:
+- `lookup` sorts ids natively when they compare (integer strain ids in numeric order) and
+  as text only for mixed kinds.
+- A 404 inside a request can mean different things. BacDive's strain records for ids the
+  listing named must exist, so a 404 there stays an error (`get_if_found` then
+  `InvalidResponse`), as before; a 404 for an exact strain id asked for is a miss.
+- QuickGO's spec declared `chunk_size = 1` for `list_gene_products`, but the code has
+  always sent 10 terms per query, and the output's `query_scope` depends on it; the spec
+  now says 10.
+- QuickGO's hierarchy step keeps treating `KeyError`, `TypeError` and `ValueError` as
+  errors for its terms (`expected=`), as it did.
+- Tests that reached into private methods (`_string_ids`, `_http`) now check the same
+  facts through `fetch` and `http`. Chunk-order assertions became size assertions, since
+  chunks go out together.
+
 ## Left to the builder
 
 Names of private helpers, the exact `Found` shape, how `keys` normalises (strip by

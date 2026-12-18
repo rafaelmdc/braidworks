@@ -2,7 +2,8 @@
 
 import httpx
 import pytest
-from reactome_weaver.backends.api import ReactomeApiBackend, _contained, _InvalidResponse
+from braidworks.core import InvalidResponse
+from reactome_weaver.backends.api import ReactomeApiBackend, _contained
 
 
 def test_jackson_reference_reused_without_guessing():
@@ -10,7 +11,7 @@ def test_jackson_reference_reused_without_guessing():
     pathway = {"dbId": 1, "stId": "R-HSA-1", "schemaClass": "Pathway", "hasEvent": [reaction]}
     rows = _contained([pathway, 2])
     assert [r["stId"] for r in rows] == ["R-HSA-1", "R-HSA-2"]
-    with pytest.raises(_InvalidResponse, match="Unresolved"):
+    with pytest.raises(InvalidResponse, match="Unresolved"):
         _contained([999])
 
 

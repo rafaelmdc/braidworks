@@ -19,24 +19,14 @@ against the live API (mapping/UniProt/P04637/pathways).
 
 from __future__ import annotations
 
-import json
-import logging
 from copy import deepcopy
-from dataclasses import replace
-from typing import Any
+from typing import Any, ClassVar
 
 import httpx
-from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
-from braidworks.core.backend_support import InvalidResponse as _InvalidResponse
-from braidworks.core.backend_support import fetch_chunks
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
-from braidworks.core.request_policy import RequestPolicy
+from braidworks.core import ApiBackend, Batch, Found, InvalidResponse, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
 from reactome_weaver.vocab import REQUEST_POLICIES
-
-logger = logging.getLogger("reactome_weaver.api")
 
 DEFAULT_BASE_URL = "https://reactome.org/ContentService"
 _ID_CHUNK = 100  # pathway ids per POST /data/query/ids request (keeps the body bounded)
@@ -45,22 +35,22 @@ _ID_CHUNK = 100  # pathway ids per POST /data/query/ids request (keeps the body 
 def _validated_rows(body: Any, requested: list[str] | None = None) -> list[dict[str, Any]]:
     """Keep source schema and correlation rules at the Reactome boundary."""
     if not isinstance(body, list):
-        raise _InvalidResponse("Reactome response must be a list")
+        raise InvalidResponse("Reactome response must be a list")
     by_id: dict[str, dict[str, Any]] = {}
     for row in body:
         if not isinstance(row, dict) or not isinstance(row.get("stId"), str) or not row["stId"]:
-            raise _InvalidResponse("Reactome row must contain a stable identifier")
+            raise InvalidResponse("Reactome row must contain a stable identifier")
         if requested is not None and row["stId"] not in requested:
-            raise _InvalidResponse("Reactome response contains an unrequested identifier")
+            raise InvalidResponse("Reactome response contains an unrequested identifier")
         for field in ("displayName", "speciesName", "releaseDate", "schemaClass"):
             if row.get(field) is not None and not isinstance(row[field], str):
-                raise _InvalidResponse(f"Reactome {field} must be a string or null")
+                raise InvalidResponse(f"Reactome {field} must be a string or null")
         for field in ("isInDisease", "isInferred"):
             if row.get(field) is not None and not isinstance(row[field], bool):
-                raise _InvalidResponse(f"Reactome {field} must be a boolean or null")
+                raise InvalidResponse(f"Reactome {field} must be a boolean or null")
         previous = by_id.setdefault(row["stId"], row)
         if previous != row:
-            raise _InvalidResponse(f"Conflicting Reactome rows for {row['stId']}")
+            raise InvalidResponse(f"Conflicting Reactome rows for {row['stId']}")
     return body
 
 
@@ -113,7 +103,7 @@ def _hierarchy(obj: dict[str, Any]) -> dict[str, Any]:
 
 def _participants(body: Any, pid: str, release: int) -> dict[str, Any]:
     if not isinstance(body, list):
-        raise _InvalidResponse("Reactome participants must be a list")
+        raise InvalidResponse("Reactome participants must be a list")
     rows = {}
     for row in body:
         if (
@@ -122,15 +112,15 @@ def _participants(body: Any, pid: str, release: int) -> dict[str, Any]:
             or isinstance(row.get("peDbId"), bool)
             or not isinstance(row.get("peDbId"), int)
         ):
-            raise _InvalidResponse("Reactome participant must have a typed provider ID")
+            raise InvalidResponse("Reactome participant must have a typed provider ID")
         references = row.get("refEntities")
         if references is not None and (
             not isinstance(references, list) or any(not isinstance(ref, dict) for ref in references)
         ):
-            raise _InvalidResponse("Reactome participant references must be objects")
+            raise InvalidResponse("Reactome participant references must be objects")
         key = row["peDbId"]
         if key in rows and rows[key]["source"] != row:
-            raise _InvalidResponse("Conflicting Reactome participant identity")
+            raise InvalidResponse("Conflicting Reactome participant identity")
         rows[key] = {
             "physical_entity_id": key,
             "observed_release": release,
@@ -155,7 +145,7 @@ _REACTION_CLASSES = frozenset(
 def _contained(body):
     """Resolve Jackson numeric identity references against observed nested objects."""
     if not isinstance(body, list):
-        raise _InvalidResponse("Reactome contained events must be a list")
+        raise InvalidResponse("Reactome contained events must be a list")
     indexed = {}
 
     def index(value):
@@ -168,7 +158,7 @@ def _contained(body):
             ):
                 previous = indexed.setdefault(identifier, value)
                 if any(previous.get(key) != value.get(key) for key in ("stId", "schemaClass")):
-                    raise _InvalidResponse("Conflicting recursive Reactome identity")
+                    raise InvalidResponse("Conflicting recursive Reactome identity")
             for child in value.values():
                 index(child)
         elif isinstance(value, list):
@@ -181,7 +171,7 @@ def _contained(body):
         if isinstance(value, int) and not isinstance(value, bool):
             value = indexed.get(value)
         if not isinstance(value, dict) or not isinstance(value.get("schemaClass"), str):
-            raise _InvalidResponse("Unresolved Reactome contained event identity")
+            raise InvalidResponse("Unresolved Reactome contained event identity")
         _validated_rows([value])
         events.setdefault(value["stId"], value)
     return [events[key] for key in sorted(events)]
@@ -226,26 +216,22 @@ def _describe(obj: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-class ReactomeApiBackend(HTTPClientLifecycle, BackendBase):
+class ReactomeApiBackend(ApiBackend):
     """Reactome ContentService backend. Always configured — the API is free, no key."""
 
-    name = "api"
+    source = "reactome"
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
+    client_headers: ClassVar[dict[str, str]] = {"Accept": "application/json"}
 
     def __init__(
         self,
         *,
         base_url: str = DEFAULT_BASE_URL,
         client: httpx.AsyncClient | None = None,
-        max_concurrency: int = 4,
+        max_concurrency: int | None = None,
     ) -> None:
-        self._configure_client(client, base_url)
-        if max_concurrency < 1:
-            raise ValueError("max_concurrency must be positive")
-        self._max_concurrency = max_concurrency
-
-    def is_configured(self) -> bool:
-        """Reactome ContentService needs no key or local data, so it's always usable."""
-        return True
+        super().__init__(base_url=base_url, client=client, max_in_flight=max_concurrency)
 
     def fingerprint(self) -> str:
         """Identify the effective endpoint and result-affecting policy, not live contents."""
@@ -256,221 +242,130 @@ class ReactomeApiBackend(HTTPClientLifecycle, BackendBase):
         )
         return remote_fingerprint("reactome-api", endpoint, acquisition="all-pathways")
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
+    @handles("list_pathways")
+    async def list_pathways(self, batch: Batch) -> list[LookupRecord]:
+        """One accession per request: Reactome has no batch endpoint that keeps per-query
+        grouping. A 400/404 (an accession it cannot map) or no rows is a miss."""
 
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            self._client = httpx.AsyncClient(
-                base_url=self._base_url, timeout=30.0, headers={"Accept": "application/json"}
-            )
-        return PacedHTTPClient(self._client, "reactome", policy=self.request_policy)
+        async def request(accessions: list[str]) -> dict[str, list[dict[str, Any]]]:
+            (accession,) = accessions
+            resp = await self.http.get(f"/data/mapping/UniProt/{accession}/pathways")
+            resp.raise_for_status()
+            rows = _validated_rows(resp.json())
+            return {accession: rows} if rows else {}
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        # describe_pathway drills pathway ids; list_pathways lists a protein's pathways.
-        if capability_id == "list_reactions":
-            return await self._list_reactions(queries)
-        if capability_id == "describe_reaction":
-            return await self._describe_pathways(
-                queries, groups=groups_to_compute, consumed_key="reaction.reactome.id"
-            )
-        if capability_id == "describe_pathway":
-            return await self._describe_pathways(queries, groups=groups_to_compute)
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self.lookup(ids, request, chunk_size=1, source="Reactome API")
+        return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _extract(rows)))
 
-        async def resolve(query: dict[str, Any]) -> LookupRecord:
-            return await self._resolve_one(
-                query, str(query.get("protein.uniprot.accession", "")).strip()
-            )
+    @handles("describe_pathway")
+    async def describe_pathway(self, batch: Batch) -> list[LookupRecord]:
+        return await self._describe(batch, "pathway.reactome.id")
 
-        return await map_bounded(queries, resolve, limit=self._max_concurrency)
+    @handles("describe_reaction")
+    async def describe_reaction(self, batch: Batch) -> list[LookupRecord]:
+        return await self._describe(batch, "reaction.reactome.id")
 
-    async def _describe_pathways(
-        self,
-        queries: list[dict[str, Any]],
-        *,
-        groups: frozenset[str] = frozenset(),
-        consumed_key: str = "pathway.reactome.id",
-    ) -> list[LookupRecord]:
-        """Pathway ids -> their details via the bulk ``POST /data/query/ids`` endpoint.
-
-        The whole batch is sent as a comma-separated id list (chunked) instead of one
-        ``GET /data/query/{id}`` per pathway; the response is a list of objects keyed
-        back by ``stId``.
-        """
-        pids = [str(q.get(consumed_key, "")).strip() for q in queries]
-        distinct = sorted({p for p in pids if p})
-        policy = self.request_policy or RequestPolicy(chunk_size=_ID_CHUNK)
+    async def _describe(self, batch: Batch, consumed_key: str) -> list[LookupRecord]:
+        """Event ids -> their details via the bulk ``POST /data/query/ids`` endpoint (a
+        comma-separated id list per chunk; the answer is keyed back by ``stId``)."""
+        groups = batch.groups
 
         async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
-            resp = await self._http().post(
-                "/data/query/ids",
-                content=",".join(chunk),
-                headers={"Content-Type": "text/plain"},
+            resp = await self.http.post(
+                "/data/query/ids", content=",".join(chunk), headers={"Content-Type": "text/plain"}
             )
             resp.raise_for_status()
             return {obj["stId"]: obj for obj in _validated_rows(resp.json(), chunk)}
 
-        # Chunks go out together, within the source's shared limit (#550).
-        objs, errors = await fetch_chunks(
-            distinct,
-            request,
-            chunk_size=policy.chunk_size,
-            max_in_flight=policy.max_in_flight,
-            source="Reactome API",
-        )
+        pids = batch.keys(consumed_key)
+        found = await self.lookup(pids, request, source="Reactome API")
+        participants = Found()
+        if "participants" in groups and found.payloads:
+            participants = await self._participants(sorted(found.payloads))
+            found = found | Found(failed=participants.failed)
 
-        participant_values = {}
-        if "participants" in groups and objs:
+        def build(query: dict[str, Any], obj: dict[str, Any]) -> LookupRecord:
+            pid = str(query.get(consumed_key, "")).strip()
+            values = _describe(obj)
             try:
-                response = await self._http().get(
-                    "/data/database/version", headers={"Accept": "text/plain"}
-                )
-                response.raise_for_status()
+                if consumed_key == "reaction.reactome.id":
+                    if obj.get("schemaClass") not in _REACTION_CLASSES:
+                        raise InvalidResponse(
+                            "Requested Reactome identifier is not a reaction-like event"
+                        )
+                    values = {"reaction.reactome.detail": _evidence(obj)}
+                if "evidence" in groups and consumed_key == "pathway.reactome.id":
+                    values["pathway.reactome.evidence"] = _evidence(obj)
+                if "hierarchy" in groups:
+                    values["pathway.reactome.hierarchy"] = _hierarchy(obj)
+                if "participants" in groups:
+                    values["pathway.reactome.participants"] = deepcopy(participants.get(pid))
+            except InvalidResponse as exc:
+                return LookupRecord(query=query, error=str(exc))
+            return LookupRecord(query=query, found=True, values=values)
+
+        return batch.records(pids, found, build)
+
+    async def _participants(self, pids: list[str]) -> Found:
+        """Each event's participants, stamped with the observed Reactome release. If the
+        release cannot be read, every event fails with that message; an event with no
+        participants (400/404) is recorded as not available."""
+
+        async def ask_release(_: list[str]) -> dict[str, int]:
+            response = await self.http.get(
+                "/data/database/version", headers={"Accept": "text/plain"}
+            )
+            response.raise_for_status()
+            try:
                 release = int(response.text.strip())
-                if release < 1:
-                    raise ValueError("nonpositive release")
-            except (httpx.HTTPError, ValueError) as exc:
-                errors.update(
-                    dict.fromkeys(objs, f"Reactome release unavailable: {format_exc(exc)}")
-                )
-            else:
+            except ValueError as exc:
+                raise InvalidResponse(f"release is not a number: {response.text[:40]!r}") from exc
+            if release < 1:
+                raise InvalidResponse("nonpositive release")
+            return {"release": release}
 
-                async def fetch_participants(
-                    pid: str,
-                ) -> tuple[str, dict[str, Any] | None, str | None]:
-                    try:
-                        response = await self._http().get(f"/data/participants/{pid}")
-                        response.raise_for_status()
-                        return pid, _participants(response.json(), pid, release), None
-                    except httpx.HTTPStatusError as exc:
-                        if is_not_found_status(exc.response.status_code):
-                            return (
-                                pid,
-                                {
-                                    "event_id": pid,
-                                    "observed_release": release,
-                                    "records": None,
-                                    "available": False,
-                                },
-                                None,
-                            )
-                        return pid, None, f"Reactome participants error: {format_exc(exc)}"
-                    except (
-                        httpx.HTTPError,
-                        json.JSONDecodeError,
-                        UnicodeDecodeError,
-                        _InvalidResponse,
-                    ) as exc:
-                        return pid, None, f"Reactome participants error: {format_exc(exc)}"
+        version = await self.lookup(["release"], ask_release, source="Reactome release")
+        release = version.get("release")
+        if release is None:
+            message = version.failed.get("release", "Reactome release unavailable: not found")
+            return Found(failed=dict.fromkeys(pids, message))
 
-                results = await map_bounded(
-                    sorted(objs), fetch_participants, limit=self._max_concurrency
-                )
-                for pid, value, error in results:
-                    if error:
-                        errors[pid] = error
-                    else:
-                        participant_values[pid] = value
-        records: list[LookupRecord] = []
-        for query, pid in zip(queries, pids):
-            obj = objs.get(pid) if pid else None
-            if pid in errors:
-                records.append(LookupRecord(query=query, error=errors[pid]))
-            elif not obj:
-                records.append(LookupRecord(query=query, found=False))
-            else:
-                values = _describe(obj)
-                try:
-                    if consumed_key == "reaction.reactome.id":
-                        if obj.get("schemaClass") not in _REACTION_CLASSES:
-                            raise _InvalidResponse(
-                                "Requested Reactome identifier is not a reaction-like event"
-                            )
-                        values = {"reaction.reactome.detail": _evidence(obj)}
-                    if "evidence" in groups and consumed_key == "pathway.reactome.id":
-                        values["pathway.reactome.evidence"] = _evidence(obj)
-                    if "hierarchy" in groups:
-                        values["pathway.reactome.hierarchy"] = _hierarchy(obj)
-                    if "participants" in groups:
-                        values["pathway.reactome.participants"] = deepcopy(participant_values[pid])
-                except _InvalidResponse as exc:
-                    records.append(LookupRecord(query=query, error=str(exc)))
-                else:
-                    records.append(LookupRecord(query=query, found=True, values=values))
-        return records
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            (pid,) = chunk
+            response = await self.http.get(f"/data/participants/{pid}")
+            response.raise_for_status()
+            return {pid: _participants(response.json(), pid, release)}
 
-    async def _list_reactions(self, queries):
-        async def acquire(pid):
-            try:
-                response = await self._http().get(f"/data/pathway/{pid}/containedEvents")
-                response.raise_for_status()
-                events = _contained(response.json())
-                records = [
-                    _evidence(row) for row in events if row["schemaClass"] in _REACTION_CLASSES
-                ]
-                return LookupRecord(
-                    query={},
-                    found=True,
-                    values={
-                        "reaction.reactome.id": [row["id"] for row in records],
-                        "pathway.reactome.reactions": {
-                            "pathway_id": pid,
-                            "count": len(records),
-                            "records": records,
-                            "scope": "all recursive contained reaction-like events; full distinct fan IDs",
-                            "source": f"/data/pathway/{pid}/containedEvents",
-                        },
+        found = await self.lookup(pids, request, chunk_size=1, source="Reactome participants")
+        missing = {
+            pid: {"event_id": pid, "observed_release": release, "records": None, "available": False}
+            for pid in pids
+            if pid not in found and pid not in found.failed
+        }
+        return Found({**missing, **found.payloads}, found.failed)
+
+    @handles("list_reactions")
+    async def list_reactions(self, batch: Batch) -> list[LookupRecord]:
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            (pid,) = chunk
+            response = await self.http.get(f"/data/pathway/{pid}/containedEvents")
+            response.raise_for_status()
+            events = _contained(response.json())
+            records = [_evidence(row) for row in events if row["schemaClass"] in _REACTION_CLASSES]
+            return {
+                pid: {
+                    "reaction.reactome.id": [row["id"] for row in records],
+                    "pathway.reactome.reactions": {
+                        "pathway_id": pid,
+                        "count": len(records),
+                        "records": records,
+                        "scope": "all recursive contained reaction-like events; full distinct fan IDs",
+                        "source": f"/data/pathway/{pid}/containedEvents",
                     },
-                )
-            except httpx.HTTPStatusError as exc:
-                if is_not_found_status(exc.response.status_code):
-                    return LookupRecord(query={}, found=False)
-                return LookupRecord(query={}, error=f"Reactome API error: {format_exc(exc)}")
-            except (httpx.HTTPError, ValueError, _InvalidResponse) as exc:
-                return LookupRecord(query={}, error=f"Reactome API error: {format_exc(exc)}")
+                }
+            }
 
-        ids = [str(q.get("pathway.reactome.id", "")).strip() for q in queries]
-        distinct = sorted(set(ids) - {""})
-        results = await map_bounded(distinct, acquire, limit=self._max_concurrency)
-        mapped = dict(zip(distinct, results))
-        return [
-            replace(mapped[pid], query=query, values=deepcopy(mapped[pid].values))
-            if pid
-            else LookupRecord(query=query, found=False)
-            for query, pid in zip(queries, ids)
-        ]
-
-    async def _resolve_one(self, query: dict[str, Any], accession: str) -> LookupRecord:
-        if not accession:
-            return LookupRecord(query=query, found=False)
-        try:
-            resp = await self._http().get(f"/data/mapping/UniProt/{accession}/pathways")
-            resp.raise_for_status()
-            rows = _validated_rows(resp.json())
-        except httpx.HTTPStatusError as exc:
-            # Reactome 404/400s an accession it can't map to pathways — a NO_MATCH, not error.
-            if is_not_found_status(exc.response.status_code):
-                return LookupRecord(query=query, found=False)
-            logger.warning("Reactome lookup failed for %r: %s", accession, exc)
-            return LookupRecord(query=query, error=f"Reactome API error: {format_exc(exc)}")
-        except (
-            httpx.HTTPError,
-            json.JSONDecodeError,
-            UnicodeDecodeError,
-            _InvalidResponse,
-        ) as exc:  # expected source failures are values
-            logger.warning("Reactome lookup failed for %r: %s", accession, exc)
-            return LookupRecord(query=query, error=f"Reactome API error: {format_exc(exc)}")
-
-        if not rows:
-            return LookupRecord(query=query, found=False)
-        return LookupRecord(query=query, found=True, values=_extract(rows))
+        ids = batch.keys("pathway.reactome.id")
+        found = await self.lookup(ids, request, chunk_size=1, source="Reactome API")
+        return batch.records(ids, found, lambda q, v: LookupRecord(q, True, deepcopy(v)))
