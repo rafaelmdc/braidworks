@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "pdbe"
-WEAVER_VERSION = "0.2.6"
+WEAVER_VERSION = "0.2.7"
 WEAVER_TITLE = "PDB experimental structures via PDBe (accession -> structures)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -74,6 +74,10 @@ REQUEST_POLICIES = {
         policy_url="https://www.ebi.ac.uk/pdbe/api/doc/",
     ),
 }
+
+# Ids per request for a capability whose endpoint differs from its backend's
+# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
+CHUNK_SIZES = {"list_structures": 100}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:

@@ -910,3 +910,21 @@ def test_implementation_worklist_points_api_backends_at_handlers(tmp_path):
         line for line in worklist.splitlines() if "- [ ]" in line and "backends/local.py" in line
     )
     assert "`fetch`" in local_line
+
+
+def test_vocab_carries_capability_chunk_sizes_and_the_backend_uses_them(tmp_path):
+    raw = _API_SPEC.format(api_key="none")
+    spec_path = tmp_path / "api.toml"
+    spec_path.write_text(raw)
+    from dataclasses import replace
+
+    from weaverkit.scaffold import generate_files
+
+    spec = load_spec(spec_path)
+    first = replace(spec.capabilities[0], chunk_size=7)
+    spec = replace(spec, capabilities=(first, *spec.capabilities[1:]))
+    files = generate_files(spec, spec_toml=raw)
+    vocab = files[Path(f"src/{spec.package}/vocab.py")]
+    assert f"CHUNK_SIZES = {{{first.id!r}: 7}}" in vocab
+    api = files[Path(f"src/{spec.package}/backends/api.py")]
+    assert "chunk_sizes = CHUNK_SIZES" in api and "chunk_size=7" not in api

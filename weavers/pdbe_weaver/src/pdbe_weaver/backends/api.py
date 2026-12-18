@@ -37,10 +37,9 @@ from pdbe_weaver.structure_detail import (
     sifts_residues,
     source_detail,
 )
-from pdbe_weaver.vocab import REQUEST_POLICIES
+from pdbe_weaver.vocab import CHUNK_SIZES, REQUEST_POLICIES
 
 DEFAULT_BASE_URL = "https://www.ebi.ac.uk/pdbe/api"
-_BEST_CHUNK = 100  # accessions per bulk best-structure request
 _SUMMARY_CHUNK = 200  # pdb ids per POST /pdb/entry/summary request (keeps the body bounded)
 _WORST_RESOLUTION = 1e9  # sort sentinel for entries with no resolution (NMR/EM sometimes)
 
@@ -179,6 +178,7 @@ class PdbeApiBackend(ApiBackend):
 
     source = "pdbe"  # the limiter key, as in BRAIDWORKS_RATE_LIMITS=pdbe:api=...
     request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    chunk_sizes = CHUNK_SIZES  # a capability's own ids per request ([[capability]] chunk_size)
     default_base_url = DEFAULT_BASE_URL
 
     def __init__(
@@ -218,7 +218,7 @@ class PdbeApiBackend(ApiBackend):
             return {accession: found for accession, found in rows.items() if found}
 
         ids = batch.keys("protein.uniprot.accession")
-        found = await self.lookup(ids, request, chunk_size=_BEST_CHUNK, source="PDBe API")
+        found = await self.lookup(ids, request, source="PDBe API")
         return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _extract(rows)))
 
     @handles("describe_structure")

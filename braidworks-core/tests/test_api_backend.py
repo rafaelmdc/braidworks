@@ -12,6 +12,7 @@ from braidworks.core import (
     ApiBackend,
     BackendConfigurationError,
     Batch,
+    Found,
     InvalidResponse,
     LookupRecord,
     RequestPolicy,
@@ -381,3 +382,46 @@ async def test_retry_invalid_asks_again_when_an_answer_does_not_parse(monkeypatc
     calls = -10  # never parses within the attempts: an error, not a crash
     found = await backend.lookup(["a"], request, retry_invalid=True)
     assert "a" in found.failed and calls == -6
+
+
+async def test_a_capability_chunk_size_is_the_default_for_its_lookups():
+    asked = []
+
+    class Sized(Toy):
+        chunk_sizes = MappingProxyType({"list_things": 3})
+
+        @handles("list_things")
+        async def list_things(self, batch):
+            async def request(chunk):
+                asked.append(len(chunk))
+                return {}
+
+            ids = batch.keys("thing.id")
+            await self.lookup(ids, request)  # the capability's 3, not the policy's 2
+            return batch.records(ids, Found(), lambda q, v: LookupRecord(q))
+
+    await _fetch(Sized(client=_client(_things)), "list_things", list("abcdefg"))
+    assert sorted(asked) == [1, 3, 3]
+    asked.clear()
+    await _fetch(Sized(client=_client(_things)), "describe_thing", list("abc"))
+    assert asked == []  # describe_thing has no capability size: the policy's applies
+
+
+async def test_an_explicit_chunk_size_still_wins():
+    asked = []
+
+    class Sized(Toy):
+        chunk_sizes = MappingProxyType({"list_things": 3})
+
+        @handles("list_things")
+        async def list_things(self, batch):
+            async def request(chunk):
+                asked.append(len(chunk))
+                return {}
+
+            ids = batch.keys("thing.id")
+            await self.lookup(ids, request, chunk_size=5)
+            return batch.records(ids, Found(), lambda q, v: LookupRecord(q))
+
+    await _fetch(Sized(client=_client(_things)), "list_things", list("abcdef"))
+    assert sorted(asked) == [1, 5]

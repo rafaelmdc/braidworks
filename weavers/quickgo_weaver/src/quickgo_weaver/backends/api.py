@@ -39,12 +39,11 @@ from braidworks.core import (
 )
 from braidworks.core.source_identity import remote_fingerprint
 
-from quickgo_weaver.vocab import REQUEST_POLICIES
+from quickgo_weaver.vocab import CHUNK_SIZES, REQUEST_POLICIES
 
 logger = logging.getLogger("quickgo_weaver.api")
 
 DEFAULT_BASE_URL = "https://www.ebi.ac.uk/QuickGO/services"
-_ACCESSION_CHUNK = 10  # bounded multi-accession annotation query
 _TERM_CHUNK = 100  # GO ids per multi-id /ontology/go/terms request (keeps the URL bounded)
 _PAGE_SIZE = 200  # QuickGO's max results per page
 _MAX_PAGES = 10  # cap fan-out: 10 pages * 200 = 2000 annotations (covers nearly all proteins)
@@ -182,6 +181,7 @@ class QuickgoApiBackend(ApiBackend):
 
     source = "quickgo"
     request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    chunk_sizes = CHUNK_SIZES  # a capability's own ids per request ([[capability]] chunk_size)
     default_base_url = DEFAULT_BASE_URL
     client_headers: ClassVar[dict[str, str]] = {"Accept": "application/json"}
 
@@ -235,7 +235,7 @@ class QuickgoApiBackend(ApiBackend):
     @handles("list_go_terms")
     async def list_go_terms(self, batch: Batch) -> list[LookupRecord]:
         """A protein's annotations. Accessions share bounded multi-accession queries
-        (``_ACCESSION_CHUNK``), grouped back by the echoed ``geneProductId``."""
+        (the spec's chunk_size of 10), grouped back by the echoed ``geneProductId``."""
         filters = self._filters(batch.params)
         if isinstance(filters, str):
             return [batch.error(q, filters) for q in batch.queries]
@@ -247,7 +247,7 @@ class QuickgoApiBackend(ApiBackend):
             return await self._annotations_by_accession(chunk, filters)
 
         ids = batch.keys("protein.uniprot.accession", normalize=lambda v: _plain(v).upper())
-        found = await self.lookup(ids, request, chunk_size=_ACCESSION_CHUNK, source="QuickGO API")
+        found = await self.lookup(ids, request, source="QuickGO API")
         return batch.records(
             ids, found, lambda query, got: self._annotation_record(query, got[0], got[1])
         )
@@ -338,7 +338,7 @@ class QuickgoApiBackend(ApiBackend):
             return out
 
         ids = batch.keys("go.term")
-        found = await self.lookup(ids, request, chunk_size=_ACCESSION_CHUNK, source="QuickGO API")
+        found = await self.lookup(ids, request, source="QuickGO API")
         return batch.records(
             ids,
             found,

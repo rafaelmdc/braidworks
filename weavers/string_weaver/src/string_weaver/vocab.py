@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "string"
-WEAVER_VERSION = "0.3.5"
+WEAVER_VERSION = "0.3.6"
 WEAVER_TITLE = "STRING protein-protein interactions (accession -> partners + scores)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -64,6 +64,10 @@ REQUEST_POLICIES = {
         policy_url="https://string-db.org/help/api/",
     ),
 }
+
+# Ids per request for a capability whose endpoint differs from its backend's
+# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
+CHUNK_SIZES = {"list_interactions": 10}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:

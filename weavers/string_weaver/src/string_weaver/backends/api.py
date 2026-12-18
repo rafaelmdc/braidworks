@@ -41,12 +41,11 @@ from braidworks.core import (
 )
 from braidworks.core.source_identity import remote_fingerprint
 
-from string_weaver.vocab import REQUEST_POLICIES
+from string_weaver.vocab import CHUNK_SIZES, REQUEST_POLICIES
 
 DEFAULT_BASE_URL = "https://version-12-5.string-db.org/api"
 FETCH_ALL = 100_000  # requested per protein: above any real network (UBC: ~1.6k partners)
 _ID_CHUNK = 100  # identifiers per get_string_ids request (keeps the URL bounded)
-_PARTNER_CHUNK = 10  # proteins per interaction_partners request (full networks ~0.5 MB each)
 # STRING evidence channels: JSON subscore key -> readable name.
 _CHANNELS = {
     "nscore": "neighborhood",
@@ -151,6 +150,7 @@ class StringApiBackend(ApiBackend):
 
     source = "string"
     request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    chunk_sizes = CHUNK_SIZES  # a capability's own ids per request ([[capability]] chunk_size)
     default_base_url = DEFAULT_BASE_URL
 
     def __init__(
@@ -243,11 +243,15 @@ class StringApiBackend(ApiBackend):
             return grouped
 
         accs = batch.keys("protein.uniprot.accession")
-        ids = await self.lookup(accs, string_ids, chunk_size=_ID_CHUNK, source="STRING API")
+        ids = await self.lookup(
+            accs,
+            string_ids,
+            chunk_size=_ID_CHUNK,  # its own endpoint size
+            source="STRING API",
+        )
         edges = await self.lookup(
             sorted(set(ids.payloads.values())),
             partners,
-            chunk_size=_PARTNER_CHUNK,
             source="STRING API",
         )
         # Per accession: its STRING id and that protein's edges (possibly none).

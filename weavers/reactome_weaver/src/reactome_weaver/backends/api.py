@@ -26,7 +26,7 @@ import httpx
 from braidworks.core import ApiBackend, Batch, Found, InvalidResponse, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
-from reactome_weaver.vocab import REQUEST_POLICIES
+from reactome_weaver.vocab import CHUNK_SIZES, REQUEST_POLICIES
 
 DEFAULT_BASE_URL = "https://reactome.org/ContentService"
 _ID_CHUNK = 100  # pathway ids per POST /data/query/ids request (keeps the body bounded)
@@ -221,6 +221,7 @@ class ReactomeApiBackend(ApiBackend):
 
     source = "reactome"
     request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    chunk_sizes = CHUNK_SIZES  # a capability's own ids per request ([[capability]] chunk_size)
     default_base_url = DEFAULT_BASE_URL
     client_headers: ClassVar[dict[str, str]] = {"Accept": "application/json"}
 
@@ -255,7 +256,7 @@ class ReactomeApiBackend(ApiBackend):
             return {accession: rows} if rows else {}
 
         ids = batch.keys("protein.uniprot.accession")
-        found = await self.lookup(ids, request, chunk_size=1, source="Reactome API")
+        found = await self.lookup(ids, request, source="Reactome API")
         return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _extract(rows)))
 
     @handles("describe_pathway")
@@ -367,5 +368,5 @@ class ReactomeApiBackend(ApiBackend):
             }
 
         ids = batch.keys("pathway.reactome.id")
-        found = await self.lookup(ids, request, chunk_size=1, source="Reactome API")
+        found = await self.lookup(ids, request, source="Reactome API")
         return batch.records(ids, found, lambda q, v: LookupRecord(q, True, deepcopy(v)))

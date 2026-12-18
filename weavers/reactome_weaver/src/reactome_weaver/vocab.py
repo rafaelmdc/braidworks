@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "reactome"
-WEAVER_VERSION = "0.2.7"
+WEAVER_VERSION = "0.2.8"
 WEAVER_TITLE = "Reactome pathways (accession -> pathways)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -75,6 +75,10 @@ REQUEST_POLICIES = {
         policy_url="https://reactome.org/ContentService/",
     ),
 }
+
+# Ids per request for a capability whose endpoint differs from its backend's
+# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
+CHUNK_SIZES = {"list_pathways": 1, "list_reactions": 1}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:

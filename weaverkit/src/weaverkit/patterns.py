@@ -259,6 +259,16 @@ def api_backend_problems(weaver: Any, spec: Any) -> list[str]:
                 f"{weaver_id!r} (it keys the shared limiter and BRAIDWORKS_RATE_LIMITS)"
             )
         expected = {cap.id for cap in spec.capabilities if not cap.backends or name in cap.backends}
+        sizes = {
+            cap.id: cap.chunk_size
+            for cap in spec.capabilities
+            if cap.id in expected and getattr(cap, "chunk_size", None)
+        }
+        if dict(type(backend).chunk_sizes) != sizes:
+            problems.append(
+                f"backend {name!r} chunk sizes {dict(type(backend).chunk_sizes)} differ from the "
+                f"spec's capability chunk_size {sizes}; set chunk_sizes = CHUNK_SIZES from vocab"
+            )
         handled = set(type(backend)._handlers)
         if handled != expected:
             missing = ", ".join(sorted(expected - handled)) or "-"

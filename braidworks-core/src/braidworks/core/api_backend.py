@@ -31,6 +31,7 @@ import inspect
 import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Hashable, Mapping, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, final
 
@@ -53,6 +54,9 @@ __all__ = [
     "handles",
     "wait_until",
 ]
+
+# the chunk size of the capability being handled, for lookup's default
+_capability_chunk: ContextVar[int | None] = ContextVar("braidworks_capability_chunk", default=None)
 
 _OWNED = ("fetch", "http", "lookup", "get_if_found", "scan")
 _HANDLES = "__braidworks_handles__"
@@ -154,6 +158,9 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
     timeout: ClassVar[float] = 30.0
     client_headers: ClassVar[Mapping[str, str]] = {}  # sent by the client the base builds
     follow_redirects: ClassVar[bool] = False  # for the client the base builds
+    # ids per request for a capability whose endpoint differs from the policy's (spec
+    # [[capability]] chunk_size, generated vocab CHUNK_SIZES)
+    chunk_sizes: ClassVar[Mapping[str, int]] = {}
     supports_request_pacing: ClassVar[bool] = True
     _handlers: ClassVar[dict[str, str]] = {}
 
@@ -269,7 +276,8 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
         not_found_is_miss: bool = True,
         retry_invalid: bool = False,
     ) -> Found:
-        """Ask for many ids: distinct, sorted, in chunks (``chunk_size`` or the policy's)
+        """Ask for many ids: distinct, sorted, in chunks (``chunk_size``, else the handled
+        capability's from ``chunk_sizes``, else the policy's)
         sent together within the source's limit. ``request(chunk)`` returns
         ``{id: payload}`` for the ids found. A 400/404 is a miss; an HTTP, network or
         invalid-response failure is an error for that chunk's ids only; with
@@ -279,12 +287,13 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
         does not parse (a service that sometimes cuts a slow response short)."""
         policy = self.request_policy
         assert policy is not None
+        default_size = _capability_chunk.get() or policy.chunk_size
         if retry_invalid:
             request = _retrying_invalid(request, policy)
         found, failed = await fetch_chunks(
             ids,
             request,
-            chunk_size=chunk_size or policy.chunk_size,
+            chunk_size=chunk_size or default_size,
             max_in_flight=self._max_in_flight or policy.max_in_flight,
             source=source or self.source,
             expected=expected,
@@ -337,7 +346,11 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
             dict(params or {}),
             resolver=self.kind == "resolver",
         )
-        records = list(await getattr(self, attr)(batch))
+        token = _capability_chunk.set(self.chunk_sizes.get(capability_id))
+        try:
+            records = list(await getattr(self, attr)(batch))
+        finally:
+            _capability_chunk.reset(token)
         if len(records) != len(queries):
             raise RuntimeError(
                 f"{type(self).__name__}.{attr} must return one record per query "
