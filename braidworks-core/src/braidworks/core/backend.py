@@ -51,7 +51,7 @@ class BackendBase(ABC):
         (chunked) request — do **not** loop one HTTP call per query, or a fan over N
         entities becomes N serial round-trips. Collect the inputs, issue the bulk
         request(s), then map the response back to one record per query (by id, or by an
-        echoed query field). When the upstream is single-id only, run the per-query calls
-        concurrently with ``asyncio.gather`` rather than awaiting them in a loop. The
-        ncbi backend's ``_dataset_report`` / ``_gene_reports`` are the reference pattern.
+        echoed query field). An API backend extends :class:`~braidworks.core.ApiBackend`,
+        whose ``lookup`` does this for every source (chunks sent together, within the
+        source's limit; a single-id endpoint is a chunk size of 1).
         """

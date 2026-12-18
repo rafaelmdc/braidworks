@@ -99,7 +99,7 @@ from braidworks.core.localdb import (
     fetch_remote_md5,
     md5_file,
 )
-from braidworks.core.mapper import map_lookup, map_resolver
+from braidworks.core.mapper import map_lookup, map_record, map_resolver
 from braidworks.core.outcomes import execution_records
 from braidworks.core.persistence_options import QueryPersistence, execute_managed_query
 from braidworks.core.persistent_query import continue_run, start_run
@@ -270,6 +270,7 @@ __all__ = [
     "iter_weaver_builders",
     "map_bounded",
     "map_lookup",
+    "map_record",
     "map_resolver",
     "md5_file",
     "prepare_query",

@@ -14,7 +14,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from braidworks.core import LookupRecord
+from braidworks.core import BackendBase, LookupRecord
 from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.source_identity import SourceBinding
 from taxonomy_resolver.lineage import batch_lineage_cache
@@ -41,10 +41,24 @@ _NEUTRAL_STATUS = {
 }
 
 
-class LocalTaxonomyBackend:
+class LocalTaxonomyBackend(BackendBase):
     """Resolution backend backed by the local SQLite taxonomy database."""
 
     name = "local"
+
+    async def fetch(
+        self,
+        capability_id: str,
+        queries: list[dict[str, Any]],
+        *,
+        requested_outputs: frozenset[str],
+        groups_to_compute: frozenset[str],
+        params: dict[str, Any] | None = None,
+    ) -> list[Any]:
+        """One record per query, through core's shared dispatch (#552)."""
+        from ..records import answer
+
+        return await answer(self, capability_id, queries, groups=groups_to_compute, params=params)
 
     def __init__(self, db_path: str | Path, *, cache_db_path: str | Path | None = None) -> None:
         # Backbone contract: construct cheap and never raise for missing data —

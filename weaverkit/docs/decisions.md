@@ -36,8 +36,8 @@ These are decided and landed; listed for completeness.
   scaffold generates a *thin* weaver that imports them (vocab + thin glue + backend
   stubs), instead of copying the machinery into every package. A bug fix in the
   runtime now propagates to all weavers (rather than needing a template-and-copies
-  edit). "Bring your own plumbing" remains available (ncbi_weaver) per the principle
-  above — the shared runtime is the default, not a mandate.
+  edit). "Bring your own plumbing" was available (ncbi_weaver) until #552: the shared
+  runtime is now required, and NCBI runs on it; what does not fit gets a hook in core.
 - **C/D — two-builder convention.** `build_<package>()` is the zero-config
   *introspection* builder that `verify` calls (backends present, possibly
   unconfigured); a domain-named builder (e.g. `build_ncbi_weaver(...)`) is the

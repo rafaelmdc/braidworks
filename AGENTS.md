@@ -234,9 +234,8 @@ description = "Assembly completeness filter"
 - **Don't hand-edit generated `vocab.py`.** It mirrors the spec (capabilities +
   `provenance` + `title`). Change the spec, generate into a scratch directory, and selectively copy reviewed vocab
   (see `weaverkit/docs/safe-regeneration.md`);
-  `verify` checks the two stay in sync. **Exception:** `ncbi_weaver` is hand-written
-  ("bring your own plumbing" reference) — its `vocab.py` has custom module-level
-  constants, so regenerating it from the scaffold *clobbers* them; edit it by hand. The
+  `verify` checks the two stay in sync. **Exception:** `ncbi_weaver`'s `vocab.py` is
+  hand-written — it has custom module-level constants, so regenerating it from the scaffold *clobbers* them; edit it by hand. The
   scaffold also generates the `[project.entry-points."braidworks.weavers"]` block, which
   makes the weaver discoverable (network view / `weaverkit references` / arq) — don't
   remove it.
@@ -253,10 +252,9 @@ description = "Assembly completeness filter"
   one record per query — never loop one HTTP call per query, or a fan over N entities
   silently becomes N serial round-trips (e.g. one ortholog gene → 600+ describe calls).
   Map results back by id, or by an echoed query field when the API returns one (NCBI's
-  `dataset_report` echoes `query`; STRING's `get_string_ids` echoes `queryItem`). When
-  the upstream is genuinely single-id only, fire the per-query calls concurrently with
-  `asyncio.gather` instead of awaiting in a loop. Reference: `ncbi_weaver`'s
-  `_dataset_report` / `_gene_reports` / `_genome_reports`. Every API backend that does a
+  `dataset_report` echoes `query`; STRING's `get_string_ids` echoes `queryItem`). Use
+  `self.lookup` (`ApiBackend`): it sends the chunks together within the source's limit;
+  a genuinely single-id endpoint is a chunk size of 1. Every API backend that does a
   per-query lookup ships a `test_..._batches_many_into_one_request` test asserting a
   single upstream call for N inputs — add one.
 - **An API backend extends `braidworks.core.ApiBackend`; declare the provider's limits.**

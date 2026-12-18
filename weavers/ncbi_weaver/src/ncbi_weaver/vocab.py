@@ -67,7 +67,7 @@ LINEAGE_OUTPUTS = frozenset({LINEAGE, SPECIES_ID})
 TAXID_CORE_OUTPUTS = frozenset({SCIENTIFIC_NAME, TAXON_RANK, PARENT_ID})
 
 WEAVER_ID = "ncbi"
-WEAVER_VERSION = "0.4.4"
+WEAVER_VERSION = "0.4.5"
 WEAVER_TITLE = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -106,6 +106,7 @@ def resolve_name_capability(*, backends: tuple[str, ...]) -> Capability:
         ),
         backends=backends,
         max_batch_size=MAX_BATCH_SIZE,
+        always_computed_groups=frozenset({"core"}),  # core is computed for every answer
     )
 
 
@@ -121,6 +122,7 @@ def describe_taxon_capability(*, backends: tuple[str, ...]) -> Capability:
         ),
         backends=backends,
         max_batch_size=MAX_BATCH_SIZE,
+        always_computed_groups=frozenset({"core"}),  # core is computed for every answer
     )
 
 
@@ -331,7 +333,11 @@ TYPE_DESCRIPTIONS = {
     "ncbi.taxon.rank": "An organism's taxonomic rank, e.g. species or genus.",
     "ncbi.taxon.review_required": "Flag: the name match was ambiguous.",
     "ncbi.taxon.species_id": "The species-rank taxid for an organism (a strain/subspecies climbs to its species) — the join key for species-level datasets.",
-    "organism.name": "The text you start from — an organism name.",
+    "organism.name": (
+        "The text you start from — an organism name, scientific or common, that NCBI "
+        "resolves (use organism.scientific_name when you already have the exact scientific "
+        "name)."
+    ),
     "organism.scientific_name": "An organism's canonical scientific name — joins clade-keyed datasets.",
     "protein.query": "The text you start from — a gene symbol, protein name, or accession.",
 }

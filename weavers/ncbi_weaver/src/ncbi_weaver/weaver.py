@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from braidworks.core import WeaverManifest
+from typing import Any
+
+from braidworks.core import BackendDispatchWeaver, WeaverManifest
 
 from . import vocab
-from .backends.base import ResolutionBackend
-from .dispatch import BackendDispatchWeaver
 
 
 class NCBITaxonWeaver(BackendDispatchWeaver):
@@ -14,10 +14,12 @@ class NCBITaxonWeaver(BackendDispatchWeaver):
 
     The manifest declares whichever backends are actually wired in, so it never
     advertises a backend it cannot run. Construct via ``build_ncbi_weaver`` for
-    the usual configuration-driven path.
+    the usual configuration-driven path. Runs on core's shared dispatch: each backend's
+    ``fetch`` returns resolver records for the name/taxid capabilities and lookup records
+    for the rest, and core maps each with its own mapper.
     """
 
-    def __init__(self, backends: dict[str, ResolutionBackend]) -> None:
+    def __init__(self, backends: dict[str, Any]) -> None:
         if not backends:
             raise ValueError("NCBITaxonWeaver requires at least one backend")
         super().__init__(backends)

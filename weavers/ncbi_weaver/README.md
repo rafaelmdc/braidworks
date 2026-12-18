@@ -55,9 +55,9 @@ braidworks run ncbi ncbi.resolve_name --have organism.name="Homo sapiens"
 braidworks get --have organism.name="Escherichia coli" --want ncbi.taxon.id,ncbi.taxon.lineage
 ```
 
-> `ncbi_weaver` is the hand-written "bring your own plumbing" reference — unlike scaffolded
-> weavers it carries its own `dispatch.py`/`mapper.py`, the `taxonomy_resolver` library, and
-> the `ncbi-weaver` CLI, so its `vocab.py` is **hand-maintained** (don't regenerate it).
+> `ncbi_weaver` runs on the shared core runtime, but unlike scaffolded weavers it carries a
+> typed `TaxonMatch` intermediate, the `taxonomy_resolver` library and the `ncbi-weaver`
+> CLI, and its `vocab.py` is **hand-maintained** (don't regenerate it).
 
 ## Setup, interpretation and contribution
 

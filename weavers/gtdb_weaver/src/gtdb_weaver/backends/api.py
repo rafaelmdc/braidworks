@@ -8,7 +8,6 @@ miss here (the local backend serves observed genome classifications for taxids).
 (see ``fixture.py`` / ``build_gtdb_weaver_fixture``).
 
 Guide: weaverkit/docs/implementing-backends.md
-Worked example: weavers/ncbi_weaver/src/ncbi_weaver/backends/datasets_v2.py
 """
 
 from __future__ import annotations

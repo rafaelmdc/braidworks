@@ -2,14 +2,14 @@
 
 import httpx
 import pytest
-from braidworks.core import Strand, StrandSet, WeaveStatus
+from braidworks.core import InvalidResponse, Strand, StrandSet, WeaveStatus
 from braidworks.core.cache import InMemoryStrandCache
 from braidworks.core.executor import LocalExecutor
 from braidworks.core.planner import Braider
 from braidworks.core.registry import BraidRegistry
 from braidworks.core.sqlite_cache import SQLiteStrandCache
 from ncbi_weaver import vocab
-from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend, _InvalidResponse
+from ncbi_weaver.backends.datasets_v2 import DatasetsV2Backend
 from ncbi_weaver.weaver import NCBITaxonWeaver
 
 
@@ -38,7 +38,7 @@ async def test_page_cycles_and_budgets_fail_closed(collector, budget):
             "products": lambda: backend._fetch_gene_products("1"),
             "orthologs": lambda: backend._fetch_orthologs("1", None),
         }
-        with pytest.raises(_InvalidResponse, match="complete=false"):
+        with pytest.raises(InvalidResponse, match="complete=false"):
             await collectors[collector]()
     assert len(calls) == (1 if budget == 1 else 2)
 
