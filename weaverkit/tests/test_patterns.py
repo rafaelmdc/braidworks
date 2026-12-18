@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import textwrap
 from pathlib import Path
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 
 import pytest
 from braidworks.core import ApiBackend, Batch, LookupRecord, RequestPolicy, handles
@@ -143,7 +143,7 @@ class _Good(ApiBackend):
 
 
 def _spec(policies, capabilities):
-    caps = [SimpleNamespace(id=c, backends=b) for c, b in capabilities]
+    caps = [SimpleNamespace(id=c, backends=b, chunk_size=None) for c, b in capabilities]
     return SimpleNamespace(
         backends=("api", "local"),
         capabilities=caps,
@@ -227,3 +227,17 @@ def test_an_api_backend_source_is_the_weaver_id():
     good.MANIFEST = SimpleNamespace(weaver_id="other")
     (problem,) = api_backend_problems(good, spec)
     assert "source 'toy'" in problem and "'other'" in problem
+
+
+def test_an_api_backend_carries_the_spec_capability_chunk_sizes():
+    spec = _spec(["api"], [("describe_thing", ("api",))])
+    spec.capabilities[0].chunk_size = 7
+    weaver = SimpleNamespace(_backends={"api": _Good(base_url="https://t.test")})
+    (problem,) = api_backend_problems(weaver, spec)
+    assert "chunk sizes" in problem and "describe_thing" in problem
+
+    class Sized(_Good):
+        chunk_sizes = MappingProxyType({"describe_thing": 7})
+
+    weaver = SimpleNamespace(_backends={"api": Sized(base_url="https://t.test")})
+    assert api_backend_problems(weaver, spec) == []

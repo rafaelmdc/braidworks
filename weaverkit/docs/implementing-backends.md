@@ -439,8 +439,10 @@ policy_url = "https://..."   # where these numbers come from
 ```
 
 A capability whose endpoint takes a different number of ids per request (a paginated
-list, a per-id lookup) says so with `chunk_size` in its `[[capability]]`. It is declared for
-`verify`'s checks; the backend still chunks with the size it passes to `fetch_chunks`.
+list, a per-id lookup) says so with `chunk_size` in its `[[capability]]`. The generated
+`vocab.py` carries it as `CHUNK_SIZES`; the backend sets `chunk_sizes = CHUNK_SIZES` and
+`self.lookup` uses it for that capability (an explicit `chunk_size=` is for a second
+endpoint inside the same handler). `verify` checks the backend's sizes match the spec.
 Every request is retried, POST included (the endpoints in use are reads); a backend that
 calls an endpoint with side effects sets `retry_attempts = 1`. Streamed downloads are
 paced but take no in-flight slot and are not retried.

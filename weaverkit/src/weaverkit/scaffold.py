@@ -162,6 +162,12 @@ def _vocab_source(spec: WeaverSpec) -> str:
             ]
         ),
         "",
+        "# Ids per request for a capability whose endpoint differs from its backend's",
+        "# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.",
+        "CHUNK_SIZES = {"
+        + ", ".join(f"{c.id!r}: {c.chunk_size}" for c in spec.capabilities if c.chunk_size)
+        + "}",
+        "",
         "",
         "def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:",
         '    """Declare every capability for the wired-in backends."""',
@@ -1004,7 +1010,7 @@ import httpx
 
 from braidworks.core import ApiBackend, Batch, RequestPolicy, handles
 {{RECORD_IMPORT}}
-from {{DBWEAVER}}.vocab import REQUEST_POLICIES
+from {{DBWEAVER}}.vocab import CHUNK_SIZES, REQUEST_POLICIES
 
 # Environment variable holding the API key for the {{BACKEND}} backend.
 API_KEY_ENV = "{{API_KEY_ENV}}"
@@ -1022,6 +1028,7 @@ class {{BACKEND_CLASS}}(ApiBackend):
     # Rate, requests at once, ids per request and retries: from [backend.{{BACKEND}}]
     # in the spec (declare it; verify warns while it is missing).
     request_policy = REQUEST_POLICIES.get("{{BACKEND}}") or RequestPolicy()
+    chunk_sizes = CHUNK_SIZES  # a capability's own ids per request, from the spec
 
     def __init__(
         self,
@@ -1077,7 +1084,7 @@ import httpx
 
 from braidworks.core import ApiBackend, Batch, RequestPolicy, handles
 {{RECORD_IMPORT}}
-from {{DBWEAVER}}.vocab import REQUEST_POLICIES
+from {{DBWEAVER}}.vocab import CHUNK_SIZES, REQUEST_POLICIES
 
 # Base URL of the {{BACKEND}} service.
 BASE_URL = {{SOURCE_URL_PY}}
@@ -1093,6 +1100,7 @@ class {{BACKEND_CLASS}}(ApiBackend):
     # Rate, requests at once, ids per request and retries: from [backend.{{BACKEND}}]
     # in the spec (declare it; verify warns while it is missing).
     request_policy = REQUEST_POLICIES.get("{{BACKEND}}") or RequestPolicy()
+    chunk_sizes = CHUNK_SIZES  # a capability's own ids per request, from the spec
 
     def __init__(
         self, *, base_url: str | None = None, client: httpx.AsyncClient | None = None
@@ -1139,7 +1147,7 @@ _API_HANDLER = """
             raise NotImplementedError("TODO: map {{CAPABILITY}} payloads for {{DBWEAVER}}")
 
         ids = batch.keys("{{INPUT}}")
-        found = await self.lookup(ids, request{{CHUNK_ARG}})
+        found = await self.lookup(ids, request)
         return batch.records(ids, found, build)
 """
 
@@ -1157,7 +1165,6 @@ def _api_handlers(spec: WeaverSpec, backend: str, tokens: dict[str, str]) -> str
                     **tokens,
                     "CAPABILITY": cap.id,
                     "INPUT": min(cap.consumes),
-                    "CHUNK_ARG": f", chunk_size={cap.chunk_size}" if cap.chunk_size else "",
                     "FETCH_HINT": tokens["FETCH_HINT"].replace("        #", "            #"),
                 },
                 artifact="_API_HANDLER",
@@ -1481,7 +1488,7 @@ def generate_files(spec: WeaverSpec, *, spec_toml: str) -> dict[Path, str]:
     # making every api-weaver author add it by hand.
     has_api = "api" in spec.backends
     # New scaffolds target the runtime verified with this toolkit release.
-    deps = ['"braidworks-core>=0.53.0"']
+    deps = ['"braidworks-core>=0.57.0"']
     if has_api:
         deps.append('"httpx>=0.27"')
     tokens["DEPS"] = ", ".join(deps)
