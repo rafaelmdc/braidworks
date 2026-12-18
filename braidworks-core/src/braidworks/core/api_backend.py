@@ -158,6 +158,36 @@ class Page:
     number: int  # 1 for the first page
 
 
+def collect_handlers(
+    cls: type, *, owned: Sequence[str], base: str, run_async: bool, hint: str
+) -> None:
+    """The class-definition checks both backend bases share: no owned method overridden, a
+    valid ``kind``, one handler per capability, and handlers async (API) or sync (local)."""
+    if cls.kind not in ("lookup", "resolver"):  # type: ignore[attr-defined]
+        raise TypeError(f"{cls.__name__}.kind must be 'lookup' or 'resolver'")
+    for name in owned:
+        if name in cls.__dict__:
+            raise TypeError(f"{cls.__name__} overrides {name!r}; {base} owns it. {hint}")
+    # a method this class redefines no longer handles what its parent's version did
+    handlers = {k: v for k, v in cls._handlers.items() if v not in cls.__dict__}  # type: ignore[attr-defined]
+    for attr, value in cls.__dict__.items():
+        ids = getattr(value, _HANDLES, None)
+        if ids is None:
+            continue
+        if inspect.iscoroutinefunction(value) != run_async:
+            kind = "async" if run_async else "sync (it runs in a thread)"
+            raise TypeError(f"{cls.__name__}.{attr} handles {ids} but must be {kind}")
+        for capability_id in ids:
+            owner = handlers.get(capability_id)
+            if owner is not None and owner != attr:
+                raise TypeError(
+                    f"{cls.__name__}: {capability_id!r} has two handlers ({owner} and "
+                    f"{attr}); to replace one, redefine it under the same name"
+                )
+            handlers[capability_id] = attr
+    cls._handlers = handlers  # type: ignore[attr-defined]
+
+
 class Pager:
     """Walk a paged answer: ``async for body in pager``; then ``pager.count`` pages were
     read and ``pager.truncated`` says the page budget stopped it (``at_limit="stop"``).
@@ -247,31 +277,13 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
-        if cls.kind not in ("lookup", "resolver"):
-            raise TypeError(f"{cls.__name__}.kind must be 'lookup' or 'resolver'")
-        for owned in _OWNED:
-            if owned in cls.__dict__:
-                raise TypeError(
-                    f"{cls.__name__} overrides {owned!r}; ApiBackend owns it. Write "
-                    "@handles methods and use self.http and self.lookup instead."
-                )
-        # a method this class redefines no longer handles what its parent's version did
-        handlers = {k: v for k, v in cls._handlers.items() if v not in cls.__dict__}
-        for attr, value in cls.__dict__.items():
-            ids = getattr(value, _HANDLES, None)
-            if ids is None:
-                continue
-            if not inspect.iscoroutinefunction(value):
-                raise TypeError(f"{cls.__name__}.{attr} handles {ids} but is not async")
-            for capability_id in ids:
-                owner = handlers.get(capability_id)
-                if owner is not None and owner != attr:
-                    raise TypeError(
-                        f"{cls.__name__}: {capability_id!r} has two handlers ({owner} and "
-                        f"{attr}); to replace one, redefine it under the same name"
-                    )
-                handlers[capability_id] = attr
-        cls._handlers = handlers
+        collect_handlers(
+            cls,
+            owned=_OWNED,
+            base="ApiBackend",
+            run_async=True,
+            hint="Write @handles methods and use self.http and self.lookup instead.",
+        )
 
     def __init__(
         self,

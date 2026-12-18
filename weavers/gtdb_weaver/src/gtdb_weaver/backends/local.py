@@ -18,20 +18,20 @@ Guide: weaverkit/docs/implementing-backends.md
 
 from __future__ import annotations
 
-import asyncio
 import json
 from pathlib import Path
 from typing import Any
 
 from braidworks.core import (
-    BackendBase,
     BackendConfigurationError,
+    Batch,
     Candidate,
+    LocalBackend,
     LookupRecord,
     MatchStatus,
     ResolverRecord,
+    handles,
 )
-from braidworks.core.source_identity import SourceBinding
 
 from gtdb_weaver import taxonomy, tree
 from gtdb_weaver.releases import file_hash
@@ -39,10 +39,11 @@ from gtdb_weaver.releases import file_hash
 _TREE_PLACEMENT = "describe_gtdb_tree_placement"
 
 
-class GtdbLocalBackend(BackendBase):
+class GtdbLocalBackend(LocalBackend):
     """local backend — NCBI-taxid / species-name -> GTDB via the crosswalk SQLite."""
 
-    name = "local"
+    source = "gtdb"
+    fingerprint_key = "crosswalk"
 
     def __init__(
         self,
@@ -50,35 +51,32 @@ class GtdbLocalBackend(BackendBase):
         tree_paths: list[str | Path] | None = None,
     ) -> None:
         # ``None`` means "the default DB path, present-or-not" (introspection form).
-        self._db_path = Path(db_path) if db_path is not None else _default_db_path()
         self._tree_paths = [Path(p) for p in (tree_paths or [])]
-        self._source = SourceBinding(
-            self._db_path,
-            lambda con: dict(con.execute("SELECT key, value FROM meta")),
-            components=tuple(self._tree_paths),
-        )
         self._rootpaths: tree._RootPathIndex | None = None  # lazy, cached per instance
         self._tree_ids: dict[str, str] | None = None
+        super().__init__(
+            Path(db_path) if db_path is not None else _default_db_path(),
+            components=tuple(self._tree_paths),
+        )
 
-    def is_configured(self) -> bool:
-        return self._db_path.exists() and self._db_path.stat().st_size > 0
+    def data_is_valid(self, path: Path) -> bool:
+        return path.exists() and path.stat().st_size > 0
 
-    def fingerprint(self) -> str:
-        """The crosswalk's content id and each wired tree's bytes (#446)."""
-        if not self.is_configured():
-            return "gtdb-local-none"
-        from braidworks.core.exceptions import BackendConfigurationError
-        from braidworks.core.localdata import local_fingerprint, read_metadata_from, sha256_file
+    def fingerprint_extras(self) -> dict[str, str]:
+        """Each wired tree's bytes join the crosswalk's content id (#446)."""
+        from braidworks.core.localdata import sha256_file
 
-        with self._source.session() as con:  # keeps the generation guard
-            meta = read_metadata_from(con) or {}
-        if not meta.get("content_id"):
-            raise BackendConfigurationError(
-                "local data has no content id; rebuild it with: braidworks setup gtdb --refresh"
-            )
         if self._tree_ids is None:
             self._tree_ids = {f"tree:{p.name}": sha256_file(p) for p in self._tree_paths}
-        return local_fingerprint({"crosswalk": meta["content_id"], **self._tree_ids})
+        return self._tree_ids
+
+    @handles("describe_gtdb_taxonomy")
+    def describe_taxonomy(self, batch: Batch, con: Any) -> list[LookupRecord | ResolverRecord]:
+        return self._fetch_taxonomy(con, batch.queries, "representative" in batch.groups)
+
+    @handles(_TREE_PLACEMENT)
+    def tree_placement(self, batch: Batch, con: Any) -> list[LookupRecord | ResolverRecord]:
+        return self._fetch_tree_placement(con, batch.queries)
 
     def _reference_rootpaths(self, con: Any) -> tree._RootPathIndex:
         """Leaf-accession → root path for the wired reference tree(s); {} if none present."""
@@ -102,27 +100,6 @@ class GtdbLocalBackend(BackendBase):
             texts = (p.read_text(encoding="utf-8") for p in self._tree_paths if p.exists())
             self._rootpaths = tree.load_rootpath_index(texts)
         return self._rootpaths
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        if "representative" in groups_to_compute:
-            return await asyncio.to_thread(self._fetch_sync, capability_id, queries, True)
-        return await asyncio.to_thread(self._fetch_sync, capability_id, queries)
-
-    def _fetch_sync(
-        self, capability_id: str, queries: list[dict[str, Any]], representative: bool = False
-    ) -> list[LookupRecord]:
-        with self._source.session() as con:
-            if capability_id == _TREE_PLACEMENT:
-                return self._fetch_tree_placement(con, queries)
-            return self._fetch_taxonomy(con, queries, representative)
 
     def _fetch_taxonomy(
         self, con: Any, queries: list[dict[str, Any]], representative: bool = False

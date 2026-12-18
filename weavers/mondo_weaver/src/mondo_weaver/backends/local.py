@@ -16,7 +16,6 @@ DB carries only edges. Queries run via ``asyncio.to_thread`` so SQLite never blo
 
 from __future__ import annotations
 
-import asyncio
 import json
 import sqlite3
 from collections import deque
@@ -26,8 +25,7 @@ from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Any
 
-from braidworks.core import BackendBase, LookupRecord
-from braidworks.core.source_identity import SourceBinding
+from braidworks.core import Batch, LocalBackend, LookupRecord, handles
 
 from mondo_weaver.setup import db_is_valid, default_mondo_db_path, normalize_name
 
@@ -109,57 +107,39 @@ class _IdentityReview(ValueError):
     """A name or cross-reference cannot establish a unique equivalent identity."""
 
 
-class MondoLocalBackend(BackendBase):
+class MondoLocalBackend(LocalBackend):
     """local backend reading the built MONDO SQLite."""
 
-    name = "local"
+    source = "mondo"
+    fingerprint_key = "mondo"
 
     def __init__(self, db_path: str | Path | None = None) -> None:
-        self._db_path = Path(db_path) if db_path else default_mondo_db_path()
-        self._configured = db_is_valid(self._db_path)
-        self._fingerprint: str | None = None
-        self._source = SourceBinding(
-            self._db_path, lambda con: dict(con.execute("SELECT key, value FROM meta"))
-        )
+        super().__init__(Path(db_path) if db_path else default_mondo_db_path())
 
-    def is_configured(self) -> bool:
-        return self._configured
+    def data_is_valid(self, path: Path) -> bool:
+        return db_is_valid(path)
 
-    def fingerprint(self) -> str:
-        """The data's content id (#446), read inside a bound session."""
-        if not self._configured:
-            return "unconfigured:local"
-        from braidworks.core.localdata import bound_fingerprint
-
-        return bound_fingerprint(self._source, {"mondo": "mondo"})
-
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        return await asyncio.to_thread(self._lookup_all, capability_id, queries, groups_to_compute)
+    @handles(
+        "mondo.lookup_by_mesh", "mondo.lookup_by_meddra", "mondo.lookup_by_name", "describe_disease"
+    )
+    def lookup(self, batch: Batch, con: sqlite3.Connection) -> list[LookupRecord]:
+        return self._lookup_all(con, batch.capability_id, batch.queries, batch.groups)
 
     def _lookup_all(
-        self, capability_id: str, queries: list[dict[str, Any]], groups: frozenset[str]
+        self, con, capability_id: str, queries: list[dict[str, Any]], groups: frozenset[str]
     ) -> list[LookupRecord]:
-        with self._source.session() as con:
-            consumed, source = _CAPABILITY_SOURCE[capability_id]
-            resolved: dict[str | None, LookupRecord] = {}
-            graphs: dict[str, list] = {}
-            records = []
-            for query in queries:
-                value = _coerce_id(query.get(consumed))
-                key = normalize_name(value) if value and source == "NAME" else value
-                if key not in resolved:
-                    resolved[key] = self._lookup_one(con, query, consumed, source, groups, graphs)
-                record = resolved[key]
-                records.append(replace(record, query=query, values=deepcopy(record.values)))
-            return records
+        consumed, source = _CAPABILITY_SOURCE[capability_id]
+        resolved: dict[str | None, LookupRecord] = {}
+        graphs: dict[str, list] = {}
+        records = []
+        for query in queries:
+            value = _coerce_id(query.get(consumed))
+            key = normalize_name(value) if value and source == "NAME" else value
+            if key not in resolved:
+                resolved[key] = self._lookup_one(con, query, consumed, source, groups, graphs)
+            record = resolved[key]
+            records.append(replace(record, query=query, values=deepcopy(record.values)))
+        return records
 
     def _resolve_mondo(
         self, con: sqlite3.Connection, source: str, value: str

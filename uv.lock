@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.58.0"
+version = "0.59.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -400,7 +400,7 @@ provides-extras = ["pandas", "excel", "mcp", "test"]
 
 [[package]]
 name = "braidworks-disbiome"
-version = "0.5.0"
+version = "0.5.1"
 source = { editable = "weavers/disbiome_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -472,7 +472,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gmrepo"
-version = "0.4.1"
+version = "0.4.2"
 source = { editable = "weavers/gmrepo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -496,7 +496,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gtdb"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "weavers/gtdb_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -522,7 +522,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-mondo"
-version = "0.3.1"
+version = "0.3.2"
 source = { editable = "weavers/mondo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.4.7"
+version = "0.4.8"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -730,7 +730,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikipedia"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "weavers/wikipedia_weaver" }
 dependencies = [
     { name = "braidworks-core" },

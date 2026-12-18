@@ -51,3 +51,20 @@ async def test_missing_optional_operation_raises_structural_error():
 
     with pytest.raises(UnsupportedCapability, match="list_children"):
         await answer(object(), vocab.LIST_CHILDREN, [{}], groups=frozenset(), params=None)
+
+
+def test_the_fixture_taxdump_is_the_same_bytes_every_time(tmp_path):
+    import hashlib
+
+    from ncbi_weaver.fixture import build_fixture_db
+
+    def dump_hash(folder):
+        folder.mkdir()
+        build_fixture_db(folder)
+        return hashlib.sha256((folder / "mini_taxdump.tar.gz").read_bytes()).hexdigest()
+
+    first = dump_hash(tmp_path / "a")
+    import time
+
+    time.sleep(1.1)  # gzip would record a different second
+    assert dump_hash(tmp_path / "b") == first

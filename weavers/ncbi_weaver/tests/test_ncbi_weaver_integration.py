@@ -39,14 +39,14 @@ async def test_end_to_end_resolves_with_lineage_and_caches(mini_db_path):
 
     # Count actual backend work to prove the cache short-circuits the second run.
     backend = weaver._backends["local"]
-    original_resolve = backend.resolve
+    original_resolve = backend._resolve_sync  # the resolver work the cache should skip
     calls: list[int] = []
 
-    async def counting_resolve(*args, **kwargs):
+    def counting_resolve(*args, **kwargs):
         calls.append(1)
-        return await original_resolve(*args, **kwargs)
+        return original_resolve(*args, **kwargs)
 
-    backend.resolve = counting_resolve
+    backend._resolve_sync = counting_resolve
 
     braid = Braider(registry).plan(
         frozenset({vocab.ORGANISM_NAME}),

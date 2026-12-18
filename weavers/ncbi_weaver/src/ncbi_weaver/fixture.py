@@ -12,6 +12,7 @@ opt-in live test.
 
 from __future__ import annotations
 
+import gzip
 import io
 import tarfile
 from pathlib import Path
@@ -54,7 +55,9 @@ def build_fixture_db(directory: str | Path) -> Path:
     """Build the mini taxonomy SQLite into ``directory`` and return its path."""
     directory = Path(directory)
     archive = directory / "mini_taxdump.tar.gz"
-    with tarfile.open(archive, "w:gz") as tar:
+    # gzip records the time it was written; fixed at 0, so the fixture is the same bytes
+    # (and the same dump hash) every time it is built
+    with gzip.GzipFile(archive, "wb", mtime=0) as gz, tarfile.open(fileobj=gz, mode="w") as tar:
         for name, content in (("nodes.dmp", NODES_DMP), ("names.dmp", NAMES_DMP)):
             data = content.encode("utf-8")
             info = tarfile.TarInfo(name=name)
