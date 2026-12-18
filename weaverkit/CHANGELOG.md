@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Move NCBI onto ApiBackend and the shared runtime, with no lost functionality (#559)
 - Move UniProt and Wikidata onto ApiBackend; retry budget in core (#552, step 3) (#558)
 
 ## 0.32.0 (2026-12-18)
