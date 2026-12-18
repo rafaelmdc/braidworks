@@ -49,13 +49,19 @@ def test_a_clean_api_backend_has_no_findings(tmp_path):
         ("import asyncio\nasync def f(xs): await asyncio.gather(*xs)", "BW001"),
         ("from asyncio import gather as g\nasync def f(xs): await g(*xs)", "BW001"),
         ("import asyncio\nasync def f(c): asyncio.create_task(c)", "BW001"),
-        ("from braidworks.core import map_bounded\nasync def f(): await map_bounded([], f)", "BW001"),
+        (
+            "from braidworks.core import map_bounded\nasync def f(): await map_bounded([], f)",
+            "BW001",
+        ),
         ("def f(ids):\n    for i in range(0, len(ids), 50): pass", "BW002"),
         ("def f(ids): return [ids[i:i+9] for i in range(0, len(ids), 9)]", "BW002"),
         ("def f(): return httpx.AsyncClient(base_url='x')", "BW003"),
         ("def f(c): return PacedHTTPClient(c, 'x')", "BW003"),
         ("class _InvalidResponse(ValueError): pass", "BW004"),
-        ("from braidworks.core import is_not_found_status\ndef f(r): return is_not_found_status(r)", "BW005"),
+        (
+            "from braidworks.core import is_not_found_status\ndef f(r): return is_not_found_status(r)",
+            "BW005",
+        ),
         ("def f():\n    try: pass\n    except (httpx.HTTPStatusError, ValueError): pass", "BW005"),
         ("import asyncio\nasync def f(): await asyncio.sleep(1)", "BW006"),
         ("import time\ndef f(): time.sleep(1)", "BW006"),
@@ -72,7 +78,8 @@ def test_a_step_of_one_is_not_a_chunk_loop(tmp_path):
 
 def test_package_modules_an_api_backend_imports_are_checked_too(tmp_path):
     files = {
-        "backends/api.py": API_HEADER + "from toy_weaver.helpers import go\nfrom ..jobs import run\n",
+        "backends/api.py": API_HEADER
+        + "from toy_weaver.helpers import go\nfrom ..jobs import run\n",
         "helpers.py": "import asyncio\nasync def go(xs): await asyncio.gather(*xs)\n",
         "jobs.py": "import time\ndef run(): time.sleep(1)\n",
         "unrelated.py": "import asyncio\nasync def other(xs): await asyncio.gather(*xs)\n",
@@ -90,7 +97,9 @@ def test_local_backends_are_not_api_backends(tmp_path):
 
 
 def test_a_finding_says_where_and_what_to_use_instead(tmp_path):
-    root = _package(tmp_path, {"backends/api.py": API_HEADER + "class XInvalidResponse(ValueError): pass\n"})
+    root = _package(
+        tmp_path, {"backends/api.py": API_HEADER + "class XInvalidResponse(ValueError): pass\n"}
+    )
     (finding,) = scan_package(root, "toy_weaver")
     assert finding.line == 3
     assert "braidworks.core.InvalidResponse" in str(finding)
@@ -103,7 +112,9 @@ def test_a_module_that_only_imports_httpx_is_not_an_api_backend(tmp_path):
 
 
 def test_a_module_that_builds_a_client_is_an_api_backend(tmp_path):
-    code = "import httpx\nimport time\ndef f():\n    time.sleep(1)\n    return httpx.AsyncClient()\n"
+    code = (
+        "import httpx\nimport time\ndef f():\n    time.sleep(1)\n    return httpx.AsyncClient()\n"
+    )
     assert _rules(tmp_path, {"backends/raw.py": code}) == ["BW003", "BW006"]
 
 
@@ -158,7 +169,9 @@ def test_an_api_backend_must_have_a_policy_in_the_spec():
 
 
 def test_handlers_must_match_the_spec_capabilities_for_the_backend():
-    spec = _spec(["api"], [("describe_thing", ("api",)), ("list_things", ()), ("local_only", ("local",))])
+    spec = _spec(
+        ["api"], [("describe_thing", ("api",)), ("list_things", ()), ("local_only", ("local",))]
+    )
     (problem,) = api_backend_problems(_weaver(api=_Good(base_url="https://t.test")), spec)
     assert "list_things" in problem and "local_only" not in problem
 
@@ -183,13 +196,39 @@ def test_conformance_warns_about_api_backends_until_they_move():
     assert any(issubclass(w.category, BackendPatternWarning) for w in caught)
 
 
-def test_verify_reports_api_backend_findings_as_warnings(capsys):
-    pytest.importorskip("wikipedia_weaver")
-    from weaverkit.cli import main
+def test_verify_reports_api_backend_findings_as_warnings(tmp_path, capsys, monkeypatch):
+    import sys
 
-    spec = Path(__file__).parents[2] / "weavers/wikipedia_weaver/weaver.spec.toml"
-    code = main(["verify", "--spec", str(spec), "--package", "wikipedia_weaver"])
+    from weaverkit.cli import main
+    from weaverkit.scaffold import scaffold
+    from weaverkit.spec import load_spec
+
+    fixture = Path(__file__).parent / "fixtures" / "resolver.weaver.spec.toml"
+    spec = load_spec(fixture)
+    dest = tmp_path / "out"
+    scaffold(spec, dest, spec_toml=fixture.read_text())
+    api = dest / "src" / spec.package / "backends" / "api.py"
+    api.write_text(
+        api.read_text() + "\n\nasync def _by_hand(xs):\n    import asyncio\n\n"
+        "    return await asyncio.gather(*xs)\n"
+    )
+    monkeypatch.syspath_prepend(str(dest / "src"))
+    try:
+        code = main(["verify", "--spec", str(dest / "weaver.spec.toml"), "--package", spec.package])
+    finally:
+        for name in [m for m in sys.modules if m.split(".")[0] == spec.package]:
+            del sys.modules[name]
     err = capsys.readouterr().err
     assert code == 0  # warnings until the sources move (#552)
-    assert "warning: backend 'api' declares [backend.api]" in err
-    assert "BW004" in err
+    assert f"warning: {spec.package}/backends/api.py" in err and "BW001" in err
+
+
+def test_an_api_backend_source_is_the_weaver_id():
+    # source keys the shared limiter and BRAIDWORKS_RATE_LIMITS=<weaver>:api=...
+    spec = _spec(["api"], [("describe_thing", ("api",))])
+    good = SimpleNamespace(_backends={"api": _Good(base_url="https://t.test")})
+    good.MANIFEST = SimpleNamespace(weaver_id="toy")
+    assert api_backend_problems(good, spec) == []
+    good.MANIFEST = SimpleNamespace(weaver_id="other")
+    (problem,) = api_backend_problems(good, spec)
+    assert "source 'toy'" in problem and "'other'" in problem

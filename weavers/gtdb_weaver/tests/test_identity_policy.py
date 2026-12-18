@@ -9,7 +9,7 @@ from gtdb_weaver.backends.local import GtdbLocalBackend
 from gtdb_weaver.weaver import GtdbWeaver
 
 
-async def _local(path, taxid, capability="describe_taxonomy"):
+async def _local(path, taxid, capability="describe_gtdb_taxonomy"):
     return (
         await GtdbLocalBackend(db_path=path).fetch(
             capability,
@@ -120,7 +120,7 @@ async def test_api_conflicting_lineages_are_error_values():
         ),
     ) as client:
         records = await GtdbApiBackend(client=client).fetch(
-            "describe_taxonomy",
+            "describe_gtdb_taxonomy",
             [{"organism.scientific_name": "Species alpha"}],
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),
@@ -149,7 +149,7 @@ async def test_api_finds_a_species_past_the_first_search_page():
         base_url="https://source", transport=httpx.MockTransport(handler)
     ) as client:
         records = await GtdbApiBackend(client=client).fetch(
-            "describe_taxonomy",
+            "describe_gtdb_taxonomy",
             [{"organism.scientific_name": "Alistipes finegoldii"}],
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),

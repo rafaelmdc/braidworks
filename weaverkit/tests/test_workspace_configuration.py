@@ -40,6 +40,14 @@ def test_provider_rejects_unknown_options_and_accepts_empty_config(source):
         factory.build(source, {"misspelled": "secret"})
 
 
+def _open_client(backend):
+    """Create (or reuse) the backend's HTTP client: ``http`` on an ApiBackend, the older
+    ``_http()`` on a backend not moved yet (#552)."""
+    from braidworks.core import ApiBackend
+
+    return backend.http if isinstance(backend, ApiBackend) else backend._http()
+
+
 @pytest.mark.parametrize("source", API_ONLY)
 async def test_provider_forwards_client_and_source_identity_and_borrows_lifetime(source):
     package = pytest.importorskip(source + "_weaver")
@@ -56,12 +64,12 @@ async def test_provider_forwards_client_and_source_identity_and_borrows_lifetime
             "api"
         )
         async with weaver:
-            backend._http()
+            _open_client(backend)
             assert backend._client is client
         assert not client.is_closed
         assert (await client.get("/probe")).status_code == 200
         with pytest.raises(BackendConfigurationError, match="closed"):
-            backend._http()
+            _open_client(backend)
 
 
 @pytest.mark.parametrize("source", API_ONLY)
@@ -71,7 +79,7 @@ async def test_weaver_context_closes_lazy_owned_api_client(source):
     async with build() as weaver:
         backend = weaver._backends["api"]
         assert backend._client is None
-        backend._http()
+        _open_client(backend)
         client = backend._client
         assert not client.is_closed
     assert client.is_closed

@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 
 import httpx
-from braidworks.core.backend_support import fetch_chunked
+from braidworks.core.backend_support import InvalidResponse, fetch_chunked
 from braidworks.core.records import LookupRecord
 
 
@@ -35,7 +35,7 @@ async def test_ids_are_deduplicated_sorted_chunked_and_answered_in_input_order()
 async def test_a_failed_chunk_fails_only_its_own_ids_and_not_found_is_a_miss():
     async def request(ids):
         if "b" in ids:
-            raise ValueError("bad response")
+            raise InvalidResponse("bad response")
         if "c" in ids:
             raise httpx.HTTPStatusError(
                 "gone", request=httpx.Request("GET", "https://x"), response=httpx.Response(404)
@@ -86,7 +86,7 @@ async def test_chunks_go_out_together_up_to_the_limit():
 
 async def test_a_custom_error_record_is_used():
     async def request(ids):
-        raise ValueError("down")
+        raise InvalidResponse("down")
 
     [record] = await fetch_chunked(
         [{"id": "a"}], key=lambda q: q["id"], request=request, to_record=_record,
@@ -115,6 +115,30 @@ async def test_a_bug_is_not_turned_into_an_error_value():
         raise RuntimeError("a bug")
 
     with pytest.raises(RuntimeError, match="a bug"):
+        await fetch_chunked(
+            [{"id": "a"}], key=lambda q: q["id"], request=request, to_record=_record
+        )
+
+
+async def test_bad_json_is_an_error_for_the_chunk():
+    import json
+
+    async def request(ids):
+        return json.loads("not json")
+
+    [record] = await fetch_chunked(
+        [{"id": "a"}], key=lambda q: q["id"], request=request, to_record=_record
+    )
+    assert record.error and "JSONDecodeError" in record.error
+
+
+async def test_a_plain_value_error_is_a_bug_and_propagates():
+    import pytest
+
+    async def request(ids):
+        raise ValueError("a bug, not a bad response")
+
+    with pytest.raises(ValueError, match="a bug"):
         await fetch_chunked(
             [{"id": "a"}], key=lambda q: q["id"], request=request, to_record=_record
         )

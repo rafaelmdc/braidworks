@@ -68,6 +68,16 @@ def answer_each(
 # --- the batching pattern every API backend shares (#550) ----------------------------
 
 
+class InvalidResponse(ValueError):
+    """The source answered, but not in the shape it documents: an error for those ids.
+
+    Raise it from a ``request`` function when a response fails validation. ``lookup`` /
+    :func:`fetch_chunks` turn it, a JSON or Unicode decode error, an HTTP or network
+    failure, and a ``TimeoutError`` into an error for that chunk's ids. Any other
+    exception, a plain ``ValueError`` included, is a bug and propagates.
+    """
+
+
 async def fetch_chunked[R](
     queries: Sequence[dict[str, Any]],
     *,
@@ -123,9 +133,12 @@ async def fetch_chunks(
     together, at most ``max_in_flight`` at once. ``found`` holds the payloads the source
     returned for keys it was asked about; ``failed`` maps each key of a failed chunk to
     its error message. A 400/404 for a chunk means its keys were not found. Expected
-    failures (HTTP and network errors, ``ValueError`` for unparseable or invalid
-    responses, ``TimeoutError`` from a job that never finished, plus ``expected``) become values; anything else is a bug and propagates.
+    failures become values: HTTP and network errors, :class:`InvalidResponse`, JSON and
+    Unicode decode errors, ``TimeoutError`` from a job that never finished, and
+    ``expected``. Anything else, a plain ``ValueError`` included, is a bug and propagates.
     """
+    import json
+
     import httpx
 
     from braidworks.core.concurrency import map_bounded
@@ -142,7 +155,14 @@ async def fetch_chunks(
             if is_not_found_status(exc.response.status_code):
                 return {}
             return f"{source} error: {format_exc(exc)}"
-        except (httpx.HTTPError, ValueError, TimeoutError, *expected) as exc:
+        except (
+            httpx.HTTPError,
+            InvalidResponse,
+            json.JSONDecodeError,
+            UnicodeDecodeError,
+            TimeoutError,
+            *expected,
+        ) as exc:
             return f"{source} error: {format_exc(exc)}"
 
     answers = await map_bounded(chunks, ask, limit=max(1, max_in_flight))

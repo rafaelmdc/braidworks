@@ -383,7 +383,15 @@ class PdbeApiBackend(ApiBackend):
 - `batch.records(ids, found, build)` gives one record per query, in order: an error, a
   miss, or `build(query, payload)`. Set `kind = "resolver"` for resolver weavers.
 - Raise `braidworks.core.InvalidResponse` when a response has the wrong shape. Don't
-  define your own exception, catch HTTP errors or check `is_not_found_status`.
+  define your own exception, catch HTTP errors or check `is_not_found_status`. `lookup`
+  reports HTTP and network failures, `InvalidResponse`, JSON and Unicode decode errors and
+  timeouts as errors for that chunk; any other exception, a plain `ValueError` included, is
+  a bug and propagates. Pass `expected=(YourError,)` for a source-specific failure that
+  should be an error value (GTDB's conflicting classifications).
+- `self.get_if_found(url)` is for a follow-up request where "not there" is not a miss: it
+  returns `None` on a 400/404 (a genome with no taxon history).
+- `source` is the weaver id: it keys the shared limiter and `BRAIDWORKS_RATE_LIMITS`. Pass a
+  readable label to `lookup(..., source="PDBe API")` for error messages.
 - Paging and job polling are sequential: do them inside a `request` function, with
   `braidworks.core.wait_until` for the wait.
 
@@ -447,8 +455,8 @@ Batch with `braidworks.core.fetch_chunked` (records) or `fetch_chunks` (`(found,
 failed)` maps, when records need every payload first). You write one function, "ask
 for these ids in one request and return `{id: payload}`"; core deduplicates, chunks,
 sends the chunks together, makes a failed chunk an error for its own ids only, a
-400/404 a miss, and keeps the input order. HTTP errors and `ValueError` (bad JSON, an
-invalid response) become per-chunk errors; anything else is a bug and propagates.
+400/404 a miss, and keeps the input order. HTTP errors, `InvalidResponse`, bad JSON and
+timeouts become per-chunk errors; anything else is a bug and propagates.
 `verify` warns when an API backend declares no policy or `policy_url`, or when a
 capability's `max_batch_size` is smaller than its chunk size; conformance checks each
 backend uses the policy its spec declares. Examples: `quickgo_weaver`'s

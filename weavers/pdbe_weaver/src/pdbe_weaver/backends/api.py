@@ -19,7 +19,6 @@ against the live API (best_structures for P04637).
 from __future__ import annotations
 
 import json
-import logging
 import math
 import re
 import xml.etree.ElementTree as ET
@@ -28,11 +27,7 @@ from dataclasses import replace
 from typing import Any
 
 import httpx
-from braidworks.core import BackendBase, LookupRecord, format_exc, is_not_found_status, map_bounded
-from braidworks.core.backend_support import fetch_chunks
-from braidworks.core.http_pacing import PacedHTTPClient
-from braidworks.core.lifecycle import HTTPClientLifecycle
-from braidworks.core.request_policy import RequestPolicy
+from braidworks.core import ApiBackend, Batch, Found, InvalidResponse, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
 from pdbe_weaver.structure_detail import (
@@ -44,41 +39,35 @@ from pdbe_weaver.structure_detail import (
 )
 from pdbe_weaver.vocab import REQUEST_POLICIES
 
-logger = logging.getLogger("pdbe_weaver.api")
-
 DEFAULT_BASE_URL = "https://www.ebi.ac.uk/pdbe/api"
 _BEST_CHUNK = 100  # accessions per bulk best-structure request
 _SUMMARY_CHUNK = 200  # pdb ids per POST /pdb/entry/summary request (keeps the body bounded)
 _WORST_RESOLUTION = 1e9  # sort sentinel for entries with no resolution (NMR/EM sometimes)
 
 
-class _InvalidResponse(ValueError):
-    """Expected source schema or correlation failure, rather than a coding fault."""
-
-
 def _validated_mapping(body: Any, requested: list[str], *, summaries: bool = False) -> dict:
     """Validate the keyed PDBe envelope before projecting source rows."""
     if not isinstance(body, dict):
-        raise _InvalidResponse("PDBe response must be an object keyed by requested identifier")
+        raise InvalidResponse("PDBe response must be an object keyed by requested identifier")
     expected = {key.upper() for key in requested}
     result = {}
     for key, rows in body.items():
         if key.upper() not in expected:
-            raise _InvalidResponse("PDBe response contains an unrequested identifier")
+            raise InvalidResponse("PDBe response contains an unrequested identifier")
         if not isinstance(rows, list):
-            raise _InvalidResponse("PDBe identifier rows must be a list")
+            raise InvalidResponse("PDBe identifier rows must be a list")
         for row in rows:
             if not isinstance(row, dict):
-                raise _InvalidResponse("PDBe row must be an object")
+                raise InvalidResponse("PDBe row must be an object")
             if summaries:
                 if not isinstance(row.get("title"), str) or not row["title"]:
-                    raise _InvalidResponse("PDBe summary must contain a title")
+                    raise InvalidResponse("PDBe summary must contain a title")
                 method = row.get("experimental_method", [])
                 if not isinstance(method, list) or any(not isinstance(m, str) for m in method):
-                    raise _InvalidResponse("PDBe summary methods must be a string list")
+                    raise InvalidResponse("PDBe summary methods must be a string list")
             else:
                 if not isinstance(row.get("pdb_id"), str) or not row["pdb_id"]:
-                    raise _InvalidResponse("PDBe mapping must contain a PDB identifier")
+                    raise InvalidResponse("PDBe mapping must contain a PDB identifier")
                 for field in ("coverage", "resolution"):
                     value = row.get(field)
                     if value is not None and (
@@ -86,7 +75,7 @@ def _validated_mapping(body: Any, requested: list[str], *, summaries: bool = Fal
                         or not isinstance(value, (int, float))
                         or not math.isfinite(value)
                     ):
-                        raise _InvalidResponse(f"PDBe {field} must be a finite number or null")
+                        raise InvalidResponse(f"PDBe {field} must be a finite number or null")
         result[key.upper()] = rows
     return result
 
@@ -176,10 +165,21 @@ def _describe(pdb_id: str, obj: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
+_POST_FORM = {"Content-Type": "application/x-www-form-urlencoded"}
+_DETAIL_ENDPOINTS = {
+    "entities": "/pdb/entry/molecules",
+    "assemblies": "/pdb/entry/assembly",
+    "ligands": "/pdb/entry/ligand_monomers",
+    "mappings": "/mappings/uniprot",
+}
+
+
+class PdbeApiBackend(ApiBackend):
     """PDBe REST backend. Always configured — the API is free, no key."""
 
-    name = "api"
+    source = "pdbe"  # the limiter key, as in BRAIDWORKS_RATE_LIMITS=pdbe:api=...
+    request_policy = REQUEST_POLICIES["api"]  # from [backend.api] in the spec
+    default_base_url = DEFAULT_BASE_URL
 
     def __init__(
         self,
@@ -187,11 +187,7 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
         base_url: str = DEFAULT_BASE_URL,
         client: httpx.AsyncClient | None = None,
     ) -> None:
-        self._configure_client(client, base_url)
-
-    def is_configured(self) -> bool:
-        """PDBe REST needs no key or local data, so it's always usable."""
-        return True
+        super().__init__(base_url=base_url, client=client)
 
     def fingerprint(self) -> str:
         """Identify the effective endpoint and result-affecting policy, not live contents."""
@@ -202,39 +198,83 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
         )
         return remote_fingerprint("pdbe-api", endpoint, acquisition="all-structures")
 
-    supports_request_pacing = True
-    request_policy = REQUEST_POLICIES.get("api")  # from [backend.api] in the spec
+    @handles("list_structures")
+    async def list_structures(self, batch: Batch) -> list[LookupRecord]:
+        """A protein's structures: distinct accessions share POST chunks of 100 (a single
+        accession uses GET); PDBe keys the answer by accession in upper case."""
 
-    def _http(self) -> PacedHTTPClient:
-        self._ensure_open()
-        if self._client is None:
-            self._client = httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
-        return PacedHTTPClient(self._client, "pdbe", policy=self.request_policy)
+        async def request(chunk: list[str]) -> dict[str, list[dict[str, Any]]]:
+            if len(chunk) == 1:
+                response = await self.http.get(f"/mappings/best_structures/{chunk[0]}")
+            else:
+                response = await self.http.post(
+                    "/mappings/best_structures",
+                    content=",".join(chunk),
+                    headers={"Content-Type": "text/plain"},
+                )
+            response.raise_for_status()
+            mapping = _validated_mapping(response.json(), chunk)
+            rows = {accession: mapping.get(accession.upper()) for accession in chunk}
+            return {accession: found for accession, found in rows.items() if found}
 
-    async def fetch(
-        self,
-        capability_id: str,
-        queries: list[dict[str, Any]],
-        *,
-        requested_outputs: frozenset[str],
-        groups_to_compute: frozenset[str],
-        params: dict[str, Any] | None = None,
-    ) -> list[LookupRecord]:
-        # describe_structure drills PDB ids; list_structures lists a protein's structures.
-        if capability_id == "describe_structure":
-            records = await self._describe_structures(
-                queries, quality="quality" in groups_to_compute
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self.lookup(ids, request, chunk_size=_BEST_CHUNK, source="PDBe API")
+        return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _extract(rows)))
+
+    @handles("describe_structure")
+    async def describe_structure(self, batch: Batch) -> list[LookupRecord]:
+        """PDB ids -> their summaries via the bulk ``POST /pdb/entry/summary`` endpoint
+        (one comma-separated id list per chunk), then the detail groups asked for."""
+        quality = "quality" in batch.groups
+
+        async def summaries(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            response = await self.http.post(
+                "/pdb/entry/summary", content=",".join(chunk), headers=_POST_FORM
             )
-            return await self._supplement(records, groups_to_compute)
-        return await self._list_structures(queries)
+            response.raise_for_status()
+            body = _validated_mapping(response.json(), chunk, summaries=True)
+            asked = {pid.lower(): pid for pid in chunk}  # PDBe answers in lower case
+            return {asked[key.lower()]: rows[0] for key, rows in body.items() if rows}
 
-    async def _supplement(self, records, groups):
-        endpoints = {
-            "entities": "/pdb/entry/molecules",
-            "assemblies": "/pdb/entry/assembly",
-            "ligands": "/pdb/entry/ligand_monomers",
-            "mappings": "/mappings/uniprot",
-        }
+        async def quality_scores(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            response = await self.http.post(
+                "/validation/summary_quality_scores/entry",
+                content=",".join(chunk),
+                headers=_POST_FORM,
+            )
+            response.raise_for_status()
+            return _validated_quality(response.json(), chunk)
+
+        pids = batch.keys("pdb.id")
+        found = await self.lookup(pids, summaries, source="PDBe API")
+        scores = Found()
+        if quality:
+            scores = await self.lookup(
+                pids, quality_scores, chunk_size=_SUMMARY_CHUNK, source="PDBe quality"
+            )
+            found = found | Found(failed=scores.failed)
+
+        def build(query: dict[str, Any], obj: dict[str, Any]) -> LookupRecord:
+            pid = str(query.get("pdb.id", "")).strip()
+            values = _describe(pid, obj)
+            if quality:
+                row = scores.get(pid.lower())
+                values["structure.pdb.quality"] = {
+                    "pdb_id": pid.lower(),
+                    "method": obj.get("experimental_method", []),
+                    "metrics": dict(row) if row is not None else None,
+                    "available": row is not None,
+                    "source": "PDBe validation/summary_quality_scores/entry",
+                    "interpretation": "provider entry-level metrics; missing values remain unknown; not a cross-method ranking",
+                }
+            return LookupRecord(query=query, found=True, values=values)
+
+        records = batch.records(pids, found, build)
+        return await self._supplement(records, batch.groups)
+
+    async def _supplement(self, records: list[LookupRecord], groups: frozenset[str]):
+        """Add the detail groups asked for to the found records; a failure for a structure
+        makes its record an error, a 404 means that detail is not available."""
         ids = sorted(
             {
                 str(record.query.get("pdb.id", "")).strip().lower()
@@ -242,83 +282,50 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
                 if record.found and not record.error
             }
         )
-        details, errors = {}, {}
-        selected = set(groups) & set(endpoints)
+        selected = set(groups) & set(_DETAIL_ENDPOINTS)
         if "coordinates" in groups:
             selected.add("assemblies")
+        details: dict[str, Found] = {}
+        failed: dict[str, str] = {}
         for group in sorted(selected):
-            endpoint = endpoints[group]
-            details[group] = {}
-            if group == "mappings":
+            endpoint = _DETAIL_ENDPOINTS[group]
+            if group == "mappings":  # per entry: GET /mappings/uniprot/{id}
 
-                async def acquire_mapping(pid, endpoint=endpoint, group=group):
-                    try:
-                        response = await self._http().get(f"{endpoint}/{pid}")
-                        response.raise_for_status()
-                        return pid, source_detail(response.json(), {pid}, group).get(pid), None
-                    except httpx.HTTPStatusError as exc:
-                        if is_not_found_status(exc.response.status_code):
-                            return pid, None, None
-                        return pid, None, f"PDBe mapping error: {format_exc(exc)}"
-                    except (httpx.HTTPError, ValueError) as exc:
-                        return pid, None, f"PDBe mapping error: {format_exc(exc)}"
+                async def request(chunk, endpoint=endpoint, group=group):
+                    (pid,) = chunk
+                    response = await self.http.get(f"{endpoint}/{pid}")
+                    response.raise_for_status()
+                    return {pid: source_detail(response.json(), {pid}, group).get(pid)}
 
-                for pid, value, error in await map_bounded(ids, acquire_mapping, limit=4):
-                    if error:
-                        errors[pid] = error
-                    elif value is not None:
-                        details[group][pid] = value
-                continue
-            for start in range(0, len(ids), _SUMMARY_CHUNK):
-                chunk = ids[start : start + _SUMMARY_CHUNK]
-                try:
-                    response = await self._http().post(
-                        endpoint,
-                        content=",".join(chunk),
-                        headers={"Content-Type": "application/x-www-form-urlencoded"},
+                size = 1
+            else:  # bulk: POST a comma-separated id list
+
+                async def request(chunk, endpoint=endpoint, group=group):
+                    response = await self.http.post(
+                        endpoint, content=",".join(chunk), headers=_POST_FORM
                     )
                     response.raise_for_status()
-                    details[group].update(source_detail(response.json(), set(chunk), group))
-                except httpx.HTTPStatusError as exc:
-                    if not is_not_found_status(exc.response.status_code):
-                        errors.update(
-                            dict.fromkeys(chunk, f"PDBe {group} error: {format_exc(exc)}")
-                        )
-                except (httpx.HTTPError, ValueError) as exc:
-                    errors.update(dict.fromkeys(chunk, f"PDBe {group} error: {format_exc(exc)}"))
-        residues = {}
+                    return source_detail(response.json(), set(chunk), group)
+
+                size = _SUMMARY_CHUNK
+            label = "PDBe mapping" if group == "mappings" else f"PDBe {group}"
+            details[group] = await self.lookup(ids, request, chunk_size=size, source=label)
+            failed.update(details[group].failed)
+        residues = Found()
         if "residues" in groups:
-
-            async def acquire(pid):
-                url = f"https://ftp.ebi.ac.uk/pub/databases/msd/sifts/xml/{pid}.xml.gz"
-                try:
-                    if not re.fullmatch(r"[0-9][a-z0-9]{3}", pid):
-                        raise DetailFormatError("SIFTS requires a four-character PDB entry ID")
-                    data = bytearray()
-                    async with self._http().stream("GET", url) as response:
-                        response.raise_for_status()
-                        async for chunk in response.aiter_bytes():
-                            data.extend(chunk)
-                            if len(data) > SIFTS_COMPRESSED_LIMIT:
-                                raise DetailFormatError("SIFTS compressed byte limit exceeded")
-                    return pid, sifts_residues(bytes(data), pid, url), None
-                except httpx.HTTPStatusError as exc:
-                    if is_not_found_status(exc.response.status_code):
-                        return pid, None, None
-                    return pid, None, f"SIFTS acquisition error: {format_exc(exc)}"
-                except (httpx.HTTPError, ValueError, OSError, EOFError, ET.ParseError) as exc:
-                    return pid, None, f"SIFTS mapping error: {format_exc(exc)}"
-
-            for pid, value, error in await map_bounded(ids, acquire, limit=4):
-                if error:
-                    errors[pid] = error
-                else:
-                    residues[pid] = value
+            residues = await self.lookup(
+                ids,
+                self._sifts,
+                chunk_size=1,
+                source="SIFTS",
+                expected=(OSError, EOFError, ET.ParseError),
+            )
+            failed.update(residues.failed)
         output = []
         for record in records:
             pid = str(record.query.get("pdb.id", "")).strip().lower()
-            if pid in errors:
-                output.append(LookupRecord(query=record.query, error=errors[pid]))
+            if pid in failed:
+                output.append(LookupRecord(query=record.query, error=failed[pid]))
                 continue
             if not record.found or record.error:
                 output.append(record)
@@ -330,13 +337,14 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
                     "pdb_id": pid,
                     "records": deepcopy(source),
                     "available": source is not None,
-                    "source": endpoints[group],
+                    "source": _DETAIL_ENDPOINTS[group],
                     "interpretation": "observed source identities and numbering; range endpoints are not a full residue alignment",
                 }
             if "residues" in groups:
+                value = residues.get(pid)
                 values["structure.pdb.residues"] = (
-                    deepcopy(residues[pid])
-                    if residues[pid] is not None
+                    deepcopy(value)
+                    if value is not None
                     else {"pdb_id": pid, "available": False, "records": None}
                 )
             if "coordinates" in groups:
@@ -346,142 +354,36 @@ class PdbeApiBackend(HTTPClientLifecycle, BackendBase):
             output.append(replace(record, values=values))
         return output
 
-    async def _list_structures(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
-        accessions = [str(q.get("protein.uniprot.accession", "")).strip() for q in queries]
-        distinct = sorted({accession for accession in accessions if accession})
-        mappings: dict[str, list[dict[str, Any]]] = {}
-        errors: dict[str, str] = {}
-        for start in range(0, len(distinct), _BEST_CHUNK):
-            chunk = distinct[start : start + _BEST_CHUNK]
-            try:
-                if len(chunk) == 1:
-                    response = await self._http().get(f"/mappings/best_structures/{chunk[0]}")
-                else:
-                    response = await self._http().post(
-                        "/mappings/best_structures",
-                        content=",".join(chunk),
-                        headers={"Content-Type": "text/plain"},
-                    )
-                response.raise_for_status()
-                mappings.update(_validated_mapping(response.json(), chunk))
-            except httpx.HTTPStatusError as exc:
-                if not is_not_found_status(exc.response.status_code):
-                    errors.update(dict.fromkeys(chunk, f"PDBe API error: {format_exc(exc)}"))
-            except (
-                httpx.HTTPError,
-                json.JSONDecodeError,
-                UnicodeDecodeError,
-                _InvalidResponse,
-            ) as exc:
-                errors.update(dict.fromkeys(chunk, f"PDBe API error: {format_exc(exc)}"))
-        records = []
-        for query, accession in zip(queries, accessions):
-            rows = mappings.get(accession.upper()) or []
-            if accession in errors:
-                records.append(LookupRecord(query=query, error=errors[accession]))
-            elif rows:
-                records.append(LookupRecord(query=query, found=True, values=_extract(rows)))
-            else:
-                records.append(LookupRecord(query=query, found=False))
-        return records
+    async def _sifts(self, chunk: list[str]) -> dict[str, Any]:
+        """One entry's SIFTS residue mapping, streamed within a compressed byte limit."""
+        (pid,) = chunk
+        if not re.fullmatch(r"[0-9][a-z0-9]{3}", pid):
+            raise DetailFormatError("SIFTS requires a four-character PDB entry ID")
+        url = f"https://ftp.ebi.ac.uk/pub/databases/msd/sifts/xml/{pid}.xml.gz"
+        data = bytearray()
+        async with self.http.stream("GET", url) as response:
+            response.raise_for_status()
+            async for part in response.aiter_bytes():
+                data.extend(part)
+                if len(data) > SIFTS_COMPRESSED_LIMIT:
+                    raise DetailFormatError("SIFTS compressed byte limit exceeded")
+        return {pid: sifts_residues(bytes(data), pid, url)}
 
-    async def _describe_structures(
-        self, queries: list[dict[str, Any]], *, quality: bool = False
-    ) -> list[LookupRecord]:
-        """PDB ids -> their summaries via the bulk ``POST /pdb/entry/summary`` endpoint.
 
-        The whole batch is sent as a comma-separated id list (chunked to keep the body
-        bounded) instead of one ``GET /pdb/entry/summary/{id}`` per structure. PDBe keys
-        the response by pdb id, so results are matched back case-insensitively.
-        """
-        pids = [str(q.get("pdb.id", "")).strip() for q in queries]
-        distinct = sorted({p for p in pids if p})
-        policy = self.request_policy or RequestPolicy(chunk_size=_SUMMARY_CHUNK)
-
-        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
-            resp = await self._http().post(
-                "/pdb/entry/summary",
-                content=",".join(chunk),
-                headers={"Content-Type": "application/x-www-form-urlencoded"},
-            )
-            resp.raise_for_status()
-            body = _validated_mapping(resp.json(), chunk, summaries=True)
-            asked = {pid.lower(): pid for pid in chunk}  # PDBe answers in lower case
-            return {asked[key.lower()]: rows[0] for key, rows in body.items() if rows}
-
-        # Chunks go out together, within the source's shared limit (#550).
-        found, errors = await fetch_chunks(
-            distinct,
-            request,
-            chunk_size=policy.chunk_size,
-            max_in_flight=policy.max_in_flight,
-            source="PDBe API",
-        )
-        summaries = {pid.lower(): row for pid, row in found.items()}
-
-        quality_rows: dict[str, dict[str, Any]] = {}
-        if quality:
-            for start in range(0, len(distinct), _SUMMARY_CHUNK):
-                chunk = distinct[start : start + _SUMMARY_CHUNK]
-                try:
-                    resp = await self._http().post(
-                        "/validation/summary_quality_scores/entry",
-                        content=",".join(chunk),
-                        headers={"Content-Type": "application/x-www-form-urlencoded"},
-                    )
-                    resp.raise_for_status()
-                    body = resp.json()
-                    if not isinstance(body, dict) or any(
-                        key.lower() not in {pid.lower() for pid in chunk}
-                        or not isinstance(value, dict)
-                        for key, value in body.items()
-                    ):
-                        raise _InvalidResponse(
-                            "PDBe quality response must be keyed by requested entry"
-                        )
-                    for key, value in body.items():
-                        for field in ("geometry_quality", "data_quality", "overall_quality"):
-                            metric = value.get(field)
-                            if metric is not None and (
-                                isinstance(metric, bool)
-                                or not isinstance(metric, (float, int))
-                                or not math.isfinite(metric)
-                            ):
-                                raise _InvalidResponse(
-                                    "PDBe quality metrics must be finite numbers or null"
-                                )
-                        quality_rows[key.lower()] = value
-                except httpx.HTTPStatusError as exc:
-                    if not is_not_found_status(exc.response.status_code):
-                        errors.update(
-                            dict.fromkeys(chunk, f"PDBe quality error: {format_exc(exc)}")
-                        )
-                except (
-                    httpx.HTTPError,
-                    json.JSONDecodeError,
-                    UnicodeDecodeError,
-                    _InvalidResponse,
-                ) as exc:
-                    errors.update(dict.fromkeys(chunk, f"PDBe quality error: {format_exc(exc)}"))
-        records: list[LookupRecord] = []
-        for query, pid in zip(queries, pids):
-            obj = summaries.get(pid.lower()) if pid else None
-            if pid in errors:
-                records.append(LookupRecord(query=query, error=errors[pid]))
-            elif obj is None:
-                records.append(LookupRecord(query=query, found=False))
-            else:
-                values = _describe(pid, obj)
-                if quality:
-                    values["structure.pdb.quality"] = {
-                        "pdb_id": pid.lower(),
-                        "method": obj.get("experimental_method", []),
-                        "metrics": dict(quality_rows[pid.lower()])
-                        if pid.lower() in quality_rows
-                        else None,
-                        "available": pid.lower() in quality_rows,
-                        "source": "PDBe validation/summary_quality_scores/entry",
-                        "interpretation": "provider entry-level metrics; missing values remain unknown; not a cross-method ranking",
-                    }
-                records.append(LookupRecord(query=query, found=True, values=values))
-        return records
+def _validated_quality(body: Any, chunk: list[str]) -> dict[str, dict[str, Any]]:
+    """Entry-level quality metrics keyed by lower-case PDB id."""
+    asked = {pid.lower() for pid in chunk}
+    if not isinstance(body, dict) or any(
+        key.lower() not in asked or not isinstance(value, dict) for key, value in body.items()
+    ):
+        raise InvalidResponse("PDBe quality response must be keyed by requested entry")
+    for value in body.values():
+        for field in ("geometry_quality", "data_quality", "overall_quality"):
+            metric = value.get(field)
+            if metric is not None and (
+                isinstance(metric, bool)
+                or not isinstance(metric, (float, int))
+                or not math.isfinite(metric)
+            ):
+                raise InvalidResponse("PDBe quality metrics must be finite numbers or null")
+    return {key.lower(): value for key, value in body.items()}

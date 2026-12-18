@@ -29,7 +29,7 @@ async def test_distinct_names_use_bounded_workers():
             {"organism.scientific_name": name} for name in ["one", "two", "one", "three", "four"]
         ]
         records = await backend.fetch(
-            "describe_taxonomy",
+            "describe_gtdb_taxonomy",
             queries,
             requested_outputs=frozenset(),
             groups_to_compute=frozenset(),

@@ -252,9 +252,13 @@ def api_backend_problems(weaver: Any, spec: Any) -> list[str]:
             problems.append(
                 f"backend {name!r} is an ApiBackend but the spec declares no [backend.{name}]"
             )
-        expected = {
-            cap.id for cap in spec.capabilities if not cap.backends or name in cap.backends
-        }
+        weaver_id = getattr(getattr(weaver, "MANIFEST", None), "weaver_id", None)
+        if weaver_id is not None and backend.source != weaver_id:
+            problems.append(
+                f"backend {name!r} has source {backend.source!r}; it must be the weaver id "
+                f"{weaver_id!r} (it keys the shared limiter and BRAIDWORKS_RATE_LIMITS)"
+            )
+        expected = {cap.id for cap in spec.capabilities if not cap.backends or name in cap.backends}
         handled = set(type(backend)._handlers)
         if handled != expected:
             missing = ", ".join(sorted(expected - handled)) or "-"

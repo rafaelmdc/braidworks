@@ -6,8 +6,10 @@ import math
 import re
 from copy import deepcopy
 
+from braidworks.core import InvalidResponse
 
-class GenomeFormatError(ValueError):
+
+class GenomeFormatError(InvalidResponse):
     """A source genome payload cannot establish a coherent identity."""
 
 
