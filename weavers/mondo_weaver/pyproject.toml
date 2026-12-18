@@ -1,12 +1,12 @@
 [project]
 name = "braidworks-mondo"
-version = "0.3.1"
+version = "0.3.2"
 description = "MONDO disease ontology (MeSH/MedDRA disease id -> unified MONDO id + is-a ancestors) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.48.0"]
+dependencies = ["braidworks-core>=0.59.0"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"

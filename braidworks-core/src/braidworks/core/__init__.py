@@ -91,6 +91,7 @@ from braidworks.core.licenses import (
     is_known_license,
 )
 from braidworks.core.listing import Listing, describe_size
+from braidworks.core.local_backend import LocalBackend
 from braidworks.core.localdb import (
     BuildLock,
     auto_consented,
@@ -197,6 +198,7 @@ __all__ = [
     "InvalidManifestError",
     "InvalidResponse",
     "Listing",
+    "LocalBackend",
     "LocalExecutor",
     "LookupRecord",
     "MatchStatus",

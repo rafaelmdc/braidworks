@@ -65,7 +65,7 @@ async def test_local_backend_lookup(tmp_path: Path) -> None:
 def test_unconfigured_backend_is_safe(tmp_path: Path) -> None:
     backend = WikipediaLocalBackend(tmp_path / "missing.sqlite")
     assert not backend.is_configured()
-    assert backend.fingerprint() == "enwiki-pageviews-unbuilt"
+    assert backend.fingerprint() == "unconfigured:local"  # the same for every local backend
 
 
 @pytest.mark.asyncio

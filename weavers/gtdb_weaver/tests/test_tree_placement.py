@@ -97,12 +97,12 @@ async def test_whole_batch_runs_off_event_loop(monkeypatch):
     backend = _backend()
     started, release = threading.Event(), threading.Event()
 
-    def slow_batch(capability, queries):
+    def slow_batch(batch, con):
         started.set()
         assert release.wait(5)
         return []
 
-    monkeypatch.setattr(backend, "_fetch_sync", slow_batch)
+    monkeypatch.setattr(backend, "describe_taxonomy", slow_batch)
     task = asyncio.create_task(
         backend.fetch(
             "describe_gtdb_taxonomy",
