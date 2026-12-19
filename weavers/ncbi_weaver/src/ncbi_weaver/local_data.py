@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import tarfile
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from importlib import metadata
 from pathlib import Path
 from typing import Any
 
 from braidworks.core import BackendConfigurationError
 from braidworks.core.localdata import BuildInfo, DataInput, LocalDataset
+from braidworks.core.releases import LatestRelease
 
 TAXDUMP_URL = "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz"
 
@@ -53,6 +55,14 @@ class NcbiLocalData:
 
     def datasets(self) -> tuple[LocalDataset, ...]:
         return (TAXONOMY,)
+
+    def latest_release(self, dataset: LocalDataset, client: Any) -> LatestRelease:
+        """The dump's own date, from its headers. NCBI republishes it daily, so a copy
+        counts as behind only after a month."""
+        response = client.head(TAXDUMP_URL)
+        response.raise_for_status()
+        modified = parsedate_to_datetime(response.headers["last-modified"])
+        return LatestRelease(modified.astimezone(UTC).date().isoformat(), stale_after_days=30)
 
     def build(
         self,

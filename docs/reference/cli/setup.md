@@ -7,8 +7,8 @@ Set up, list or verify sources' local data (the same way for every source). For 
 
 ```text
 usage: braidworks setup [-h] [--dataset DATASET] [--param KEY=VALUE] [--path DIR]
-                        [--from INPUT=FILE] [--all] [--list] [--verify] [--refresh] [--yes]
-                        [--accept-licence] [--snapshot DOI|URL|DIR] [--pack DIR]
+                        [--from INPUT=FILE] [--all] [--list] [--offline] [--verify] [--refresh]
+                        [--yes] [--accept-licence] [--snapshot DOI|URL|DIR] [--pack DIR]
                         [--format {table,json}]
                         [source]
 
@@ -24,7 +24,8 @@ options:
   --path DIR            a folder to build into instead of the data folder.
   --from INPUT=FILE     build from a file you already have instead of downloading it.
   --all                 set up every source with local data.
-  --list                show each dataset's state.
+  --list                show each dataset's state, age, and whether a newer release is out.
+  --offline             with --list: do not look for newer releases.
   --verify              re-hash ready datasets and check them.
   --refresh             rebuild even if ready.
   --yes                 do not ask before downloading.

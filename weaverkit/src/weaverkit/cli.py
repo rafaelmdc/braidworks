@@ -255,7 +255,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
     from weaverkit.spec import load_spec as _load
     from weaverkit.watch.model import Run
     from weaverkit.watch.probes import load_observations
-    from weaverkit.watch.run import api_backends, decide, summary, watch
+    from weaverkit.watch.run import api_backends, decide, summary, watch, watch_local
 
     weavers = Path(args.weavers)
     sources = args.source or sorted(
@@ -274,6 +274,12 @@ def cmd_watch(args: argparse.Namespace) -> int:
     results = asyncio.run(
         watch(weavers, sources, extra=extra, record_baselines=args.record, date=today)
     )
+    if not args.record:
+        from braidworks.core.localdata import sources as local_sources
+
+        results += watch_local(
+            {k: v for k, v in local_sources().items() if not args.source or k in args.source}
+        )
     rows: list[dict[str, str]] = []
     if args.history and Path(args.history).is_file():
         import csv

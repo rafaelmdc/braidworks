@@ -20,6 +20,7 @@ GONE = "gone"
 TRANSIENT = "transient"
 DEPRECATED = "deprecated"
 NOTICE = "notice"
+NEW_RELEASE = "new release"
 DATA_CHANGED = "data changed"
 ADDITIVE_ONLY = "additive"
 HEALTHY = "healthy"
@@ -30,9 +31,10 @@ ISSUE_LABELS = {
     GONE: "upstream-break",
     NOTICE: "upstream-notice",
     DEPRECATED: "upstream-notice",
+    NEW_RELEASE: "upstream-release",
 }
 #: Verdicts in which a source counts as working (two in a row close its issue).
-WORKING = frozenset({HEALTHY, DATA_CHANGED, ADDITIVE_ONLY})
+WORKING = frozenset({HEALTHY, DATA_CHANGED, ADDITIVE_ONLY, NEW_RELEASE})
 _DOWN = frozenset({TRANSIENT, GONE})
 GONE_AFTER = 3  # unreachable this many runs in a row (this one included)
 
@@ -82,9 +84,11 @@ RULES: tuple[Rule, ...] = (
      lambda f, h: any(x.kind in ("deprecation", "sunset") for x in f)),
     (7, NOTICE, "the answers' structure changed; known answers still hold",
      lambda f, h: _severity(f, "breaking") or _severity(f, "notice")),
-    (8, DATA_CHANGED, "known answers' values moved", lambda f, h: _severity(f, "data")),
-    (9, ADDITIVE_ONLY, "new fields or endpoints only", lambda f, h: _severity(f, "additive")),
-    (10, HEALTHY, "nothing changed", lambda f, h: True),
+    (8, NEW_RELEASE, "a newer release is out than the one this repository uses",
+     lambda f, h: any(x.kind == "new-release" for x in f)),
+    (9, DATA_CHANGED, "known answers' values moved", lambda f, h: _severity(f, "data")),
+    (10, ADDITIVE_ONLY, "new fields or endpoints only", lambda f, h: _severity(f, "additive")),
+    (11, HEALTHY, "nothing changed", lambda f, h: True),
 )  # fmt: skip
 
 

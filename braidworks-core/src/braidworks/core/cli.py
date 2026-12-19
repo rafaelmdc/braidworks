@@ -1004,6 +1004,41 @@ SETUP_GUIDE = (
 )
 
 
+def _print_local_data(installed: set[str], *, offline: bool) -> None:
+    """Doctor's view of the local data that is set up: its release, its age, and whether
+    a newer release is out."""
+    from braidworks.core import localdata
+    from braidworks.core.releases import age, check_releases
+
+    ready = []
+    for name, provider in localdata.sources().items():
+        if name not in installed:
+            continue
+        for dataset in provider.datasets():
+            state = localdata.status_of(dataset, dataset.default_path())
+            if state.state == "ready":
+                ready.append((provider, dataset, state))
+    if not ready:
+        return
+    checks = [None] * len(ready) if offline else check_releases(ready)
+    print()
+    print("Local data")
+    width = max(len(f"{d.source}/{d.name}") for _, d, _ in ready)
+    for (_, dataset, state), check in zip(ready, checks, strict=True):
+        ago = age(state.built_at)
+        line = f"release {state.release}, " + (f"built {ago}" if ago else state.detail)
+        mark = "✓"
+        if check is not None and check.state == "newer":
+            mark = "!"
+            if check.pinned_state == "newer":
+                line += f"; {check.latest} is out (this version of Braidworks uses {check.pinned})"
+            else:
+                line += f"; {check.latest} is out: {localdata.setup_command(dataset)} --refresh"
+        elif check is not None and check.state == "unknown":
+            line += "; could not check for a newer release"
+        print(f"  {mark} {f'{dataset.source}/{dataset.name}':<{width}}  {line}")
+
+
 def _cmd_doctor(args: argparse.Namespace) -> int:
     """Check the installation and say, in plain words, what to do next."""
     import platform
@@ -1045,6 +1080,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
             )
     if needs_setup:
         print(f"  To set up local data: {SETUP_GUIDE}")
+    _print_local_data({m.weaver_id for m in manifests}, offline=args.offline)
     for failure in report.failures:
         print(
             f"  ✗ {failure.name:<{width}}  failed to {failure.stage}: "
@@ -1320,7 +1356,9 @@ def _cmd_setup(args: argparse.Namespace) -> int:
         return 2
 
     if args.list or args.verify or not (args.source or args.all):
-        rows = []
+        from braidworks.core.releases import age
+
+        rows, checks = [], []
         for name in names:
             for dataset in chosen(providers[name]):
                 state = localdata.status_of(
@@ -1330,6 +1368,12 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                 if args.verify and state.state == "ready":
                     row["verified"] = localdata.verify(state.path, dataset)
                 rows.append(row)
+                checks.append((providers[name], dataset, state))
+        if not args.offline:
+            from braidworks.core.releases import check_releases
+
+            for row, check in zip(rows, check_releases(checks), strict=True):
+                row["latest"] = check.to_json()
         if args.format == "json":
             json.dump(rows, sys.stdout, indent=2)
             sys.stdout.write("\n")
@@ -1339,7 +1383,11 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                 extra = ""
                 if row["state"] == "ready":
                     when = f"built {row['built_at'][:10]}" if row["built_at"] else row["detail"]
+                    if ago := age(row["built_at"]):
+                        when += f" ({ago})"
                     extra = f"  release {row['release']}, {when}"
+                    if (latest := row.get("latest", {})).get("state") == "newer":
+                        extra += f"  ! newer release: {latest['latest']}"
                     if "verified" in row:
                         extra += "  ✓ verified" if row["verified"] else "  ✗ CHANGED SINCE BUILD"
                 else:
@@ -1958,7 +2006,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="build from a file you already have instead of downloading it.",
     )
     st.add_argument("--all", action="store_true", help="set up every source with local data.")
-    st.add_argument("--list", action="store_true", help="show each dataset's state.")
+    st.add_argument(
+        "--list",
+        action="store_true",
+        help="show each dataset's state, age, and whether a newer release is out.",
+    )
+    st.add_argument(
+        "--offline", action="store_true", help="with --list: do not look for newer releases."
+    )
     st.add_argument("--verify", action="store_true", help="re-hash ready datasets and check them.")
     st.add_argument("--refresh", action="store_true", help="rebuild even if ready.")
     st.add_argument("--yes", action="store_true", help="do not ask before downloading.")
@@ -2027,6 +2082,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     # doctor
     dr = sub.add_parser("doctor", help="check the installation and suggest fixes.")
+    dr.add_argument(
+        "--offline", action="store_true", help="do not look for newer releases of local data."
+    )
     dr.set_defaults(func=_cmd_doctor)
 
     # references

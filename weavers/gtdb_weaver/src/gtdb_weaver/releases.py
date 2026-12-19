@@ -6,6 +6,7 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_RELEASE = "R232"
+LATEST_VERSION_URL = "https://data.gtdb.ecogenomic.org/releases/latest/VERSION.txt"
 
 
 def release_sources(release: str) -> dict[str, str]:

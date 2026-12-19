@@ -143,9 +143,10 @@ no second store. Its rules are an **ordered decision table**, with one test per 
 | 5 | unreachable, 5xx, 429 or a timeout in this run only | **transient** |
 | 6 | `Deprecation`/`Sunset` seen (step 2) | **deprecated** |
 | 7 | a breaking shape finding with behaviour still passing | **notice** |
-| 8 | a known answer changed while shape and behaviour hold | **data changed** |
-| 9 | additive shape findings only | **additive** |
-| 10 | otherwise | **healthy** |
+| 8 | a newer release of local data than the one this repository names (step 3) | **new release** |
+| 9 | a known answer changed while shape and behaviour hold | **data changed** |
+| 10 | additive shape findings only | **additive** |
+| 11 | otherwise | **healthy** |
 
 Behaviour decides whether a source broke; the shape diff explains it. A breaking shape
 change that hasn't broken behaviour yet (row 7) is a **notice**: worth fixing before it
@@ -275,6 +276,20 @@ defaults to a dry run that writes the job summary only. The workflow gains
 - **A release change is `data`; the definition's removals are `breaking` findings, read
   as `notice` while answers hold** (rule 7); `deprecated: true` on a used operation and
   `Deprecation`/`Sunset` headers give `deprecated` (rule 6, any detector).
+
+## Rulings taken while building step 3 (#458)
+
+- **One optional hook, `latest_release(dataset, client)`**, on each source's local-data
+  provider, asked through `braidworks.core.releases`. `doctor`, `setup --list` and the
+  weekly watch share it. Implemented for NCBI, MONDO, GTDB, FAPROTAX and Wikipedia; AGORA2,
+  Disbiome and GMrepo publish no releases.
+- **An issue only where this repository names a release** (GTDB's default, FAPROTAX's
+  bundled file), labelled `upstream-release`. The others get the newest release at every
+  `setup`, so theirs is listed in the job summary; an issue would ask for nothing.
+- **NCBI counts as behind after 30 days**, since it republishes its dump daily.
+- **Not built: publishing a snapshot for a new release (#450).** Publishing is the
+  owner's decision.
+- **Provider notices** are listed in `docs/internal/upstream-notices.md`.
 
 ## Left to the builder
 

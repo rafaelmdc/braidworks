@@ -71,7 +71,7 @@ def test_an_operation_marked_deprecated_gives_deprecated():
 
 def test_a_new_release_is_data_changed_with_both_versions():
     (finding,) = _findings(_definition(), _definition(), release=("18.44.1", "18.45.0"))
-    assert (finding.kind, finding.detail) == ("release-changed", "18.44.1 -> 18.45.0")
+    assert (finding.kind, finding.detail) == ("release-changed", "18.44.1 to 18.45.0")
     assert classify("ncbi", "api", [finding], []).verdict == DATA_CHANGED
 
 

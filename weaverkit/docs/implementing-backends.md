@@ -660,6 +660,11 @@ is not a database (AlphaFold's archives), and `source_identity()` when the finge
 combines several parts. `verify` checks every backend extends `ApiBackend` or
 `LocalBackend` with handlers matching the spec. You implement only:
 
+- **`latest_release(dataset, client)`** (optional): return a
+  `braidworks.core.releases.LatestRelease` naming the newest release upstream, the same
+  way `build` names the one it made. Read something small (a header, a version file), never
+  the data. Set `pinned` when this package names the release it builds or ships: the weekly
+  watch then opens an issue when a newer one is out. `doctor` and `setup --list` use it too.
 - **`build(dataset, inputs, params, out, report)`** in `local_data.py`: turn the fetched
   inputs (`inputs[name]` is a local file) into the database at `out`, and return
   `BuildInfo(release=...)` with the upstream release.
