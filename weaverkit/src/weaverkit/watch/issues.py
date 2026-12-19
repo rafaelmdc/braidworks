@@ -24,14 +24,12 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from weaverkit.watch.classify import ISSUE_LABELS, WORKING, Verdict
-from weaverkit.watch.model import Finding, Run
+from weaverkit.watch.model import Finding, Run, safe
 
 LABELS = {
     "upstream-break": ("b60205", "An upstream source changed and a known answer broke"),
     "upstream-notice": ("fbca04", "An upstream source changed; answers still hold"),
 }
-_SAFE = re.compile(r"[^\w .:/\[\]{}*\-()=,]")
-_MAX_PATH = 120
 _BLOCK = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
 
 
@@ -70,11 +68,6 @@ class Action:
 
 def marker(source: str, backend: str) -> str:
     return f"<!-- upstream-watch:{source}:{backend} -->"
-
-
-def safe(text: str, limit: int = _MAX_PATH) -> str:
-    """Upstream-controlled text (a field name) cut to a plain alphabet and a length."""
-    return _SAFE.sub("?", text)[:limit]
 
 
 def _finding_ids(findings: Sequence[Finding]) -> list[str]:

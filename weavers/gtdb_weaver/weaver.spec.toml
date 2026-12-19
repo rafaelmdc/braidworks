@@ -141,3 +141,8 @@ expect = { "gtdb.tree.rootpath" = [[0, 0.0], [1, 0.5], [2, 0.75]] }
 capability = "describe_gtdb_taxonomy"
 input = { "organism.scientific_name" = "Notarealus fakenamei" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
+[watch]
+version_url = "https://gtdb-api.ecogenomic.org/meta/version"
+openapi_url = "https://gtdb-api.ecogenomic.org/openapi.json"

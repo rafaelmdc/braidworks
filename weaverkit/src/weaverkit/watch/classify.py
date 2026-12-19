@@ -79,7 +79,7 @@ RULES: tuple[Rule, ...] = (
      and all(v in _DOWN for v in h[: GONE_AFTER - 1])),
     (5, TRANSIENT, "unreachable or erroring in this run", lambda f, h: _severity(f, "transient")),
     (6, DEPRECATED, "announces deprecation or a shutdown date",
-     lambda f, h: _has(f, "protocol", "deprecation", "sunset")),
+     lambda f, h: any(x.kind in ("deprecation", "sunset") for x in f)),
     (7, NOTICE, "the answers' structure changed; known answers still hold",
      lambda f, h: _severity(f, "breaking") or _severity(f, "notice")),
     (8, DATA_CHANGED, "known answers' values moved", lambda f, h: _severity(f, "data")),

@@ -279,3 +279,8 @@ expect = { "organism.scientific_name" = "Faecalibacterium prausnitzii" }
 capability = "ncbi.resolve_name"
 input = { "organism.name" = "Notarealus fakenamei" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
+[watch]
+version_url = "https://api.ncbi.nlm.nih.gov/datasets/v2/version"
+openapi_url = "https://www.ncbi.nlm.nih.gov/datasets/docs/v2/openapi3/openapi3.docs.yaml"

@@ -154,3 +154,8 @@ expect = { "pathway.reactome.display_name" = "Stabilization of p53" }
 capability = "list_pathways"
 input = { "protein.uniprot.accession" = "NOTAREALACC" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
+[watch]
+version_url = "https://reactome.org/ContentService/data/database/version"
+openapi_url = "https://reactome.org/ContentService/v3/api-docs"

@@ -88,6 +88,7 @@ SPEC = SimpleNamespace(
         GoldenSpec("describe_thing", {"thing.id": "X0X0X0"}, {}, miss=True),
     ],
     capability=lambda _id: CAP,
+    watch=None,
 )
 
 

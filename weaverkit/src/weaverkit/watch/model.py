@@ -7,8 +7,18 @@ through JSON, so a run can be saved, compared and reported later.
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
+
+_SAFE = re.compile(r"[^\w .:/\[\]{}*\-()=,]")
+_MAX_PATH = 120
+
+
+def safe(text: str, limit: int = _MAX_PATH) -> str:
+    """Upstream-controlled text (a field name) cut to a plain alphabet and a length."""
+    return _SAFE.sub("?", text)[:limit]
+
 
 #: A finding's severity: whether it can mean the source broke.
 BREAKING = "breaking"
@@ -101,3 +111,17 @@ class Finding:
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> Finding:
         return cls(**data)
+
+
+@dataclass(frozen=True)
+class Evidence:
+    """Everything one run learned about one source's backend, for the detectors: its
+    known answers, the answers' observations, and the extra signals (#456 step 2)."""
+
+    source: str = ""
+    backend: str = ""
+    answers: tuple[KnownAnswer, ...] = ()
+    observations: tuple[Any, ...] = ()  # braidworks.core.observe.Observation
+    release: str = ""  # the provider's release or API version, if it publishes one
+    api_definition: dict[str, Any] = field(default_factory=dict)  # the used operations
+    errors: tuple[str, ...] = ()  # a signal that could not be read (short, ours)

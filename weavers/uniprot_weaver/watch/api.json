@@ -46,9 +46,22 @@
    "passed": true
   }
  },
+ "api_definition": {
+  "GET /uniprotkb/search": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "query:fields": false,
+    "query:includeIsoform": false,
+    "query:query": true,
+    "query:size": false,
+    "query:sort": false
+   }
+  }
+ },
  "endpoints": {
   "describe_protein GET rest.uniprot.org/uniprotkb/search": {
-   "samples": 4,
+   "samples": 6,
    "shape": {
     "properties": {
      "results": {
@@ -1283,7 +1296,7 @@
    ]
   },
   "map_to_accession GET rest.uniprot.org/idmapping/results/{id}": {
-   "samples": 12,
+   "samples": 16,
    "shape": {
     "properties": {
      "failedIds": {
@@ -1324,7 +1337,7 @@
    ]
   },
   "map_to_accession GET rest.uniprot.org/idmapping/uniprotkb/results/{id}": {
-   "samples": 12,
+   "samples": 16,
    "shape": {
     "properties": {
      "failedIds": {
@@ -2678,7 +2691,7 @@
    ]
   },
   "map_to_accession POST rest.uniprot.org/idmapping/run": {
-   "samples": 12,
+   "samples": 16,
    "shape": {
     "properties": {
      "jobId": {
@@ -2695,7 +2708,7 @@
    ]
   },
   "resolve_protein GET rest.uniprot.org/uniprotkb/search": {
-   "samples": 13,
+   "samples": 18,
    "shape": {
     "properties": {
      "results": {
@@ -2998,5 +3011,6 @@
   }
  },
  "recorded": "2026-12-19",
+ "release": "2026_04",
  "version": 1
 }

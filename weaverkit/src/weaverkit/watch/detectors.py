@@ -9,10 +9,8 @@ Findings never carry upstream values: a field path, an endpoint key, a status, a
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from typing import Any, Protocol
-
-from braidworks.core.observe import Observation
 
 from weaverkit.watch.baseline import by_endpoint
 from weaverkit.watch.model import (
@@ -21,8 +19,10 @@ from weaverkit.watch.model import (
     DATA,
     NOTICE,
     TRANSIENT,
+    Evidence,
     Finding,
     KnownAnswer,
+    safe,
 )
 from weaverkit.watch.shapes import baseline_shape, diff_shapes
 
@@ -32,18 +32,7 @@ _TRANSIENT_MARKERS = ("green-light if expected", "timeout", "timed out", "rate l
 class Detector(Protocol):
     name: str
 
-    def detect(
-        self,
-        answers: Sequence[KnownAnswer],
-        observations: Sequence[Observation],
-        baseline: Mapping[str, Any] | None,
-    ) -> list[Finding]: ...
-
-
-def _source(answers: Sequence[KnownAnswer], observations: Sequence[Observation]) -> tuple[str, str]:
-    for item in (*answers, *observations):
-        return item.source, item.backend
-    return "", ""
+    def detect(self, evidence: Evidence, baseline: Mapping[str, Any] | None) -> list[Finding]: ...
 
 
 class KnownAnswerDetector:
@@ -55,7 +44,8 @@ class KnownAnswerDetector:
 
     name = "known-answer"
 
-    def detect(self, answers, observations, baseline) -> list[Finding]:
+    def detect(self, evidence: Evidence, baseline) -> list[Finding]:
+        answers = evidence.answers
         held = (baseline or {}).get("answers")
         settled = [
             a
@@ -107,7 +97,8 @@ class ShapeDetector:
 
     name = "shape"
 
-    def detect(self, answers, observations, baseline) -> list[Finding]:
+    def detect(self, evidence: Evidence, baseline) -> list[Finding]:
+        observations = evidence.observations
         endpoints = (baseline or {}).get("endpoints", {})
         findings = []
         for key, group in sorted(by_endpoint(observations).items()):
@@ -137,7 +128,8 @@ class ProtocolDetector:
 
     name = "protocol"
 
-    def detect(self, answers, observations, baseline) -> list[Finding]:
+    def detect(self, evidence: Evidence, baseline) -> list[Finding]:
+        observations = evidence.observations
         endpoints = (baseline or {}).get("endpoints", {})
         findings = []
         for key, group in sorted(by_endpoint(observations).items()):
@@ -155,9 +147,66 @@ class ProtocolDetector:
                                 detail=f"status {status}")
                     )  # fmt: skip
             for header in ("deprecation", "sunset"):
-                if any(header in o.headers for o in group):
-                    findings.append(Finding(source, backend, self.name, header, NOTICE, key=key))
+                values = [o.headers[header] for o in group if header in o.headers]
+                if values:
+                    findings.append(
+                        Finding(source, backend, self.name, header, NOTICE, key=key,
+                                detail=safe(values[-1], 80))
+                    )  # fmt: skip
         return findings
+
+
+class ReleaseDetector:
+    """The provider's release or API version moved (an expected data change, logged so a
+    later break can be traced to it)."""
+
+    name = "release"
+
+    def detect(self, evidence: Evidence, baseline) -> list[Finding]:
+        before = (baseline or {}).get("release", "")
+        if not (before and evidence.release) or before == evidence.release:
+            return []
+        return [
+            Finding(evidence.source, evidence.backend, self.name, "release-changed", DATA,
+                    key="release", detail=f"{before} -> {evidence.release}")
+        ]  # fmt: skip
+
+
+class ApiDefinitionDetector:
+    """The provider's published API definition, for the operations the source calls:
+    an operation or parameter gone, or a parameter newly required, warns before a known
+    answer breaks; an operation marked deprecated announces a shutdown."""
+
+    name = "api-definition"
+
+    def detect(self, evidence: Evidence, baseline) -> list[Finding]:
+        before = (baseline or {}).get("api_definition") or {}
+        after = evidence.api_definition
+        if not (before and after):
+            return []
+        out: list[Finding] = []
+
+        def add(kind: str, severity: str, op: str, path: str = "") -> None:
+            out.append(Finding(evidence.source, evidence.backend, self.name, kind, severity,
+                               key=op, path=path or op))  # fmt: skip
+
+        for op, old in sorted(before.items()):
+            new = after.get(op)
+            if new is None:
+                add("removed-operation", BREAKING, op)
+                continue
+            for param, required in sorted(old["parameters"].items()):
+                if param not in new["parameters"]:
+                    add("removed-parameter", BREAKING, op, param)
+                elif new["parameters"][param] and not required:
+                    add("now-required", BREAKING, op, param)
+            for param, required in sorted(new["parameters"].items()):
+                if param not in old["parameters"]:
+                    add("now-required" if required else "added-parameter",
+                        BREAKING if required else ADDITIVE, op, param)  # fmt: skip
+            if new["deprecated"] and not old["deprecated"]:
+                add("deprecation", NOTICE, op)
+        return out
 
 
 class ReachabilityDetector:
@@ -165,7 +214,9 @@ class ReachabilityDetector:
 
     name = "reachability"
 
-    def detect(self, answers, observations, baseline) -> list[Finding]:
+    def detect(self, evidence: Evidence, baseline) -> list[Finding]:
+        answers = evidence.answers
+        observations = evidence.observations
         findings = []
         for answer in answers:
             if _transient(answer):
@@ -192,17 +243,18 @@ DETECTORS: tuple[Detector, ...] = (
     ShapeDetector(),
     ProtocolDetector(),
     ReachabilityDetector(),
+    ReleaseDetector(),
+    ApiDefinitionDetector(),
 )
 
 
 def detect(
-    answers: Sequence[KnownAnswer],
-    observations: Sequence[Observation],
+    evidence: Evidence,
     baseline: Mapping[str, Any] | None,
     detectors: Iterable[Detector] = DETECTORS,
 ) -> list[Finding]:
     """Every detector's findings for one source and backend, in a stable order."""
-    findings = [f for d in detectors for f in d.detect(answers, observations, baseline)]
+    findings = [f for d in detectors for f in d.detect(evidence, baseline)]
     return sorted(findings, key=lambda f: f.id)
 
 

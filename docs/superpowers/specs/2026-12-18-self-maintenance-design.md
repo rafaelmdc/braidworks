@@ -256,6 +256,26 @@ defaults to a dry run that writes the job summary only. The workflow gains
 - **A source's drift-log verdict is the one decided by the earliest rule** across its
   backends (every source has one API backend today).
 
+## Rulings taken while building step 2
+
+- **What providers offer (checked 2026-12-19).** Releases: UniProt (`x-uniprot-release`
+  header), NCBI Datasets, Reactome, GTDB and STRING (version endpoints; STRING's is the
+  current release, since sources query a pinned one). OpenAPI: UniProt (UniProtKB),
+  NCBI Datasets (YAML only, so weaverkit depends on `pyyaml`), Reactome, GTDB, AlphaFold.
+  None found for PDBe, QuickGO, BacDive, Wikidata or Wikipedia. No source sends
+  `Deprecation` or `Sunset` today; the headers stay watched.
+- **Declared in a `[watch]` spec table**, so sources outside this repo can declare theirs.
+- **Only the operations a source calls are kept**, matched against its recorded endpoint
+  keys (most specific OpenAPI path wins); NCBI's 570 KB definition reduces to ten
+  operations.
+- **One `Evidence` object per run** feeds the detectors, so a new signal is a field, not
+  another parameter on every detector.
+- **A signal that cannot be read is listed in the summary, never judged.** A moved
+  version or definition URL is ours to fix, not a change in the source's answers.
+- **A release change is `data`; the definition's removals are `breaking` findings, read
+  as `notice` while answers hold** (rule 7); `deprecated: true` on a used operation and
+  `Deprecation`/`Sunset` headers give `deprecated` (rule 6, any detector).
+
 ## Left to the builder
 
 The exact id-segment patterns, the size cap, which headers count as version headers per

@@ -2913,10 +2913,11 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.40.0"
+version = "0.41.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },
+    { name = "pyyaml" },
 ]
 
 [package.optional-dependencies]
@@ -2943,6 +2944,7 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'test'", specifier = ">=0.27" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "uvicorn", marker = "extra == 'serve'", specifier = ">=0.27" },
 ]
 provides-extras = ["test", "serve"]

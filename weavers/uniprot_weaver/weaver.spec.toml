@@ -270,3 +270,8 @@ expect = { "protein.uniprot.accession" = "A0A087WT22", "protein.reviewed" = "unr
 capability = "resolve_protein"
 input = { "protein.query" = "zzzznotarealprotein9999" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
+[watch]
+version_header = "x-uniprot-release"
+openapi_url = "https://rest.uniprot.org/uniprotkb/api/docs"

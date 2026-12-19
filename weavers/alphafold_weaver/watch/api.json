@@ -27,9 +27,20 @@
    "passed": true
   }
  },
+ "api_definition": {
+  "GET /prediction/{qualifier}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:qualifier": true,
+    "query:include_complexes": false,
+    "query:sequence_checksum": false
+   }
+  }
+ },
  "endpoints": {
   "describe_model GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 5,
+   "samples": 7,
    "shape": {
     "items": {
      "properties": {
@@ -221,7 +232,7 @@
    ]
   },
   "describe_prediction GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "items": {
      "properties": {
@@ -412,7 +423,7 @@
    ]
   },
   "list_models GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "items": {
      "properties": {

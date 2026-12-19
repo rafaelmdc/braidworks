@@ -21,6 +21,172 @@
    "passed": true
   }
  },
+ "api_definition": {
+  "GET /gene/id/{gene_ids}/dataset_report": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:gene_ids": true,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:query": false,
+    "query:returned_content": false,
+    "query:sort.direction": false,
+    "query:sort.field": false,
+    "query:table_fields": false,
+    "query:table_format": false,
+    "query:types": false
+   }
+  },
+  "GET /gene/id/{gene_ids}/product_report": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:gene_ids": true,
+    "query:accession_filter": false,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:query": false,
+    "query:sort.direction": false,
+    "query:sort.field": false,
+    "query:table_fields": false,
+    "query:table_format": false,
+    "query:types": false
+   }
+  },
+  "GET /gene/id/{gene_id}/orthologs": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:gene_id": true,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:returned_content": false,
+    "query:taxon_filter": false
+   }
+  },
+  "GET /gene/symbol/{symbols}/taxon/{taxon}/dataset_report": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:symbols": true,
+    "path:taxon": true,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:query": false,
+    "query:returned_content": false,
+    "query:table_fields": false,
+    "query:table_format": false,
+    "query:tax_search_subtree": false,
+    "query:types": false
+   }
+  },
+  "GET /genome/accession/{accessions}/dataset_report": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:accessions": true,
+    "query:filters.assembly_level": false,
+    "query:filters.assembly_source": false,
+    "query:filters.assembly_version": false,
+    "query:filters.exclude_atypical": false,
+    "query:filters.exclude_multi_isolate": false,
+    "query:filters.exclude_paired_reports": false,
+    "query:filters.first_release_date": false,
+    "query:filters.has_annotation": false,
+    "query:filters.is_ictv_exemplar": false,
+    "query:filters.is_metagenome_derived": false,
+    "query:filters.is_type_material": false,
+    "query:filters.last_release_date": false,
+    "query:filters.reference_only": false,
+    "query:filters.search_text": false,
+    "query:filters.type_material_category": false,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:returned_content": false,
+    "query:sort.direction": false,
+    "query:sort.field": false,
+    "query:table_fields": false
+   }
+  },
+  "GET /genome/accession/{accession}/sequence_reports": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:accession": true,
+    "query:chromosomes": false,
+    "query:count_assembly_unplaced": false,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:role_filters": false,
+    "query:table_fields": false
+   }
+  },
+  "GET /genome/taxon/{taxons}/dataset_report": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:taxons": true,
+    "query:filters.assembly_level": false,
+    "query:filters.assembly_source": false,
+    "query:filters.assembly_version": false,
+    "query:filters.exclude_atypical": false,
+    "query:filters.exclude_multi_isolate": false,
+    "query:filters.exclude_paired_reports": false,
+    "query:filters.first_release_date": false,
+    "query:filters.has_annotation": false,
+    "query:filters.is_ictv_exemplar": false,
+    "query:filters.is_metagenome_derived": false,
+    "query:filters.is_type_material": false,
+    "query:filters.last_release_date": false,
+    "query:filters.reference_only": false,
+    "query:filters.search_text": false,
+    "query:filters.type_material_category": false,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:returned_content": false,
+    "query:sort.direction": false,
+    "query:sort.field": false,
+    "query:table_fields": false,
+    "query:tax_exact_match": false
+   }
+  },
+  "GET /taxonomy/taxon/{taxons}/dataset_report": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:taxons": true,
+    "query:children": false,
+    "query:include_tabular_header": false,
+    "query:page_size": false,
+    "query:page_token": false,
+    "query:ranks": false,
+    "query:returned_content": false,
+    "query:table_format": false
+   }
+  },
+  "GET /taxonomy/taxon_suggest/{taxon_query}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:taxon_query": true,
+    "query:exact_match": false,
+    "query:tax_rank_filter": false,
+    "query:taxon_resource_filter": false
+   }
+  },
+  "POST /taxonomy/dataset_report": {
+   "body": true,
+   "deprecated": false,
+   "parameters": {}
+  }
+ },
  "endpoints": {
   "ncbi.describe_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/dataset_report": {
    "samples": 1,
@@ -1386,7 +1552,7 @@
    ]
   },
   "ncbi.describe_taxon POST api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/dataset_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -3523,7 +3689,7 @@
    ]
   },
   "ncbi.resolve_name GET api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon_suggest/{id}": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {},
     "required": [],
@@ -3534,7 +3700,7 @@
    ]
   },
   "ncbi.resolve_name POST api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/dataset_report": {
-   "samples": 5,
+   "samples": 7,
    "shape": {
     "properties": {
      "reports": {
@@ -3867,5 +4033,6 @@
   }
  },
  "recorded": "2026-12-19",
+ "release": "18.44.1",
  "version": 1
 }
