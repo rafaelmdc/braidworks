@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "wikipedia"
-WEAVER_VERSION = "0.2.4"
+WEAVER_VERSION = "0.2.5"
 WEAVER_TITLE = "Wikipedia pageviews (enwiki article title -> recent pageview count)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.

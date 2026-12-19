@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import sqlite3
 from importlib import metadata
@@ -19,8 +20,9 @@ from typing import Any
 
 from braidworks.core.capability import Parameter
 from braidworks.core.localdata import BuildInfo, DataInput, LocalDataset
+from braidworks.core.releases import LatestRelease
 
-from .releases import DEFAULT_RELEASE, release_sources, verify_resource
+from .releases import DEFAULT_RELEASE, LATEST_VERSION_URL, release_sources, verify_resource
 
 _RELEASE = Parameter(
     "release", "string", default=DEFAULT_RELEASE, description="the GTDB release, e.g. R232"
@@ -81,6 +83,16 @@ class GtdbLocalData:
 
     def datasets(self) -> tuple[LocalDataset, ...]:
         return (CROSSWALK, BAC120_TREE, AR53_TREE)
+
+    def latest_release(self, dataset: LocalDataset, client: Any) -> LatestRelease:
+        """GTDB's current release, from its VERSION file. This package builds the
+        release it names by default, so a newer one needs a change here."""
+        response = client.get(LATEST_VERSION_URL)
+        response.raise_for_status()
+        match = re.match(r"[vr]?(\d+)", response.text.strip(), re.IGNORECASE)
+        if not match:
+            raise ValueError("GTDB's VERSION file names no release")
+        return LatestRelease(f"R{match[1]}", pinned=DEFAULT_RELEASE)
 
     def _descriptor(self, release: str) -> dict:
         if self._bundle:

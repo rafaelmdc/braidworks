@@ -10,6 +10,7 @@ from weaverkit.watch.classify import (
     DEPRECATED,
     GONE,
     HEALTHY,
+    NEW_RELEASE,
     NOTICE,
     TRANSIENT,
     classify,
@@ -32,6 +33,7 @@ SUNSET = f("protocol", "sunset", "notice")
 REMOVED = f("shape", "removed", "breaking", path="rows[].name")
 CONTROL = f("known-answer", "control-found", "notice")
 MOVED = f("known-answer", "value-changed", "data", path="go.count")
+NEWER = f("local-release", "new-release", "data", key="release")
 ADDED = f("shape", "added", "additive", path="note")
 
 
@@ -49,9 +51,10 @@ ADDED = f("shape", "added", "additive", path="note")
         (6, [SUNSET, ADDED], [], DEPRECATED),
         (7, [REMOVED], [], NOTICE),
         (7, [CONTROL], [], NOTICE),
-        (8, [MOVED, ADDED], [], DATA_CHANGED),
-        (9, [ADDED], [], ADDITIVE_ONLY),
-        (10, [], [], HEALTHY),
+        (8, [NEWER], [], NEW_RELEASE),
+        (9, [MOVED, ADDED], [], DATA_CHANGED),
+        (10, [ADDED], [], ADDITIVE_ONLY),
+        (11, [], [], HEALTHY),
     ],
 )
 def test_the_decision_table(row, findings, history, verdict):

@@ -29,6 +29,7 @@ from weaverkit.watch.model import Finding, Run, safe
 LABELS = {
     "upstream-break": ("b60205", "An upstream source changed and a known answer broke"),
     "upstream-notice": ("fbca04", "An upstream source changed; answers still hold"),
+    "upstream-release": ("0e8a16", "A newer release of local data than the one used here"),
 }
 _BLOCK = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
 

@@ -10,6 +10,7 @@ from typing import Any
 
 from braidworks.core.capability import Parameter
 from braidworks.core.localdata import BuildInfo, DataInput, LocalDataset
+from braidworks.core.releases import LatestRelease
 
 OBO_URL = "https://purl.obolibrary.org/obo/mondo.obo"
 
@@ -48,6 +49,17 @@ class MondoLocalData:
 
     def datasets(self) -> tuple[LocalDataset, ...]:
         return (MONDO,)
+
+    def latest_release(self, dataset: LocalDataset, client: Any) -> LatestRelease:
+        """The ``data-version`` on the first lines of the current OBO file."""
+        with client.stream("GET", OBO_URL) as response:
+            response.raise_for_status()
+            for number, line in enumerate(response.iter_lines()):
+                if line.startswith("data-version:"):
+                    return LatestRelease(line.split(":", 1)[1].strip())
+                if number > 50:
+                    break
+        raise ValueError("mondo.obo names no data-version")
 
     def build(
         self,

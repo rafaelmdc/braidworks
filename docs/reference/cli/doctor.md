@@ -6,8 +6,9 @@
 Check the installation and suggest fixes. For the task this serves, see the [how-to guides](../../how-to/index.md).
 
 ```text
-usage: braidworks doctor [-h]
+usage: braidworks doctor [-h] [--offline]
 
 options:
   -h, --help  show this help message and exit
+  --offline   do not look for newer releases of local data.
 ```

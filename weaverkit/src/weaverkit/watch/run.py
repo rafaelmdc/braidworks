@@ -13,14 +13,16 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from braidworks.core.localdata import status_of
 from braidworks.core.observe import Observation
+from braidworks.core.releases import NEWER, UNPUBLISHED, check_releases
 
 from weaverkit.spec import WeaverSpec, load_spec
 from weaverkit.watch import baseline as baselines
 from weaverkit.watch.classify import Verdict, classify, history_from_rows
 from weaverkit.watch.detectors import detect
 from weaverkit.watch.issues import Action
-from weaverkit.watch.model import BREAKING, Evidence, Finding, KnownAnswer, Run
+from weaverkit.watch.model import BREAKING, DATA, Evidence, Finding, KnownAnswer, Run, safe
 from weaverkit.watch.probes import probe_goldens
 from weaverkit.watch.signals import (
     api_surface,
@@ -42,6 +44,7 @@ class SourceResult:
     findings: list[Finding] = field(default_factory=list)
     baseline_recorded: bool = False
     release: str = ""
+    pinned: str = ""  # local data: the release this repository names
     api_definition: dict[str, Any] = field(default_factory=dict)
     signal_errors: list[str] = field(default_factory=list)
 
@@ -54,6 +57,7 @@ class SourceResult:
             "findings": [f.to_json() for f in self.findings],
             "baseline_recorded": self.baseline_recorded,
             "release": self.release,
+            "pinned": self.pinned,
             "api_operations": len(self.api_definition),
             "signal_errors": self.signal_errors,
         }
@@ -152,6 +156,33 @@ async def watch(
     return results
 
 
+def watch_local(providers: Mapping[str, Any]) -> list[SourceResult]:
+    """Each local-data source's newest upstream release (#458), one result per source.
+
+    Only a source whose release this repository names (GTDB's default, FAPROTAX's bundled
+    file) can give a finding: a newer one needs a change here. The others get the newest
+    at every ``braidworks setup``, so theirs is listed and never an issue."""
+    items = [
+        (provider, dataset, status_of(dataset, dataset.default_path()))
+        for provider in providers.values()
+        for dataset in provider.datasets()
+    ]
+    results: dict[str, SourceResult] = {}
+    for check in check_releases(items):
+        if check.state == UNPUBLISHED or check.source in results:
+            continue
+        result = results[check.source] = SourceResult(check.source, "local")
+        result.release, result.pinned = safe(check.latest, 40), safe(check.pinned, 40)
+        if not check.latest:
+            result.signal_errors.append(f"latest release: {check.detail}")
+        elif check.pinned_state == NEWER:
+            result.findings.append(
+                Finding(check.source, "local", "local-release", "new-release", DATA,
+                        key="release", detail=f"{result.pinned} to {result.release}")
+            )  # fmt: skip
+    return list(results.values())
+
+
 def decide(
     results: Sequence[SourceResult], rows: Sequence[Mapping[str, str]], run: Run
 ) -> list[Verdict]:
@@ -162,7 +193,7 @@ def decide(
             r.source, r.backend, r.findings, history_from_rows(rows, r.source, exclude_run=run.id)
         )
         for r in results
-        if not r.baseline_recorded
+        if not r.baseline_recorded and (r.backend != "local" or r.release)
     ]
 
 
@@ -180,7 +211,7 @@ def summary(
         "| Source | Backend | Verdict | Known answers | Answers seen | Breaking | Other findings |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for r in results:
+    for r in (r for r in results if r.backend != "local"):
         passed = sum(a.passed for a in r.answers)
         breaking = [f for f in r.findings if f.severity == BREAKING]
         other = len(r.findings) - len(breaking)
@@ -189,6 +220,11 @@ def summary(
             f"| {r.source} | {r.backend} | {verdict} | {passed}/{len(r.answers)} "
             f"| {len(r.observations)} | {len(breaking)} | {other} |"
         )
+    local = [r for r in results if r.backend == "local" and r.release]
+    if local:
+        lines += ["", "### Local data: newest releases upstream", "",
+                  "| Source | Newest | Used here |", "| --- | --- | --- |"]  # fmt: skip
+        lines += [f"| {r.source} | {r.release} | {r.pinned or '—'} |" for r in local]
     notes = [f"{r.source}: {e}" for r in results for e in r.signal_errors]
     if notes:
         lines += ["", "### Signals not read", ""] + [f"- {n}" for n in notes]

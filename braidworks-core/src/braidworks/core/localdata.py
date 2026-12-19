@@ -232,8 +232,10 @@ class LocalDataSource(Protocol):
     # Optional: ``fetch(dataset, data_input, params, dest, report)`` for crawl inputs,
     # ``input_url(dataset, data_input, params) -> str`` when a download URL depends on
     # params beyond ``{param}`` placeholders, ``download(url, dest, report)`` when a
-    # source must fetch its own files (custom headers), and
-    # ``check(dataset, connection) -> bool`` for extra validity checks.
+    # source must fetch its own files (custom headers),
+    # ``check(dataset, connection) -> bool`` for extra validity checks, and
+    # ``latest_release(dataset, client) -> LatestRelease``: the newest release upstream,
+    # read cheaply (``braidworks.core.releases``).
 
 
 @dataclass(frozen=True)

@@ -168,7 +168,7 @@ class ReleaseDetector:
             return []
         return [
             Finding(evidence.source, evidence.backend, self.name, "release-changed", DATA,
-                    key="release", detail=f"{before} -> {evidence.release}")
+                    key="release", detail=f"{before} to {evidence.release}")
         ]  # fmt: skip
 
 

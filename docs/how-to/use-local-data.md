@@ -16,11 +16,13 @@ braidworks setup --list
 ```text
 disbiome/disbiome    missing   run: braidworks setup disbiome
 faprotax/faprotax    ready     release 1.2.12, ships with the package
-mondo/mondo          ready     release 2026-12-01, built 2026-12-10
+mondo/mondo          ready     release releases/2026-11-01, built 2026-11-10 (39 days ago)  ! newer release: releases/2026-12-01
 ```
 
-Each dataset is `missing`, `ready` (with its release and build date) or `invalid`
-(built by an earlier Braidworks: set it up again with `--refresh`). In Python,
+Each dataset is `missing`, `ready` (with its release and age) or `invalid`
+(built by an earlier Braidworks: set it up again with `--refresh`). When a newer release
+is out, the line says so, and `--refresh` gets it. Looking for newer releases asks each
+source over the network; `--offline` skips that. In Python,
 `bw.setup_status()` returns the same table as plain data. In the browser, the
 **Sources** page has a **Local data** panel with the same list.
 
@@ -84,7 +86,11 @@ Each dataset records its release, what it was built from, and a content id compu
 from the rows themselves. Two builds of the same data have the same id, and a run
 records that id as the source's version. `--verify` recomputes it and reports any
 dataset that changed since it was built. `braidworks doctor` shows each source as ready
-or not.
+or not, and the age of the data you have set up.
+
+NCBI republishes its taxonomy every day, so your copy is reported as old only once it is
+more than 30 days behind. AGORA2, Disbiome and GMrepo publish no releases, and an AlphaFold
+archive is your own file, so only their age is shown.
 
 ## Install a pre-built snapshot
 

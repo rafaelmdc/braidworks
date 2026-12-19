@@ -13,6 +13,7 @@ from typing import Any
 
 from braidworks.core.capability import Parameter
 from braidworks.core.localdata import BuildInfo, DataInput, LocalDataset
+from braidworks.core.releases import LatestRelease
 
 
 def latest_complete_month(now: datetime | None = None) -> str:
@@ -55,6 +56,19 @@ class WikipediaLocalData:
 
     def datasets(self) -> tuple[LocalDataset, ...]:
         return (PAGEVIEWS,)
+
+    def latest_release(self, dataset: LocalDataset, client: Any) -> LatestRelease:
+        """The newest month whose dump is published: last month's, or the one before
+        while Wikimedia is still preparing it."""
+        month = latest_complete_month()
+        first = datetime(int(month[:4]), int(month[4:]), 1, tzinfo=UTC)
+        for candidate in (month, latest_complete_month(first)):
+            url = self.input_url(dataset, dataset.inputs[0], {"month": candidate})
+            response = client.head(url)
+            if response.status_code != 404:
+                response.raise_for_status()
+                return LatestRelease(candidate)
+        raise ValueError("no recent pageview dump found")
 
     def input_url(
         self, dataset: LocalDataset, data_input: DataInput, params: dict[str, Any]

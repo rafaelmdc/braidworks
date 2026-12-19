@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.61.0"
+version = "0.62.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -448,7 +448,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-faprotax"
-version = "0.1.11"
+version = "0.1.12"
 source = { editable = "weavers/faprotax_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -496,7 +496,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gtdb"
-version = "0.3.4"
+version = "0.3.5"
 source = { editable = "weavers/gtdb_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -522,7 +522,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-mondo"
-version = "0.3.2"
+version = "0.3.3"
 source = { editable = "weavers/mondo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.4.8"
+version = "0.4.9"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -730,7 +730,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-wikipedia"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "weavers/wikipedia_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -2913,7 +2913,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.41.0"
+version = "0.42.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },
