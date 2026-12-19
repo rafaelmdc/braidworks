@@ -11,3 +11,18 @@ updates:
     groups:
       actions:
         patterns: ["*"]  # one batched PR per week, not one per action
+
+  # Python libraries in uv.lock (#459). Only the lockfile: the minimum versions our
+  # packages declare stay as they are, and CI's `oldest` job tests those.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    versioning-strategy: "lockfile-only"
+    cooldown:
+      default-days: 7  # let a bad release be noticed and withdrawn first
+    commit-message:
+      prefix: "deps"
+    groups:
+      python:
+        patterns: ["*"]  # one batched PR per week

@@ -14,7 +14,7 @@ Documentation = "https://github.com/rafaelmdc/braidworks/blob/main/docs/index.md
 Issues = "https://github.com/rafaelmdc/braidworks/issues"
 
 [project.optional-dependencies]
-test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
+test = ["pytest>=8.2", "pytest-asyncio>=0.24", "weaverkit"]
 
 # Discovered by the registry builder / weaverkit view / arq workers — name is the
 # weaver_id, value a zero-arg builder returning a BaseWeaver.

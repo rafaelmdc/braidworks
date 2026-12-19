@@ -29,11 +29,10 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
-# The AGORA2 SBML archive is compressed with Deflate64 (method 9), which the stdlib
-# zipfile cannot decode; importing this monkeypatches zipfile to support it.
-import zipfile_deflate64  # noqa: F401
 from braidworks.core.localdb import ensure_local_db
 from braidworks.core.sqlite import readonly_uri
+
+from agora_weaver.deflate64 import open_member
 
 logger = logging.getLogger("agora_weaver.dataset")
 
@@ -286,7 +285,7 @@ def _build_reaction_db(
                     continue
                 reconstruction = Path(name).stem
                 try:
-                    with zf.open(name) as fh:
+                    with open_member(zf, name) as fh:
                         # Materialize per model so a malformed one is skipped, not fatal — a
                         # multi-thousand-model archive can carry the odd corrupt SBML file.
                         rows = [(reconstruction, abbrev) for abbrev in iter_sbml_reactions(fh)]

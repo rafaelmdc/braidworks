@@ -6,7 +6,7 @@
 # workspace glob), so a newly scaffolded weaver is tested and linted with no edit here.
 
 PHONY_DOCS = docs-site docs-serve changelog
-.PHONY: $(PHONY_DOCS) api-docs capability-docs cli-docs docs-check links-check quickstart-check help sync test test-tools test-core test-kit test-weavers new-weaver verify-weaver watch watch-record index view serve serve-stop lint fmt clean tags tags-check
+.PHONY: $(PHONY_DOCS) api-docs capability-docs cli-docs docs-check links-check quickstart-check help sync test floors-check test-tools test-core test-kit test-weavers new-weaver verify-weaver watch watch-record index view serve serve-stop lint fmt clean tags tags-check
 
 # Every weaver package directory (each has its own Makefile + src/ + tests/).
 WEAVER_DIRS := $(sort $(dir $(wildcard weavers/*/Makefile)))
@@ -28,6 +28,9 @@ test-data-reset:
 TEST_DATA := $(CURDIR)/.test-data
 test test-tools test-core test-kit test-arq test-weavers: export BRAIDWORKS_DATA_DIR ?= $(TEST_DATA)
 test test-tools test-core test-kit test-arq test-weavers: export BRAIDWORKS_RETRY_WAIT_SCALE ?= 0
+
+floors-check:  ## Check each package loads with the oldest braidworks-core it declares
+	uv run python tools/check_core_floors.py
 
 test-tools:  ## Check package release selection
 	uv run python -m unittest discover -s tools/tests

@@ -20,7 +20,7 @@ alphafold = "alphafold_weaver.factory:build_alphafold_weaver"
 alphafold = "alphafold_weaver.local_data:local_data"
 
 [project.optional-dependencies]
-test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
+test = ["pytest>=8.2", "pytest-asyncio>=0.24", "weaverkit"]
 
 [build-system]
 requires = ["hatchling"]
