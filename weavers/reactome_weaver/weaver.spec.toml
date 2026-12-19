@@ -147,3 +147,10 @@ expect = { "pathway.reactome.count" = 2, "pathway.reactome.names.total" = 2 }
 capability = "describe_pathway"
 input = { "pathway.reactome.id" = "R-HSA-69541" }
 expect = { "pathway.reactome.display_name" = "Stabilization of p53" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "list_pathways"
+input = { "protein.uniprot.accession" = "NOTAREALACC" }
+miss = true

@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-core"
-version = "0.60.0"
+version = "0.61.0"
 description = "Core abstractions for Braidworks: strands, weavers, registry, braider, executor."
 readme = "README.md"
 license = "MIT"
@@ -15,6 +15,10 @@ Issues = "https://github.com/rafaelmdc/braidworks/issues"
 
 [project.scripts]
 braidworks = "braidworks.core.cli:main"
+
+# records the live tests' upstream answers when BRAIDWORKS_OBSERVE_DIR is set (#456)
+[project.entry-points.pytest11]
+braidworks-observe = "braidworks.testing.observe_plugin"
 
 [project.optional-dependencies]
 pandas = ["pandas>=2.0"]

@@ -1,0 +1,807 @@
+{
+ "answers": {
+  "describe_structure(pdb.id=1tup)": {
+   "digests": {
+    "structure.pdb.title": "1fc654ea4edf"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_structures(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "structure.pdb.count": "8d23cf6c86e8",
+    "structure.pdb.ids.total": "bac24589387d"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_structures(protein.uniprot.accession=X0X0X0)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_structure GET www.ebi.ac.uk/pdbe/api/mappings/uniprot/{id}": {
+   "samples": 1,
+   "shape": {
+    "additionalProperties": {
+     "properties": {
+      "UniProt": {
+       "additionalProperties": {
+        "properties": {
+         "identifier": {
+          "type": "string"
+         },
+         "mappings": {
+          "items": {
+           "properties": {
+            "chain_id": {
+             "type": "string"
+            },
+            "coverage": {
+             "type": "number"
+            },
+            "end": {
+             "properties": {
+              "author_insertion_code": {
+               "type": "string"
+              },
+              "author_residue_number": {
+               "type": "integer"
+              },
+              "residue_number": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "author_insertion_code",
+              "author_residue_number",
+              "residue_number"
+             ],
+             "type": "object"
+            },
+            "entity_id": {
+             "type": "integer"
+            },
+            "identity": {
+             "type": "number"
+            },
+            "start": {
+             "properties": {
+              "author_insertion_code": {
+               "type": "string"
+              },
+              "author_residue_number": {
+               "type": "integer"
+              },
+              "residue_number": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "author_insertion_code",
+              "author_residue_number",
+              "residue_number"
+             ],
+             "type": "object"
+            },
+            "struct_asym_id": {
+             "type": "string"
+            },
+            "unp_end": {
+             "type": "integer"
+            },
+            "unp_start": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "chain_id",
+            "coverage",
+            "end",
+            "entity_id",
+            "identity",
+            "start",
+            "struct_asym_id",
+            "unp_end",
+            "unp_start"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "identifier",
+         "mappings",
+         "name"
+        ],
+        "type": "object"
+       },
+       "type": "object"
+      }
+     },
+     "required": [
+      "UniProt"
+     ],
+     "type": "object"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/assembly": {
+   "samples": 1,
+   "shape": {
+    "additionalProperties": {
+     "items": {
+      "properties": {
+       "assembly_composition": {
+        "type": "string"
+       },
+       "assembly_id": {
+        "type": "string"
+       },
+       "details": {
+        "type": "string"
+       },
+       "entities": {
+        "items": {
+         "properties": {
+          "entity_id": {
+           "type": "integer"
+          },
+          "in_chains": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "molecule_name": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "molecule_type": {
+           "type": "string"
+          },
+          "number_of_copies": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "entity_id",
+          "in_chains",
+          "molecule_name",
+          "molecule_type",
+          "number_of_copies"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "molecular_weight": {
+        "type": "number"
+       },
+       "polymeric_count": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "assembly_composition",
+       "assembly_id",
+       "details",
+       "entities",
+       "molecular_weight",
+       "polymeric_count"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/ligand_monomers": {
+   "samples": 1,
+   "shape": {
+    "additionalProperties": {
+     "items": {
+      "properties": {
+       "alternate_conformers": {
+        "type": "integer"
+       },
+       "annotations": {
+        "type": "array"
+       },
+       "author_insertion_code": {
+        "type": "string"
+       },
+       "author_residue_number": {
+        "type": "integer"
+       },
+       "bm_id": {
+        "type": "string"
+       },
+       "branch_name": {
+        "type": "string"
+       },
+       "carbohydrate_polymer": {
+        "type": "boolean"
+       },
+       "chain_id": {
+        "type": "string"
+       },
+       "chem_comp_id": {
+        "type": "string"
+       },
+       "chem_comp_name": {
+        "type": "string"
+       },
+       "entity_id": {
+        "type": "integer"
+       },
+       "residue_number": {
+        "type": "integer"
+       },
+       "struct_asym_id": {
+        "type": "string"
+       },
+       "weight": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "alternate_conformers",
+       "annotations",
+       "author_insertion_code",
+       "author_residue_number",
+       "bm_id",
+       "branch_name",
+       "carbohydrate_polymer",
+       "chain_id",
+       "chem_comp_id",
+       "chem_comp_name",
+       "entity_id",
+       "residue_number",
+       "struct_asym_id",
+       "weight"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/molecules": {
+   "samples": 1,
+   "shape": {
+    "additionalProperties": {
+     "items": {
+      "properties": {
+       "bound_details": {
+        "items": {
+         "properties": {
+          "chem_comp_id": {
+           "type": "string"
+          },
+          "formula": {
+           "type": "string"
+          },
+          "synonyms": {
+           "items": {
+            "properties": {
+             "origin": {
+              "type": "string"
+             },
+             "value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "origin",
+             "value"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "chem_comp_id",
+          "formula",
+          "synonyms"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "ca_p_only": {
+        "type": "boolean"
+       },
+       "chem_comp_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "entity_id": {
+        "type": "integer"
+       },
+       "gene_name": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "in_chains": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "in_struct_asyms": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "length": {
+        "type": "integer"
+       },
+       "molecule_name": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "molecule_type": {
+        "type": "string"
+       },
+       "mutation_flag": {
+        "type": "null"
+       },
+       "number_of_copies": {
+        "type": "integer"
+       },
+       "pdb_sequence": {
+        "type": "string"
+       },
+       "pdb_sequence_indices_with_multiple_residues": {
+        "properties": {},
+        "required": [],
+        "type": "object"
+       },
+       "sample_preparation": {
+        "type": "string"
+       },
+       "sequence": {
+        "type": "string"
+       },
+       "source": {
+        "items": {
+         "properties": {
+          "expression_host_scientific_name": {
+           "type": "string"
+          },
+          "expression_host_tax_id": {
+           "type": "integer"
+          },
+          "mappings": {
+           "items": {
+            "properties": {
+             "end": {
+              "properties": {
+               "residue_number": {
+                "type": "integer"
+               }
+              },
+              "required": [
+               "residue_number"
+              ],
+              "type": "object"
+             },
+             "start": {
+              "properties": {
+               "residue_number": {
+                "type": "integer"
+               }
+              },
+              "required": [
+               "residue_number"
+              ],
+              "type": "object"
+             }
+            },
+            "required": [
+             "end",
+             "start"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "organism_scientific_name": {
+           "type": "string"
+          },
+          "strain": {
+           "type": "null"
+          },
+          "tax_id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "expression_host_scientific_name",
+          "expression_host_tax_id",
+          "mappings",
+          "organism_scientific_name",
+          "strain",
+          "tax_id"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "synonym": {
+        "type": "string"
+       },
+       "weight": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "bound_details",
+       "ca_p_only",
+       "chem_comp_ids",
+       "entity_id",
+       "gene_name",
+       "in_chains",
+       "in_struct_asyms",
+       "length",
+       "molecule_name",
+       "molecule_type",
+       "mutation_flag",
+       "number_of_copies",
+       "pdb_sequence",
+       "pdb_sequence_indices_with_multiple_residues",
+       "sample_preparation",
+       "sequence",
+       "source",
+       "synonym",
+       "weight"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/summary": {
+   "samples": 5,
+   "shape": {
+    "additionalProperties": {
+     "items": {
+      "properties": {
+       "assemblies": {
+        "items": {
+         "properties": {
+          "assembly_id": {
+           "type": "string"
+          },
+          "form": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "preferred": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "assembly_id",
+          "form",
+          "name",
+          "preferred"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "deposition_date": {
+        "type": "string"
+       },
+       "deposition_site": {
+        "type": "null"
+       },
+       "entry_authors": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "experimental_method": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "experimental_method_class": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "number_of_entities": {
+        "properties": {
+         "carbohydrate_polymer": {
+          "type": "integer"
+         },
+         "cyclic_pseudo_peptide": {
+          "type": "integer"
+         },
+         "dna": {
+          "type": "integer"
+         },
+         "dna/rna": {
+          "type": "integer"
+         },
+         "ligand": {
+          "type": "integer"
+         },
+         "other": {
+          "type": "integer"
+         },
+         "peptide_nucleic_acid": {
+          "type": "integer"
+         },
+         "polypeptide": {
+          "type": "integer"
+         },
+         "rna": {
+          "type": "integer"
+         },
+         "sugar": {
+          "type": "integer"
+         },
+         "water": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "carbohydrate_polymer",
+         "cyclic_pseudo_peptide",
+         "dna",
+         "dna/rna",
+         "ligand",
+         "other",
+         "peptide_nucleic_acid",
+         "polypeptide",
+         "rna",
+         "sugar",
+         "water"
+        ],
+        "type": "object"
+       },
+       "processing_site": {
+        "type": "string"
+       },
+       "related_structures": {
+        "type": "array"
+       },
+       "release_date": {
+        "type": "string"
+       },
+       "revision_date": {
+        "type": "string"
+       },
+       "split_entry": {
+        "type": "array"
+       },
+       "title": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "assemblies",
+       "deposition_date",
+       "deposition_site",
+       "entry_authors",
+       "experimental_method",
+       "experimental_method_class",
+       "number_of_entities",
+       "processing_site",
+       "related_structures",
+       "release_date",
+       "revision_date",
+       "split_entry",
+       "title"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200,
+    404
+   ]
+  },
+  "describe_structure POST www.ebi.ac.uk/pdbe/api/validation/summary_quality_scores/entry": {
+   "samples": 1,
+   "shape": {
+    "additionalProperties": {
+     "properties": {
+      "data_quality": {
+       "type": "null"
+      },
+      "experiment_data_available": {
+       "type": "boolean"
+      },
+      "geometry_quality": {
+       "type": "number"
+      },
+      "overall_quality": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "data_quality",
+      "experiment_data_available",
+      "geometry_quality",
+      "overall_quality"
+     ],
+     "type": "object"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_structures GET www.ebi.ac.uk/pdbe/api/mappings/best_structures/{id}": {
+   "samples": 4,
+   "shape": {
+    "additionalProperties": {
+     "items": {
+      "properties": {
+       "chain_id": {
+        "type": "string"
+       },
+       "coverage": {
+        "type": "number"
+       },
+       "end": {
+        "type": "integer"
+       },
+       "experimental_method": {
+        "type": "string"
+       },
+       "pdb_id": {
+        "type": "string"
+       },
+       "resolution": {
+        "type": [
+         "null",
+         "number"
+        ]
+       },
+       "start": {
+        "type": "integer"
+       },
+       "tax_id": {
+        "type": "integer"
+       },
+       "unp_end": {
+        "type": "integer"
+       },
+       "unp_start": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "chain_id",
+       "coverage",
+       "end",
+       "experimental_method",
+       "pdb_id",
+       "resolution",
+       "start",
+       "tax_id",
+       "unp_end",
+       "unp_start"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200,
+    404
+   ]
+  },
+  "list_structures POST www.ebi.ac.uk/pdbe/api/mappings/best_structures": {
+   "samples": 1,
+   "shape": {
+    "additionalProperties": {
+     "items": {
+      "properties": {
+       "chain_id": {
+        "type": "string"
+       },
+       "coverage": {
+        "type": "number"
+       },
+       "end": {
+        "type": "integer"
+       },
+       "experimental_method": {
+        "type": "string"
+       },
+       "pdb_id": {
+        "type": "string"
+       },
+       "resolution": {
+        "type": "number"
+       },
+       "start": {
+        "type": "integer"
+       },
+       "tax_id": {
+        "type": "integer"
+       },
+       "unp_end": {
+        "type": "integer"
+       },
+       "unp_start": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "chain_id",
+       "coverage",
+       "end",
+       "experimental_method",
+       "pdb_id",
+       "resolution",
+       "start",
+       "tax_id",
+       "unp_end",
+       "unp_start"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

@@ -6,7 +6,7 @@
 # workspace glob), so a newly scaffolded weaver is tested and linted with no edit here.
 
 PHONY_DOCS = docs-site docs-serve changelog
-.PHONY: $(PHONY_DOCS) api-docs capability-docs cli-docs docs-check links-check quickstart-check help sync test test-tools test-core test-kit test-weavers new-weaver verify-weaver index view serve serve-stop lint fmt clean tags tags-check
+.PHONY: $(PHONY_DOCS) api-docs capability-docs cli-docs docs-check links-check quickstart-check help sync test test-tools test-core test-kit test-weavers new-weaver verify-weaver watch watch-record index view serve serve-stop lint fmt clean tags tags-check
 
 # Every weaver package directory (each has its own Makefile + src/ + tests/).
 WEAVER_DIRS := $(sort $(dir $(wildcard weavers/*/Makefile)))
@@ -45,6 +45,21 @@ test-weavers:  ## Run every weaver suite under weavers/* (KEEP_GOING=1: run all,
 	@failed=""; for d in $(WEAVER_DIRS); do echo "== $$d =="; \
 	  $(MAKE) -C $$d test || { [ -n "$(KEEP_GOING)" ] || exit 1; failed="$$failed $$d"; }; \
 	done; if [ -n "$$failed" ]; then echo "failed:$$failed"; exit 1; fi
+
+# Real network. Re-record the watch baselines (#456) from the live tests and the golden
+# probes, then review the diff under weavers/*/watch/ in a PR. SOURCE=pdbe for one.
+WATCH_OBS := $(abspath .live-data/observations)
+API_WEAVERS := $(patsubst %/weaver.spec.toml,%,$(shell grep -l '^\[backend\.' weavers/*/weaver.spec.toml))
+watch-record:  ## Re-record upstream watch baselines from live answers (SOURCE=x for one)
+	rm -rf $(WATCH_OBS)
+	@for d in $(if $(SOURCE),weavers/$(SOURCE)_weaver,$(API_WEAVERS)); do echo "== $$d =="; \
+	  BRAIDWORKS_RUN_LIVE=1 BRAIDWORKS_OBSERVE_DIR=$(WATCH_OBS) $(MAKE) -C $$d test-live || true; \
+	done
+	BRAIDWORKS_DATA_DIR=$(abspath .live-data) uv run weaverkit watch --record \
+	  --observations $(WATCH_OBS) $(if $(SOURCE),--source $(SOURCE))
+
+watch:  ## Probe API sources live and compare with their baselines (SOURCE=x for one)
+	BRAIDWORKS_DATA_DIR=$(abspath .live-data) uv run weaverkit watch $(if $(SOURCE),--source $(SOURCE))
 
 new-weaver:  ## Scaffold a weaver: make new-weaver SPEC=path/weaver.spec.toml DEST=weavers/foo_weaver
 	$(MAKE) -C weaverkit new SPEC=$(abspath $(SPEC)) DEST=$(abspath $(DEST))

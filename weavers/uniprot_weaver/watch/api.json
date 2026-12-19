@@ -1,0 +1,3002 @@
+{
+ "answers": {
+  "describe_protein(protein.uniprot.accession=A0A087WT22)": {
+   "digests": {
+    "protein.reviewed": "076797918350",
+    "protein.uniprot.accession": "9cc477d0dd55"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "describe_protein(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "ncbi.taxon.id": "8f168f3c9b27",
+    "protein.length": "99a0b871c904",
+    "protein.uniprot.accession": "e6d4ff6cff69"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "map_to_accession(gene.ncbi.id=7157)": {
+   "digests": {
+    "protein.uniprot.accession": "50407de8d5ab",
+    "protein.uniprot.mapping.count": "7902699be42c"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "map_to_accession(string.id=9606.ENSP00000269305)": {
+   "digests": {
+    "protein.uniprot.accession": "dd24e54463c6"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "resolve_protein(protein.query=TP53)": {
+   "digests": {
+    "protein.gene": "6a0757521f0e",
+    "protein.uniprot.accession": "b684806c1125"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "resolve_protein(protein.query=zzzznotarealprotein9999)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_protein GET rest.uniprot.org/uniprotkb/search": {
+   "samples": 4,
+   "shape": {
+    "properties": {
+     "results": {
+      "items": {
+       "properties": {
+        "annotationScore": {
+         "type": "number"
+        },
+        "comments": {
+         "items": {
+          "properties": {
+           "cofactors": {
+            "items": {
+             "properties": {
+              "cofactorCrossReference": {
+               "properties": {
+                "database": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "database",
+                "id"
+               ],
+               "type": "object"
+              },
+              "evidences": {
+               "items": {
+                "properties": {
+                 "evidenceCode": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 },
+                 "source": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "evidenceCode",
+                 "id",
+                 "source"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "cofactorCrossReference",
+              "evidences",
+              "name"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "commentType": {
+            "type": "string"
+           },
+           "disease": {
+            "properties": {
+             "acronym": {
+              "type": "string"
+             },
+             "description": {
+              "type": "string"
+             },
+             "diseaseAccession": {
+              "type": "string"
+             },
+             "diseaseCrossReference": {
+              "properties": {
+               "database": {
+                "type": "string"
+               },
+               "id": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "database",
+               "id"
+              ],
+              "type": "object"
+             },
+             "diseaseId": {
+              "type": "string"
+             },
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "acronym",
+             "description",
+             "diseaseAccession",
+             "diseaseCrossReference",
+             "diseaseId",
+             "evidences"
+            ],
+            "type": "object"
+           },
+           "events": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "ftp": {
+            "type": "boolean"
+           },
+           "interactions": {
+            "items": {
+             "properties": {
+              "interactantOne": {
+               "properties": {
+                "intActId": {
+                 "type": "string"
+                },
+                "uniProtKBAccession": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "intActId",
+                "uniProtKBAccession"
+               ],
+               "type": "object"
+              },
+              "interactantTwo": {
+               "properties": {
+                "chainId": {
+                 "type": "string"
+                },
+                "geneName": {
+                 "type": "string"
+                },
+                "intActId": {
+                 "type": "string"
+                },
+                "uniProtKBAccession": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "chainId",
+                "geneName",
+                "intActId",
+                "uniProtKBAccession"
+               ],
+               "type": "object"
+              },
+              "numberOfExperiments": {
+               "type": "integer"
+              },
+              "organismDiffer": {
+               "type": "boolean"
+              }
+             },
+             "required": [
+              "interactantOne",
+              "interactantTwo",
+              "numberOfExperiments",
+              "organismDiffer"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "isoforms": {
+            "items": {
+             "properties": {
+              "isoformIds": {
+               "items": {
+                "type": "string"
+               },
+               "type": "array"
+              },
+              "isoformSequenceStatus": {
+               "type": "string"
+              },
+              "name": {
+               "properties": {
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "value"
+               ],
+               "type": "object"
+              },
+              "sequenceIds": {
+               "items": {
+                "type": "string"
+               },
+               "type": "array"
+              },
+              "synonyms": {
+               "items": {
+                "properties": {
+                 "value": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "value"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              }
+             },
+             "required": [
+              "isoformIds",
+              "isoformSequenceStatus",
+              "name",
+              "sequenceIds",
+              "synonyms"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "molecule": {
+            "type": "string"
+           },
+           "note": {
+            "properties": {
+             "texts": {
+              "items": {
+               "properties": {
+                "evidences": {
+                 "items": {
+                  "properties": {
+                   "evidenceCode": {
+                    "type": "string"
+                   },
+                   "id": {
+                    "type": "string"
+                   },
+                   "source": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "evidenceCode",
+                   "id",
+                   "source"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidences",
+                "value"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "texts"
+            ],
+            "type": [
+             "object",
+             "string"
+            ]
+           },
+           "resourceName": {
+            "type": "string"
+           },
+           "resourceUrl": {
+            "type": "string"
+           },
+           "subcellularLocations": {
+            "items": {
+             "properties": {
+              "location": {
+               "properties": {
+                "evidences": {
+                 "items": {
+                  "properties": {
+                   "evidenceCode": {
+                    "type": "string"
+                   },
+                   "id": {
+                    "type": "string"
+                   },
+                   "source": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "evidenceCode",
+                   "id",
+                   "source"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidences",
+                "id",
+                "value"
+               ],
+               "type": "object"
+              }
+             },
+             "required": [
+              "location"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "texts": {
+            "items": {
+             "properties": {
+              "evidences": {
+               "items": {
+                "properties": {
+                 "evidenceCode": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 },
+                 "source": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "evidenceCode",
+                 "id",
+                 "source"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "evidences",
+              "value"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "commentType",
+           "texts"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "entryAudit": {
+         "properties": {
+          "entryVersion": {
+           "type": "integer"
+          },
+          "firstPublicDate": {
+           "type": "string"
+          },
+          "lastAnnotationUpdateDate": {
+           "type": "string"
+          },
+          "lastSequenceUpdateDate": {
+           "type": "string"
+          },
+          "sequenceVersion": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "entryVersion",
+          "firstPublicDate",
+          "lastAnnotationUpdateDate",
+          "lastSequenceUpdateDate",
+          "sequenceVersion"
+         ],
+         "type": "object"
+        },
+        "entryType": {
+         "type": "string"
+        },
+        "extraAttributes": {
+         "properties": {
+          "countByCommentType": {
+           "properties": {
+            "ALTERNATIVE PRODUCTS": {
+             "type": "integer"
+            },
+            "CAUTION": {
+             "type": "integer"
+            },
+            "COFACTOR": {
+             "type": "integer"
+            },
+            "DISEASE": {
+             "type": "integer"
+            },
+            "DOMAIN": {
+             "type": "integer"
+            },
+            "FUNCTION": {
+             "type": "integer"
+            },
+            "INDUCTION": {
+             "type": "integer"
+            },
+            "INTERACTION": {
+             "type": "integer"
+            },
+            "MISCELLANEOUS": {
+             "type": "integer"
+            },
+            "PTM": {
+             "type": "integer"
+            },
+            "SIMILARITY": {
+             "type": "integer"
+            },
+            "SUBCELLULAR LOCATION": {
+             "type": "integer"
+            },
+            "SUBUNIT": {
+             "type": "integer"
+            },
+            "TISSUE SPECIFICITY": {
+             "type": "integer"
+            },
+            "WEB RESOURCE": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "ALTERNATIVE PRODUCTS",
+            "CAUTION",
+            "COFACTOR",
+            "DISEASE",
+            "DOMAIN",
+            "FUNCTION",
+            "INDUCTION",
+            "INTERACTION",
+            "MISCELLANEOUS",
+            "PTM",
+            "SIMILARITY",
+            "SUBCELLULAR LOCATION",
+            "SUBUNIT",
+            "TISSUE SPECIFICITY",
+            "WEB RESOURCE"
+           ],
+           "type": "object"
+          },
+          "countByFeatureType": {
+           "properties": {
+            "Alternative sequence": {
+             "type": "integer"
+            },
+            "Beta strand": {
+             "type": "integer"
+            },
+            "Binding site": {
+             "type": "integer"
+            },
+            "Chain": {
+             "type": "integer"
+            },
+            "Compositional bias": {
+             "type": "integer"
+            },
+            "Cross-link": {
+             "type": "integer"
+            },
+            "DNA binding": {
+             "type": "integer"
+            },
+            "Helix": {
+             "type": "integer"
+            },
+            "Modified residue": {
+             "type": "integer"
+            },
+            "Motif": {
+             "type": "integer"
+            },
+            "Mutagenesis": {
+             "type": "integer"
+            },
+            "Natural variant": {
+             "type": "integer"
+            },
+            "Region": {
+             "type": "integer"
+            },
+            "Site": {
+             "type": "integer"
+            },
+            "Turn": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "Alternative sequence",
+            "Beta strand",
+            "Binding site",
+            "Chain",
+            "Compositional bias",
+            "Cross-link",
+            "DNA binding",
+            "Helix",
+            "Modified residue",
+            "Motif",
+            "Mutagenesis",
+            "Natural variant",
+            "Region",
+            "Site",
+            "Turn"
+           ],
+           "type": "object"
+          },
+          "uniParcId": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "uniParcId"
+         ],
+         "type": "object"
+        },
+        "features": {
+         "items": {
+          "properties": {
+           "alternativeSequence": {
+            "properties": {
+             "alternativeSequences": {
+              "items": {
+               "type": "string"
+              },
+              "type": "array"
+             },
+             "originalSequence": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "alternativeSequences",
+             "originalSequence"
+            ],
+            "type": "object"
+           },
+           "description": {
+            "type": "string"
+           },
+           "evidences": {
+            "items": {
+             "properties": {
+              "evidenceCode": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              },
+              "source": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "evidenceCode",
+              "id",
+              "source"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "featureCrossReferences": {
+            "items": {
+             "properties": {
+              "database": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "database",
+              "id"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "featureId": {
+            "type": "string"
+           },
+           "ligand": {
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "name"
+            ],
+            "type": "object"
+           },
+           "location": {
+            "properties": {
+             "end": {
+              "properties": {
+               "modifier": {
+                "type": "string"
+               },
+               "value": {
+                "type": "integer"
+               }
+              },
+              "required": [
+               "modifier",
+               "value"
+              ],
+              "type": "object"
+             },
+             "start": {
+              "properties": {
+               "modifier": {
+                "type": "string"
+               },
+               "value": {
+                "type": "integer"
+               }
+              },
+              "required": [
+               "modifier",
+               "value"
+              ],
+              "type": "object"
+             }
+            },
+            "required": [
+             "end",
+             "start"
+            ],
+            "type": "object"
+           },
+           "type": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "alternativeSequence",
+           "description",
+           "evidences",
+           "featureCrossReferences",
+           "featureId",
+           "ligand",
+           "location",
+           "type"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "genes": {
+         "items": {
+          "properties": {
+           "geneName": {
+            "properties": {
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "value"
+            ],
+            "type": "object"
+           },
+           "synonyms": {
+            "items": {
+             "properties": {
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "value"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "geneName"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "keywords": {
+         "items": {
+          "properties": {
+           "category": {
+            "type": "string"
+           },
+           "id": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "category",
+           "id",
+           "name"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "organism": {
+         "properties": {
+          "commonName": {
+           "type": "string"
+          },
+          "evidences": {
+           "items": {
+            "properties": {
+             "evidenceCode": {
+              "type": "string"
+             },
+             "id": {
+              "type": "string"
+             },
+             "source": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "evidenceCode",
+             "id",
+             "source"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "lineage": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "scientificName": {
+           "type": "string"
+          },
+          "taxonId": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "commonName",
+          "lineage",
+          "scientificName",
+          "taxonId"
+         ],
+         "type": "object"
+        },
+        "primaryAccession": {
+         "type": "string"
+        },
+        "proteinDescription": {
+         "properties": {
+          "alternativeNames": {
+           "items": {
+            "properties": {
+             "fullName": {
+              "properties": {
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "value"
+              ],
+              "type": "object"
+             }
+            },
+            "required": [
+             "fullName"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "recommendedName": {
+           "properties": {
+            "fullName": {
+             "properties": {
+              "evidences": {
+               "items": {
+                "properties": {
+                 "evidenceCode": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 },
+                 "source": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "evidenceCode",
+                 "id",
+                 "source"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "value"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "fullName"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "recommendedName"
+         ],
+         "type": "object"
+        },
+        "proteinExistence": {
+         "type": "string"
+        },
+        "references": {
+         "items": {
+          "properties": {
+           "citation": {
+            "properties": {
+             "authoringGroup": {
+              "items": {
+               "type": "string"
+              },
+              "type": "array"
+             },
+             "authors": {
+              "items": {
+               "type": "string"
+              },
+              "type": "array"
+             },
+             "citationCrossReferences": {
+              "items": {
+               "properties": {
+                "database": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "database",
+                "id"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "citationType": {
+              "type": "string"
+             },
+             "firstPage": {
+              "type": "string"
+             },
+             "id": {
+              "type": "string"
+             },
+             "journal": {
+              "type": "string"
+             },
+             "lastPage": {
+              "type": "string"
+             },
+             "publicationDate": {
+              "type": "string"
+             },
+             "submissionDatabase": {
+              "type": "string"
+             },
+             "title": {
+              "type": "string"
+             },
+             "volume": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "authoringGroup",
+             "authors",
+             "citationCrossReferences",
+             "citationType",
+             "firstPage",
+             "id",
+             "journal",
+             "lastPage",
+             "publicationDate",
+             "submissionDatabase",
+             "title",
+             "volume"
+            ],
+            "type": "object"
+           },
+           "evidences": {
+            "items": {
+             "properties": {
+              "evidenceCode": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              },
+              "source": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "evidenceCode",
+              "id",
+              "source"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "referenceComments": {
+            "items": {
+             "properties": {
+              "type": {
+               "type": "string"
+              },
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "type",
+              "value"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "referenceNumber": {
+            "type": "integer"
+           },
+           "referencePositions": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "citation",
+           "evidences",
+           "referenceComments",
+           "referenceNumber",
+           "referencePositions"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "secondaryAccessions": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "sequence": {
+         "properties": {
+          "crc64": {
+           "type": "string"
+          },
+          "length": {
+           "type": "integer"
+          },
+          "md5": {
+           "type": "string"
+          },
+          "molWeight": {
+           "type": "integer"
+          },
+          "value": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "length"
+         ],
+         "type": "object"
+        },
+        "uniProtKBCrossReferences": {
+         "items": {
+          "properties": {
+           "database": {
+            "type": "string"
+           },
+           "evidences": {
+            "items": {
+             "properties": {
+              "evidenceCode": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              },
+              "source": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "evidenceCode",
+              "id",
+              "source"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "id": {
+            "type": "string"
+           },
+           "isoformId": {
+            "type": "string"
+           },
+           "properties": {
+            "items": {
+             "properties": {
+              "key": {
+               "type": "string"
+              },
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "key",
+              "value"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "database",
+           "evidences",
+           "id",
+           "isoformId",
+           "properties"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "uniProtkbId": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "annotationScore",
+        "comments",
+        "entryType",
+        "extraAttributes",
+        "genes",
+        "organism",
+        "primaryAccession",
+        "proteinDescription",
+        "sequence"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_from_accession GET rest.uniprot.org/idmapping/results/{id}": {
+   "samples": 2,
+   "shape": {
+    "properties": {
+     "results": {
+      "items": {
+       "properties": {
+        "from": {
+         "type": "string"
+        },
+        "to": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "from",
+        "to"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_from_accession POST rest.uniprot.org/idmapping/run": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "jobId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "jobId"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_to_accession GET rest.uniprot.org/idmapping/results/{id}": {
+   "samples": 12,
+   "shape": {
+    "properties": {
+     "failedIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "obsoleteCount": {
+      "type": "integer"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "from": {
+         "type": "string"
+        },
+        "to": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "from",
+        "to"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_to_accession GET rest.uniprot.org/idmapping/uniprotkb/results/{id}": {
+   "samples": 12,
+   "shape": {
+    "properties": {
+     "failedIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "obsoleteCount": {
+      "type": "integer"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "from": {
+         "type": "string"
+        },
+        "to": {
+         "properties": {
+          "annotationScore": {
+           "type": "number"
+          },
+          "comments": {
+           "items": {
+            "properties": {
+             "cofactors": {
+              "items": {
+               "properties": {
+                "cofactorCrossReference": {
+                 "properties": {
+                  "database": {
+                   "type": "string"
+                  },
+                  "id": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "database",
+                  "id"
+                 ],
+                 "type": "object"
+                },
+                "evidences": {
+                 "items": {
+                  "properties": {
+                   "evidenceCode": {
+                    "type": "string"
+                   },
+                   "id": {
+                    "type": "string"
+                   },
+                   "source": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "evidenceCode",
+                   "id",
+                   "source"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "cofactorCrossReference",
+                "evidences",
+                "name"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "commentType": {
+              "type": "string"
+             },
+             "disease": {
+              "properties": {
+               "acronym": {
+                "type": "string"
+               },
+               "description": {
+                "type": "string"
+               },
+               "diseaseAccession": {
+                "type": "string"
+               },
+               "diseaseCrossReference": {
+                "properties": {
+                 "database": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "database",
+                 "id"
+                ],
+                "type": "object"
+               },
+               "diseaseId": {
+                "type": "string"
+               },
+               "evidences": {
+                "items": {
+                 "properties": {
+                  "evidenceCode": {
+                   "type": "string"
+                  },
+                  "id": {
+                   "type": "string"
+                  },
+                  "source": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "evidenceCode",
+                  "id",
+                  "source"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "acronym",
+               "description",
+               "diseaseAccession",
+               "diseaseCrossReference",
+               "diseaseId",
+               "evidences"
+              ],
+              "type": "object"
+             },
+             "events": {
+              "items": {
+               "type": "string"
+              },
+              "type": "array"
+             },
+             "ftp": {
+              "type": "boolean"
+             },
+             "interactions": {
+              "items": {
+               "properties": {
+                "interactantOne": {
+                 "properties": {
+                  "intActId": {
+                   "type": "string"
+                  },
+                  "uniProtKBAccession": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "intActId",
+                  "uniProtKBAccession"
+                 ],
+                 "type": "object"
+                },
+                "interactantTwo": {
+                 "properties": {
+                  "chainId": {
+                   "type": "string"
+                  },
+                  "geneName": {
+                   "type": "string"
+                  },
+                  "intActId": {
+                   "type": "string"
+                  },
+                  "uniProtKBAccession": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "chainId",
+                  "geneName",
+                  "intActId",
+                  "uniProtKBAccession"
+                 ],
+                 "type": "object"
+                },
+                "numberOfExperiments": {
+                 "type": "integer"
+                },
+                "organismDiffer": {
+                 "type": "boolean"
+                }
+               },
+               "required": [
+                "interactantOne",
+                "interactantTwo",
+                "numberOfExperiments",
+                "organismDiffer"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "isoforms": {
+              "items": {
+               "properties": {
+                "isoformIds": {
+                 "items": {
+                  "type": "string"
+                 },
+                 "type": "array"
+                },
+                "isoformSequenceStatus": {
+                 "type": "string"
+                },
+                "name": {
+                 "properties": {
+                  "value": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "value"
+                 ],
+                 "type": "object"
+                },
+                "sequenceIds": {
+                 "items": {
+                  "type": "string"
+                 },
+                 "type": "array"
+                },
+                "synonyms": {
+                 "items": {
+                  "properties": {
+                   "value": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "value"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                }
+               },
+               "required": [
+                "isoformIds",
+                "isoformSequenceStatus",
+                "name",
+                "sequenceIds",
+                "synonyms"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "molecule": {
+              "type": "string"
+             },
+             "note": {
+              "properties": {
+               "texts": {
+                "items": {
+                 "properties": {
+                  "evidences": {
+                   "items": {
+                    "properties": {
+                     "evidenceCode": {
+                      "type": "string"
+                     },
+                     "id": {
+                      "type": "string"
+                     },
+                     "source": {
+                      "type": "string"
+                     }
+                    },
+                    "required": [
+                     "evidenceCode",
+                     "id",
+                     "source"
+                    ],
+                    "type": "object"
+                   },
+                   "type": "array"
+                  },
+                  "value": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "evidences",
+                  "value"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "texts"
+              ],
+              "type": [
+               "object",
+               "string"
+              ]
+             },
+             "resourceName": {
+              "type": "string"
+             },
+             "resourceUrl": {
+              "type": "string"
+             },
+             "subcellularLocations": {
+              "items": {
+               "properties": {
+                "location": {
+                 "properties": {
+                  "evidences": {
+                   "items": {
+                    "properties": {
+                     "evidenceCode": {
+                      "type": "string"
+                     },
+                     "id": {
+                      "type": "string"
+                     },
+                     "source": {
+                      "type": "string"
+                     }
+                    },
+                    "required": [
+                     "evidenceCode",
+                     "id",
+                     "source"
+                    ],
+                    "type": "object"
+                   },
+                   "type": "array"
+                  },
+                  "id": {
+                   "type": "string"
+                  },
+                  "value": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "evidences",
+                  "id",
+                  "value"
+                 ],
+                 "type": "object"
+                }
+               },
+               "required": [
+                "location"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "texts": {
+              "items": {
+               "properties": {
+                "evidences": {
+                 "items": {
+                  "properties": {
+                   "evidenceCode": {
+                    "type": "string"
+                   },
+                   "id": {
+                    "type": "string"
+                   },
+                   "source": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "evidenceCode",
+                   "id",
+                   "source"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidences",
+                "value"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "cofactors",
+             "commentType",
+             "disease",
+             "events",
+             "ftp",
+             "interactions",
+             "isoforms",
+             "molecule",
+             "note",
+             "resourceName",
+             "resourceUrl",
+             "subcellularLocations",
+             "texts"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "entryAudit": {
+           "properties": {
+            "entryVersion": {
+             "type": "integer"
+            },
+            "firstPublicDate": {
+             "type": "string"
+            },
+            "lastAnnotationUpdateDate": {
+             "type": "string"
+            },
+            "lastSequenceUpdateDate": {
+             "type": "string"
+            },
+            "sequenceVersion": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "entryVersion",
+            "firstPublicDate",
+            "lastAnnotationUpdateDate",
+            "lastSequenceUpdateDate",
+            "sequenceVersion"
+           ],
+           "type": "object"
+          },
+          "entryType": {
+           "type": "string"
+          },
+          "extraAttributes": {
+           "properties": {
+            "countByCommentType": {
+             "properties": {
+              "ALTERNATIVE PRODUCTS": {
+               "type": "integer"
+              },
+              "CAUTION": {
+               "type": "integer"
+              },
+              "COFACTOR": {
+               "type": "integer"
+              },
+              "DISEASE": {
+               "type": "integer"
+              },
+              "DOMAIN": {
+               "type": "integer"
+              },
+              "FUNCTION": {
+               "type": "integer"
+              },
+              "INDUCTION": {
+               "type": "integer"
+              },
+              "INTERACTION": {
+               "type": "integer"
+              },
+              "MISCELLANEOUS": {
+               "type": "integer"
+              },
+              "PTM": {
+               "type": "integer"
+              },
+              "SIMILARITY": {
+               "type": "integer"
+              },
+              "SUBCELLULAR LOCATION": {
+               "type": "integer"
+              },
+              "SUBUNIT": {
+               "type": "integer"
+              },
+              "TISSUE SPECIFICITY": {
+               "type": "integer"
+              },
+              "WEB RESOURCE": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "ALTERNATIVE PRODUCTS",
+              "CAUTION",
+              "COFACTOR",
+              "DISEASE",
+              "DOMAIN",
+              "FUNCTION",
+              "INDUCTION",
+              "INTERACTION",
+              "MISCELLANEOUS",
+              "PTM",
+              "SIMILARITY",
+              "SUBCELLULAR LOCATION",
+              "SUBUNIT",
+              "TISSUE SPECIFICITY",
+              "WEB RESOURCE"
+             ],
+             "type": "object"
+            },
+            "countByFeatureType": {
+             "properties": {
+              "Alternative sequence": {
+               "type": "integer"
+              },
+              "Beta strand": {
+               "type": "integer"
+              },
+              "Binding site": {
+               "type": "integer"
+              },
+              "Chain": {
+               "type": "integer"
+              },
+              "Compositional bias": {
+               "type": "integer"
+              },
+              "Cross-link": {
+               "type": "integer"
+              },
+              "DNA binding": {
+               "type": "integer"
+              },
+              "Domain": {
+               "type": "integer"
+              },
+              "Helix": {
+               "type": "integer"
+              },
+              "Modified residue": {
+               "type": "integer"
+              },
+              "Motif": {
+               "type": "integer"
+              },
+              "Mutagenesis": {
+               "type": "integer"
+              },
+              "Natural variant": {
+               "type": "integer"
+              },
+              "Non-terminal residue": {
+               "type": "integer"
+              },
+              "Region": {
+               "type": "integer"
+              },
+              "Site": {
+               "type": "integer"
+              },
+              "Turn": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "Alternative sequence",
+              "Beta strand",
+              "Binding site",
+              "Chain",
+              "Compositional bias",
+              "Cross-link",
+              "DNA binding",
+              "Helix",
+              "Modified residue",
+              "Motif",
+              "Mutagenesis",
+              "Natural variant",
+              "Region",
+              "Site",
+              "Turn"
+             ],
+             "type": "object"
+            },
+            "uniParcId": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "countByCommentType",
+            "countByFeatureType",
+            "uniParcId"
+           ],
+           "type": "object"
+          },
+          "features": {
+           "items": {
+            "properties": {
+             "alternativeSequence": {
+              "properties": {
+               "alternativeSequences": {
+                "items": {
+                 "type": "string"
+                },
+                "type": "array"
+               },
+               "originalSequence": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "alternativeSequences",
+               "originalSequence"
+              ],
+              "type": "object"
+             },
+             "description": {
+              "type": "string"
+             },
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "featureCrossReferences": {
+              "items": {
+               "properties": {
+                "database": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "database",
+                "id"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "featureId": {
+              "type": "string"
+             },
+             "ligand": {
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "id",
+               "name"
+              ],
+              "type": "object"
+             },
+             "location": {
+              "properties": {
+               "end": {
+                "properties": {
+                 "modifier": {
+                  "type": "string"
+                 },
+                 "value": {
+                  "type": "integer"
+                 }
+                },
+                "required": [
+                 "modifier",
+                 "value"
+                ],
+                "type": "object"
+               },
+               "start": {
+                "properties": {
+                 "modifier": {
+                  "type": "string"
+                 },
+                 "value": {
+                  "type": "integer"
+                 }
+                },
+                "required": [
+                 "modifier",
+                 "value"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "end",
+               "start"
+              ],
+              "type": "object"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "alternativeSequence",
+             "description",
+             "evidences",
+             "featureCrossReferences",
+             "featureId",
+             "ligand",
+             "location",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "genes": {
+           "items": {
+            "properties": {
+             "geneName": {
+              "properties": {
+               "evidences": {
+                "items": {
+                 "properties": {
+                  "evidenceCode": {
+                   "type": "string"
+                  },
+                  "id": {
+                   "type": "string"
+                  },
+                  "source": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "evidenceCode",
+                  "id",
+                  "source"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               },
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "value"
+              ],
+              "type": "object"
+             },
+             "synonyms": {
+              "items": {
+               "properties": {
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "value"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "geneName",
+             "synonyms"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "keywords": {
+           "items": {
+            "properties": {
+             "category": {
+              "type": "string"
+             },
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "category",
+             "id",
+             "name"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "organism": {
+           "properties": {
+            "commonName": {
+             "type": "string"
+            },
+            "evidences": {
+             "items": {
+              "properties": {
+               "evidenceCode": {
+                "type": "string"
+               },
+               "id": {
+                "type": "string"
+               },
+               "source": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "evidenceCode",
+               "id",
+               "source"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "lineage": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "scientificName": {
+             "type": "string"
+            },
+            "taxonId": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "commonName",
+            "lineage",
+            "scientificName",
+            "taxonId"
+           ],
+           "type": "object"
+          },
+          "primaryAccession": {
+           "type": "string"
+          },
+          "proteinDescription": {
+           "properties": {
+            "alternativeNames": {
+             "items": {
+              "properties": {
+               "fullName": {
+                "properties": {
+                 "evidences": {
+                  "items": {
+                   "properties": {
+                    "evidenceCode": {
+                     "type": "string"
+                    },
+                    "id": {
+                     "type": "string"
+                    },
+                    "source": {
+                     "type": "string"
+                    }
+                   },
+                   "required": [
+                    "evidenceCode",
+                    "id",
+                    "source"
+                   ],
+                   "type": "object"
+                  },
+                  "type": "array"
+                 },
+                 "value": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "value"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "fullName"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "flag": {
+             "type": "string"
+            },
+            "recommendedName": {
+             "properties": {
+              "fullName": {
+               "properties": {
+                "evidences": {
+                 "items": {
+                  "properties": {
+                   "evidenceCode": {
+                    "type": "string"
+                   },
+                   "id": {
+                    "type": "string"
+                   },
+                   "source": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "evidenceCode",
+                   "id",
+                   "source"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "value"
+               ],
+               "type": "object"
+              }
+             },
+             "required": [
+              "fullName"
+             ],
+             "type": "object"
+            },
+            "submissionNames": {
+             "items": {
+              "properties": {
+               "fullName": {
+                "properties": {
+                 "evidences": {
+                  "items": {
+                   "properties": {
+                    "evidenceCode": {
+                     "type": "string"
+                    },
+                    "id": {
+                     "type": "string"
+                    },
+                    "source": {
+                     "type": "string"
+                    }
+                   },
+                   "required": [
+                    "evidenceCode",
+                    "id",
+                    "source"
+                   ],
+                   "type": "object"
+                  },
+                  "type": "array"
+                 },
+                 "value": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "evidences",
+                 "value"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "fullName"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            }
+           },
+           "required": [
+            "alternativeNames",
+            "recommendedName"
+           ],
+           "type": "object"
+          },
+          "proteinExistence": {
+           "type": "string"
+          },
+          "references": {
+           "items": {
+            "properties": {
+             "citation": {
+              "properties": {
+               "authoringGroup": {
+                "items": {
+                 "type": "string"
+                },
+                "type": "array"
+               },
+               "authors": {
+                "items": {
+                 "type": "string"
+                },
+                "type": "array"
+               },
+               "citationCrossReferences": {
+                "items": {
+                 "properties": {
+                  "database": {
+                   "type": "string"
+                  },
+                  "id": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "database",
+                  "id"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               },
+               "citationType": {
+                "type": "string"
+               },
+               "firstPage": {
+                "type": "string"
+               },
+               "id": {
+                "type": "string"
+               },
+               "journal": {
+                "type": "string"
+               },
+               "lastPage": {
+                "type": "string"
+               },
+               "publicationDate": {
+                "type": "string"
+               },
+               "submissionDatabase": {
+                "type": "string"
+               },
+               "title": {
+                "type": "string"
+               },
+               "volume": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "authoringGroup",
+               "authors",
+               "citationCrossReferences",
+               "citationType",
+               "firstPage",
+               "id",
+               "journal",
+               "lastPage",
+               "publicationDate",
+               "submissionDatabase",
+               "title",
+               "volume"
+              ],
+              "type": "object"
+             },
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "referenceComments": {
+              "items": {
+               "properties": {
+                "evidences": {
+                 "items": {
+                  "properties": {
+                   "evidenceCode": {
+                    "type": "string"
+                   },
+                   "id": {
+                    "type": "string"
+                   },
+                   "source": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "evidenceCode",
+                   "id",
+                   "source"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "type": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "type",
+                "value"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "referenceNumber": {
+              "type": "integer"
+             },
+             "referencePositions": {
+              "items": {
+               "type": "string"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "citation",
+             "evidences",
+             "referenceComments",
+             "referenceNumber",
+             "referencePositions"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "secondaryAccessions": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "sequence": {
+           "properties": {
+            "crc64": {
+             "type": "string"
+            },
+            "length": {
+             "type": "integer"
+            },
+            "md5": {
+             "type": "string"
+            },
+            "molWeight": {
+             "type": "integer"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "crc64",
+            "length",
+            "md5",
+            "molWeight",
+            "value"
+           ],
+           "type": "object"
+          },
+          "uniProtKBCrossReferences": {
+           "items": {
+            "properties": {
+             "database": {
+              "type": "string"
+             },
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "id": {
+              "type": "string"
+             },
+             "isoformId": {
+              "type": "string"
+             },
+             "properties": {
+              "items": {
+               "properties": {
+                "key": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "key",
+                "value"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "database",
+             "evidences",
+             "id",
+             "isoformId",
+             "properties"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "uniProtkbId": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "annotationScore",
+          "comments",
+          "entryAudit",
+          "entryType",
+          "extraAttributes",
+          "features",
+          "genes",
+          "keywords",
+          "organism",
+          "primaryAccession",
+          "proteinDescription",
+          "proteinExistence",
+          "references",
+          "secondaryAccessions",
+          "sequence",
+          "uniProtKBCrossReferences",
+          "uniProtkbId"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "from",
+        "to"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_to_accession POST rest.uniprot.org/idmapping/run": {
+   "samples": 12,
+   "shape": {
+    "properties": {
+     "jobId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "jobId"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "resolve_protein GET rest.uniprot.org/uniprotkb/search": {
+   "samples": 13,
+   "shape": {
+    "properties": {
+     "results": {
+      "items": {
+       "properties": {
+        "annotationScore": {
+         "type": "number"
+        },
+        "comments": {
+         "items": {
+          "properties": {
+           "commentType": {
+            "type": "string"
+           },
+           "texts": {
+            "items": {
+             "properties": {
+              "evidences": {
+               "items": {
+                "properties": {
+                 "evidenceCode": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 },
+                 "source": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "evidenceCode",
+                 "id",
+                 "source"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "evidences",
+              "value"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "commentType",
+           "texts"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "entryType": {
+         "type": "string"
+        },
+        "extraAttributes": {
+         "properties": {
+          "uniParcId": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "uniParcId"
+         ],
+         "type": "object"
+        },
+        "genes": {
+         "items": {
+          "properties": {
+           "geneName": {
+            "properties": {
+             "evidences": {
+              "items": {
+               "properties": {
+                "evidenceCode": {
+                 "type": "string"
+                },
+                "id": {
+                 "type": "string"
+                },
+                "source": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "evidenceCode",
+                "id",
+                "source"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "value"
+            ],
+            "type": "object"
+           },
+           "synonyms": {
+            "items": {
+             "properties": {
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "value"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "geneName"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "organism": {
+         "properties": {
+          "commonName": {
+           "type": "string"
+          },
+          "evidences": {
+           "items": {
+            "properties": {
+             "evidenceCode": {
+              "type": "string"
+             },
+             "id": {
+              "type": "string"
+             },
+             "source": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "evidenceCode",
+             "id",
+             "source"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "lineage": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "scientificName": {
+           "type": "string"
+          },
+          "synonyms": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "taxonId": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "commonName",
+          "lineage",
+          "scientificName",
+          "taxonId"
+         ],
+         "type": "object"
+        },
+        "primaryAccession": {
+         "type": "string"
+        },
+        "proteinDescription": {
+         "properties": {
+          "alternativeNames": {
+           "items": {
+            "properties": {
+             "fullName": {
+              "properties": {
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "value"
+              ],
+              "type": "object"
+             }
+            },
+            "required": [
+             "fullName"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "flag": {
+           "type": "string"
+          },
+          "recommendedName": {
+           "properties": {
+            "fullName": {
+             "properties": {
+              "evidences": {
+               "items": {
+                "properties": {
+                 "evidenceCode": {
+                  "type": "string"
+                 },
+                 "id": {
+                  "type": "string"
+                 },
+                 "source": {
+                  "type": "string"
+                 }
+                },
+                "required": [
+                 "evidenceCode",
+                 "id",
+                 "source"
+                ],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "value": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "value"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "fullName"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "recommendedName"
+         ],
+         "type": "object"
+        },
+        "sequence": {
+         "properties": {
+          "length": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "length"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "annotationScore",
+        "comments",
+        "entryType",
+        "extraAttributes",
+        "genes",
+        "organism",
+        "primaryAccession",
+        "proteinDescription",
+        "sequence"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

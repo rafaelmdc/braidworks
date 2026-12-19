@@ -246,6 +246,49 @@ def _strict_problems(package: str, spec: WeaverSpec, weaver) -> list[str]:
     return problems
 
 
+def cmd_watch(args: argparse.Namespace) -> int:
+    """Probe each API source live, compare with its baselines, and report (#456)."""
+    import json as _json
+    import os
+    from datetime import UTC, datetime
+
+    from weaverkit.spec import load_spec as _load
+    from weaverkit.watch.model import Run
+    from weaverkit.watch.probes import load_observations
+    from weaverkit.watch.run import api_backends, summary, watch
+
+    weavers = Path(args.weavers)
+    sources = args.source or sorted(
+        d.name.removesuffix("_weaver")
+        for d in weavers.glob("*_weaver")
+        if (d / "weaver.spec.toml").is_file() and api_backends(_load(d / "weaver.spec.toml"))
+    )
+    extra = load_observations(Path(args.observations), sources) if args.observations else []
+    today = datetime.now(UTC).date().isoformat()
+    run = Run(
+        id=os.environ.get("GITHUB_RUN_ID", "local"),
+        date=today,
+        commit=os.environ.get("GITHUB_SHA", "")[:7],
+        trigger=args.trigger,
+    )
+    results = asyncio.run(
+        watch(weavers, sources, extra=extra, record_baselines=args.record, date=today)
+    )
+    text = summary(run, results)
+    if args.summary:
+        with Path(args.summary).open("a", encoding="utf-8") as handle:
+            handle.write(text)
+    else:
+        print(text)
+    if args.json:
+        Path(args.json).write_text(
+            _json.dumps({"run": run.to_json(), "results": [r.to_json() for r in results]}, indent=1)
+            + "\n",
+            encoding="utf-8",
+        )
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     spec, problems = _load_validated(args.spec)
     if problems:
@@ -466,6 +509,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="definition-of-done: fail if any scaffold placeholder remains or golden can't run",
     )
     p_verify.set_defaults(func=cmd_verify)
+
+    p_watch = sub.add_parser(
+        "watch",
+        help="probe API sources live and report what changed upstream (#456)",
+    )
+    p_watch.add_argument("--weavers", default="weavers", help="the weavers folder")
+    p_watch.add_argument("--source", action="append", help="a source to watch (repeatable)")
+    p_watch.add_argument(
+        "--observations", help="a folder of observations the live tests wrote (JSON lines)"
+    )
+    p_watch.add_argument(
+        "--record", action="store_true",
+        help="write what came back into the baselines (then review the diff in a PR)",
+    )  # fmt: skip
+    p_watch.add_argument("--summary", help="append the markdown summary here (else print it)")
+    p_watch.add_argument("--json", help="write the run's findings as JSON here")
+    p_watch.add_argument("--trigger", default="dispatch", choices=["schedule", "dispatch", "test"])
+    p_watch.set_defaults(func=cmd_watch)
 
     p_index = sub.add_parser(
         "index", help="build a key index (consumes/produces) across all weavers"

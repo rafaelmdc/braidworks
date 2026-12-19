@@ -72,3 +72,10 @@ input = { "wikipedia.title" = "Brown_bear" }
 # Sum of the two canned fixture months (94587 + 84187). Golden runs against the
 # offline fixture under --strict, so this is deterministic.
 expect = { "wikipedia.pageviews" = 178774 }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "describe_pageviews"
+input = { "wikipedia.title" = "Zzzz notarealarticle 9999" }
+miss = true

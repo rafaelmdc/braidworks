@@ -1,0 +1,73 @@
+{
+ "answers": {
+  "describe_pageviews(wikipedia.title=Brown_bear)": {
+   "digests": {
+    "wikipedia.pageviews": "84968731401f"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "describe_pageviews(wikipedia.title=Zzzz notarealarticle 9999)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_pageviews GET wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/all-agents/{id}/monthly/{id}/{id}": {
+   "samples": 4,
+   "shape": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "access": {
+         "type": "string"
+        },
+        "agent": {
+         "type": "string"
+        },
+        "article": {
+         "type": "string"
+        },
+        "granularity": {
+         "type": "string"
+        },
+        "project": {
+         "type": "string"
+        },
+        "timestamp": {
+         "type": "string"
+        },
+        "views": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "access",
+        "agent",
+        "article",
+        "granularity",
+        "project",
+        "timestamp",
+        "views"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200,
+    404
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

@@ -106,3 +106,10 @@ set_outputs = ["string.id"]
 capability = "list_interactions"
 input = { "protein.uniprot.accession" = "P04637" }
 expect = { "protein.interaction.count" = 2, "protein.interaction.partners.total" = 2 }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "list_interactions"
+input = { "protein.uniprot.accession" = "X0X0X0" }
+miss = true

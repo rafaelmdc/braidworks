@@ -1,0 +1,3597 @@
+{
+ "answers": {
+  "describe_taxon(wikidata.qid=Q36341)": {
+   "digests": {
+    "wikipedia.title": "39757b72d5d2"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "map_from_taxid(ncbi.taxon.id=9644)": {
+   "digests": {
+    "wikidata.qid": "ab5d837f9d04"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "resolve_taxon(organism.scientific_name=Notarealus fakenamei)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  },
+  "resolve_taxon(organism.scientific_name=Ursus arctos)": {
+   "digests": {
+    "wikidata.qid": "ab5d837f9d04"
+   },
+   "miss": false,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_taxon GET www.wikidata.org/w/api.php": {
+   "samples": 2,
+   "shape": {
+    "properties": {
+     "entities": {
+      "additionalProperties": {
+       "properties": {
+        "claims": {
+         "additionalProperties": {
+          "items": {
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "mainsnak": {
+             "properties": {
+              "datatype": {
+               "type": "string"
+              },
+              "datavalue": {
+               "properties": {
+                "type": {
+                 "type": "string"
+                },
+                "value": {
+                 "properties": {
+                  "after": {
+                   "type": "integer"
+                  },
+                  "amount": {
+                   "type": "string"
+                  },
+                  "before": {
+                   "type": "integer"
+                  },
+                  "calendarmodel": {
+                   "type": "string"
+                  },
+                  "entity-type": {
+                   "type": "string"
+                  },
+                  "id": {
+                   "type": "string"
+                  },
+                  "language": {
+                   "type": "string"
+                  },
+                  "lowerBound": {
+                   "type": "string"
+                  },
+                  "numeric-id": {
+                   "type": "integer"
+                  },
+                  "precision": {
+                   "type": "integer"
+                  },
+                  "text": {
+                   "type": "string"
+                  },
+                  "time": {
+                   "type": "string"
+                  },
+                  "timezone": {
+                   "type": "integer"
+                  },
+                  "unit": {
+                   "type": "string"
+                  },
+                  "upperBound": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "after",
+                  "amount",
+                  "before",
+                  "calendarmodel",
+                  "entity-type",
+                  "id",
+                  "language",
+                  "lowerBound",
+                  "numeric-id",
+                  "precision",
+                  "text",
+                  "time",
+                  "timezone",
+                  "unit",
+                  "upperBound"
+                 ],
+                 "type": [
+                  "object",
+                  "string"
+                 ]
+                }
+               },
+               "required": [
+                "type",
+                "value"
+               ],
+               "type": "object"
+              },
+              "hash": {
+               "type": "string"
+              },
+              "property": {
+               "type": "string"
+              },
+              "snaktype": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "datatype",
+              "datavalue",
+              "hash",
+              "property",
+              "snaktype"
+             ],
+             "type": "object"
+            },
+            "qualifiers": {
+             "additionalProperties": {
+              "items": {
+               "properties": {
+                "datatype": {
+                 "type": "string"
+                },
+                "datavalue": {
+                 "properties": {
+                  "type": {
+                   "type": "string"
+                  },
+                  "value": {
+                   "properties": {
+                    "after": {
+                     "type": "integer"
+                    },
+                    "before": {
+                     "type": "integer"
+                    },
+                    "calendarmodel": {
+                     "type": "string"
+                    },
+                    "entity-type": {
+                     "type": "string"
+                    },
+                    "id": {
+                     "type": "string"
+                    },
+                    "language": {
+                     "type": "string"
+                    },
+                    "numeric-id": {
+                     "type": "integer"
+                    },
+                    "precision": {
+                     "type": "integer"
+                    },
+                    "text": {
+                     "type": "string"
+                    },
+                    "time": {
+                     "type": "string"
+                    },
+                    "timezone": {
+                     "type": "integer"
+                    }
+                   },
+                   "required": [
+                    "after",
+                    "before",
+                    "calendarmodel",
+                    "entity-type",
+                    "id",
+                    "language",
+                    "numeric-id",
+                    "precision",
+                    "text",
+                    "time",
+                    "timezone"
+                   ],
+                   "type": [
+                    "object",
+                    "string"
+                   ]
+                  }
+                 },
+                 "required": [
+                  "type",
+                  "value"
+                 ],
+                 "type": "object"
+                },
+                "hash": {
+                 "type": "string"
+                },
+                "property": {
+                 "type": "string"
+                },
+                "snaktype": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "datatype",
+                "datavalue",
+                "hash",
+                "property",
+                "snaktype"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "type": "object"
+            },
+            "qualifiers-order": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "rank": {
+             "type": "string"
+            },
+            "references": {
+             "items": {
+              "properties": {
+               "hash": {
+                "type": "string"
+               },
+               "snaks": {
+                "additionalProperties": {
+                 "items": {
+                  "properties": {
+                   "datatype": {
+                    "type": "string"
+                   },
+                   "datavalue": {
+                    "properties": {
+                     "type": {
+                      "type": "string"
+                     },
+                     "value": {
+                      "properties": {
+                       "after": {
+                        "type": "integer"
+                       },
+                       "before": {
+                        "type": "integer"
+                       },
+                       "calendarmodel": {
+                        "type": "string"
+                       },
+                       "entity-type": {
+                        "type": "string"
+                       },
+                       "id": {
+                        "type": "string"
+                       },
+                       "language": {
+                        "type": "string"
+                       },
+                       "numeric-id": {
+                        "type": "integer"
+                       },
+                       "precision": {
+                        "type": "integer"
+                       },
+                       "text": {
+                        "type": "string"
+                       },
+                       "time": {
+                        "type": "string"
+                       },
+                       "timezone": {
+                        "type": "integer"
+                       }
+                      },
+                      "required": [
+                       "after",
+                       "before",
+                       "calendarmodel",
+                       "entity-type",
+                       "id",
+                       "language",
+                       "numeric-id",
+                       "precision",
+                       "text",
+                       "time",
+                       "timezone"
+                      ],
+                      "type": [
+                       "object",
+                       "string"
+                      ]
+                     }
+                    },
+                    "required": [
+                     "type",
+                     "value"
+                    ],
+                    "type": "object"
+                   },
+                   "hash": {
+                    "type": "string"
+                   },
+                   "property": {
+                    "type": "string"
+                   },
+                   "snaktype": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "datatype",
+                   "datavalue",
+                   "hash",
+                   "property",
+                   "snaktype"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "type": "object"
+               },
+               "snaks-order": {
+                "items": {
+                 "type": "string"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "hash",
+               "snaks",
+               "snaks-order"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "type": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "id",
+            "mainsnak",
+            "qualifiers",
+            "qualifiers-order",
+            "rank",
+            "references",
+            "type"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "type": "object"
+        },
+        "descriptions": {
+         "properties": {
+          "en": {
+           "properties": {
+            "language": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "language",
+            "value"
+           ],
+           "type": "object"
+          },
+          "pt": {
+           "properties": {
+            "language": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "language",
+            "value"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "en"
+         ],
+         "type": "object"
+        },
+        "id": {
+         "type": "string"
+        },
+        "labels": {
+         "properties": {
+          "en": {
+           "properties": {
+            "language": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "language",
+            "value"
+           ],
+           "type": "object"
+          },
+          "pt": {
+           "properties": {
+            "language": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "language",
+            "value"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "en"
+         ],
+         "type": "object"
+        },
+        "sitelinks": {
+         "properties": {
+          "afwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "amwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "angwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "anwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "arwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "arzwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "astwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "avkwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "azbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "azwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "banwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bat_smgwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "be_x_oldwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bgwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bnwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "brwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "bswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "cawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "cebwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "cewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "chywiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ckbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "commonswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "csbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "cswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "cvwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "cywiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "dawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "dewiki": {
+           "properties": {
+            "badges": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "diqwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "dsbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "elwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "enwiki": {
+           "properties": {
+            "badges": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "eowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "eswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "etwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "etwikiquote": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "euwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "fawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "fiu_vrowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "fiwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "fiwikiquote": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "fowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "frpwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "frwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "fywiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "gawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "glkwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "glwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "hewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "hiwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "hrwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "hsbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "huwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "hywiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "idwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ikwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "isvwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "iswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "itwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "itwikiquote": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "jawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "jvwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "kabwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "kawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "kkwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "koiwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "kowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "kswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "kywiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "lawiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "lbewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "lbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "liwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ltwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "lvwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "maiwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mgwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mhrwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mkwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mlwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mnwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mrjwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "myvwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "mywiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "newiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "nlwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "nnwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "nowiki": {
+           "properties": {
+            "badges": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "nvwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ocwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "olowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "oswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "plwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "pnbwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "pswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ptwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "quwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "rowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ruewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ruwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "sahwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "scowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "sdwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "sewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "shwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "simplewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "skwiki": {
+           "properties": {
+            "badges": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "slwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "smnwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "specieswiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "sqwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "srwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "svwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "tgwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "thwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "tlwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "trwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "trwikiquote": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ttwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "udmwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ugwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "ukwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "urwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "uzwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "vepwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "viwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "vlswiki": {
+           "properties": {
+            "badges": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "warwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "wuuwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "yowiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "zh_min_nanwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "zh_yuewiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          },
+          "zhwiki": {
+           "properties": {
+            "badges": {
+             "type": "array"
+            },
+            "site": {
+             "type": "string"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "badges",
+            "site",
+            "title"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "afwiki",
+          "amwiki",
+          "angwiki",
+          "anwiki",
+          "arwiki",
+          "arzwiki",
+          "astwiki",
+          "avkwiki",
+          "azbwiki",
+          "azwiki",
+          "banwiki",
+          "bat_smgwiki",
+          "bawiki",
+          "be_x_oldwiki",
+          "bewiki",
+          "bgwiki",
+          "bnwiki",
+          "bowiki",
+          "brwiki",
+          "bswiki",
+          "cawiki",
+          "cebwiki",
+          "cewiki",
+          "chywiki",
+          "ckbwiki",
+          "commonswiki",
+          "csbwiki",
+          "cswiki",
+          "cvwiki",
+          "cywiki",
+          "dawiki",
+          "dewiki",
+          "diqwiki",
+          "dsbwiki",
+          "elwiki",
+          "enwiki",
+          "eowiki",
+          "eswiki",
+          "etwiki",
+          "etwikiquote",
+          "euwiki",
+          "fawiki",
+          "fiu_vrowiki",
+          "fiwiki",
+          "fiwikiquote",
+          "fowiki",
+          "frpwiki",
+          "frwiki",
+          "fywiki",
+          "gawiki",
+          "glkwiki",
+          "glwiki",
+          "hewiki",
+          "hiwiki",
+          "hrwiki",
+          "hsbwiki",
+          "huwiki",
+          "hywiki",
+          "idwiki",
+          "ikwiki",
+          "isvwiki",
+          "iswiki",
+          "itwiki",
+          "itwikiquote",
+          "jawiki",
+          "jvwiki",
+          "kabwiki",
+          "kawiki",
+          "kkwiki",
+          "koiwiki",
+          "kowiki",
+          "kswiki",
+          "kywiki",
+          "lawiki",
+          "lbewiki",
+          "lbwiki",
+          "liwiki",
+          "ltwiki",
+          "lvwiki",
+          "maiwiki",
+          "mgwiki",
+          "mhrwiki",
+          "mkwiki",
+          "mlwiki",
+          "mnwiki",
+          "mrjwiki",
+          "mswiki",
+          "myvwiki",
+          "mywiki",
+          "newiki",
+          "nlwiki",
+          "nnwiki",
+          "nowiki",
+          "nvwiki",
+          "ocwiki",
+          "olowiki",
+          "oswiki",
+          "plwiki",
+          "pnbwiki",
+          "pswiki",
+          "ptwiki",
+          "quwiki",
+          "rowiki",
+          "ruewiki",
+          "ruwiki",
+          "sahwiki",
+          "scowiki",
+          "sdwiki",
+          "sewiki",
+          "shwiki",
+          "simplewiki",
+          "skwiki",
+          "slwiki",
+          "smnwiki",
+          "specieswiki",
+          "sqwiki",
+          "srwiki",
+          "svwiki",
+          "tgwiki",
+          "thwiki",
+          "tlwiki",
+          "trwiki",
+          "trwikiquote",
+          "ttwiki",
+          "udmwiki",
+          "ugwiki",
+          "ukwiki",
+          "urwiki",
+          "uzwiki",
+          "vepwiki",
+          "viwiki",
+          "vlswiki",
+          "warwiki",
+          "wuuwiki",
+          "yowiki",
+          "zh_min_nanwiki",
+          "zh_yuewiki",
+          "zhwiki"
+         ],
+         "type": "object"
+        },
+        "type": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "claims",
+        "descriptions",
+        "id",
+        "labels",
+        "sitelinks",
+        "type"
+       ],
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "success": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "entities",
+     "success"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_from_taxid POST query.wikidata.org/sparql": {
+   "samples": 2,
+   "shape": {
+    "properties": {
+     "head": {
+      "properties": {
+       "vars": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "vars"
+      ],
+      "type": "object"
+     },
+     "results": {
+      "properties": {
+       "bindings": {
+        "items": {
+         "properties": {
+          "article": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "item": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "rankLabel": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            },
+            "xml:lang": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value",
+            "xml:lang"
+           ],
+           "type": "object"
+          },
+          "sitelinks": {
+           "properties": {
+            "datatype": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "datatype",
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "sname": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "vn": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            },
+            "xml:lang": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value",
+            "xml:lang"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "article",
+          "item",
+          "rankLabel",
+          "sitelinks",
+          "sname",
+          "vn"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "bindings"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "head",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "resolve_taxon POST query.wikidata.org/sparql": {
+   "samples": 3,
+   "shape": {
+    "properties": {
+     "head": {
+      "properties": {
+       "vars": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "vars"
+      ],
+      "type": "object"
+     },
+     "results": {
+      "properties": {
+       "bindings": {
+        "items": {
+         "properties": {
+          "article": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "item": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "rankLabel": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            },
+            "xml:lang": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value",
+            "xml:lang"
+           ],
+           "type": "object"
+          },
+          "sitelinks": {
+           "properties": {
+            "datatype": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "datatype",
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "sname": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value"
+           ],
+           "type": "object"
+          },
+          "vn": {
+           "properties": {
+            "type": {
+             "type": "string"
+            },
+            "value": {
+             "type": "string"
+            },
+            "xml:lang": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "type",
+            "value",
+            "xml:lang"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "article",
+          "item",
+          "rankLabel",
+          "sitelinks",
+          "sname",
+          "vn"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "bindings"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "head",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

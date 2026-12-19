@@ -134,3 +134,10 @@ expect = { "gtdb.taxon.id" = "s__Escherichia coli" }
 capability = "describe_gtdb_tree_placement"
 input = { "ncbi.taxon.id" = "562" }
 expect = { "gtdb.tree.rootpath" = [[0, 0.0], [1, 0.5], [2, 0.75]] }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "describe_gtdb_taxonomy"
+input = { "organism.scientific_name" = "Notarealus fakenamei" }
+miss = true

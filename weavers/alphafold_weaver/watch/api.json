@@ -1,0 +1,608 @@
+{
+ "answers": {
+  "describe_model(protein.uniprot.accession=NOTAREALACC)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  },
+  "describe_model(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "structure.alphafold.entry_id": "f7c60d59756b"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "describe_prediction(structure.alphafold.model_id=AF-P04637-F1@v6)": {
+   "digests": {
+    "structure.alphafold.entry_id": "f7c60d59756b"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_models(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "structure.alphafold.model_id": "b27fbe1b28f5"
+   },
+   "miss": false,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_model GET alphafold.ebi.ac.uk/api/prediction/{id}": {
+   "samples": 5,
+   "shape": {
+    "items": {
+     "properties": {
+      "allVersions": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      "amAnnotationsHg19Url": {
+       "type": "string"
+      },
+      "amAnnotationsHg38Url": {
+       "type": "string"
+      },
+      "amAnnotationsUrl": {
+       "type": "string"
+      },
+      "bcifUrl": {
+       "type": "string"
+      },
+      "chainId": {
+       "type": "string"
+      },
+      "cifUrl": {
+       "type": "string"
+      },
+      "entityType": {
+       "type": "string"
+      },
+      "entryId": {
+       "type": "string"
+      },
+      "fractionPlddtConfident": {
+       "type": "number"
+      },
+      "fractionPlddtLow": {
+       "type": "number"
+      },
+      "fractionPlddtVeryHigh": {
+       "type": "number"
+      },
+      "fractionPlddtVeryLow": {
+       "type": "number"
+      },
+      "gene": {
+       "type": "string"
+      },
+      "globalMetricValue": {
+       "type": "number"
+      },
+      "isComplex": {
+       "type": "boolean"
+      },
+      "isReferenceProteome": {
+       "type": "boolean"
+      },
+      "isReviewed": {
+       "type": "boolean"
+      },
+      "isUniProt": {
+       "type": "boolean"
+      },
+      "isUniProtReferenceProteome": {
+       "type": "boolean"
+      },
+      "isUniProtReviewed": {
+       "type": "boolean"
+      },
+      "latestVersion": {
+       "type": "integer"
+      },
+      "modelCreatedDate": {
+       "type": "string"
+      },
+      "modelEntityId": {
+       "type": "string"
+      },
+      "organismScientificName": {
+       "type": "string"
+      },
+      "paeDocUrl": {
+       "type": "string"
+      },
+      "paeImageUrl": {
+       "type": "string"
+      },
+      "pdbUrl": {
+       "type": "string"
+      },
+      "plddtDocUrl": {
+       "type": "string"
+      },
+      "providerId": {
+       "type": "string"
+      },
+      "sequence": {
+       "type": "string"
+      },
+      "sequenceChecksum": {
+       "type": "string"
+      },
+      "sequenceEnd": {
+       "type": "integer"
+      },
+      "sequenceStart": {
+       "type": "integer"
+      },
+      "sequenceVersionDate": {
+       "type": "string"
+      },
+      "taxId": {
+       "type": "integer"
+      },
+      "toolUsed": {
+       "type": "string"
+      },
+      "uniprotAccession": {
+       "type": "string"
+      },
+      "uniprotDescription": {
+       "type": "string"
+      },
+      "uniprotEnd": {
+       "type": "integer"
+      },
+      "uniprotId": {
+       "type": "string"
+      },
+      "uniprotSequence": {
+       "type": "string"
+      },
+      "uniprotStart": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "allVersions",
+      "amAnnotationsHg19Url",
+      "amAnnotationsHg38Url",
+      "amAnnotationsUrl",
+      "bcifUrl",
+      "chainId",
+      "cifUrl",
+      "entityType",
+      "entryId",
+      "fractionPlddtConfident",
+      "fractionPlddtLow",
+      "fractionPlddtVeryHigh",
+      "fractionPlddtVeryLow",
+      "gene",
+      "globalMetricValue",
+      "isComplex",
+      "isReferenceProteome",
+      "isReviewed",
+      "isUniProt",
+      "isUniProtReferenceProteome",
+      "isUniProtReviewed",
+      "latestVersion",
+      "modelCreatedDate",
+      "modelEntityId",
+      "organismScientificName",
+      "paeDocUrl",
+      "paeImageUrl",
+      "pdbUrl",
+      "plddtDocUrl",
+      "providerId",
+      "sequence",
+      "sequenceChecksum",
+      "sequenceEnd",
+      "sequenceStart",
+      "sequenceVersionDate",
+      "taxId",
+      "toolUsed",
+      "uniprotAccession",
+      "uniprotDescription",
+      "uniprotEnd",
+      "uniprotId",
+      "uniprotSequence",
+      "uniprotStart"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200,
+    400
+   ]
+  },
+  "describe_prediction GET alphafold.ebi.ac.uk/api/prediction/{id}": {
+   "samples": 2,
+   "shape": {
+    "items": {
+     "properties": {
+      "allVersions": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      "amAnnotationsHg19Url": {
+       "type": "string"
+      },
+      "amAnnotationsHg38Url": {
+       "type": "string"
+      },
+      "amAnnotationsUrl": {
+       "type": "string"
+      },
+      "bcifUrl": {
+       "type": "string"
+      },
+      "chainId": {
+       "type": "string"
+      },
+      "cifUrl": {
+       "type": "string"
+      },
+      "entityType": {
+       "type": "string"
+      },
+      "entryId": {
+       "type": "string"
+      },
+      "fractionPlddtConfident": {
+       "type": "number"
+      },
+      "fractionPlddtLow": {
+       "type": "number"
+      },
+      "fractionPlddtVeryHigh": {
+       "type": "number"
+      },
+      "fractionPlddtVeryLow": {
+       "type": "number"
+      },
+      "gene": {
+       "type": "string"
+      },
+      "globalMetricValue": {
+       "type": "number"
+      },
+      "isComplex": {
+       "type": "boolean"
+      },
+      "isReferenceProteome": {
+       "type": "boolean"
+      },
+      "isReviewed": {
+       "type": "boolean"
+      },
+      "isUniProt": {
+       "type": "boolean"
+      },
+      "isUniProtReferenceProteome": {
+       "type": "boolean"
+      },
+      "isUniProtReviewed": {
+       "type": "boolean"
+      },
+      "latestVersion": {
+       "type": "integer"
+      },
+      "modelCreatedDate": {
+       "type": "string"
+      },
+      "modelEntityId": {
+       "type": "string"
+      },
+      "organismScientificName": {
+       "type": "string"
+      },
+      "paeDocUrl": {
+       "type": "string"
+      },
+      "paeImageUrl": {
+       "type": "string"
+      },
+      "pdbUrl": {
+       "type": "string"
+      },
+      "plddtDocUrl": {
+       "type": "string"
+      },
+      "providerId": {
+       "type": "string"
+      },
+      "sequence": {
+       "type": "string"
+      },
+      "sequenceChecksum": {
+       "type": "string"
+      },
+      "sequenceEnd": {
+       "type": "integer"
+      },
+      "sequenceStart": {
+       "type": "integer"
+      },
+      "sequenceVersionDate": {
+       "type": "string"
+      },
+      "taxId": {
+       "type": "integer"
+      },
+      "toolUsed": {
+       "type": "string"
+      },
+      "uniprotAccession": {
+       "type": "string"
+      },
+      "uniprotDescription": {
+       "type": "string"
+      },
+      "uniprotEnd": {
+       "type": "integer"
+      },
+      "uniprotId": {
+       "type": "string"
+      },
+      "uniprotSequence": {
+       "type": "string"
+      },
+      "uniprotStart": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "allVersions",
+      "amAnnotationsHg19Url",
+      "amAnnotationsHg38Url",
+      "amAnnotationsUrl",
+      "bcifUrl",
+      "chainId",
+      "cifUrl",
+      "entityType",
+      "entryId",
+      "fractionPlddtConfident",
+      "fractionPlddtLow",
+      "fractionPlddtVeryHigh",
+      "fractionPlddtVeryLow",
+      "gene",
+      "globalMetricValue",
+      "isComplex",
+      "isReferenceProteome",
+      "isReviewed",
+      "isUniProt",
+      "isUniProtReferenceProteome",
+      "isUniProtReviewed",
+      "latestVersion",
+      "modelCreatedDate",
+      "modelEntityId",
+      "organismScientificName",
+      "paeDocUrl",
+      "paeImageUrl",
+      "pdbUrl",
+      "plddtDocUrl",
+      "providerId",
+      "sequence",
+      "sequenceChecksum",
+      "sequenceEnd",
+      "sequenceStart",
+      "sequenceVersionDate",
+      "taxId",
+      "toolUsed",
+      "uniprotAccession",
+      "uniprotDescription",
+      "uniprotEnd",
+      "uniprotId",
+      "uniprotSequence",
+      "uniprotStart"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_models GET alphafold.ebi.ac.uk/api/prediction/{id}": {
+   "samples": 2,
+   "shape": {
+    "items": {
+     "properties": {
+      "allVersions": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      "amAnnotationsHg19Url": {
+       "type": "string"
+      },
+      "amAnnotationsHg38Url": {
+       "type": "string"
+      },
+      "amAnnotationsUrl": {
+       "type": "string"
+      },
+      "bcifUrl": {
+       "type": "string"
+      },
+      "chainId": {
+       "type": "string"
+      },
+      "cifUrl": {
+       "type": "string"
+      },
+      "entityType": {
+       "type": "string"
+      },
+      "entryId": {
+       "type": "string"
+      },
+      "fractionPlddtConfident": {
+       "type": "number"
+      },
+      "fractionPlddtLow": {
+       "type": "number"
+      },
+      "fractionPlddtVeryHigh": {
+       "type": "number"
+      },
+      "fractionPlddtVeryLow": {
+       "type": "number"
+      },
+      "gene": {
+       "type": "string"
+      },
+      "globalMetricValue": {
+       "type": "number"
+      },
+      "isComplex": {
+       "type": "boolean"
+      },
+      "isReferenceProteome": {
+       "type": "boolean"
+      },
+      "isReviewed": {
+       "type": "boolean"
+      },
+      "isUniProt": {
+       "type": "boolean"
+      },
+      "isUniProtReferenceProteome": {
+       "type": "boolean"
+      },
+      "isUniProtReviewed": {
+       "type": "boolean"
+      },
+      "latestVersion": {
+       "type": "integer"
+      },
+      "modelCreatedDate": {
+       "type": "string"
+      },
+      "modelEntityId": {
+       "type": "string"
+      },
+      "organismScientificName": {
+       "type": "string"
+      },
+      "paeDocUrl": {
+       "type": "string"
+      },
+      "paeImageUrl": {
+       "type": "string"
+      },
+      "pdbUrl": {
+       "type": "string"
+      },
+      "plddtDocUrl": {
+       "type": "string"
+      },
+      "providerId": {
+       "type": "string"
+      },
+      "sequence": {
+       "type": "string"
+      },
+      "sequenceChecksum": {
+       "type": "string"
+      },
+      "sequenceEnd": {
+       "type": "integer"
+      },
+      "sequenceStart": {
+       "type": "integer"
+      },
+      "sequenceVersionDate": {
+       "type": "string"
+      },
+      "taxId": {
+       "type": "integer"
+      },
+      "toolUsed": {
+       "type": "string"
+      },
+      "uniprotAccession": {
+       "type": "string"
+      },
+      "uniprotDescription": {
+       "type": "string"
+      },
+      "uniprotEnd": {
+       "type": "integer"
+      },
+      "uniprotId": {
+       "type": "string"
+      },
+      "uniprotSequence": {
+       "type": "string"
+      },
+      "uniprotStart": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "allVersions",
+      "amAnnotationsHg19Url",
+      "amAnnotationsHg38Url",
+      "amAnnotationsUrl",
+      "bcifUrl",
+      "chainId",
+      "cifUrl",
+      "entityType",
+      "entryId",
+      "fractionPlddtConfident",
+      "fractionPlddtLow",
+      "fractionPlddtVeryHigh",
+      "fractionPlddtVeryLow",
+      "gene",
+      "globalMetricValue",
+      "isComplex",
+      "isReferenceProteome",
+      "isReviewed",
+      "isUniProt",
+      "isUniProtReferenceProteome",
+      "isUniProtReviewed",
+      "latestVersion",
+      "modelCreatedDate",
+      "modelEntityId",
+      "organismScientificName",
+      "paeDocUrl",
+      "paeImageUrl",
+      "pdbUrl",
+      "plddtDocUrl",
+      "providerId",
+      "sequence",
+      "sequenceChecksum",
+      "sequenceEnd",
+      "sequenceStart",
+      "sequenceVersionDate",
+      "taxId",
+      "toolUsed",
+      "uniprotAccession",
+      "uniprotDescription",
+      "uniprotEnd",
+      "uniprotId",
+      "uniprotSequence",
+      "uniprotStart"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

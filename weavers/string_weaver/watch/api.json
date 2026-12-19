@@ -1,0 +1,175 @@
+{
+ "answers": {
+  "list_interactions(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "protein.interaction.count": "8b49203c3d36",
+    "protein.interaction.partners.total": "d4c83f10732b"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_interactions(protein.uniprot.accession=X0X0X0)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  " GET version-12-5.string-db.org/api/json/version": {
+   "samples": 1,
+   "shape": {
+    "items": {
+     "properties": {
+      "stable_address": {
+       "type": "string"
+      },
+      "string_version": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "stable_address",
+      "string_version"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_interactions GET version-12-5.string-db.org/api/json/get_string_ids": {
+   "samples": 5,
+   "shape": {
+    "items": {
+     "properties": {
+      "annotation": {
+       "type": "string"
+      },
+      "ncbiTaxonId": {
+       "type": "integer"
+      },
+      "preferredName": {
+       "type": "string"
+      },
+      "queryIndex": {
+       "type": "integer"
+      },
+      "queryItem": {
+       "type": "string"
+      },
+      "stringId": {
+       "type": "string"
+      },
+      "taxonName": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "annotation",
+      "ncbiTaxonId",
+      "preferredName",
+      "queryIndex",
+      "queryItem",
+      "stringId",
+      "taxonName"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_interactions GET version-12-5.string-db.org/api/json/interaction_partners": {
+   "samples": 3,
+   "shape": {
+    "items": {
+     "properties": {
+      "ascore": {
+       "type": [
+        "integer",
+        "number"
+       ]
+      },
+      "dscore": {
+       "type": [
+        "integer",
+        "number"
+       ]
+      },
+      "escore": {
+       "type": [
+        "integer",
+        "number"
+       ]
+      },
+      "fscore": {
+       "type": [
+        "integer",
+        "number"
+       ]
+      },
+      "ncbiTaxonId": {
+       "type": "integer"
+      },
+      "nscore": {
+       "type": "integer"
+      },
+      "preferredName_A": {
+       "type": "string"
+      },
+      "preferredName_B": {
+       "type": "string"
+      },
+      "pscore": {
+       "type": [
+        "integer",
+        "number"
+       ]
+      },
+      "score": {
+       "type": "number"
+      },
+      "stringId_A": {
+       "type": "string"
+      },
+      "stringId_B": {
+       "type": "string"
+      },
+      "tscore": {
+       "type": [
+        "integer",
+        "number"
+       ]
+      }
+     },
+     "required": [
+      "ascore",
+      "dscore",
+      "escore",
+      "fscore",
+      "ncbiTaxonId",
+      "nscore",
+      "preferredName_A",
+      "preferredName_B",
+      "pscore",
+      "score",
+      "stringId_A",
+      "stringId_B",
+      "tscore"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

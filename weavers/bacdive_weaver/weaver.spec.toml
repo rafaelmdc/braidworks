@@ -170,3 +170,10 @@ set_outputs = ["culture.collection.id", "genome.accession"]
   [[capability.group]]
   id = "identifiers"
   outputs = ["culture.collection.id", "genome.accession", "microbe.bacdive.identifier_evidence"]
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "describe_traits"
+input = { "organism.scientific_name" = "Notarealus fakenamei" }
+miss = true
