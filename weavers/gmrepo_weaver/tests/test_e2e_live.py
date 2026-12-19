@@ -16,8 +16,10 @@ from pathlib import Path
 
 import pytest
 from braidworks.core import Strand, StrandSet, WeaveStatus, skip_if_transient
+from braidworks.core.localdata import stamp
 from gmrepo_weaver.acquisition import AcquisitionPolicy, _AcquisitionClient
 from gmrepo_weaver.backends.local import GmrepoLocalBackend
+from gmrepo_weaver.local_data import GMREPO
 from gmrepo_weaver.setup import (
     _fetch_profiles,
     _fetch_run_ids,
@@ -52,6 +54,7 @@ async def test_live_minibuild_and_resolve(tmp_path: Path):
 
     db = tmp_path / "gmrepo.sqlite"
     write_db(db, overview=picked, associations=associations, phenotypes=[])
+    stamp(db, GMREPO, release="live-minibuild")  # a valid local dataset, as a real build (#446)
     weaver = GmrepoWeaver({"local": GmrepoLocalBackend(db)})
 
     out = await weaver.execute_batch(
@@ -105,6 +108,7 @@ async def test_live_sample_profiles_minibuild(tmp_path: Path):
 
     db = tmp_path / "gmrepo.sqlite"
     write_db(db, overview=[], associations=[], phenotypes=[], sample_profiles=profiles)
+    stamp(db, GMREPO, release="live-minibuild")
     weaver = GmrepoWeaver({"local": GmrepoLocalBackend(db)})
     out = await weaver.execute_batch(
         "gmrepo.sample_profiles",
