@@ -17,6 +17,7 @@ concurrency:
 
 permissions:
   contents: write  # commit the weekly drift log to main
+  issues: write    # the upstream watch opens one issue per broken source (#456)
 
 jobs:
   live:
@@ -57,16 +58,22 @@ jobs:
               | while IFS= read -r line; do echo "::warning::$line"; done
           fi
       - name: Upstream watch (#456)
-        # Probes each API source's known answers and compares every answer's shape with
-        # its baseline in weavers/<source>_weaver/watch/. Step 1a reports only: it writes
-        # the job summary and never fails the job or opens issues.
+        # Probes each API source's known answers, compares every answer's shape with its
+        # baseline in weavers/<source>_weaver/watch/, and gives each source a verdict
+        # (reading earlier verdicts from the drift log). For a broken source it opens or
+        # updates one issue, and closes it after two working runs: only on the weekly
+        # schedule on main. A manual run is a dry run: the summary says what it would do.
+        # It never fails the job.
         if: always()
         continue-on-error: true
         env:
           BRAIDWORKS_DATA_DIR: ${{ runner.temp }}/watch-data
+          GH_TOKEN: ${{ github.token }}
+          ISSUES: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' && 'open' || 'dry-run' }}
         run: |
           uv run weaverkit watch --observations "$RUNNER_TEMP/observations" \
             --trigger "${{ github.event_name == 'schedule' && 'schedule' || 'dispatch' }}" \
+            --history docs/internal/live-runs.tsv --issues "$ISSUES" \
             --json watch.json --summary "$GITHUB_STEP_SUMMARY"
       - name: Keep the watch report
         if: always()
@@ -80,7 +87,7 @@ jobs:
         if: always() && github.event_name == 'schedule' && github.ref == 'refs/heads/main'
         run: |
           uv run python tools/live_log.py add live.log --run-id "${{ github.run_id }}" \
-            --date "$(date -u +%F)" --commit "${GITHUB_SHA::7}"
+            --date "$(date -u +%F)" --commit "${GITHUB_SHA::7}" --watch watch.json
           uv run python tools/live_log.py summary >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

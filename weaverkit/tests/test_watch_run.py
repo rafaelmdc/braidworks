@@ -139,7 +139,7 @@ async def test_an_added_field_is_only_additive(tmp_path):
 async def test_the_summary_lists_breaking_findings_without_values(tmp_path):
     result = await _run("B", await _baseline(tmp_path))
     text = summary(Run("1", "2026-12-19"), [result])
-    assert "| toy | api | 1/2 |" in text and "removed {*}.name" in text
+    assert "| toy | api | — | 1/2 |" in text and "removed {*}.name" in text
     assert "Alpha" not in text
     assert any(f.severity == BREAKING for f in result.findings)
 
@@ -168,3 +168,17 @@ async def test_an_answer_that_never_held_live_is_not_judged(tmp_path):
     data["answers"][next(iter(data["answers"]))]["passed"] = False  # recorded as failing
     result = await _run("B", data)
     assert ("breaking", "answer-failed", "") not in _kinds(result)
+
+
+async def test_verdicts_use_the_drift_log_and_show_in_the_summary(tmp_path):
+    from weaverkit.watch.issues import Action
+    from weaverkit.watch.run import decide
+
+    result = await _run("B", await _baseline(tmp_path))
+    rows = [{"run_date": "2026-12-14", "run_id": "0", "source": "toy", "verdict": "healthy"}]
+    (verdict,) = decide([result], rows, Run("1", "2026-12-21"))
+    assert (verdict.verdict, verdict.row) == ("broke", 2)
+    action = Action("open", "toy", "api", "broke", dry_run=True)
+    text = summary(Run("1", "2026-12-21"), [result], [verdict], [action])
+    assert "| toy | api | broke |" in text
+    assert "would open a new issue for toy (api): broke" in text

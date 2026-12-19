@@ -7,7 +7,7 @@ come in step 1b and read the JSON report this writes.
 from __future__ import annotations
 
 import importlib
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,9 @@ from braidworks.core.observe import Observation
 
 from weaverkit.spec import WeaverSpec, load_spec
 from weaverkit.watch import baseline as baselines
+from weaverkit.watch.classify import Verdict, classify, history_from_rows
 from weaverkit.watch.detectors import detect
+from weaverkit.watch.issues import Action
 from weaverkit.watch.model import BREAKING, Finding, KnownAnswer, Run
 from weaverkit.watch.probes import probe_goldens
 
@@ -104,23 +106,49 @@ async def watch(
     return results
 
 
-def summary(run: Run, results: Sequence[SourceResult]) -> str:
-    """The run as markdown, for the job summary: per source, what it found."""
+def decide(
+    results: Sequence[SourceResult], rows: Sequence[Mapping[str, str]], run: Run
+) -> list[Verdict]:
+    """Each backend's verdict, from its findings and the source's earlier verdicts in the
+    drift log (this run's own rows left out)."""
+    return [
+        classify(
+            r.source, r.backend, r.findings, history_from_rows(rows, r.source, exclude_run=run.id)
+        )
+        for r in results
+        if not r.baseline_recorded
+    ]
+
+
+def summary(
+    run: Run,
+    results: Sequence[SourceResult],
+    verdicts: Sequence[Verdict] = (),
+    actions: Sequence[Action] = (),
+) -> str:
+    """The run as markdown, for the job summary: per source, its verdict and findings."""
+    decided = {(v.source, v.backend): v.verdict for v in verdicts}
     lines = [
         f"## Upstream watch · {run.date} · run {run.id}",
         "",
-        "| Source | Backend | Known answers | Answers seen | Breaking | Other findings |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Source | Backend | Verdict | Known answers | Answers seen | Breaking | Other findings |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in results:
         passed = sum(a.passed for a in r.answers)
         breaking = [f for f in r.findings if f.severity == BREAKING]
         other = len(r.findings) - len(breaking)
-        state = "recorded" if r.baseline_recorded else f"{len(breaking)}"
+        verdict = "recorded" if r.baseline_recorded else decided.get((r.source, r.backend), "—")
         lines.append(
-            f"| {r.source} | {r.backend} | {passed}/{len(r.answers)} | {len(r.observations)} "
-            f"| {state} | {other} |"
+            f"| {r.source} | {r.backend} | {verdict} | {passed}/{len(r.answers)} "
+            f"| {len(r.observations)} | {len(breaking)} | {other} |"
         )
+    if actions:
+        lines += ["", "### Issues", ""] + [f"- {a.line()}" for a in actions]
+        for a in actions:
+            if a.dry_run and a.body:
+                lines += ["", f"<details><summary>The issue for {a.source}</summary>", "",
+                          a.body, "</details>"]  # fmt: skip
     detail = [f for r in results for f in r.findings]
     if detail:
         lines += ["", "### Findings", "", "```"]
