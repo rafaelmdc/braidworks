@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Watch upstream sources for changes: record answer shapes and compare them with baselines (#456) (#567)
 - NCBI: an unrecognized taxid or an empty genome listing is a miss; live tests never touch real data (#562)
 
 ## 0.1.16 (2026-12-18)
