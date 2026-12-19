@@ -255,7 +255,7 @@ def cmd_watch(args: argparse.Namespace) -> int:
     from weaverkit.spec import load_spec as _load
     from weaverkit.watch.model import Run
     from weaverkit.watch.probes import load_observations
-    from weaverkit.watch.run import api_backends, summary, watch
+    from weaverkit.watch.run import api_backends, decide, summary, watch
 
     weavers = Path(args.weavers)
     sources = args.source or sorted(
@@ -274,7 +274,30 @@ def cmd_watch(args: argparse.Namespace) -> int:
     results = asyncio.run(
         watch(weavers, sources, extra=extra, record_baselines=args.record, date=today)
     )
-    text = summary(run, results)
+    rows: list[dict[str, str]] = []
+    if args.history and Path(args.history).is_file():
+        import csv
+
+        with Path(args.history).open(encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle, delimiter="\t"))
+    verdicts = decide(results, rows, run)
+    actions = []
+    if args.issues != "off" and verdicts:
+        from weaverkit.watch.classify import history_from_rows
+        from weaverkit.watch.issues import GhTracker, IssueSink, default_author
+
+        tracker = GhTracker(author=default_author())
+        if args.issues == "open":
+            tracker.ensure_labels()
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+        repo = os.environ.get("GITHUB_REPOSITORY", "")
+        run_url = f"{server}/{repo}/actions/runs/{run.id}" if repo else ""
+        history = {
+            v.source: history_from_rows(rows, v.source, exclude_run=run.id) for v in verdicts
+        }
+        sink = IssueSink(tracker, dry_run=args.issues != "open", run_url=run_url)
+        actions = sink.apply(verdicts, history, run)
+    text = summary(run, results, verdicts, actions)
     if args.summary:
         with Path(args.summary).open("a", encoding="utf-8") as handle:
             handle.write(text)
@@ -282,7 +305,15 @@ def cmd_watch(args: argparse.Namespace) -> int:
         print(text)
     if args.json:
         Path(args.json).write_text(
-            _json.dumps({"run": run.to_json(), "results": [r.to_json() for r in results]}, indent=1)
+            _json.dumps(
+                {
+                    "run": run.to_json(),
+                    "results": [r.to_json() for r in results],
+                    "verdicts": [v.to_json() for v in verdicts],
+                    "issues": [a.line() for a in actions],
+                },
+                indent=1,
+            )
             + "\n",
             encoding="utf-8",
         )
@@ -524,7 +555,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="write what came back into the baselines (then review the diff in a PR)",
     )  # fmt: skip
     p_watch.add_argument("--summary", help="append the markdown summary here (else print it)")
-    p_watch.add_argument("--json", help="write the run's findings as JSON here")
+    p_watch.add_argument("--json", help="write the run's findings and verdicts as JSON here")
+    p_watch.add_argument(
+        "--history", help="the drift log (docs/internal/live-runs.tsv): earlier verdicts"
+    )
+    p_watch.add_argument(
+        "--issues", default="off", choices=["off", "dry-run", "open"],
+        help="open/update/close one GitHub issue per broken source (dry-run: only say so)",
+    )  # fmt: skip
     p_watch.add_argument("--trigger", default="dispatch", choices=["schedule", "dispatch", "test"])
     p_watch.set_defaults(func=cmd_watch)
 

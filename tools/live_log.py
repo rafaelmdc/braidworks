@@ -42,6 +42,8 @@ FIELDS = [
     "failed",
     "skipped",
     "detail",
+    "verdict",  # the upstream watch's verdict for the source (#456); empty before it
+    "finding_keys",  # its findings' detector:kind, distinct and sorted
 ]
 _PREFIX = re.compile(r"^\S+\s+[^\t]*\t\d{4}-\d\d-\d\dT[\d:.]+Z ")  # gh run view --log
 _STAMP = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ")  # raw step log
@@ -122,7 +124,9 @@ def read_log(path: Path = LOG) -> list[dict]:
 def write_rows(rows: list[dict], path: Path = LOG) -> None:
     rows = sorted(rows, key=lambda r: (r["run_date"], r["run_id"], r["source"]))
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
+    writer = csv.DictWriter(
+        buf, fieldnames=FIELDS, delimiter="\t", lineterminator="\n", restval=""
+    )
     writer.writeheader()
     writer.writerows(rows)
     path.write_text(buf.getvalue())
@@ -135,6 +139,28 @@ def add_run(log_text: str, run_id: str, run_date: str, commit: str, path: Path =
            for r in parse(log_text, weaver_sources())]  # fmt: skip
     write_rows(rows + new, path)
     return len(new)
+
+
+def add_verdicts(report: Path, run_id: str, path: Path = LOG) -> int:
+    """Fill this run's rows with the upstream watch's verdicts (``weaverkit watch --json``):
+    per source the verdict decided by the earliest rule across its backends."""
+    import json
+
+    verdicts: dict[str, dict] = {}
+    for v in json.loads(report.read_text()).get("verdicts", []):
+        if v["source"] not in verdicts or v["row"] < verdicts[v["source"]]["row"]:
+            verdicts[v["source"]] = v
+    rows = read_log(path)
+    filled = 0
+    for row in rows:
+        v = verdicts.get(row["source"]) if row["run_id"] == run_id else None
+        if v is not None:
+            row["verdict"] = v["verdict"]
+            keys = {f"{f['detector']}:{f['kind']}" for f in v.get("findings", [])}
+            row["finding_keys"] = " ".join(sorted(keys))
+            filled += 1
+    write_rows(rows, path)
+    return filled
 
 
 def backfill(path: Path = LOG, workflow: str = "live.yml") -> None:
@@ -198,6 +224,7 @@ def main() -> None:
     p.add_argument("--date", default=datetime.now(UTC).date().isoformat())
     p.add_argument("--commit", default="")
     p.add_argument("--log", type=Path, default=LOG)
+    p.add_argument("--watch", type=Path, help="weaverkit watch --json report: add verdicts")
     b = sub.add_parser("backfill", help="add every live run whose log GitHub still keeps")
     b.add_argument("--log", type=Path, default=LOG)
     s = sub.add_parser("summary", help="print the per-source table")
@@ -207,6 +234,8 @@ def main() -> None:
         n = add_run(args.logfile.read_text(errors="replace"), args.run_id, args.date,
                     args.commit, args.log)  # fmt: skip
         print(f"{n} sources recorded for run {args.run_id}")
+        if args.watch and args.watch.is_file():
+            print(f"{add_verdicts(args.watch, args.run_id, args.log)} verdicts recorded")
     elif args.command == "backfill":
         backfill(args.log)
     else:

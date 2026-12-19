@@ -66,3 +66,33 @@ class LogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WatchVerdictTests(unittest.TestCase):
+    """The upstream watch's verdicts land in the same rows (#456)."""
+
+    def test_verdicts_and_finding_keys_fill_the_run_rows(self):
+        import json
+
+        watch = {
+            "verdicts": [
+                {"source": "bacdive", "backend": "api", "verdict": "healthy", "row": 10,
+                 "findings": []},
+                {"source": "gtdb", "backend": "api", "verdict": "broke", "row": 2,
+                 "findings": [
+                     {"detector": "known-answer", "kind": "answer-failed", "path": ""},
+                     {"detector": "shape", "kind": "removed", "path": "rows[].name"},
+                     {"detector": "shape", "kind": "removed", "path": "rows[].rank"},
+                 ]},
+            ]
+        }  # fmt: skip
+        with tempfile.TemporaryDirectory() as tmp:
+            log, report = Path(tmp) / "live-runs.tsv", Path(tmp) / "watch.json"
+            report.write_text(json.dumps(watch))
+            live_log.add_run(LOG, "9", "2026-12-21", "abc1234", log)
+            live_log.add_verdicts(report, "9", log)
+            rows = {r["source"]: r for r in live_log.read_log(log)}
+        self.assertEqual(rows["gtdb"]["verdict"], "broke")
+        self.assertEqual(rows["gtdb"]["finding_keys"], "known-answer:answer-failed shape:removed")
+        self.assertEqual(rows["bacdive"]["verdict"], "healthy")
+        self.assertEqual(rows["agora"]["verdict"], "")  # no API backend: no verdict

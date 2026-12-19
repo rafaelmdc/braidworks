@@ -242,6 +242,20 @@ defaults to a dry run that writes the job summary only. The workflow gains
   (or one word of a multi-word input), has a digit, a comma, a space or underscore, or is
   an all-caps code; version segments (`v2`, `rest_v1`) and plain words stay.
 
+## Rulings taken while building 1b
+
+- **GitHub behind an `IssueTracker` interface.** `GhTracker` uses the `gh` CLI with the
+  workflow's token; tests use a fake. The sink lists only the bot's issues
+  (`--author app/github-actions` in Actions) and matches them by the hidden marker.
+- **Finding ids in the JSON block are 12-character digests.** They exist only to tell
+  whether the findings changed (comment or not); the readable fields sit beside them.
+- **Field paths are cut to a plain alphabet and 120 characters** before they reach an
+  issue (`safe`), since field names are upstream-controlled.
+- **A dry run shows the issue text it would post** in the job summary, so a manual run
+  checks the whole path without touching GitHub.
+- **A source's drift-log verdict is the one decided by the earliest rule** across its
+  backends (every source has one API backend today).
+
 ## Left to the builder
 
 The exact id-segment patterns, the size cap, which headers count as version headers per
