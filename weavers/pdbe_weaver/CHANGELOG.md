@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Test the oldest supported libraries and Python 3.13 and 3.14; install AGORA without a compiler (#459) (#573)
 - Watch upstream sources for changes: record answer shapes and compare them with baselines (#456) (#567)
 
 ## 0.2.7 (2026-12-18)
