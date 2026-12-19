@@ -137,3 +137,10 @@ expect = { "structure.alphafold.model_id" = ["AF-P04637-2-F1@v6", "AF-P04637-F1@
 capability = "describe_prediction"
 input = { "structure.alphafold.model_id" = "AF-P04637-F1@v6" }
 expect = { "structure.alphafold.entry_id" = "AF-P04637-F1" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "describe_model"
+input = { "protein.uniprot.accession" = "NOTAREALACC" }
+miss = true

@@ -170,14 +170,22 @@ class GoldenSpec:
     capability: str
     input: dict[str, Any]
     expect: dict[str, Any]
+    # a negative control: the source must answer no match for this input (#456)
+    miss: bool = False
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> GoldenSpec:
+        miss = bool(data.get("miss", False))
+        if miss and data.get("expect"):
+            raise SpecError("a golden with miss = true expects no match: drop its expect")
+        if not miss and "expect" not in data:
+            raise SpecError("golden example missing required key: 'expect'")
         try:
             return cls(
                 capability=str(data["capability"]),
                 input=dict(data["input"]),
-                expect=dict(data["expect"]),
+                expect=dict(data.get("expect") or {}),
+                miss=miss,
             )
         except KeyError as exc:
             raise SpecError(f"golden example missing required key: {exc}") from None

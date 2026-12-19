@@ -15,6 +15,7 @@ from typing import Any
 
 import httpx
 
+from braidworks.core import observe as observing
 from braidworks.core.exceptions import BackendConfigurationError
 from braidworks.core.request_policy import (
     THROTTLE_STATUSES,
@@ -214,15 +215,28 @@ class PacedHTTPClient:
         async def paced(*args, **kwargs):
             token = _target.set(self._target)
             try:
+                retries = [0]
                 if self._policy is None:
-                    return await operation(*args, **kwargs)
-                return await self._with_policy(operation, args, kwargs)
+                    response = await operation(*args, **kwargs)
+                else:
+                    response = await self._with_policy(operation, args, kwargs, retries)
+                if observing.watching():
+                    observing.record(
+                        response,
+                        source=self._target[0],
+                        backend=self._target[1],
+                        client=self._client,
+                        retries=retries[0],
+                    )
+                return response
             finally:
                 _target.reset(token)
 
         return paced
 
-    async def _with_policy(self, operation: Any, args: tuple, kwargs: dict) -> Any:
+    async def _with_policy(
+        self, operation: Any, args: tuple, kwargs: dict, retries: list[int] | None = None
+    ) -> Any:
         """Retry outermost; each attempt holds an in-flight slot; the rate hook fires
         inside ``send`` for every attempt (and every redirect). With a ``retry_budget``,
         the attempts and waits together never take longer than it."""
@@ -278,6 +292,8 @@ class PacedHTTPClient:
                     f"retry wait exceeds the {budget:g}s retry budget after {outcome}"
                 )
             limiter.record_retry(wait)
+            if retries is not None:
+                retries[0] += 1
             logger.info(
                 "%s:%s request retried (attempt %d of %d) after %.1fs",
                 weaver_id,

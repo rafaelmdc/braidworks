@@ -1,0 +1,589 @@
+{
+ "answers": {
+  "describe_gtdb_taxonomy(ncbi.taxon.id=562)": {
+   "digests": {},
+   "miss": false,
+   "passed": false
+  },
+  "describe_gtdb_taxonomy(organism.scientific_name=Escherichia coli)": {
+   "digests": {
+    "gtdb.taxon.id": "a3557e06901b"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "describe_gtdb_taxonomy(organism.scientific_name=Notarealus fakenamei)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_genome GET gtdb-api.ecogenomic.org/genome/{id}/card": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "genome": {
+      "properties": {
+       "accession": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "accession",
+       "name"
+      ],
+      "type": "object"
+     },
+     "gtdbTypeDesignation": {
+      "type": "string"
+     },
+     "link_ncbi_taxonomy": {
+      "type": "string"
+     },
+     "link_ncbi_taxonomy_unfiltered": {
+      "type": "string"
+     },
+     "lpsnUrl": {
+      "type": "null"
+     },
+     "markerSummary": {
+      "properties": {
+       "arc_n_missing": {
+        "type": "integer"
+       },
+       "arc_n_multi_non_unique": {
+        "type": "integer"
+       },
+       "arc_n_multi_unique": {
+        "type": "integer"
+       },
+       "arc_n_unique": {
+        "type": "integer"
+       },
+       "bac_n_missing": {
+        "type": "integer"
+       },
+       "bac_n_multi_non_unique": {
+        "type": "integer"
+       },
+       "bac_n_multi_unique": {
+        "type": "integer"
+       },
+       "bac_n_unique": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "arc_n_missing",
+       "arc_n_multi_non_unique",
+       "arc_n_multi_unique",
+       "arc_n_unique",
+       "bac_n_missing",
+       "bac_n_multi_non_unique",
+       "bac_n_multi_unique",
+       "bac_n_unique"
+      ],
+      "type": "object"
+     },
+     "metadataTaxonomy": {
+      "properties": {
+       "gtdbClass": {
+        "type": "string"
+       },
+       "gtdbDomain": {
+        "type": "string"
+       },
+       "gtdbFamily": {
+        "type": "string"
+       },
+       "gtdbGenus": {
+        "type": "string"
+       },
+       "gtdbOrder": {
+        "type": "string"
+       },
+       "gtdbPhylum": {
+        "type": "string"
+       },
+       "gtdbSpecies": {
+        "type": "string"
+       },
+       "gtdb_genome_representative": {
+        "type": "string"
+       },
+       "gtdb_representative": {
+        "type": "boolean"
+       },
+       "ncbi_taxonomy": {
+        "type": "string"
+       },
+       "ncbi_taxonomy_unfiltered": {
+        "type": "string"
+       },
+       "ncbi_type_material_designation": {
+        "type": "string"
+       },
+       "synonyms": {
+        "type": "null"
+       }
+      },
+      "required": [
+       "gtdbClass",
+       "gtdbDomain",
+       "gtdbFamily",
+       "gtdbGenus",
+       "gtdbOrder",
+       "gtdbPhylum",
+       "gtdbSpecies",
+       "gtdb_genome_representative",
+       "gtdb_representative",
+       "ncbi_taxonomy",
+       "ncbi_taxonomy_unfiltered",
+       "ncbi_type_material_designation",
+       "synonyms"
+      ],
+      "type": "object"
+     },
+     "metadata_gene": {
+      "properties": {
+       "checkm2_completeness": {
+        "type": "number"
+       },
+       "checkm2_contamination": {
+        "type": "number"
+       },
+       "checkm2_model": {
+        "type": "string"
+       },
+       "checkm_completeness": {
+        "type": "number"
+       },
+       "checkm_contamination": {
+        "type": "number"
+       },
+       "checkm_strain_heterogeneity": {
+        "type": "number"
+       },
+       "coding_density": {
+        "type": "number"
+       },
+       "lsu_23s_count": {
+        "type": "integer"
+       },
+       "lsu_5s_count": {
+        "type": "integer"
+       },
+       "protein_count": {
+        "type": "integer"
+       },
+       "ssu_count": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "checkm2_completeness",
+       "checkm2_contamination",
+       "checkm2_model",
+       "checkm_completeness",
+       "checkm_contamination",
+       "checkm_strain_heterogeneity",
+       "coding_density",
+       "lsu_23s_count",
+       "lsu_5s_count",
+       "protein_count",
+       "ssu_count"
+      ],
+      "type": "object"
+     },
+     "metadata_ncbi": {
+      "properties": {
+       "ncbi_assembly_level": {
+        "type": "string"
+       },
+       "ncbi_assembly_name": {
+        "type": "string"
+       },
+       "ncbi_assembly_type": {
+        "type": "string"
+       },
+       "ncbi_bioproject": {
+        "type": "string"
+       },
+       "ncbi_biosample": {
+        "type": "string"
+       },
+       "ncbi_cds_count": {
+        "type": "integer"
+       },
+       "ncbi_country": {
+        "type": "null"
+       },
+       "ncbi_date": {
+        "type": "string"
+       },
+       "ncbi_genbank_assembly_accession": {
+        "type": "string"
+       },
+       "ncbi_genome_category": {
+        "type": "null"
+       },
+       "ncbi_genome_representation": {
+        "type": "string"
+       },
+       "ncbi_isolate": {
+        "type": "string"
+       },
+       "ncbi_isolation_source": {
+        "type": "null"
+       },
+       "ncbi_lat_lon": {
+        "type": "null"
+       },
+       "ncbi_molecule_count": {
+        "type": "integer"
+       },
+       "ncbi_refseq_category": {
+        "type": "string"
+       },
+       "ncbi_seq_rel_date": {
+        "type": "string"
+       },
+       "ncbi_spanned_gaps": {
+        "type": "integer"
+       },
+       "ncbi_species_taxid": {
+        "type": "string"
+       },
+       "ncbi_ssu_count": {
+        "type": "integer"
+       },
+       "ncbi_strain_identifiers": {
+        "type": "string"
+       },
+       "ncbi_submitter": {
+        "type": "string"
+       },
+       "ncbi_taxid": {
+        "type": "integer"
+       },
+       "ncbi_total_gap_length": {
+        "type": "integer"
+       },
+       "ncbi_translation_table": {
+        "type": "integer"
+       },
+       "ncbi_trna_count": {
+        "type": "integer"
+       },
+       "ncbi_unspanned_gaps": {
+        "type": "integer"
+       },
+       "ncbi_version_status": {
+        "type": "string"
+       },
+       "ncbi_wgs_master": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "ncbi_assembly_level",
+       "ncbi_assembly_name",
+       "ncbi_assembly_type",
+       "ncbi_bioproject",
+       "ncbi_biosample",
+       "ncbi_cds_count",
+       "ncbi_country",
+       "ncbi_date",
+       "ncbi_genbank_assembly_accession",
+       "ncbi_genome_category",
+       "ncbi_genome_representation",
+       "ncbi_isolate",
+       "ncbi_isolation_source",
+       "ncbi_lat_lon",
+       "ncbi_molecule_count",
+       "ncbi_refseq_category",
+       "ncbi_seq_rel_date",
+       "ncbi_spanned_gaps",
+       "ncbi_species_taxid",
+       "ncbi_ssu_count",
+       "ncbi_strain_identifiers",
+       "ncbi_submitter",
+       "ncbi_taxid",
+       "ncbi_total_gap_length",
+       "ncbi_translation_table",
+       "ncbi_trna_count",
+       "ncbi_unspanned_gaps",
+       "ncbi_version_status",
+       "ncbi_wgs_master"
+      ],
+      "type": "object"
+     },
+     "metadata_nucleotide": {
+      "properties": {
+       "ambiguous_bases": {
+        "type": "integer"
+       },
+       "contig_count": {
+        "type": "integer"
+       },
+       "gc_percentage": {
+        "type": "number"
+       },
+       "genome_size": {
+        "type": "integer"
+       },
+       "longest_contig": {
+        "type": "integer"
+       },
+       "longest_scaffold": {
+        "type": "integer"
+       },
+       "n50_contigs": {
+        "type": "integer"
+       },
+       "n50_scaffolds": {
+        "type": "integer"
+       },
+       "scaffold_count": {
+        "type": "integer"
+       },
+       "trna_aa_count": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "ambiguous_bases",
+       "contig_count",
+       "gc_percentage",
+       "genome_size",
+       "longest_contig",
+       "longest_scaffold",
+       "n50_contigs",
+       "n50_scaffolds",
+       "scaffold_count",
+       "trna_aa_count"
+      ],
+      "type": "object"
+     },
+     "metadata_type_material": {
+      "properties": {
+       "dsmzTypeDesignation": {
+        "type": "string"
+       },
+       "gtdbTypeDesignation": {
+        "type": "string"
+       },
+       "gtdbTypeDesignationSources": {
+        "type": "null"
+       },
+       "gtdbTypeSpeciesOfGenus": {
+        "type": "boolean"
+       },
+       "lpsnPriorityYear": {
+        "type": "null"
+       },
+       "lpsnTypeDesignation": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "dsmzTypeDesignation",
+       "gtdbTypeDesignation",
+       "gtdbTypeDesignationSources",
+       "gtdbTypeSpeciesOfGenus",
+       "lpsnPriorityYear",
+       "lpsnTypeDesignation"
+      ],
+      "type": "object"
+     },
+     "ncbiTaxonomyFiltered": {
+      "items": {
+       "properties": {
+        "taxon": {
+         "type": "string"
+        },
+        "taxonId": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "taxon",
+        "taxonId"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "ncbiTaxonomyUnfiltered": {
+      "items": {
+       "properties": {
+        "taxon": {
+         "type": "string"
+        },
+        "taxonId": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "taxon",
+        "taxonId"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "speciesClusterCount": {
+      "type": "integer"
+     },
+     "speciesRepName": {
+      "type": "string"
+     },
+     "subunit_summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "genome",
+     "gtdbTypeDesignation",
+     "link_ncbi_taxonomy",
+     "link_ncbi_taxonomy_unfiltered",
+     "lpsnUrl",
+     "markerSummary",
+     "metadataTaxonomy",
+     "metadata_gene",
+     "metadata_ncbi",
+     "metadata_nucleotide",
+     "metadata_type_material",
+     "ncbiTaxonomyFiltered",
+     "ncbiTaxonomyUnfiltered",
+     "speciesClusterCount",
+     "speciesRepName",
+     "subunit_summary"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_genome GET gtdb-api.ecogenomic.org/genome/{id}/taxon-history": {
+   "samples": 1,
+   "shape": {
+    "items": {
+     "properties": {
+      "c": {
+       "type": "string"
+      },
+      "d": {
+       "type": "string"
+      },
+      "f": {
+       "type": "string"
+      },
+      "g": {
+       "type": "string"
+      },
+      "o": {
+       "type": "string"
+      },
+      "p": {
+       "type": "string"
+      },
+      "release": {
+       "type": "string"
+      },
+      "s": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "c",
+      "d",
+      "f",
+      "g",
+      "o",
+      "p",
+      "release",
+      "s"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_gtdb_taxonomy GET gtdb-api.ecogenomic.org/search/gtdb": {
+   "samples": 4,
+   "shape": {
+    "properties": {
+     "rows": {
+      "items": {
+       "properties": {
+        "accession": {
+         "type": "string"
+        },
+        "gid": {
+         "type": "string"
+        },
+        "gtdbTaxonomy": {
+         "type": "string"
+        },
+        "isGtdbSpeciesRep": {
+         "type": "boolean"
+        },
+        "isNcbiTypeMaterial": {
+         "type": "boolean"
+        },
+        "ncbiOrgName": {
+         "type": "string"
+        },
+        "ncbiTaxonomy": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "accession",
+        "gid",
+        "gtdbTaxonomy",
+        "isGtdbSpeciesRep",
+        "isNcbiTypeMaterial",
+        "ncbiOrgName",
+        "ncbiTaxonomy"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "totalRows": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rows",
+     "totalRows"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_gtdb_taxonomy GET gtdb-api.ecogenomic.org/taxon/{id}/genomes": {
+   "samples": 1,
+   "shape": {
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

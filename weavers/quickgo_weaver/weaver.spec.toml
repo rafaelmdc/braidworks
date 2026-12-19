@@ -286,3 +286,10 @@ expect = { "go.count" = 3, "go.term.total" = 3 }
 capability = "describe_go_term"
 input = { "go.term" = "GO:0006915" }
 expect = { "go.term.name" = "apoptotic process" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "list_go_terms"
+input = { "protein.uniprot.accession" = "X0X0X0" }
+miss = true

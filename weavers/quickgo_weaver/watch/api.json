@@ -1,0 +1,957 @@
+{
+ "answers": {
+  "describe_go_term(go.term=GO:0006915)": {
+   "digests": {
+    "go.term.name": "7eaa54ecf690"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_go_terms(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "go.count": "eeca91fd439b",
+    "go.term.total": "62f5c4269929"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_go_terms(protein.uniprot.accession=X0X0X0)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}": {
+   "samples": 4,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "type": "null"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "aspect": {
+         "type": "string"
+        },
+        "children": {
+         "items": {
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "relation": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "relation"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "definition": {
+         "properties": {
+          "text": {
+           "type": "string"
+          },
+          "xrefs": {
+           "items": {
+            "properties": {
+             "dbCode": {
+              "type": "string"
+             },
+             "dbId": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "dbCode",
+             "dbId"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "text",
+          "xrefs"
+         ],
+         "type": "object"
+        },
+        "id": {
+         "type": "string"
+        },
+        "isObsolete": {
+         "type": "boolean"
+        },
+        "name": {
+         "type": "string"
+        },
+        "synonyms": {
+         "items": {
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "type": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name",
+           "type"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "usage": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "aspect",
+        "children",
+        "definition",
+        "id",
+        "isObsolete",
+        "name",
+        "synonyms",
+        "usage"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/ancestors": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "type": "null"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "ancestors": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "aspect": {
+         "type": "string"
+        },
+        "children": {
+         "items": {
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "relation": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "relation"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "definition": {
+         "properties": {
+          "text": {
+           "type": "string"
+          },
+          "xrefs": {
+           "items": {
+            "properties": {
+             "dbCode": {
+              "type": "string"
+             },
+             "dbId": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "dbCode",
+             "dbId"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "text",
+          "xrefs"
+         ],
+         "type": "object"
+        },
+        "id": {
+         "type": "string"
+        },
+        "isObsolete": {
+         "type": "boolean"
+        },
+        "name": {
+         "type": "string"
+        },
+        "synonyms": {
+         "items": {
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "type": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name",
+           "type"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "usage": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "ancestors",
+        "aspect",
+        "children",
+        "definition",
+        "id",
+        "isObsolete",
+        "name",
+        "synonyms",
+        "usage"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/complete": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "type": "null"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "annotationGuidelines": {
+         "items": {
+          "properties": {
+           "description": {
+            "type": "string"
+           },
+           "url": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "description",
+           "url"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "aspect": {
+         "type": "string"
+        },
+        "blacklist": {
+         "items": {
+          "properties": {
+           "ancestorGoId": {
+            "type": "string"
+           },
+           "category": {
+            "type": "string"
+           },
+           "entityId": {
+            "type": "string"
+           },
+           "entityName": {
+            "type": "string"
+           },
+           "entityType": {
+            "type": "string"
+           },
+           "goId": {
+            "type": "string"
+           },
+           "reason": {
+            "type": "string"
+           },
+           "taxonId": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "ancestorGoId",
+           "category",
+           "entityId",
+           "entityName",
+           "entityType",
+           "goId",
+           "reason",
+           "taxonId"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "children": {
+         "items": {
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "relation": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "relation"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "definition": {
+         "properties": {
+          "text": {
+           "type": "string"
+          },
+          "xrefs": {
+           "items": {
+            "properties": {
+             "dbCode": {
+              "type": "string"
+             },
+             "dbId": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "dbCode",
+             "dbId"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "text",
+          "xrefs"
+         ],
+         "type": "object"
+        },
+        "history": {
+         "items": {
+          "properties": {
+           "action": {
+            "type": "string"
+           },
+           "category": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string"
+           },
+           "timestamp": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "action",
+           "category",
+           "text",
+           "timestamp"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "id": {
+         "type": "string"
+        },
+        "isObsolete": {
+         "type": "boolean"
+        },
+        "name": {
+         "type": "string"
+        },
+        "replaces": {
+         "items": {
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "type": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "type"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "secondaryIds": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "synonyms": {
+         "items": {
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "type": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name",
+           "type"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "taxonConstraints": {
+         "items": {
+          "properties": {
+           "ancestorId": {
+            "type": "string"
+           },
+           "ancestorName": {
+            "type": "string"
+           },
+           "relationship": {
+            "type": "string"
+           },
+           "taxId": {
+            "type": "string"
+           },
+           "taxIdType": {
+            "type": "string"
+           },
+           "taxName": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "ancestorId",
+           "ancestorName",
+           "relationship",
+           "taxId",
+           "taxIdType",
+           "taxName"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "usage": {
+         "type": "string"
+        },
+        "xRefs": {
+         "items": {
+          "properties": {
+           "dbCode": {
+            "type": "string"
+           },
+           "dbId": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "dbCode",
+           "dbId",
+           "name"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "annotationGuidelines",
+        "aspect",
+        "blacklist",
+        "children",
+        "definition",
+        "history",
+        "id",
+        "isObsolete",
+        "name",
+        "replaces",
+        "secondaryIds",
+        "synonyms",
+        "taxonConstraints",
+        "usage",
+        "xRefs"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/paths/{id}": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "type": "null"
+     },
+     "results": {
+      "items": {
+       "items": {
+        "properties": {
+         "child": {
+          "type": "string"
+         },
+         "parent": {
+          "type": "string"
+         },
+         "relationship": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "child",
+         "parent",
+         "relationship"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_gene_products GET www.ebi.ac.uk/QuickGO/services/annotation/search": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "properties": {
+       "current": {
+        "type": "integer"
+       },
+       "resultsPerPage": {
+        "type": "integer"
+       },
+       "total": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "current",
+       "resultsPerPage",
+       "total"
+      ],
+      "type": "object"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "assignedBy": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string"
+        },
+        "evidenceCode": {
+         "type": "string"
+        },
+        "extensions": {
+         "type": "null"
+        },
+        "geneProductId": {
+         "type": "string"
+        },
+        "goAspect": {
+         "type": "string"
+        },
+        "goEvidence": {
+         "type": "string"
+        },
+        "goId": {
+         "type": "string"
+        },
+        "goName": {
+         "type": "string"
+        },
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "null"
+        },
+        "qualifier": {
+         "type": "string"
+        },
+        "reference": {
+         "type": "string"
+        },
+        "symbol": {
+         "type": "string"
+        },
+        "synonyms": {
+         "type": "null"
+        },
+        "targetSets": {
+         "type": "null"
+        },
+        "taxonId": {
+         "type": "integer"
+        },
+        "taxonName": {
+         "type": "null"
+        },
+        "withFrom": {
+         "items": {
+          "properties": {
+           "connectedXrefs": {
+            "items": {
+             "properties": {
+              "db": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "db",
+              "id"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "connectedXrefs"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "assignedBy",
+        "date",
+        "evidenceCode",
+        "extensions",
+        "geneProductId",
+        "goAspect",
+        "goEvidence",
+        "goId",
+        "goName",
+        "id",
+        "name",
+        "qualifier",
+        "reference",
+        "symbol",
+        "synonyms",
+        "targetSets",
+        "taxonId",
+        "taxonName",
+        "withFrom"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_go_terms GET www.ebi.ac.uk/QuickGO/services/annotation/search": {
+   "samples": 21,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "properties": {
+       "current": {
+        "type": "integer"
+       },
+       "resultsPerPage": {
+        "type": "integer"
+       },
+       "total": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "current",
+       "resultsPerPage",
+       "total"
+      ],
+      "type": "object"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "assignedBy": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string"
+        },
+        "evidenceCode": {
+         "type": "string"
+        },
+        "extensions": {
+         "items": {
+          "properties": {
+           "connectedXrefs": {
+            "items": {
+             "properties": {
+              "db": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              },
+              "relation": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "db",
+              "id",
+              "relation"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "connectedXrefs"
+          ],
+          "type": "object"
+         },
+         "type": [
+          "array",
+          "null"
+         ]
+        },
+        "geneProductId": {
+         "type": "string"
+        },
+        "goAspect": {
+         "type": "string"
+        },
+        "goEvidence": {
+         "type": "string"
+        },
+        "goId": {
+         "type": "string"
+        },
+        "goName": {
+         "type": "string"
+        },
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "null"
+        },
+        "qualifier": {
+         "type": "string"
+        },
+        "reference": {
+         "type": "string"
+        },
+        "symbol": {
+         "type": "string"
+        },
+        "synonyms": {
+         "type": "null"
+        },
+        "targetSets": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "taxonId": {
+         "type": "integer"
+        },
+        "taxonName": {
+         "type": "null"
+        },
+        "withFrom": {
+         "items": {
+          "properties": {
+           "connectedXrefs": {
+            "items": {
+             "properties": {
+              "db": {
+               "type": "string"
+              },
+              "id": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "db",
+              "id"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           }
+          },
+          "required": [
+           "connectedXrefs"
+          ],
+          "type": "object"
+         },
+         "type": [
+          "array",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "assignedBy",
+        "date",
+        "evidenceCode",
+        "extensions",
+        "geneProductId",
+        "goAspect",
+        "goEvidence",
+        "goId",
+        "goName",
+        "id",
+        "name",
+        "qualifier",
+        "reference",
+        "symbol",
+        "synonyms",
+        "targetSets",
+        "taxonId",
+        "taxonName",
+        "withFrom"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

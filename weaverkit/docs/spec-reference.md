@@ -95,6 +95,13 @@ a prefix, category or reason, rather than dropping part of it.
 `--strict` each runs against a fixture (`build_<package>_fixture()`) or an
 already-configured backend, so pick inputs resident in that data.
 
+A golden with **`miss = true`** (and no `expect`) is a *negative control*: the source must
+answer no match for its input. Give every API source one (`X0X0X0`, `Notarealus
+fakenamei`): `weaverkit watch` (#456) runs the goldens live, and when every known answer
+turns into a miss while the control still misses, an endpoint quietly went away. Live,
+the watch judges a positive golden by its fields, not its values (those move upstream);
+exact values are checked offline only.
+
 
 ## `[backend.<name>]`: how the provider wants to be asked (#550)
 

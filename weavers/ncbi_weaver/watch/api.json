@@ -1,0 +1,3871 @@
+{
+ "answers": {
+  "ncbi.describe_taxon(ncbi.taxon.id=853)": {
+   "digests": {
+    "organism.scientific_name": "a9c2299d3822"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "ncbi.resolve_name(organism.name=Faecalibacterium prausnitzii)": {
+   "digests": {
+    "ncbi.taxon.id": "7fc81a57656e",
+    "organism.scientific_name": "a9c2299d3822"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "ncbi.resolve_name(organism.name=Notarealus fakenamei)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "ncbi.describe_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/dataset_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "gene": {
+         "properties": {
+          "alternate_names": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "annotations": {
+           "items": {
+            "properties": {
+             "annotation_name": {
+              "type": "string"
+             },
+             "annotation_release_date": {
+              "type": "string"
+             },
+             "assembly_accession": {
+              "type": "string"
+             },
+             "assembly_name": {
+              "type": "string"
+             },
+             "genomic_locations": {
+              "items": {
+               "properties": {
+                "genomic_accession_version": {
+                 "type": "string"
+                },
+                "genomic_range": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "sequence_name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "genomic_accession_version",
+                "genomic_range",
+                "sequence_name"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "annotation_name",
+             "annotation_release_date",
+             "assembly_accession",
+             "assembly_name",
+             "genomic_locations"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "chromosomes": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "common_name": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "ensembl_gene_ids": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "gene_groups": {
+           "items": {
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "method": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "method"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "gene_id": {
+           "type": "string"
+          },
+          "gene_ontology": {
+           "properties": {
+            "assigned_by": {
+             "type": "string"
+            },
+            "biological_processes": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "cellular_components": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "molecular_functions": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            }
+           },
+           "required": [
+            "assigned_by",
+            "biological_processes",
+            "cellular_components",
+            "molecular_functions"
+           ],
+           "type": "object"
+          },
+          "map_locations": {
+           "items": {
+            "properties": {
+             "map_type": {
+              "type": "string"
+             },
+             "map_value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "map_type",
+             "map_value"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "nomenclature_authority": {
+           "properties": {
+            "authority": {
+             "type": "string"
+            },
+            "identifier": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "authority",
+            "identifier"
+           ],
+           "type": "object"
+          },
+          "omim_ids": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "orientation": {
+           "type": "string"
+          },
+          "protein_count": {
+           "type": "integer"
+          },
+          "reference_standards": {
+           "items": {
+            "properties": {
+             "gene_range": {
+              "properties": {
+               "accession_version": {
+                "type": "string"
+               },
+               "range": {
+                "items": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "accession_version",
+               "range"
+              ],
+              "type": "object"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "gene_range",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "summary": {
+           "items": {
+            "properties": {
+             "description": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "description"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "swiss_prot_accessions": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "symbol": {
+           "type": "string"
+          },
+          "synonyms": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "tax_id": {
+           "type": "string"
+          },
+          "taxname": {
+           "type": "string"
+          },
+          "transcript_count": {
+           "type": "integer"
+          },
+          "transcript_type_counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "type": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "alternate_names",
+          "annotations",
+          "chromosomes",
+          "common_name",
+          "description",
+          "ensembl_gene_ids",
+          "gene_groups",
+          "gene_id",
+          "gene_ontology",
+          "map_locations",
+          "nomenclature_authority",
+          "omim_ids",
+          "orientation",
+          "protein_count",
+          "reference_standards",
+          "summary",
+          "swiss_prot_accessions",
+          "symbol",
+          "synonyms",
+          "tax_id",
+          "taxname",
+          "transcript_count",
+          "transcript_type_counts",
+          "type"
+         ],
+         "type": "object"
+        },
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "gene",
+        "query"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.describe_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/product_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "product": {
+         "properties": {
+          "common_name": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "gene_id": {
+           "type": "string"
+          },
+          "protein_count": {
+           "type": "integer"
+          },
+          "symbol": {
+           "type": "string"
+          },
+          "tax_id": {
+           "type": "string"
+          },
+          "taxname": {
+           "type": "string"
+          },
+          "transcript_count": {
+           "type": "integer"
+          },
+          "transcript_type_counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "transcripts": {
+           "items": {
+            "properties": {
+             "accession_version": {
+              "type": "string"
+             },
+             "cds": {
+              "properties": {
+               "accession_version": {
+                "type": "string"
+               },
+               "range": {
+                "items": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "accession_version",
+               "range"
+              ],
+              "type": "object"
+             },
+             "ensembl_transcript": {
+              "type": "string"
+             },
+             "genomic_locations": {
+              "items": {
+               "properties": {
+                "exons": {
+                 "items": {
+                  "properties": {
+                   "begin": {
+                    "type": "string"
+                   },
+                   "end": {
+                    "type": "string"
+                   },
+                   "order": {
+                    "type": "integer"
+                   },
+                   "orientation": {
+                    "type": "string"
+                   }
+                  },
+                  "required": [
+                   "begin",
+                   "end",
+                   "order",
+                   "orientation"
+                  ],
+                  "type": "object"
+                 },
+                 "type": "array"
+                },
+                "genomic_accession_version": {
+                 "type": "string"
+                },
+                "genomic_range": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "sequence_name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "exons",
+                "genomic_accession_version",
+                "genomic_range",
+                "sequence_name"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             },
+             "length": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "protein": {
+              "properties": {
+               "accession_version": {
+                "type": "string"
+               },
+               "ensembl_protein": {
+                "type": "string"
+               },
+               "isoform_name": {
+                "type": "string"
+               },
+               "length": {
+                "type": "integer"
+               },
+               "name": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "accession_version",
+               "ensembl_protein",
+               "isoform_name",
+               "length",
+               "name"
+              ],
+              "type": "object"
+             },
+             "select_category": {
+              "type": "string"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "accession_version",
+             "cds",
+             "ensembl_transcript",
+             "genomic_locations",
+             "length",
+             "name",
+             "protein",
+             "select_category",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "type": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "common_name",
+          "description",
+          "gene_id",
+          "protein_count",
+          "symbol",
+          "tax_id",
+          "taxname",
+          "transcript_count",
+          "transcript_type_counts",
+          "transcripts",
+          "type"
+         ],
+         "type": "object"
+        },
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "product",
+        "query"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.describe_genome GET api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{id}/dataset_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "accession": {
+         "type": "string"
+        },
+        "annotation_info": {
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "provider": {
+           "type": "string"
+          },
+          "release_date": {
+           "type": "string"
+          },
+          "stats": {
+           "properties": {
+            "gene_counts": {
+             "properties": {
+              "non_coding": {
+               "type": "integer"
+              },
+              "other": {
+               "type": "integer"
+              },
+              "protein_coding": {
+               "type": "integer"
+              },
+              "pseudogene": {
+               "type": "integer"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "non_coding",
+              "other",
+              "protein_coding",
+              "pseudogene",
+              "total"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "gene_counts"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "name",
+          "provider",
+          "release_date",
+          "stats"
+         ],
+         "type": "object"
+        },
+        "assembly_info": {
+         "properties": {
+          "assembly_level": {
+           "type": "string"
+          },
+          "assembly_name": {
+           "type": "string"
+          },
+          "assembly_status": {
+           "type": "string"
+          },
+          "assembly_type": {
+           "type": "string"
+          },
+          "bioproject_accession": {
+           "type": "string"
+          },
+          "bioproject_lineage": {
+           "items": {
+            "properties": {
+             "bioprojects": {
+              "items": {
+               "properties": {
+                "accession": {
+                 "type": "string"
+                },
+                "title": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "accession",
+                "title"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "bioprojects"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "biosample": {
+           "properties": {
+            "accession": {
+             "type": "string"
+            },
+            "attributes": {
+             "items": {
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "name",
+               "value"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "bioprojects": {
+             "items": {
+              "properties": {
+               "accession": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "accession"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "description": {
+             "properties": {
+              "organism": {
+               "properties": {
+                "organism_name": {
+                 "type": "string"
+                },
+                "tax_id": {
+                 "type": "integer"
+                }
+               },
+               "required": [
+                "organism_name",
+                "tax_id"
+               ],
+               "type": "object"
+              },
+              "title": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "organism",
+              "title"
+             ],
+             "type": "object"
+            },
+            "last_updated": {
+             "type": "string"
+            },
+            "models": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "owner": {
+             "properties": {
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "name"
+             ],
+             "type": "object"
+            },
+            "package": {
+             "type": "string"
+            },
+            "publication_date": {
+             "type": "string"
+            },
+            "sample_ids": {
+             "items": {
+              "properties": {
+               "db": {
+                "type": "string"
+               },
+               "label": {
+                "type": "string"
+               },
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "db",
+               "label",
+               "value"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "status": {
+             "properties": {
+              "status": {
+               "type": "string"
+              },
+              "when": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "status",
+              "when"
+             ],
+             "type": "object"
+            },
+            "strain": {
+             "type": "string"
+            },
+            "submission_date": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "accession",
+            "attributes",
+            "bioprojects",
+            "description",
+            "last_updated",
+            "models",
+            "owner",
+            "package",
+            "publication_date",
+            "sample_ids",
+            "status",
+            "strain",
+            "submission_date"
+           ],
+           "type": "object"
+          },
+          "paired_assembly": {
+           "properties": {
+            "accession": {
+             "type": "string"
+            },
+            "annotation_name": {
+             "type": "string"
+            },
+            "status": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "accession",
+            "annotation_name",
+            "status"
+           ],
+           "type": "object"
+          },
+          "refseq_category": {
+           "type": "string"
+          },
+          "release_date": {
+           "type": "string"
+          },
+          "submitter": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "assembly_level",
+          "assembly_name",
+          "assembly_status",
+          "assembly_type",
+          "bioproject_accession",
+          "bioproject_lineage",
+          "biosample",
+          "paired_assembly",
+          "refseq_category",
+          "release_date",
+          "submitter"
+         ],
+         "type": "object"
+        },
+        "assembly_stats": {
+         "properties": {
+          "atgc_count": {
+           "type": "string"
+          },
+          "contig_l50": {
+           "type": "integer"
+          },
+          "contig_n50": {
+           "type": "integer"
+          },
+          "gc_count": {
+           "type": "string"
+          },
+          "gc_percent": {
+           "type": "integer"
+          },
+          "number_of_component_sequences": {
+           "type": "integer"
+          },
+          "number_of_contigs": {
+           "type": "integer"
+          },
+          "number_of_scaffolds": {
+           "type": "integer"
+          },
+          "scaffold_l50": {
+           "type": "integer"
+          },
+          "scaffold_n50": {
+           "type": "integer"
+          },
+          "total_number_of_chromosomes": {
+           "type": "integer"
+          },
+          "total_sequence_length": {
+           "type": "string"
+          },
+          "total_ungapped_length": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "atgc_count",
+          "contig_l50",
+          "contig_n50",
+          "gc_count",
+          "gc_percent",
+          "number_of_component_sequences",
+          "number_of_contigs",
+          "number_of_scaffolds",
+          "scaffold_l50",
+          "scaffold_n50",
+          "total_number_of_chromosomes",
+          "total_sequence_length",
+          "total_ungapped_length"
+         ],
+         "type": "object"
+        },
+        "average_nucleotide_identity": {
+         "properties": {
+          "best_ani_match": {
+           "properties": {
+            "ani": {
+             "type": "number"
+            },
+            "assembly": {
+             "type": "string"
+            },
+            "assembly_coverage": {
+             "type": "number"
+            },
+            "category": {
+             "type": "string"
+            },
+            "organism_name": {
+             "type": "string"
+            },
+            "type_assembly_coverage": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "ani",
+            "assembly",
+            "assembly_coverage",
+            "category",
+            "organism_name",
+            "type_assembly_coverage"
+           ],
+           "type": "object"
+          },
+          "category": {
+           "type": "string"
+          },
+          "comment": {
+           "type": "string"
+          },
+          "match_status": {
+           "type": "string"
+          },
+          "submitted_ani_match": {
+           "properties": {
+            "ani": {
+             "type": "number"
+            },
+            "assembly": {
+             "type": "string"
+            },
+            "assembly_coverage": {
+             "type": "number"
+            },
+            "category": {
+             "type": "string"
+            },
+            "organism_name": {
+             "type": "string"
+            },
+            "type_assembly_coverage": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "ani",
+            "assembly",
+            "assembly_coverage",
+            "category",
+            "organism_name",
+            "type_assembly_coverage"
+           ],
+           "type": "object"
+          },
+          "submitted_organism": {
+           "type": "string"
+          },
+          "submitted_species": {
+           "type": "string"
+          },
+          "taxonomy_check_status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "best_ani_match",
+          "category",
+          "comment",
+          "match_status",
+          "submitted_ani_match",
+          "submitted_organism",
+          "submitted_species",
+          "taxonomy_check_status"
+         ],
+         "type": "object"
+        },
+        "checkm_info": {
+         "properties": {
+          "checkm_marker_set": {
+           "type": "string"
+          },
+          "checkm_marker_set_rank": {
+           "type": "string"
+          },
+          "checkm_species_tax_id": {
+           "type": "integer"
+          },
+          "checkm_version": {
+           "type": "string"
+          },
+          "completeness": {
+           "type": "number"
+          },
+          "completeness_percentile": {
+           "type": "number"
+          },
+          "contamination": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "checkm_marker_set",
+          "checkm_marker_set_rank",
+          "checkm_species_tax_id",
+          "checkm_version",
+          "completeness",
+          "completeness_percentile",
+          "contamination"
+         ],
+         "type": "object"
+        },
+        "current_accession": {
+         "type": "string"
+        },
+        "organism": {
+         "properties": {
+          "infraspecific_names": {
+           "properties": {
+            "strain": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "strain"
+           ],
+           "type": "object"
+          },
+          "organism_name": {
+           "type": "string"
+          },
+          "tax_id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "infraspecific_names",
+          "organism_name",
+          "tax_id"
+         ],
+         "type": "object"
+        },
+        "paired_accession": {
+         "type": "string"
+        },
+        "source_database": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "accession",
+        "annotation_info",
+        "assembly_info",
+        "assembly_stats",
+        "average_nucleotide_identity",
+        "checkm_info",
+        "current_accession",
+        "organism",
+        "paired_accession",
+        "source_database"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.describe_genome GET api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{id}/sequence_reports": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "assembly_accession": {
+         "type": "string"
+        },
+        "assembly_unit": {
+         "type": "string"
+        },
+        "assigned_molecule_location_type": {
+         "type": "string"
+        },
+        "chr_name": {
+         "type": "string"
+        },
+        "gc_count": {
+         "type": "string"
+        },
+        "gc_percent": {
+         "type": "integer"
+        },
+        "genbank_accession": {
+         "type": "string"
+        },
+        "length": {
+         "type": "integer"
+        },
+        "refseq_accession": {
+         "type": "string"
+        },
+        "role": {
+         "type": "string"
+        },
+        "sequence_name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "assembly_accession",
+        "assembly_unit",
+        "assigned_molecule_location_type",
+        "chr_name",
+        "gc_count",
+        "gc_percent",
+        "genbank_accession",
+        "length",
+        "refseq_accession",
+        "role",
+        "sequence_name"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.describe_taxon POST api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/dataset_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "taxonomy": {
+         "properties": {
+          "children": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "classification": {
+           "properties": {
+            "class": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "domain": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "family": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "genus": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "kingdom": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "order": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "phylum": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "species": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "class",
+            "domain",
+            "family",
+            "genus",
+            "kingdom",
+            "order",
+            "phylum",
+            "species"
+           ],
+           "type": "object"
+          },
+          "counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "current_scientific_name": {
+           "properties": {
+            "authority": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "authority",
+            "name"
+           ],
+           "type": "object"
+          },
+          "current_scientific_name_is_formal": {
+           "type": "boolean"
+          },
+          "genetic_code": {
+           "properties": {
+            "primary": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "primary"
+           ],
+           "type": "object"
+          },
+          "genomic_moltype": {
+           "type": "string"
+          },
+          "group_name": {
+           "type": "string"
+          },
+          "has_type_material": {
+           "type": "boolean"
+          },
+          "parents": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "rank": {
+           "type": "string"
+          },
+          "secondary_tax_ids": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "tax_id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "children",
+          "classification",
+          "counts",
+          "current_scientific_name",
+          "current_scientific_name_is_formal",
+          "genetic_code",
+          "genomic_moltype",
+          "group_name",
+          "has_type_material",
+          "parents",
+          "rank",
+          "secondary_tax_ids",
+          "tax_id"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "query",
+        "taxonomy"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.list_children GET api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon/{id}/dataset_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "taxonomy": {
+         "properties": {
+          "children": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "classification": {
+           "properties": {
+            "class": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "domain": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "family": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "genus": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "kingdom": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "order": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "phylum": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "species": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "class",
+            "domain",
+            "family",
+            "genus",
+            "kingdom",
+            "order",
+            "phylum",
+            "species"
+           ],
+           "type": "object"
+          },
+          "counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "current_scientific_name": {
+           "properties": {
+            "authority": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "notes": {
+             "items": {
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "note": {
+                "type": "string"
+               },
+               "note_classifier": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "name",
+               "note",
+               "note_classifier"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            }
+           },
+           "required": [
+            "authority",
+            "name",
+            "notes"
+           ],
+           "type": "object"
+          },
+          "current_scientific_name_is_formal": {
+           "type": "boolean"
+          },
+          "genetic_code": {
+           "properties": {
+            "primary": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "primary"
+           ],
+           "type": "object"
+          },
+          "genomic_moltype": {
+           "type": "string"
+          },
+          "group_name": {
+           "type": "string"
+          },
+          "has_type_material": {
+           "type": "boolean"
+          },
+          "parents": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "rank": {
+           "type": "string"
+          },
+          "secondary_tax_ids": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "tax_id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "children",
+          "classification",
+          "counts",
+          "current_scientific_name",
+          "current_scientific_name_is_formal",
+          "genetic_code",
+          "genomic_moltype",
+          "group_name",
+          "has_type_material",
+          "parents",
+          "rank",
+          "secondary_tax_ids",
+          "tax_id"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "query",
+        "taxonomy"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.list_genomes GET api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/{id}/dataset_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "accession": {
+         "type": "string"
+        },
+        "annotation_info": {
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "provider": {
+           "type": "string"
+          },
+          "release_date": {
+           "type": "string"
+          },
+          "stats": {
+           "properties": {
+            "gene_counts": {
+             "properties": {
+              "non_coding": {
+               "type": "integer"
+              },
+              "other": {
+               "type": "integer"
+              },
+              "protein_coding": {
+               "type": "integer"
+              },
+              "pseudogene": {
+               "type": "integer"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "non_coding",
+              "other",
+              "protein_coding",
+              "pseudogene",
+              "total"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "gene_counts"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [
+          "name",
+          "provider",
+          "release_date",
+          "stats"
+         ],
+         "type": "object"
+        },
+        "assembly_info": {
+         "properties": {
+          "assembly_level": {
+           "type": "string"
+          },
+          "assembly_name": {
+           "type": "string"
+          },
+          "assembly_status": {
+           "type": "string"
+          },
+          "assembly_type": {
+           "type": "string"
+          },
+          "bioproject_accession": {
+           "type": "string"
+          },
+          "bioproject_lineage": {
+           "items": {
+            "properties": {
+             "bioprojects": {
+              "items": {
+               "properties": {
+                "accession": {
+                 "type": "string"
+                },
+                "title": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "accession",
+                "title"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "bioprojects"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "biosample": {
+           "properties": {
+            "accession": {
+             "type": "string"
+            },
+            "attributes": {
+             "items": {
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "name",
+               "value"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "bioprojects": {
+             "items": {
+              "properties": {
+               "accession": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "accession"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "collected_by": {
+             "type": "string"
+            },
+            "collection_date": {
+             "type": "string"
+            },
+            "description": {
+             "properties": {
+              "comment": {
+               "type": "string"
+              },
+              "organism": {
+               "properties": {
+                "organism_name": {
+                 "type": "string"
+                },
+                "tax_id": {
+                 "type": "integer"
+                }
+               },
+               "required": [
+                "organism_name",
+                "tax_id"
+               ],
+               "type": "object"
+              },
+              "title": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "comment",
+              "organism",
+              "title"
+             ],
+             "type": "object"
+            },
+            "geo_loc_name": {
+             "type": "string"
+            },
+            "host": {
+             "type": "string"
+            },
+            "host_disease": {
+             "type": "string"
+            },
+            "isolation_source": {
+             "type": "string"
+            },
+            "last_updated": {
+             "type": "string"
+            },
+            "lat_lon": {
+             "type": "string"
+            },
+            "models": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "owner": {
+             "properties": {
+              "contacts": {
+               "items": {
+                "properties": {},
+                "required": [],
+                "type": "object"
+               },
+               "type": "array"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "contacts",
+              "name"
+             ],
+             "type": "object"
+            },
+            "package": {
+             "type": "string"
+            },
+            "publication_date": {
+             "type": "string"
+            },
+            "sample_ids": {
+             "items": {
+              "properties": {
+               "db": {
+                "type": "string"
+               },
+               "label": {
+                "type": "string"
+               },
+               "value": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "db",
+               "label",
+               "value"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "status": {
+             "properties": {
+              "status": {
+               "type": "string"
+              },
+              "when": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "status",
+              "when"
+             ],
+             "type": "object"
+            },
+            "strain": {
+             "type": "string"
+            },
+            "submission_date": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "accession",
+            "attributes",
+            "bioprojects",
+            "collected_by",
+            "collection_date",
+            "description",
+            "geo_loc_name",
+            "host",
+            "host_disease",
+            "isolation_source",
+            "last_updated",
+            "lat_lon",
+            "models",
+            "owner",
+            "package",
+            "publication_date",
+            "sample_ids",
+            "status",
+            "strain",
+            "submission_date"
+           ],
+           "type": "object"
+          },
+          "comments": {
+           "type": "string"
+          },
+          "paired_assembly": {
+           "properties": {
+            "accession": {
+             "type": "string"
+            },
+            "annotation_name": {
+             "type": "string"
+            },
+            "status": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "accession",
+            "annotation_name",
+            "status"
+           ],
+           "type": "object"
+          },
+          "refseq_category": {
+           "type": "string"
+          },
+          "release_date": {
+           "type": "string"
+          },
+          "submitter": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "assembly_level",
+          "assembly_name",
+          "assembly_status",
+          "assembly_type",
+          "bioproject_accession",
+          "bioproject_lineage",
+          "biosample",
+          "comments",
+          "paired_assembly",
+          "refseq_category",
+          "release_date",
+          "submitter"
+         ],
+         "type": "object"
+        },
+        "assembly_stats": {
+         "properties": {
+          "atgc_count": {
+           "type": "string"
+          },
+          "contig_l50": {
+           "type": "integer"
+          },
+          "contig_n50": {
+           "type": "integer"
+          },
+          "gc_count": {
+           "type": "string"
+          },
+          "gc_percent": {
+           "type": [
+            "integer",
+            "number"
+           ]
+          },
+          "number_of_component_sequences": {
+           "type": "integer"
+          },
+          "number_of_contigs": {
+           "type": "integer"
+          },
+          "number_of_scaffolds": {
+           "type": "integer"
+          },
+          "scaffold_l50": {
+           "type": "integer"
+          },
+          "scaffold_n50": {
+           "type": "integer"
+          },
+          "total_number_of_chromosomes": {
+           "type": "integer"
+          },
+          "total_sequence_length": {
+           "type": "string"
+          },
+          "total_ungapped_length": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "atgc_count",
+          "contig_l50",
+          "contig_n50",
+          "gc_count",
+          "gc_percent",
+          "number_of_component_sequences",
+          "number_of_contigs",
+          "number_of_scaffolds",
+          "scaffold_l50",
+          "scaffold_n50",
+          "total_number_of_chromosomes",
+          "total_sequence_length",
+          "total_ungapped_length"
+         ],
+         "type": "object"
+        },
+        "average_nucleotide_identity": {
+         "properties": {
+          "best_ani_match": {
+           "properties": {
+            "ani": {
+             "type": "number"
+            },
+            "assembly": {
+             "type": "string"
+            },
+            "assembly_coverage": {
+             "type": "number"
+            },
+            "category": {
+             "type": "string"
+            },
+            "organism_name": {
+             "type": "string"
+            },
+            "type_assembly_coverage": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "ani",
+            "assembly",
+            "assembly_coverage",
+            "category",
+            "organism_name",
+            "type_assembly_coverage"
+           ],
+           "type": "object"
+          },
+          "category": {
+           "type": "string"
+          },
+          "comment": {
+           "type": "string"
+          },
+          "match_status": {
+           "type": "string"
+          },
+          "submitted_ani_match": {
+           "properties": {
+            "ani": {
+             "type": "number"
+            },
+            "assembly": {
+             "type": "string"
+            },
+            "assembly_coverage": {
+             "type": "number"
+            },
+            "category": {
+             "type": "string"
+            },
+            "organism_name": {
+             "type": "string"
+            },
+            "type_assembly_coverage": {
+             "type": "number"
+            }
+           },
+           "required": [
+            "ani",
+            "assembly",
+            "assembly_coverage",
+            "category",
+            "organism_name",
+            "type_assembly_coverage"
+           ],
+           "type": "object"
+          },
+          "submitted_organism": {
+           "type": "string"
+          },
+          "submitted_species": {
+           "type": "string"
+          },
+          "taxonomy_check_status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "best_ani_match",
+          "category",
+          "comment",
+          "match_status",
+          "submitted_ani_match",
+          "submitted_organism",
+          "submitted_species",
+          "taxonomy_check_status"
+         ],
+         "type": "object"
+        },
+        "checkm_info": {
+         "properties": {
+          "checkm_marker_set": {
+           "type": "string"
+          },
+          "checkm_marker_set_rank": {
+           "type": "string"
+          },
+          "checkm_species_tax_id": {
+           "type": "integer"
+          },
+          "checkm_version": {
+           "type": "string"
+          },
+          "completeness": {
+           "type": "number"
+          },
+          "completeness_percentile": {
+           "type": "number"
+          },
+          "contamination": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "checkm_marker_set",
+          "checkm_marker_set_rank",
+          "checkm_species_tax_id",
+          "checkm_version",
+          "completeness",
+          "completeness_percentile",
+          "contamination"
+         ],
+         "type": "object"
+        },
+        "current_accession": {
+         "type": "string"
+        },
+        "organism": {
+         "properties": {
+          "infraspecific_names": {
+           "properties": {
+            "strain": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "strain"
+           ],
+           "type": "object"
+          },
+          "organism_name": {
+           "type": "string"
+          },
+          "tax_id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "infraspecific_names",
+          "organism_name",
+          "tax_id"
+         ],
+         "type": "object"
+        },
+        "paired_accession": {
+         "type": "string"
+        },
+        "source_database": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "accession",
+        "annotation_info",
+        "assembly_info",
+        "assembly_stats",
+        "average_nucleotide_identity",
+        "checkm_info",
+        "current_accession",
+        "organism",
+        "paired_accession",
+        "source_database"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.list_orthologs GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/orthologs": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "gene": {
+         "properties": {
+          "alternate_names": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "annotations": {
+           "items": {
+            "properties": {
+             "annotation_name": {
+              "type": "string"
+             },
+             "annotation_release_date": {
+              "type": "string"
+             },
+             "assembly_accession": {
+              "type": "string"
+             },
+             "assembly_name": {
+              "type": "string"
+             },
+             "genomic_locations": {
+              "items": {
+               "properties": {
+                "genomic_accession_version": {
+                 "type": "string"
+                },
+                "genomic_range": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "sequence_name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "genomic_accession_version",
+                "genomic_range",
+                "sequence_name"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "annotation_name",
+             "annotation_release_date",
+             "assembly_accession",
+             "assembly_name",
+             "genomic_locations"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "chromosomes": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "common_name": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "ensembl_gene_ids": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "gene_groups": {
+           "items": {
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "method": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "method"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "gene_id": {
+           "type": "string"
+          },
+          "gene_ontology": {
+           "properties": {
+            "assigned_by": {
+             "type": "string"
+            },
+            "biological_processes": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "cellular_components": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "molecular_functions": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            }
+           },
+           "required": [
+            "assigned_by",
+            "biological_processes",
+            "cellular_components",
+            "molecular_functions"
+           ],
+           "type": "object"
+          },
+          "locus_tag": {
+           "type": "string"
+          },
+          "map_locations": {
+           "items": {
+            "properties": {
+             "map_type": {
+              "type": "string"
+             },
+             "map_value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "map_type",
+             "map_value"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "nomenclature_authority": {
+           "properties": {
+            "authority": {
+             "type": "string"
+            },
+            "identifier": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "authority",
+            "identifier"
+           ],
+           "type": "object"
+          },
+          "omim_ids": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "orientation": {
+           "type": "string"
+          },
+          "protein_count": {
+           "type": "integer"
+          },
+          "reference_standards": {
+           "items": {
+            "properties": {
+             "gene_range": {
+              "properties": {
+               "accession_version": {
+                "type": "string"
+               },
+               "range": {
+                "items": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "accession_version",
+               "range"
+              ],
+              "type": "object"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "gene_range",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "summary": {
+           "items": {
+            "properties": {
+             "description": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "description"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "swiss_prot_accessions": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "symbol": {
+           "type": "string"
+          },
+          "synonyms": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "tax_id": {
+           "type": "string"
+          },
+          "taxname": {
+           "type": "string"
+          },
+          "transcript_count": {
+           "type": "integer"
+          },
+          "transcript_type_counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "type": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "alternate_names",
+          "annotations",
+          "chromosomes",
+          "common_name",
+          "description",
+          "ensembl_gene_ids",
+          "gene_groups",
+          "gene_id",
+          "gene_ontology",
+          "locus_tag",
+          "map_locations",
+          "nomenclature_authority",
+          "omim_ids",
+          "orientation",
+          "protein_count",
+          "reference_standards",
+          "summary",
+          "swiss_prot_accessions",
+          "symbol",
+          "synonyms",
+          "tax_id",
+          "taxname",
+          "transcript_count",
+          "transcript_type_counts",
+          "type"
+         ],
+         "type": "object"
+        },
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "gene",
+        "query"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.resolve_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/symbol/{id}/taxon/{id}/dataset_report": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "gene": {
+         "properties": {
+          "alternate_names": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "annotations": {
+           "items": {
+            "properties": {
+             "annotation_name": {
+              "type": "string"
+             },
+             "annotation_release_date": {
+              "type": "string"
+             },
+             "assembly_accession": {
+              "type": "string"
+             },
+             "assembly_name": {
+              "type": "string"
+             },
+             "genomic_locations": {
+              "items": {
+               "properties": {
+                "genomic_accession_version": {
+                 "type": "string"
+                },
+                "genomic_range": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "sequence_name": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "genomic_accession_version",
+                "genomic_range",
+                "sequence_name"
+               ],
+               "type": "object"
+              },
+              "type": "array"
+             }
+            },
+            "required": [
+             "annotation_name",
+             "annotation_release_date",
+             "assembly_accession",
+             "assembly_name",
+             "genomic_locations"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "chromosomes": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "common_name": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "ensembl_gene_ids": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "gene_groups": {
+           "items": {
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "method": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "method"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "gene_id": {
+           "type": "string"
+          },
+          "gene_ontology": {
+           "properties": {
+            "assigned_by": {
+             "type": "string"
+            },
+            "biological_processes": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "cellular_components": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "molecular_functions": {
+             "items": {
+              "properties": {
+               "evidence_code": {
+                "type": "string"
+               },
+               "go_id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               },
+               "qualifier": {
+                "type": "string"
+               },
+               "reference": {
+                "properties": {
+                 "pmids": {
+                  "items": {
+                   "type": "string"
+                  },
+                  "type": "array"
+                 }
+                },
+                "required": [
+                 "pmids"
+                ],
+                "type": "object"
+               }
+              },
+              "required": [
+               "evidence_code",
+               "go_id",
+               "name",
+               "qualifier",
+               "reference"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            }
+           },
+           "required": [
+            "assigned_by",
+            "biological_processes",
+            "cellular_components",
+            "molecular_functions"
+           ],
+           "type": "object"
+          },
+          "map_locations": {
+           "items": {
+            "properties": {
+             "map_type": {
+              "type": "string"
+             },
+             "map_value": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "map_type",
+             "map_value"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "nomenclature_authority": {
+           "properties": {
+            "authority": {
+             "type": "string"
+            },
+            "identifier": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "authority",
+            "identifier"
+           ],
+           "type": "object"
+          },
+          "omim_ids": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "orientation": {
+           "type": "string"
+          },
+          "protein_count": {
+           "type": "integer"
+          },
+          "reference_standards": {
+           "items": {
+            "properties": {
+             "gene_range": {
+              "properties": {
+               "accession_version": {
+                "type": "string"
+               },
+               "range": {
+                "items": {
+                 "properties": {
+                  "begin": {
+                   "type": "string"
+                  },
+                  "end": {
+                   "type": "string"
+                  },
+                  "orientation": {
+                   "type": "string"
+                  }
+                 },
+                 "required": [
+                  "begin",
+                  "end",
+                  "orientation"
+                 ],
+                 "type": "object"
+                },
+                "type": "array"
+               }
+              },
+              "required": [
+               "accession_version",
+               "range"
+              ],
+              "type": "object"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "gene_range",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "summary": {
+           "items": {
+            "properties": {
+             "description": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "description"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "swiss_prot_accessions": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "symbol": {
+           "type": "string"
+          },
+          "synonyms": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          "tax_id": {
+           "type": "string"
+          },
+          "taxname": {
+           "type": "string"
+          },
+          "transcript_count": {
+           "type": "integer"
+          },
+          "transcript_type_counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "type": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "alternate_names",
+          "annotations",
+          "chromosomes",
+          "common_name",
+          "description",
+          "ensembl_gene_ids",
+          "gene_groups",
+          "gene_id",
+          "gene_ontology",
+          "map_locations",
+          "nomenclature_authority",
+          "omim_ids",
+          "orientation",
+          "protein_count",
+          "reference_standards",
+          "summary",
+          "swiss_prot_accessions",
+          "symbol",
+          "synonyms",
+          "tax_id",
+          "taxname",
+          "transcript_count",
+          "transcript_type_counts",
+          "type"
+         ],
+         "type": "object"
+        },
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "gene",
+        "query"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports",
+     "total_count"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.resolve_name GET api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon_suggest/{id}": {
+   "samples": 2,
+   "shape": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "ncbi.resolve_name POST api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/dataset_report": {
+   "samples": 5,
+   "shape": {
+    "properties": {
+     "reports": {
+      "items": {
+       "properties": {
+        "errors": {
+         "items": {
+          "properties": {
+           "invalid_identifiers": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "reason": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "invalid_identifiers",
+           "reason"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "query": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "taxonomy": {
+         "properties": {
+          "children": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "classification": {
+           "properties": {
+            "class": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "domain": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "family": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "genus": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "kingdom": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "order": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "phylum": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "species": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "class",
+            "domain",
+            "family",
+            "genus",
+            "kingdom",
+            "order",
+            "phylum"
+           ],
+           "type": "object"
+          },
+          "counts": {
+           "items": {
+            "properties": {
+             "count": {
+              "type": "integer"
+             },
+             "type": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "count",
+             "type"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
+          "curator_common_name": {
+           "type": "string"
+          },
+          "current_scientific_name": {
+           "properties": {
+            "authority": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "authority",
+            "name"
+           ],
+           "type": "object"
+          },
+          "current_scientific_name_is_formal": {
+           "type": "boolean"
+          },
+          "genetic_code": {
+           "properties": {
+            "mitochondrial": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "plastid": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            },
+            "primary": {
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "name"
+             ],
+             "type": "object"
+            }
+           },
+           "required": [
+            "primary"
+           ],
+           "type": "object"
+          },
+          "genomic_moltype": {
+           "type": "string"
+          },
+          "group_name": {
+           "type": "string"
+          },
+          "has_type_material": {
+           "type": "boolean"
+          },
+          "parents": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "rank": {
+           "type": "string"
+          },
+          "secondary_tax_ids": {
+           "items": {
+            "type": "integer"
+           },
+           "type": "array"
+          },
+          "tax_id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "children",
+          "classification",
+          "counts",
+          "current_scientific_name",
+          "current_scientific_name_is_formal",
+          "genetic_code",
+          "genomic_moltype",
+          "group_name",
+          "parents",
+          "rank",
+          "tax_id"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "query"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "total_count": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reports"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

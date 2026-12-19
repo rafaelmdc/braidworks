@@ -37,6 +37,7 @@ from typing import Any, ClassVar, final
 
 import httpx
 
+from braidworks.core import observe as observing
 from braidworks.core.backend import BackendBase
 from braidworks.core.backend_support import InvalidResponse, fetch_chunks
 from braidworks.core.exceptions import BackendConfigurationError, UnsupportedCapability
@@ -463,8 +464,10 @@ class ApiBackend(HTTPClientLifecycle, BackendBase):
             resolver=self.kind == "resolver",
         )
         token = _capability_chunk.set(self.chunk_sizes.get(capability_id))
+        inputs = [value for query in batch.queries for value in query.values()]
         try:
-            records = list(await getattr(self, attr)(batch))
+            with observing.asking(capability_id, inputs):
+                records = list(await getattr(self, attr)(batch))
         finally:
             _capability_chunk.reset(token)
         if len(records) != len(queries):

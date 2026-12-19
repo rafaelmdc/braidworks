@@ -263,3 +263,10 @@ expect = { "protein.uniprot.accession" = "P04637", "protein.length" = 393, "ncbi
 capability = "describe_protein"
 input = { "protein.uniprot.accession" = "A0A087WT22" }
 expect = { "protein.uniprot.accession" = "A0A087WT22", "protein.reviewed" = "unreviewed" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "resolve_protein"
+input = { "protein.query" = "zzzznotarealprotein9999" }
+miss = true

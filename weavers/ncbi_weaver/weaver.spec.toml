@@ -272,3 +272,10 @@ expect = { "ncbi.taxon.id" = 853, "organism.scientific_name" = "Faecalibacterium
 capability = "ncbi.describe_taxon"
 input = { "ncbi.taxon.id" = 853 }
 expect = { "organism.scientific_name" = "Faecalibacterium prausnitzii" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "ncbi.resolve_name"
+input = { "organism.name" = "Notarealus fakenamei" }
+miss = true

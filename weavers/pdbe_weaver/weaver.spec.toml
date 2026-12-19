@@ -156,3 +156,10 @@ expect = { "structure.pdb.count" = 2, "structure.pdb.ids.total" = 2 }
 capability = "describe_structure"
 input = { "pdb.id" = "1tup" }
 expect = { "structure.pdb.title" = "TUMOR SUPPRESSOR P53 COMPLEXED WITH DNA" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "list_structures"
+input = { "protein.uniprot.accession" = "X0X0X0" }
+miss = true

@@ -143,3 +143,10 @@ expect = { "wikidata.qid" = "Q36341" }
 capability = "describe_taxon"
 input = { "wikidata.qid" = "Q36341" }
 expect = { "wikipedia.title" = "Brown_bear" }
+
+# A negative control (#456): the source must answer no match. If every known answer
+# turns into a miss while this still misses, an endpoint quietly went away.
+[[golden]]
+capability = "resolve_taxon"
+input = { "organism.scientific_name" = "Notarealus fakenamei" }
+miss = true

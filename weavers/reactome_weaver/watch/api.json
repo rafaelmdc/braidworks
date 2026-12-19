@@ -1,0 +1,1741 @@
+{
+ "answers": {
+  "describe_pathway(pathway.reactome.id=R-HSA-69541)": {
+   "digests": {
+    "pathway.reactome.display_name": "17443231fd2a"
+   },
+   "miss": false,
+   "passed": true
+  },
+  "list_pathways(protein.uniprot.accession=NOTAREALACC)": {
+   "digests": {},
+   "miss": true,
+   "passed": true
+  },
+  "list_pathways(protein.uniprot.accession=P04637)": {
+   "digests": {
+    "pathway.reactome.count": "25fc0e7096fc",
+    "pathway.reactome.names.total": "8df6a6ec9fbe"
+   },
+   "miss": false,
+   "passed": true
+  }
+ },
+ "endpoints": {
+  "describe_pathway GET reactome.org/ContentService/data/database/version": {
+   "samples": 1,
+   "statuses": [
+    200
+   ]
+  },
+  "describe_pathway GET reactome.org/ContentService/data/participants/{id}": {
+   "samples": 2,
+   "shape": {
+    "items": {
+     "properties": {
+      "displayName": {
+       "type": "string"
+      },
+      "peDbId": {
+       "type": "integer"
+      },
+      "refEntities": {
+       "items": {
+        "properties": {
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "icon": {
+          "type": "string"
+         },
+         "identifier": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "dbId",
+         "displayName",
+         "icon",
+         "identifier",
+         "schemaClass",
+         "stId",
+         "url"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "schemaClass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "displayName",
+      "peDbId",
+      "refEntities",
+      "schemaClass"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_pathway POST reactome.org/ContentService/data/query/ids": {
+   "samples": 3,
+   "shape": {
+    "items": {
+     "properties": {
+      "category": {
+       "type": "string"
+      },
+      "className": {
+       "type": "string"
+      },
+      "compartment": {
+       "items": {
+        "properties": {
+         "accession": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "databaseName": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "definition": {
+          "type": "string"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "accession",
+         "className",
+         "databaseName",
+         "dbId",
+         "definition",
+         "displayName",
+         "name",
+         "schemaClass",
+         "url"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "crossReference": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "databaseName": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "identifier": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "databaseName",
+         "dbId",
+         "displayName",
+         "identifier",
+         "schemaClass",
+         "url"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "dbId": {
+       "type": "integer"
+      },
+      "displayName": {
+       "type": "string"
+      },
+      "figure": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "schemaClass",
+         "url"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "hasDiagram": {
+       "type": "boolean"
+      },
+      "hasEHLD": {
+       "type": "boolean"
+      },
+      "hasEvent": {
+       "items": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "eventOf": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "hasDiagram": {
+          "type": "boolean"
+         },
+         "hasEHLD": {
+          "type": "boolean"
+         },
+         "isChimeric": {
+          "type": "boolean"
+         },
+         "isInDisease": {
+          "type": "boolean"
+         },
+         "isInferred": {
+          "type": "boolean"
+         },
+         "lastUpdatedDate": {
+          "type": "string"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "releaseDate": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "category",
+         "className",
+         "dbId",
+         "displayName",
+         "eventOf",
+         "hasDiagram",
+         "hasEHLD",
+         "isChimeric",
+         "isInDisease",
+         "isInferred",
+         "lastUpdatedDate",
+         "maxDepth",
+         "name",
+         "releaseDate",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "input": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "consumedByEvent": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "endCoordinate": {
+          "type": "integer"
+         },
+         "inDisease": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "referenceType": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         },
+         "startCoordinate": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "className",
+         "consumedByEvent",
+         "dbId",
+         "displayName",
+         "endCoordinate",
+         "inDisease",
+         "maxDepth",
+         "name",
+         "referenceType",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion",
+         "startCoordinate"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "isInDisease": {
+       "type": "boolean"
+      },
+      "isInferred": {
+       "type": "boolean"
+      },
+      "lastUpdatedDate": {
+       "type": "string"
+      },
+      "literatureReference": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "journal": {
+          "type": "string"
+         },
+         "pages": {
+          "type": "string"
+         },
+         "pubMedIdentifier": {
+          "type": "integer"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         },
+         "volume": {
+          "type": "integer"
+         },
+         "year": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "journal",
+         "pages",
+         "pubMedIdentifier",
+         "schemaClass",
+         "title",
+         "url",
+         "volume",
+         "year"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "maxDepth": {
+       "type": "integer"
+      },
+      "name": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "orthologousEvent": {
+       "items": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "hasDiagram": {
+          "type": "boolean"
+         },
+         "hasEHLD": {
+          "type": "boolean"
+         },
+         "inferredFrom": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "isInDisease": {
+          "type": "boolean"
+         },
+         "isInferred": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "releaseDate": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "hasDiagram",
+         "hasEHLD",
+         "inferredFrom",
+         "isInDisease",
+         "isInferred",
+         "maxDepth",
+         "name",
+         "releaseDate",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "output": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "inDisease": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "producedByEvent": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "inDisease",
+         "maxDepth",
+         "name",
+         "producedByEvent",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "releaseDate": {
+       "type": "string"
+      },
+      "reviewStatus": {
+       "properties": {
+        "className": {
+         "type": "string"
+        },
+        "dbId": {
+         "type": "integer"
+        },
+        "definition": {
+         "type": "string"
+        },
+        "displayName": {
+         "type": "string"
+        },
+        "name": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "schemaClass": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "className",
+        "dbId",
+        "definition",
+        "displayName",
+        "name",
+        "schemaClass"
+       ],
+       "type": "object"
+      },
+      "schemaClass": {
+       "type": "string"
+      },
+      "species": {
+       "items": {
+        "properties": {
+         "abbreviation": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "taxId": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "abbreviation",
+         "className",
+         "dbId",
+         "displayName",
+         "name",
+         "schemaClass",
+         "taxId"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "speciesName": {
+       "type": "string"
+      },
+      "stId": {
+       "type": "string"
+      },
+      "stIdVersion": {
+       "type": "string"
+      },
+      "summation": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "schemaClass",
+         "text"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "className",
+      "crossReference",
+      "dbId",
+      "displayName",
+      "figure",
+      "hasDiagram",
+      "hasEHLD",
+      "hasEvent",
+      "isInDisease",
+      "isInferred",
+      "lastUpdatedDate",
+      "literatureReference",
+      "maxDepth",
+      "name",
+      "orthologousEvent",
+      "releaseDate",
+      "reviewStatus",
+      "schemaClass",
+      "species",
+      "speciesName",
+      "stId",
+      "stIdVersion",
+      "summation"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "describe_reaction POST reactome.org/ContentService/data/query/ids": {
+   "samples": 1,
+   "shape": {
+    "items": {
+     "properties": {
+      "category": {
+       "type": "string"
+      },
+      "className": {
+       "type": "string"
+      },
+      "compartment": {
+       "items": {
+        "properties": {
+         "accession": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "databaseName": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "definition": {
+          "type": "string"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "accession",
+         "className",
+         "databaseName",
+         "dbId",
+         "definition",
+         "displayName",
+         "name",
+         "schemaClass",
+         "url"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "dbId": {
+       "type": "integer"
+      },
+      "displayName": {
+       "type": "string"
+      },
+      "input": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "consumedByEvent": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "endCoordinate": {
+          "type": "integer"
+         },
+         "inDisease": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "referenceType": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         },
+         "startCoordinate": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "className",
+         "consumedByEvent",
+         "dbId",
+         "displayName",
+         "endCoordinate",
+         "inDisease",
+         "maxDepth",
+         "name",
+         "referenceType",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion",
+         "startCoordinate"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "isInDisease": {
+       "type": "boolean"
+      },
+      "isInferred": {
+       "type": "boolean"
+      },
+      "literatureReference": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "journal": {
+          "type": "string"
+         },
+         "pages": {
+          "type": "string"
+         },
+         "pubMedIdentifier": {
+          "type": "integer"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         },
+         "volume": {
+          "type": "integer"
+         },
+         "year": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "journal",
+         "pages",
+         "pubMedIdentifier",
+         "schemaClass",
+         "title",
+         "url",
+         "volume",
+         "year"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "maxDepth": {
+       "type": "integer"
+      },
+      "name": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "orthologousEvent": {
+       "items": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "inferredFrom": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "isInDisease": {
+          "type": "boolean"
+         },
+         "isInferred": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "releaseDate": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "category",
+         "className",
+         "dbId",
+         "displayName",
+         "inferredFrom",
+         "isInDisease",
+         "isInferred",
+         "maxDepth",
+         "name",
+         "releaseDate",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "output": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "inDisease": {
+          "type": "boolean"
+         },
+         "isChimeric": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "producedByEvent": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "inDisease",
+         "isChimeric",
+         "maxDepth",
+         "name",
+         "producedByEvent",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "precedingEvent": {
+       "items": {
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "followingEvent": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "isInDisease": {
+          "type": "boolean"
+         },
+         "isInferred": {
+          "type": "boolean"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "releaseDate": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "category",
+         "className",
+         "dbId",
+         "displayName",
+         "followingEvent",
+         "isInDisease",
+         "isInferred",
+         "maxDepth",
+         "name",
+         "releaseDate",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "regulatedBy": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "regulatedEntity": {
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "regulatedEntity",
+         "schemaClass",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "regulationReference": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "schemaClass"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "releaseDate": {
+       "type": "string"
+      },
+      "reviewStatus": {
+       "properties": {
+        "className": {
+         "type": "string"
+        },
+        "dbId": {
+         "type": "integer"
+        },
+        "definition": {
+         "type": "string"
+        },
+        "displayName": {
+         "type": "string"
+        },
+        "name": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "schemaClass": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "className",
+        "dbId",
+        "definition",
+        "displayName",
+        "name",
+        "schemaClass"
+       ],
+       "type": "object"
+      },
+      "schemaClass": {
+       "type": "string"
+      },
+      "species": {
+       "items": {
+        "properties": {
+         "abbreviation": {
+          "type": "string"
+         },
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "taxId": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "abbreviation",
+         "className",
+         "dbId",
+         "displayName",
+         "name",
+         "schemaClass",
+         "taxId"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "speciesName": {
+       "type": "string"
+      },
+      "stId": {
+       "type": "string"
+      },
+      "stIdVersion": {
+       "type": "string"
+      },
+      "summation": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "schemaClass",
+         "text"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "category",
+      "className",
+      "compartment",
+      "dbId",
+      "displayName",
+      "input",
+      "isInDisease",
+      "isInferred",
+      "literatureReference",
+      "maxDepth",
+      "name",
+      "orthologousEvent",
+      "output",
+      "precedingEvent",
+      "regulatedBy",
+      "regulationReference",
+      "releaseDate",
+      "reviewStatus",
+      "schemaClass",
+      "species",
+      "speciesName",
+      "stId",
+      "stIdVersion",
+      "summation"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "list_pathways GET reactome.org/ContentService/data/mapping/UniProt/{id}/pathways": {
+   "samples": 4,
+   "shape": {
+    "items": {
+     "properties": {
+      "className": {
+       "type": "string"
+      },
+      "dbId": {
+       "type": "integer"
+      },
+      "displayName": {
+       "type": "string"
+      },
+      "doi": {
+       "type": "string"
+      },
+      "hasDiagram": {
+       "type": "boolean"
+      },
+      "hasEHLD": {
+       "type": "boolean"
+      },
+      "isInDisease": {
+       "type": "boolean"
+      },
+      "isInferred": {
+       "type": "boolean"
+      },
+      "lastUpdatedDate": {
+       "type": "string"
+      },
+      "maxDepth": {
+       "type": "integer"
+      },
+      "name": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "releaseDate": {
+       "type": "string"
+      },
+      "schemaClass": {
+       "type": "string"
+      },
+      "speciesName": {
+       "type": "string"
+      },
+      "stId": {
+       "type": "string"
+      },
+      "stIdVersion": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "className",
+      "dbId",
+      "displayName",
+      "doi",
+      "hasDiagram",
+      "hasEHLD",
+      "isInDisease",
+      "isInferred",
+      "lastUpdatedDate",
+      "maxDepth",
+      "name",
+      "releaseDate",
+      "schemaClass",
+      "speciesName",
+      "stId",
+      "stIdVersion"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200,
+    404
+   ]
+  },
+  "list_reactions GET reactome.org/ContentService/data/pathway/{id}/containedEvents": {
+   "samples": 1,
+   "shape": {
+    "items": {
+     "properties": {
+      "category": {
+       "type": "string"
+      },
+      "className": {
+       "type": "string"
+      },
+      "dbId": {
+       "type": "integer"
+      },
+      "definition": {
+       "type": "string"
+      },
+      "displayName": {
+       "type": "string"
+      },
+      "doi": {
+       "type": "string"
+      },
+      "eventOf": {
+       "items": {
+        "properties": {
+         "className": {
+          "type": "string"
+         },
+         "dbId": {
+          "type": "integer"
+         },
+         "displayName": {
+          "type": "string"
+         },
+         "hasDiagram": {
+          "type": "boolean"
+         },
+         "hasEHLD": {
+          "type": "boolean"
+         },
+         "hasEvent": {
+          "items": {
+           "properties": {
+            "className": {
+             "type": "string"
+            },
+            "dbId": {
+             "type": "integer"
+            },
+            "displayName": {
+             "type": "string"
+            },
+            "doi": {
+             "type": "string"
+            },
+            "eventOf": {
+             "items": {
+              "type": "integer"
+             },
+             "type": "array"
+            },
+            "hasDiagram": {
+             "type": "boolean"
+            },
+            "hasEHLD": {
+             "type": "boolean"
+            },
+            "isInDisease": {
+             "type": "boolean"
+            },
+            "isInferred": {
+             "type": "boolean"
+            },
+            "lastUpdatedDate": {
+             "type": "string"
+            },
+            "maxDepth": {
+             "type": "integer"
+            },
+            "name": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "releaseDate": {
+             "type": "string"
+            },
+            "schemaClass": {
+             "type": "string"
+            },
+            "speciesName": {
+             "type": "string"
+            },
+            "stId": {
+             "type": "string"
+            },
+            "stIdVersion": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "className",
+            "dbId",
+            "displayName",
+            "doi",
+            "eventOf",
+            "hasDiagram",
+            "hasEHLD",
+            "isInDisease",
+            "isInferred",
+            "lastUpdatedDate",
+            "maxDepth",
+            "name",
+            "releaseDate",
+            "schemaClass",
+            "speciesName",
+            "stId",
+            "stIdVersion"
+           ],
+           "type": [
+            "integer",
+            "object"
+           ]
+          },
+          "type": "array"
+         },
+         "isInDisease": {
+          "type": "boolean"
+         },
+         "isInferred": {
+          "type": "boolean"
+         },
+         "lastUpdatedDate": {
+          "type": "string"
+         },
+         "maxDepth": {
+          "type": "integer"
+         },
+         "name": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "releaseDate": {
+          "type": "string"
+         },
+         "schemaClass": {
+          "type": "string"
+         },
+         "speciesName": {
+          "type": "string"
+         },
+         "stId": {
+          "type": "string"
+         },
+         "stIdVersion": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "className",
+         "dbId",
+         "displayName",
+         "hasDiagram",
+         "hasEHLD",
+         "hasEvent",
+         "isInDisease",
+         "isInferred",
+         "lastUpdatedDate",
+         "maxDepth",
+         "name",
+         "releaseDate",
+         "schemaClass",
+         "speciesName",
+         "stId",
+         "stIdVersion"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "hasDiagram": {
+       "type": "boolean"
+      },
+      "hasEHLD": {
+       "type": "boolean"
+      },
+      "isChimeric": {
+       "type": "boolean"
+      },
+      "isInDisease": {
+       "type": "boolean"
+      },
+      "isInferred": {
+       "type": "boolean"
+      },
+      "lastUpdatedDate": {
+       "type": "string"
+      },
+      "maxDepth": {
+       "type": "integer"
+      },
+      "name": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "releaseDate": {
+       "type": "string"
+      },
+      "schemaClass": {
+       "type": "string"
+      },
+      "speciesName": {
+       "type": "string"
+      },
+      "stId": {
+       "type": "string"
+      },
+      "stIdVersion": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "category",
+      "className",
+      "dbId",
+      "definition",
+      "displayName",
+      "doi",
+      "eventOf",
+      "hasDiagram",
+      "hasEHLD",
+      "isChimeric",
+      "isInDisease",
+      "isInferred",
+      "lastUpdatedDate",
+      "maxDepth",
+      "name",
+      "releaseDate",
+      "schemaClass",
+      "speciesName",
+      "stId",
+      "stIdVersion"
+     ],
+     "type": [
+      "integer",
+      "object"
+     ]
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  }
+ },
+ "recorded": "2026-12-19",
+ "version": 1
+}

@@ -255,6 +255,17 @@ async def run_golden(
         backend=backend,
     )
 
+    if golden.miss:
+        if result.status is WeaveStatus.NO_MATCH:
+            return []
+        return [
+            (
+                f"golden ({golden.capability}, input={golden.input}): expected no match, "
+                f"got {result.status.value} (errors={list(result.errors)}) — a negative "
+                "control must be a miss"
+            )
+        ]
+
     if result.status is not WeaveStatus.OK:
         return [
             (
