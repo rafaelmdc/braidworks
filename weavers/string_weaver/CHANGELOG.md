@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Watch providers' releases and API definitions, and warn before an upstream change breaks answers (#456) (#570)
 - Watch upstream sources for changes: record answer shapes and compare them with baselines (#456) (#567)
 
 ## 0.3.6 (2026-12-18)
