@@ -36,6 +36,49 @@ jobs:
       - name: Test
         run: make test
 
+  python:
+    # The same suites on the newer Pythons we say we support (#459). Lint and the docs
+    # checks run once, in `test`.
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.2.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Sync workspace
+        run: uv sync --all-extras
+      - name: Test
+        run: make test
+
+  oldest:
+    # The lowest versions our packages declare (#459): other projects' libraries through
+    # uv's lowest-direct resolution, and braidworks-core at each package's own floor.
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    env:
+      UV_RESOLUTION: lowest-direct
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true  # core's older versions come from their release tags
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.2.0
+        with:
+          python-version: "3.12"
+      - name: Sync workspace with the oldest libraries
+        run: uv sync --all-extras
+      - name: Each package loads with its oldest braidworks-core
+        run: make floors-check
+      - name: Test
+        run: make test
+
   quickstart:
     # A newcomer's first run: fresh checkout, the README's install and commands, nothing
     # else. Offline (weave -> path) so third-party APIs never block a merge; the live
@@ -87,7 +130,7 @@ jobs:
           category: "/language:python"
 
   tag:
-    needs: [test, quickstart, artifacts, analyze]
+    needs: [test, python, oldest, quickstart, artifacts, analyze]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write

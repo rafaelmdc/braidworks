@@ -26,6 +26,9 @@ class GenCliDocsTests(unittest.TestCase):
         self.assertIn("usage: braidworks get ID… --have TYPE", get)
         self.assertIn("do not edit by hand", get)
 
+    @unittest.skipUnless(
+        sys.version_info[:2] == (3, 12), "argparse wraps help differently per Python version"
+    )
     def test_check_passes_on_the_committed_pages(self):
         self.assertEqual(gen_cli_docs.main(["--check"]), 0)
 

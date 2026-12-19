@@ -1,12 +1,12 @@
 [project]
 name = "weaverkit"
-version = "0.42.0"
+version = "0.42.1"
 description = "Guardrails for building Braidworks weavers: spec, scaffold, and conformance."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["braidworks-core>=0.62.0", "pyyaml>=6"]
+dependencies = ["braidworks-core>=0.62.0", "pyyaml>=6.0.1"]
 
 [project.urls]
 Repository = "https://github.com/rafaelmdc/braidworks"
@@ -15,12 +15,12 @@ Issues = "https://github.com/rafaelmdc/braidworks/issues"
 
 [project.optional-dependencies]
 test = [
-    "pytest>=8.0",
-    "pytest-asyncio>=0.23",
+    "pytest>=8.2",
+    "pytest-asyncio>=0.24",
     "httpx>=0.27",
     # Only to check the key table's prefixes and categories (tests/test_key_standards.py).
-    "bioregistry>=0.11",
-    "biolink-model>=4.2",
+    "bioregistry>=0.13.31",
+    "biolink-model>=4.3.0",
 ]
 # Optional GUI server (`weaverkit serve`). Kept out of the base install so weavers,
 # conformance, scaffold, and CI stay stdlib-only.

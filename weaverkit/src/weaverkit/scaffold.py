@@ -592,7 +592,7 @@ requires-python = ">=3.12"
 dependencies = [{{DEPS}}]
 
 [project.optional-dependencies]
-test = ["pytest>=8.0", "pytest-asyncio>=0.23", "weaverkit"]
+test = ["pytest>=8.2", "pytest-asyncio>=0.24", "weaverkit"]
 
 # Registers this weaver for entry-point discovery (weaverkit view / references,
 # arq workers, any registry-from-entry-points loader).

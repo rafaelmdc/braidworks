@@ -17,6 +17,7 @@ a weaver deterministic rather than improvised.
 make sync                 # set up the venv (uv sync --all-extras)
 make test                 # run every package's suite (core + weavers + weaverkit)
 make lint                 # ruff check across all packages
+make floors-check         # each package loads with the oldest braidworks-core it declares
 make fmt                  # ruff format
 
 # adding a weaver (weavers live under weavers/, e.g. weavers/ncbi_weaver/, weavers/example_weaver/):
@@ -33,7 +34,9 @@ make watch                           # probe API sources live, compare with thei
 make watch-record SOURCE=<db>        # re-record a source's baselines from live answers; review the diff
 ```
 
-CI runs `make lint` and `make test`; both must stay green.
+CI runs `make lint` and `make test`; both must stay green. The suites also run on Python
+3.13 and 3.14, and with the oldest library versions our packages declare. If that last job
+(`oldest`) fails, raise the floor in the package's `pyproject.toml`, don't pin the job.
 
 ## Adding a weaver: the Spec → Scaffold → Implement → Verify loop
 
