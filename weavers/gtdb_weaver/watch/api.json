@@ -18,6 +18,45 @@
    "passed": true
   }
  },
+ "api_definition": {
+  "GET /genome/{accession}/card": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:accession": true
+   }
+  },
+  "GET /genome/{accession}/taxon-history": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:accession": true
+   }
+  },
+  "GET /search/gtdb": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "query:filterText": false,
+    "query:gtdbSpeciesRepOnly": false,
+    "query:itemsPerPage": false,
+    "query:ncbiTypeMaterialOnly": false,
+    "query:page": false,
+    "query:search": true,
+    "query:searchField": false,
+    "query:sortBy": false,
+    "query:sortDesc": false
+   }
+  },
+  "GET /taxon/search/{taxon}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:taxon": true,
+    "query:limit": false
+   }
+  }
+ },
  "endpoints": {
   "describe_genome GET gtdb-api.ecogenomic.org/genome/{id}/card": {
    "samples": 1,
@@ -519,7 +558,7 @@
    ]
   },
   "describe_gtdb_taxonomy GET gtdb-api.ecogenomic.org/search/gtdb": {
-   "samples": 4,
+   "samples": 6,
    "shape": {
     "properties": {
      "rows": {
@@ -575,7 +614,7 @@
    ]
   },
   "describe_gtdb_taxonomy GET gtdb-api.ecogenomic.org/taxon/{id}/genomes": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "type": "array"
    },
@@ -585,5 +624,6 @@
   }
  },
  "recorded": "2026-12-19",
+ "release": "2.28.1",
  "version": 1
 }

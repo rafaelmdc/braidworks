@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import httpx
 from braidworks.core.observe import Observation
 
 from weaverkit.spec import WeaverSpec, load_spec
@@ -19,8 +20,15 @@ from weaverkit.watch import baseline as baselines
 from weaverkit.watch.classify import Verdict, classify, history_from_rows
 from weaverkit.watch.detectors import detect
 from weaverkit.watch.issues import Action
-from weaverkit.watch.model import BREAKING, Finding, KnownAnswer, Run
+from weaverkit.watch.model import BREAKING, Evidence, Finding, KnownAnswer, Run
 from weaverkit.watch.probes import probe_goldens
+from weaverkit.watch.signals import (
+    api_surface,
+    fetch_text,
+    load_definition,
+    parse_release,
+    release_from_headers,
+)
 
 
 @dataclass
@@ -33,6 +41,9 @@ class SourceResult:
     observations: list[Observation] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
     baseline_recorded: bool = False
+    release: str = ""
+    api_definition: dict[str, Any] = field(default_factory=dict)
+    signal_errors: list[str] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -42,6 +53,9 @@ class SourceResult:
             "observations": len(self.observations),
             "findings": [f.to_json() for f in self.findings],
             "baseline_recorded": self.baseline_recorded,
+            "release": self.release,
+            "api_operations": len(self.api_definition),
+            "signal_errors": self.signal_errors,
         }
 
 
@@ -64,8 +78,37 @@ async def watch_backend(
     source = weaver.MANIFEST.weaver_id
     observations += [o for o in extra if o.source == source and o.backend == backend]
     result = SourceResult(source, backend, answers, observations)
-    result.findings = detect(answers, observations, baseline)
+    watch_spec = spec.watch if spec.watch and spec.watch.backend == backend else None
+    used = set((baseline or {}).get("endpoints", {})) | {o.key for o in observations}
+    gather_signals(result, watch_spec, sorted(used))
+    evidence = Evidence(
+        source, backend, tuple(answers), tuple(observations),
+        release=result.release, api_definition=result.api_definition,
+        errors=tuple(result.signal_errors),
+    )  # fmt: skip
+    result.findings = detect(evidence, baseline)
     return result
+
+
+def gather_signals(result: SourceResult, watch: Any, endpoint_keys: Sequence[str]) -> None:
+    """Read the provider's release and API definition, as its ``[watch]`` table says.
+    A signal that cannot be read is noted in the summary, never judged: it is ours to
+    fix (a moved URL), not the source's answers."""
+    if watch is None:
+        return
+    if watch.version_header:
+        result.release = release_from_headers(result.observations, watch.version_header)
+    if watch.version_url:
+        try:
+            result.release = parse_release(fetch_text(watch.version_url))
+        except (httpx.HTTPError, OSError) as exc:
+            result.signal_errors.append(f"version: {type(exc).__name__}")
+    if watch.openapi_url:
+        try:
+            definition = load_definition(fetch_text(watch.openapi_url))
+            result.api_definition = api_surface(definition, endpoint_keys)
+        except (httpx.HTTPError, OSError, ValueError) as exc:
+            result.signal_errors.append(f"api definition: {type(exc).__name__}")
 
 
 def build_weaver(source: str) -> Any:
@@ -95,7 +138,10 @@ async def watch(
                     weaver, spec, backend, baseline=baselines.load(path), extra=extra
                 )
                 if record_baselines:
-                    baselines.record(path, result.observations, date, result.answers)
+                    baselines.record(
+                        path, result.observations, date, result.answers,
+                        release=result.release, api_definition=result.api_definition,
+                    )  # fmt: skip
                     result.baseline_recorded = True
                     result.findings = []
                 results.append(result)
@@ -143,6 +189,9 @@ def summary(
             f"| {r.source} | {r.backend} | {verdict} | {passed}/{len(r.answers)} "
             f"| {len(r.observations)} | {len(breaking)} | {other} |"
         )
+    notes = [f"{r.source}: {e}" for r in results for e in r.signal_errors]
+    if notes:
+        lines += ["", "### Signals not read", ""] + [f"- {n}" for n in notes]
     if actions:
         lines += ["", "### Issues", ""] + [f"- {a.line()}" for a in actions]
         for a in actions:

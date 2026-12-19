@@ -78,6 +78,9 @@ def record(
     observations: Iterable[Observation],
     date: str,
     answers: Iterable[KnownAnswer] = (),
+    *,
+    release: str = "",
+    api_definition: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Merge ``observations`` into the baseline at ``path`` and write it, with which known
     answers held (only those are judged later)."""
@@ -98,6 +101,10 @@ def record(
         "answers": dict(sorted(held.items())),
         "endpoints": dict(sorted(endpoints.items())),
     }
+    if release or current.get("release"):
+        data["release"] = release or current["release"]
+    if api_definition or current.get("api_definition"):
+        data["api_definition"] = api_definition or current["api_definition"]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return data

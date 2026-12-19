@@ -113,3 +113,7 @@ expect = { "protein.interaction.count" = 2, "protein.interaction.partners.total"
 capability = "list_interactions"
 input = { "protein.uniprot.accession" = "X0X0X0" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
+[watch]
+version_url = "https://string-db.org/api/json/version"

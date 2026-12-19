@@ -103,6 +103,25 @@ the watch judges a positive golden by its fields, not its values (those move ups
 exact values are checked offline only.
 
 
+## `[watch]`: what else the provider publishes (#456)
+
+Optional. Tells `weaverkit watch` where the provider announces change, beyond its
+answers:
+
+```toml
+[watch]
+backend = "api"            # default; the backend these signals belong to
+version_url = "https://api.ncbi.nlm.nih.gov/datasets/v2/version"   # text or JSON
+version_header = "x-uniprot-release"   # or: a response header carrying the release
+openapi_url = "https://www.ncbi.nlm.nih.gov/datasets/docs/v2/openapi3/openapi3.docs.yaml"
+```
+
+A new release is logged as expected data change. From the OpenAPI definition (JSON or
+YAML) only the operations the source calls are kept in its baseline: an operation or
+parameter removed, or a parameter newly required, opens a notice before a known answer
+breaks; an operation marked `deprecated` opens a deprecation notice. URLs must be
+`https://`.
+
 ## `[backend.<name>]`: how the provider wants to be asked (#550)
 
 One table per API backend; the keys are the fields of `braidworks.core.RequestPolicy`.

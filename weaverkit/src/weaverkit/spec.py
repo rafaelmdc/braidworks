@@ -193,6 +193,45 @@ class GoldenSpec:
             raise SpecError(f"golden 'input'/'expect' must be tables: {exc}") from None
 
 
+_WATCH_KEYS = ("backend", "version_url", "version_header", "openapi_url")
+
+
+@dataclass(frozen=True)
+class WatchSpec:
+    """What else a provider publishes for the upstream watch (#456): a version endpoint
+    or release header, and an OpenAPI definition. Read by ``weaverkit watch``."""
+
+    backend: str = "api"
+    version_url: str = ""
+    version_header: str = ""
+    openapi_url: str = ""
+    unknown: tuple[str, ...] = ()
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> WatchSpec:
+        return cls(
+            backend=str(data.get("backend", "api")),
+            version_url=str(data.get("version_url", "")),
+            version_header=str(data.get("version_header", "")),
+            openapi_url=str(data.get("openapi_url", "")),
+            unknown=tuple(sorted(str(k) for k in data if k not in _WATCH_KEYS)),
+        )
+
+
+def validate_watch(watch: WatchSpec, backends: set[str]) -> list[str]:
+    """Problems with a ``[watch]`` table."""
+    problems = [f"[watch] has unknown key {key!r}" for key in watch.unknown]
+    if watch.backend not in backends:
+        problems.append(
+            f"[watch] backend {watch.backend!r} has no [backend.{watch.backend}] request policy"
+        )
+    for name in ("version_url", "openapi_url"):
+        url = getattr(watch, name)
+        if url and not url.startswith("https://"):
+            problems.append(f"[watch] {name} must be an https:// URL")
+    return problems
+
+
 @dataclass(frozen=True)
 class BulkSpec:
     """A bulk-file source: one backend builds a large local DB from a download.
@@ -360,6 +399,7 @@ class WeaverSpec:
     # the keys are core RequestPolicy fields. Kept raw so validate_spec can report.
     backend_policies: dict[str, dict] = field(default_factory=dict)
     golden: tuple[GoldenSpec, ...] = field(default_factory=tuple)
+    watch: WatchSpec | None = None
     # Optional ``[types]`` table: per-weaver descriptions that override the key
     # registry for types this weaver consumes or produces.
     type_overrides: dict[str, str] = field(default_factory=dict)
@@ -449,6 +489,7 @@ class WeaverSpec:
                 },
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
+                watch=WatchSpec.from_dict(data["watch"]) if "watch" in data else None,
                 type_overrides={str(k): str(v) for k, v in data.get("types", {}).items()},
                 new_keys={
                     str(k): str(v.get("description", "") if isinstance(v, dict) else v)
@@ -589,6 +630,8 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
     :class:`SpecError` by the loader instead; this checks *meaning*.
     """
     problems: list[str] = []
+    if spec.watch is not None:
+        problems += validate_watch(spec.watch, set(spec.backend_policies))
     for cap in spec.capabilities:
         if cap.chunk_size is not None and (
             isinstance(cap.chunk_size, bool)

@@ -144,3 +144,7 @@ expect = { "structure.alphafold.entry_id" = "AF-P04637-F1" }
 capability = "describe_model"
 input = { "protein.uniprot.accession" = "NOTAREALACC" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
+[watch]
+openapi_url = "https://alphafold.ebi.ac.uk/api/openapi.json"

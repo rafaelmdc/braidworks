@@ -21,6 +21,53 @@
    "passed": true
   }
  },
+ "api_definition": {
+  "GET /data/database/version": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "query:includeRef": false,
+    "query:view": false
+   }
+  },
+  "GET /data/mapping/{resource}/{identifier}/pathways": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:identifier": true,
+    "path:resource": true,
+    "query:includeRef": false,
+    "query:species": false,
+    "query:view": false
+   }
+  },
+  "GET /data/participants/{id}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:id": true,
+    "query:includeRef": false,
+    "query:view": false
+   }
+  },
+  "GET /data/pathway/{id}/containedEvents": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:id": true,
+    "query:includeRef": false,
+    "query:view": false
+   }
+  },
+  "POST /data/query/ids": {
+   "body": true,
+   "deprecated": false,
+   "parameters": {
+    "query:includeRef": false,
+    "query:view": false
+   }
+  }
+ },
  "endpoints": {
   "describe_pathway GET reactome.org/ContentService/data/database/version": {
    "samples": 1,
@@ -96,7 +143,7 @@
    ]
   },
   "describe_pathway POST reactome.org/ContentService/data/query/ids": {
-   "samples": 3,
+   "samples": 4,
    "shape": {
     "items": {
      "properties": {
@@ -1392,7 +1439,7 @@
    ]
   },
   "list_pathways GET reactome.org/ContentService/data/mapping/UniProt/{id}/pathways": {
-   "samples": 4,
+   "samples": 6,
    "shape": {
     "items": {
      "properties": {
@@ -1737,5 +1784,6 @@
   }
  },
  "recorded": "2026-12-19",
+ "release": "99",
  "version": 1
 }

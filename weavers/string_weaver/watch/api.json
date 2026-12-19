@@ -40,7 +40,7 @@
    ]
   },
   "list_interactions GET version-12-5.string-db.org/api/json/get_string_ids": {
-   "samples": 5,
+   "samples": 7,
    "shape": {
     "items": {
      "properties": {
@@ -84,7 +84,7 @@
    ]
   },
   "list_interactions GET version-12-5.string-db.org/api/json/interaction_partners": {
-   "samples": 3,
+   "samples": 4,
    "shape": {
     "items": {
      "properties": {
@@ -171,5 +171,6 @@
   }
  },
  "recorded": "2026-12-19",
+ "release": "12.5",
  "version": 1
 }
