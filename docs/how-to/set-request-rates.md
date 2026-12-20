@@ -31,6 +31,9 @@ source answers 429 or 503, Braidworks halves the limit, waits (honouring `Retry-
 retries up to three more times, and grows the limit back as answers succeed, never above
 what the source declares. To be gentler on a shared or slow network:
 
+<!-- run: first
+printf 'Escherichia coli\nBacteroides fragilis\n' > taxa.txt
+-->
 ```bash
 braidworks get --in-file taxa.txt --in-type organism.name --want ncbi.taxon.id --max-in-flight 1
 ```

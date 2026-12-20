@@ -16,6 +16,7 @@ In a terminal, get the code, install every source with the browser interface, an
 start it. The install downloads no biological databases. If you already have a
 checkout, start from its root instead of cloning again.
 
+<!-- run: skip: serves until stopped; the browser app has its own tests -->
 ```bash
 git clone https://github.com/rafaelmdc/braidworks
 cd braidworks

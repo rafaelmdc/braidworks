@@ -9,6 +9,7 @@ why, how many items a list really has, and the references to cite.
 
 The server needs the `mcp` extra:
 
+<!-- run: skip: waits for an agent; the MCP server has its own tests -->
 ```bash
 pip install "braidworks[mcp]"
 braidworks mcp            # runs on stdio; your MCP client starts it
@@ -16,6 +17,7 @@ braidworks mcp            # runs on stdio; your MCP client starts it
 
 Most clients take the command to start. For Claude Code:
 
+<!-- run: skip: needs Claude Code -->
 ```bash
 claude mcp add braidworks -- braidworks mcp
 ```

@@ -74,6 +74,7 @@ controls belong in [related-entity usage](../how-to/follow-related-entities.md).
 
 Create a file named `proteins.csv` in the checkout with this content:
 
+<!-- run: save proteins.csv -->
 ```csv
 protein.query
 P04637

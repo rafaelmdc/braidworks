@@ -63,6 +63,13 @@ Pass a `pathlib.Path` to a `.csv`, `.tsv` or Excel `.xlsx` file. Say which colum
 your IDs with `column=` and what they are with `have=`; pick an Excel sheet with
 `sheet=` (the first sheet otherwise):
 
+<!-- run: first python
+import pandas as pd
+
+samples = pd.DataFrame({"Gene": ["TP53", "BRCA1"], "Taxon": ["9606", "9606"]})
+samples.to_csv("samples.csv", index=False)
+samples.to_excel("samples.xlsx", sheet_name="Genes", index=False)
+-->
 ```python
 from pathlib import Path
 
@@ -78,6 +85,9 @@ them, so name resolution can still recognise them. A file whose header row alrea
 names each column's field needs no `column=`, and a file with one value per line works
 when you say what the values are with `have`:
 
+<!-- run: first
+printf 'protein.query\nTP53\nMDM2\n' > proteins.csv
+-->
 ```python
 from pathlib import Path
 
@@ -138,6 +148,9 @@ A row the source matched but flagged (for example a misspelling such as
 A field that holds several values, such as `go.term` or `structure.pdb.ids`, comes
 back whole, as a `bw.Listing`: an ordinary Python list that also knows its size.
 
+<!-- run: first python
+result = bw.get(["P04637"], have="protein.uniprot.accession", want="go.term")
+-->
 ```python
 terms = result.rows[0]["go.term"]
 len(terms)        # how many you have
@@ -161,6 +174,9 @@ It displays as `25+`; a partial list whose true size is known displays as
 
 ## Export to pandas or a file
 
+<!-- run: first python
+result = bw.get(["P04637"], have="protein.uniprot.accession", want=["protein.name", "go.term"])
+-->
 ```python
 frame = result.to_pandas()                       # one row per input
 long = result.to_pandas(explode="go.term")       # one row per GO term

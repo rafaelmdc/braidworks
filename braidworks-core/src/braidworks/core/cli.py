@@ -1365,7 +1365,8 @@ def _cmd_setup(args: argparse.Namespace) -> int:
                     dataset, dataset.path_in(folder, params or None), params or None
                 )
                 row = state.to_json()
-                if args.verify and state.state == "ready":
+                # data that ships with the package has no build record to compare with
+                if args.verify and state.state == "ready" and not dataset.bundled:
                     row["verified"] = localdata.verify(state.path, dataset)
                 rows.append(row)
                 checks.append((providers[name], dataset, state))

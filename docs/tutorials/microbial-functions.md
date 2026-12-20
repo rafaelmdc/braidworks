@@ -47,6 +47,7 @@ uv run braidworks get Methylococcus --have organism.name \
 The shell overwrites an existing `methylococcus.json`; use a new filename to retain
 an earlier result. Save the script below as `inspect_ecology.py`:
 
+<!-- run: save inspect_ecology.py -->
 ```python
 import json
 from pathlib import Path
@@ -66,6 +67,7 @@ if evidence is not None:
 
 Run it:
 
+<!-- run: live -->
 ```bash
 uv run python inspect_ecology.py
 ```

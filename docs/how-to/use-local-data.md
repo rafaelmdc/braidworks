@@ -28,6 +28,7 @@ source over the network; `--offline` skips that. In Python,
 
 ## Set up a source
 
+<!-- run: skip: downloads every source; the README runs `braidworks setup ncbi` -->
 ```bash
 braidworks setup ncbi              # shows download size, built size and licence, then asks
 braidworks setup ncbi --yes        # without asking
@@ -59,6 +60,10 @@ the local copy is missing, has no data, or fails. For a reproducible run, use
 `local_only`: it never reaches the network, and a source whose local data is missing
 stops the run with a message naming the setup command.
 
+<!-- run: first
+braidworks setup ncbi
+printf 'Escherichia coli\nBacteroides fragilis\n' > taxa.txt
+-->
 ```bash
 braidworks get --in-file taxa.txt --in-type organism.name \
   --want ncbi.taxon.id --policy local_only --format tsv > taxonomy.tsv
@@ -96,6 +101,7 @@ archive is your own file, so only their age is shown.
 
 Building takes time and memory. A published snapshot replaces the build with a download:
 
+<!-- run: skip: needs a published snapshot (#482) -->
 ```bash
 braidworks setup ncbi --snapshot 10.5281/zenodo.123456   # a Zenodo DOI, record link or folder
 ```
@@ -106,6 +112,7 @@ same data would. Cite the snapshot's DOI to pin the data a result came from.
 
 To make one, build the data, then pack it:
 
+<!-- run: skip: packs several GB; core's snapshot tests cover it -->
 ```bash
 braidworks setup ncbi --pack deposit/ncbi   # each dataset gzipped, plus braidworks-snapshot.json
 ```

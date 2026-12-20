@@ -43,6 +43,17 @@ jobs:
         run: |
           set -o pipefail
           make -k test KEEP_GOING=1 2>&1 | tee live.log
+      - name: Documentation code blocks (real network calls)
+        # Every tutorial and how-to guide, start to finish, as a reader runs it (#460).
+        if: always()
+        run: make docs-run LIVE=1
+      - name: README example table
+        # Says in the job summary what moved; `make readme-example` rewrites the table.
+        if: always()
+        continue-on-error: true
+        run: |
+          echo "## README example" >> "$GITHUB_STEP_SUMMARY"
+          uv run python tools/gen_readme_example.py --diff >> "$GITHUB_STEP_SUMMARY"
       - name: Surface green-lightable upstream warnings
         if: always()  # run even when a real (hard) failure red-lined the job
         run: |

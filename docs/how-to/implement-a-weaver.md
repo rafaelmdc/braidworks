@@ -47,6 +47,7 @@ See the [spec field reference](../../weaverkit/README.md#weaverspectoml-field-re
 Run from the repository root after [contributor setup](../../CONTRIBUTING.md).
 Replace `your_source` and the spec path with your chosen names:
 
+<!-- run: skip: needs the reader's own spec; weaverkit's tests scaffold and verify one -->
 ```bash
 make verify-weaver SPEC=path/to/weaver.spec.toml
 make new-weaver SPEC=path/to/weaver.spec.toml DEST=weavers/your_source_weaver
@@ -150,6 +151,7 @@ contract tests. Replace `TODO-real-input` in the opt-in live test.
 
 Run these from the repository root, substituting the actual package name:
 
+<!-- run: skip: needs the reader's own source -->
 ```bash
 make verify-weaver SPEC=weavers/your_source_weaver/weaver.spec.toml PACKAGE=your_source_weaver
 make -C weavers/your_source_weaver test
@@ -169,6 +171,7 @@ Makefile targets.
 
 After touching an API backend, also run its known-truth live check:
 
+<!-- run: skip: needs the reader's own source -->
 ```bash
 BRAIDWORKS_RUN_LIVE=1 make -C weavers/your_source_weaver test-live
 ```

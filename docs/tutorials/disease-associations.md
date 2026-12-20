@@ -22,6 +22,7 @@ The SQLite database occupied about 45 MB in our verification; provider size can 
 
 Save this complete script as `inspect_disease.py` in the checkout:
 
+<!-- run: save inspect_disease.py -->
 ```python
 import json
 from pathlib import Path
@@ -65,6 +66,7 @@ with bw.Session(registry=registry) as s:
 ignored by git; keep it on local disk. The session uses only the registry you built,
 and closes the source when the `with` block ends. Run the script:
 
+<!-- run: live -->
 ```bash
 uv run python inspect_disease.py
 ```

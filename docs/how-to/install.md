@@ -34,6 +34,7 @@ when a compatible wheel is unavailable.
 
 ## Start the browser
 
+<!-- run: skip: serves until stopped; the browser app has its own tests -->
 ```bash
 uv run braidworks serve
 ```
@@ -49,6 +50,7 @@ you do not name, including sources a previous tutorial installed. Name all the s
 you want to keep in one command, and run commands with `uv run --no-sync` so `uv` does
 not reinstall the rest:
 
+<!-- run: skip: would remove the other sources from this environment -->
 ```bash
 uv sync --package uniprot-weaver --package pdbe-weaver \
     --package quickgo-weaver --package string-weaver
@@ -59,6 +61,7 @@ uv run --no-sync braidworks doctor
 
 Build all workspace distributions:
 
+<!-- run: skip: CI's artifacts job builds and installs every package -->
 ```bash
 uv build --all-packages --out-dir /tmp/braidworks-artifacts
 ```
@@ -67,6 +70,7 @@ Then, in a separate directory, install everything from the `braidworks` meta-pac
 wheel. It contains no code: its requirements pull in core, the browser and every public
 source from the same directory, and third-party libraries from PyPI:
 
+<!-- run: skip: CI's artifacts job builds and installs every package -->
 ```bash
 uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python \
@@ -80,6 +84,7 @@ without creating an environment. To install fewer sources, name core and the
 selected weaver wheels together instead. The glob patterns select the independently
 versioned wheel filenames produced above:
 
+<!-- run: skip: CI's artifacts job builds and installs every package -->
 ```bash
 uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python \

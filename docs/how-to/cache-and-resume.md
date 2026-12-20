@@ -40,6 +40,7 @@ changed identities require a new run. These checks do not freeze a live API data
 Inspect `runs RUN_ID` to get the pending review key and candidate list. Then submit
 the decision using that key. For example, **if the reported key is `node:0`**:
 
+<!-- run: skip: needs the reader's own run id and review key -->
 ```bash
 uv run braidworks resume RUN_ID --run-db data/runs.sqlite \
     --decision node:0=select:0
