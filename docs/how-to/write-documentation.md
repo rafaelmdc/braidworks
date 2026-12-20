@@ -54,6 +54,29 @@ rewritten. When you move a page, update every link to it in the same change (no 
 at old paths); `make links-check` finds any you missed. Generated files (`reference/keys-index.md`,
 `reference/weavers-index.tsv`) are rebuilt with `make index`, never edited by hand.
 
+## Code blocks must run
+
+Every `bash` and `python` block in the README, the tutorials and the how-to guides is run:
+offline on each pull request, and for real every Monday. Each page runs top to bottom in
+an empty folder, as a reader would follow it. Try yours with:
+
+<!-- run: skip: needs the writer's own page -->
+```bash
+make docs-run PAGES=docs/how-to/your-page.md          # offline
+make docs-run PAGES=docs/how-to/your-page.md LIVE=1   # with real queries
+```
+
+When a block needs something a reader would already have, or cannot run at all, say so in
+an HTML comment before it. Readers don't see these:
+
+- `run: first`, then commands on the next lines: make the reader's file, for example.
+- `run: save NAME`: write the block to a file that a later block uses.
+- `run: live`: the block needs the network, or the output of a block that does.
+- `run: skip: REASON`: leave the block out. Give the reason.
+
+`tools/run_docs.py` describes them in full. The README's example table is generated:
+`make readme-example` rewrites it from a real run.
+
 ## Page templates
 
 Start a new page from the template for its type, then delete what does not apply.

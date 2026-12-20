@@ -6,7 +6,7 @@
 # workspace glob), so a newly scaffolded weaver is tested and linted with no edit here.
 
 PHONY_DOCS = docs-site docs-serve changelog
-.PHONY: $(PHONY_DOCS) api-docs capability-docs cli-docs docs-check links-check quickstart-check help sync test floors-check test-tools test-core test-kit test-weavers new-weaver verify-weaver watch watch-record index view serve serve-stop lint fmt clean tags tags-check
+.PHONY: $(PHONY_DOCS) api-docs capability-docs cli-docs docs-check links-check docs-run readme-example quickstart-check help sync test floors-check test-tools test-core test-kit test-weavers new-weaver verify-weaver watch watch-record index view serve serve-stop lint fmt clean tags tags-check
 
 # Every weaver package directory (each has its own Makefile + src/ + tests/).
 WEAVER_DIRS := $(sort $(dir $(wildcard weavers/*/Makefile)))
@@ -120,6 +120,12 @@ clean:  ## Remove caches and build artifacts
 
 links-check:  ## Check that relative Markdown links and heading anchors resolve
 	python3 tools/check_links.py
+
+docs-run:  ## Run the docs' code blocks offline (LIVE=1 for real; PAGES=docs/how-to/x.md for some)
+	uv run python tools/run_docs.py $(if $(LIVE),--live) $(PAGES)
+
+readme-example:  ## Rewrite the README's example table from a real run of its example
+	uv run python tools/gen_readme_example.py
 
 quickstart-check:  ## Run the README quickstart offline (LIVE=1 runs the real queries)
 	python3 tools/check_quickstart.py $(if $(LIVE),--live)

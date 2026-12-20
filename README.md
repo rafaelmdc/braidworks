@@ -26,12 +26,14 @@ result.to_pandas()
 
 ![Route from the human TP53 gene symbol through UniProt accession P04637 to PDBe structures, QuickGO terms, and Reactome pathways.](docs/assets/readme-route.svg)
 
-`result.to_pandas()` returns one row per gene, with a list in each requested field. Both genes resolved in this run on 5 December 2026. The table shows a sample from each list alongside its size.
+<!-- example: start (make readme-example) -->
+`result.to_pandas()` returns one row per gene, with a list in each requested field. Both genes resolved in this run on 20 December 2026. The table shows the first item of each list alongside the list's size.
 
 | Gene | PDBe structures | QuickGO terms | Reactome pathways |
 | --- | --- | --- | --- |
-| TP53 | `9r2q`<br>321 structures | `GO:0000122`<br>131 terms | Oxidative Stress Induced Senescence<br>46 pathways |
+| TP53 | `9r2q`<br>321 structures | `GO:0000122`<br>131 terms | Activation of NOXA and translocation to mitochondria<br>46 pathways |
 | BRCA1 | `8rs8`<br>33 structures | `GO:0000151`<br>78 terms | Meiotic synapsis<br>28 pathways |
+<!-- example: end -->
 
 Inspect `result.route` for the lookups that ran, `result.references` for source citations, and `result.missing` for requested fields that came back empty. [Python walkthrough](docs/tutorials/first-analysis-in-python.md)
 
@@ -54,6 +56,7 @@ Query the same two genes once, then use `braidworks table` to extract any reques
 
 ![Terminal recording of a Braidworks query saved to proteins.json, followed by separate PDB and Gene Ontology tables](docs/assets/readme-cli-table.gif)
 
+<!-- run: live -->
 ```bash
 uv run braidworks get TP53 BRCA1 \
   --have protein.query --param organism=9606 \
@@ -88,6 +91,9 @@ Where a weaver has both backends, you can switch between a web API and a prepare
 
 For example, build a SQLite database from the NCBI taxonomy dump, then resolve a file of organism names against it:
 
+<!-- run: first
+printf 'Escherichia coli\nBacteroides fragilis\n' > taxa.txt
+-->
 ```bash
 uv run braidworks setup ncbi
 uv run braidworks get --in-file taxa.txt --in-type organism.name \

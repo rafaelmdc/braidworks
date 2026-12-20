@@ -16,6 +16,9 @@ Each ID becomes one row, labelled by the ID. A repeated ID stays a separate row.
 
 ## Read one ID per line from a file
 
+<!-- run: first
+printf 'P04637\nP38398\n' > accessions.txt
+-->
 ```bash
 uv run braidworks get --in-file accessions.txt --in-type protein.query \
     --want protein.name,structure.pdb.ids --format tsv > structures.tsv
@@ -30,6 +33,7 @@ with `--param organism=9606`.
 For CSV or TSV, use field names as headers. This file starts some rows from a query and
 others from an exact accession:
 
+<!-- run: save inputs.csv -->
 ```csv
 protein.query,protein.uniprot.accession
 P04637,
@@ -69,6 +73,13 @@ gene symbols to human, `--param organism=9606` does.
 Point `--in-file` at a `.csv`, `.tsv` or Excel `.xlsx` file and name the column that
 holds your IDs, with its field:
 
+<!-- run: first python
+import pandas as pd
+
+samples = pd.DataFrame({"Gene": ["TP53", "BRCA1"], "Taxon": ["9606", "9606"]})
+samples.to_csv("samples.csv", index=False)
+samples.to_excel("samples.xlsx", sheet_name="Genes", index=False)
+-->
 ```bash
 uv run braidworks get --in-file samples.xlsx --sheet Genes \
     --column Gene=protein.query --want protein.name --format csv
@@ -92,7 +103,8 @@ To keep where the data came from, save to files instead of printing:
 ```bash
 uv run braidworks get --in-file samples.csv --column Gene=protein.query \
     --want protein.name --out results.xlsx            # Results + Sources sheets, results.bib
-uv run braidworks get ... --out results.csv --include results   # just the table
+uv run braidworks get --in-file samples.csv --column Gene=protein.query \
+    --want protein.name --out results.csv --include results   # just the table
 ```
 
 `--out` writes every part unless `--include` narrows it: `results` (the table), `sources`
@@ -127,6 +139,7 @@ Omit the filename to read the result from stdin. Use `--format lines` for just
 the nonempty scalar values, one per line, with no header. For example, to feed
 returned PDB IDs into a second lookup:
 
+<!-- run: live -->
 ```bash
 uv run braidworks table structure.pdb.ids --format lines < proteins.json \
     | uv run braidworks get --in-file - --in-type pdb.id --want structure.pdb.title --format tsv

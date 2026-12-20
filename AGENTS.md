@@ -30,6 +30,8 @@ make serve                # the browser app: Look up, Sources, Saved (needs the 
 
 uv run weaverkit references          # print the source citations for all discovered weavers
 make tags-check                      # list any package versions missing a release tag
+make docs-run                        # run the docs' code blocks offline (LIVE=1 for real)
+make readme-example                  # rewrite the README's example table from a real run
 make watch                           # probe API sources live, compare with their baselines (#456)
 make watch-record SOURCE=<db>        # re-record a source's baselines from live answers; review the diff
 ```

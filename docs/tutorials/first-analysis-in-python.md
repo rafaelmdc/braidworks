@@ -15,6 +15,7 @@ In a terminal, get the code and create its environment, which includes every sou
 and pandas support. It downloads no biological databases. If you already have a
 checkout, start from its root instead of cloning again.
 
+<!-- run: skip: starts Jupyter; the Python blocks below run in one interpreter -->
 ```bash
 git clone https://github.com/rafaelmdc/braidworks
 cd braidworks

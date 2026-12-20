@@ -210,3 +210,14 @@ def test_an_outage_or_a_refusal_is_unknown_not_gone():
         "plain": ("unknown", "ConnectTimeout"),
         "dated": ("unknown", "status 503"),
     }
+
+
+def test_verify_does_not_accuse_data_that_ships_with_the_package(monkeypatch, capsys, tmp_path):
+    from braidworks.core import localdata
+    from tests.test_cli import _run
+
+    provider = _Ready(tmp_path, LatestRelease("R1"))  # bundled: no build record to compare
+    monkeypatch.setattr(localdata, "sources", lambda: {"pdbe": provider})
+    assert _run("setup", "--verify", "--offline") == 0
+    out = capsys.readouterr().out
+    assert "ships with the package" in out and "CHANGED" not in out

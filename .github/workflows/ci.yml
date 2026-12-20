@@ -33,6 +33,8 @@ jobs:
         run: make docs-check
       - name: Documentation links
         run: make links-check
+      - name: Documentation code blocks (offline)
+        run: make docs-run
       - name: Test
         run: make test
 

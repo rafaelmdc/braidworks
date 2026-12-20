@@ -38,6 +38,7 @@ table, so they need a demo name.
 
 ## Show the browser on the sample data
 
+<!-- run: skip: serves until stopped; the browser app has its own tests -->
 ```bash
 uv run braidworks demo --serve
 ```
