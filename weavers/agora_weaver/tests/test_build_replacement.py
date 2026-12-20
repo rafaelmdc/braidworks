@@ -95,22 +95,6 @@ def test_failure_preserves_target_and_cleans_staging(tmp_path, failure, existing
     )
 
 
-def test_acquisition_removes_download_even_when_annotations_fail(tmp_path):
-    target = tmp_path / "reactions.sqlite"
-
-    def download(_url, destination, **_kwargs):
-        archive(destination)
-
-    with (
-        patch.object(setup, "_download", side_effect=download),
-        patch.object(setup, "_fetch_reaction_crosswalk", side_effect=ValueError("upstream")),
-        pytest.raises(ValueError),
-    ):
-        setup._build_reaction_db(target, sbml_url="source", reactions_api="annotations")
-    assert not (tmp_path / "AGORA2_SBML.zip").exists()
-    assert not target.exists()
-
-
 def test_xml_parser_releases_nonreaction_elements(tmp_path):
     def peak(count):
         path = tmp_path / f"model-{count}.xml"

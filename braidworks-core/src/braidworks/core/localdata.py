@@ -515,6 +515,16 @@ def _find(source: LocalDataSource, name: str | None) -> LocalDataset:
     raise ValueError(f"no dataset {name!r}; datasets: {[d.name for d in datasets]}")
 
 
+def input_address(
+    source: LocalDataSource, dataset: LocalDataset, data_input: DataInput, params: dict[str, Any]
+) -> str:
+    """Where one file input is downloaded from; empty for a file the user supplies."""
+    resolve = getattr(source, "input_url", None)
+    if resolve:
+        return resolve(dataset, data_input, params)
+    return data_input.url.format(**params)
+
+
 def setup_command(dataset: LocalDataset) -> str:
     return f"braidworks setup {dataset.source}" + (
         f" --dataset {dataset.name}" if dataset.name != dataset.source else ""
@@ -653,12 +663,7 @@ def setup(
             else:
                 url = (urls or {}).get(data_input.name)
                 if url is None:
-                    resolve = getattr(source, "input_url", None)
-                    url = (
-                        resolve(dataset, data_input, effective)
-                        if resolve
-                        else data_input.url.format(**effective)
-                    )
+                    url = input_address(source, dataset, data_input, effective)
                 fetch_file = getattr(source, "download", None)
                 if fetch_file is not None:
                     fetch_file(url, dest, report)

@@ -73,3 +73,37 @@ def test_the_issue_names_both_releases():
     results = watch_local({"toy": Provider(LatestRelease("R232", pinned="R226"))})
     (verdict,) = decide(results, [], RUN)
     assert "R226 to R232" in render_body(verdict, RUN, "")
+
+
+# --- download addresses (#572) ----------------------------------------------------------
+
+
+def _with_downloads(monkeypatch, *states):
+    from braidworks.core.releases import DownloadCheck
+    from weaverkit.watch import run
+
+    checks = [DownloadCheck("toy", "table", f"file{i}", *s) for i, s in enumerate(states)]
+    monkeypatch.setattr(run, "check_downloads", lambda provider: checks)
+    return watch_local({"toy": NoReleases()})
+
+
+def test_a_moved_download_breaks_the_source_even_without_releases(monkeypatch):
+    from weaverkit.watch.issues import render_body
+
+    results = _with_downloads(monkeypatch, ("ok", ""), ("gone", "a web page instead of the file"))
+    (verdict,) = decide(results, [], RUN)
+    assert (verdict.backend, verdict.verdict) == ("local", "broke")
+    assert ISSUE_LABELS[verdict.verdict] == "upstream-break"
+    body = render_body(verdict, RUN, "")
+    assert "table file1" in body and "a web page instead of the file" in body
+
+
+def test_downloads_in_place_are_healthy_so_the_issue_can_close(monkeypatch):
+    (verdict,) = decide(_with_downloads(monkeypatch, ("ok", "")), [], RUN)
+    assert verdict.verdict == HEALTHY
+
+
+def test_a_download_that_could_not_be_checked_is_only_noted(monkeypatch):
+    results = _with_downloads(monkeypatch, ("unknown", "status 503"))
+    assert decide(results, [], RUN) == []
+    assert "toy: download table file0: status 503" in summary(RUN, results)

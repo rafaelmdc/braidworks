@@ -15,7 +15,14 @@ from typing import Any
 import httpx
 from braidworks.core.localdata import status_of
 from braidworks.core.observe import Observation
-from braidworks.core.releases import NEWER, UNPUBLISHED, check_releases
+from braidworks.core.releases import (
+    GONE,
+    NEWER,
+    UNKNOWN,
+    UNPUBLISHED,
+    check_downloads,
+    check_releases,
+)
 
 from weaverkit.spec import WeaverSpec, load_spec
 from weaverkit.watch import baseline as baselines
@@ -45,6 +52,7 @@ class SourceResult:
     baseline_recorded: bool = False
     release: str = ""
     pinned: str = ""  # local data: the release this repository names
+    downloads: int = 0  # local data: how many of its files' addresses could be checked
     api_definition: dict[str, Any] = field(default_factory=dict)
     signal_errors: list[str] = field(default_factory=list)
 
@@ -58,6 +66,7 @@ class SourceResult:
             "baseline_recorded": self.baseline_recorded,
             "release": self.release,
             "pinned": self.pinned,
+            "downloads": self.downloads,
             "api_operations": len(self.api_definition),
             "signal_errors": self.signal_errors,
         }
@@ -161,7 +170,10 @@ def watch_local(providers: Mapping[str, Any]) -> list[SourceResult]:
 
     Only a source whose release this repository names (GTDB's default, FAPROTAX's bundled
     file) can give a finding: a newer one needs a change here. The others get the newest
-    at every ``braidworks setup``, so theirs is listed and never an issue."""
+    at every ``braidworks setup``, so theirs is listed and never an issue.
+
+    The files each source's setup downloads are looked for too (#572): one that is gone
+    breaks the source's setup."""
     items = [
         (provider, dataset, status_of(dataset, dataset.default_path()))
         for provider in providers.values()
@@ -180,6 +192,19 @@ def watch_local(providers: Mapping[str, Any]) -> list[SourceResult]:
                 Finding(check.source, "local", "local-release", "new-release", DATA,
                         key="release", detail=f"{result.pinned} to {result.release}")
             )  # fmt: skip
+    for name, provider in providers.items():
+        for check in check_downloads(provider):
+            result = results.setdefault(name, SourceResult(name, "local"))
+            where = safe(f"{check.dataset} {check.input}")
+            if check.state == UNKNOWN:
+                result.signal_errors.append(f"download {where}: {safe(check.detail, 60)}")
+                continue
+            result.downloads += 1
+            if check.state == GONE:
+                result.findings.append(
+                    Finding(name, "local", "local-download", "download-gone", BREAKING,
+                            key=where, detail=safe(check.detail, 60))
+                )  # fmt: skip
     return list(results.values())
 
 
@@ -193,7 +218,7 @@ def decide(
             r.source, r.backend, r.findings, history_from_rows(rows, r.source, exclude_run=run.id)
         )
         for r in results
-        if not r.baseline_recorded and (r.backend != "local" or r.release)
+        if not r.baseline_recorded and (r.backend != "local" or r.release or r.downloads)
     ]
 
 
