@@ -28,9 +28,9 @@ that optional local data are already configured.
   (the AGORA2 model and the RefSeq genome it was built from). Served from a **bundled**
   crosswalk (AGORA2 Supplementary Table S1) — **offline, all 7,302 strains, no download.**
 - **`reactions`** → `microbe.metabolism.reactions`: the per-model reaction repertoire, a
-  list of `{reconstruction_id, abbreviation, subsystem, ec, kegg, rhea}` (EC/KEGG/Rhea from
-  the VMH reaction crosswalk — so this also acts as an **intermediate** into the molecular
-  hub). Needs the reaction DB built by `ensure_agora_db` from the AGORA2 SBML archive
+  list of `{reconstruction_id, abbreviation, subsystem, ec, kegg, rhea}` (subsystem,
+  EC, KEGG and Rhea as the models give them — so this also acts as an **intermediate** into
+  the molecular hub). Needs the reaction DB built by `ensure_agora_db` from the AGORA2 SBML archive
   (~2.17 GB, consent-gated); absent it, `core` still answers.
 
 - **`model`** → `microbe.metabolism.sbml`: reconstruction ID, cached SBML path
@@ -80,8 +80,17 @@ download disk margin used by consent-gated acquisition.
 
 `build_reaction_db()` records the SBML content hash and the annotation row count,
 SHA-256 and source. Optional `annotation_source=` and `sbml_source=` identify source
-URLs; without them, metadata labels annotations caller-supplied and records the
-local archive path. The annotation digest covers ordered JSON rows, not raw HTTP
+URLs; without them, metadata records the local archive path and whether the
+annotations came from the SBML models or the caller.
+
+Annotations come from the models themselves: for each reaction and field, the value
+most models give. VMH's website may hold newer annotations than the release does.
+
+**Rebuild a database made before 0.4.4** (`braidworks setup agora --accept-licence
+--refresh`). In the archive, 1,400 of the 7,302 models, E. coli K-12 MG1655 among them,
+write a drug name in the wrong text encoding, and earlier versions skipped those models.
+
+The annotation digest covers ordered JSON rows, not raw HTTP
 bytes; it provides reproducibility evidence rather than a canonical dataset ID.
 The XML parser releases processed elements, including nonreaction data.
 

@@ -286,3 +286,20 @@ def test_checksum_request_is_bounded_and_redacts_failure(monkeypatch, caplog):
     assert fetch_remote_md5("https://example.test/?secret=token") is None
     assert "TimeoutError" in caplog.text
     assert "secret" not in caplog.text
+
+
+def test_a_web_page_is_not_taken_for_the_file(monkeypatch, tmp_path):
+    """A moved file often redirects to a page with status 200 (VMH did, #572)."""
+    import io
+    import urllib.request
+
+    from braidworks.core.localdb import download
+
+    class Page(io.BytesIO):
+        headers: ClassVar[dict[str, str]] = {"Content-Type": "text/html; charset=utf-8"}
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Page(b"<!DOCTYPE html>"))
+    target = tmp_path / "models.zip"
+    with pytest.raises(ValueError, match=r"web page instead of a file.*may have moved"):
+        download("https://example.test/models.zip", target, progress=lambda *a: None)
+    assert not target.exists()

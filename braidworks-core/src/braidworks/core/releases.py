@@ -20,12 +20,14 @@ from typing import Any
 
 import httpx
 
-from braidworks.core.localdata import DatasetStatus, LocalDataset
+from braidworks.core.localdata import DatasetStatus, LocalDataset, input_address
 
 CURRENT = "current"
 NEWER = "newer"
 UNKNOWN = "unknown"  # could not be read, or the two names cannot be compared
 UNPUBLISHED = "unpublished"  # the source publishes no releases
+OK = "ok"  # a download is at its address
+GONE = "gone"  # a download is no longer there
 
 _TIMEOUT = httpx.Timeout(10.0)
 _HEADERS = {"User-Agent": "braidworks"}
@@ -125,6 +127,62 @@ def check_releases(
         ThreadPoolExecutor(max_workers=min(8, len(items))) as pool,
     ):
         return list(pool.map(lambda item: _check(*item, client), items))
+
+
+@dataclass(frozen=True)
+class DownloadCheck:
+    """Whether one file a source's setup downloads is still at its address (#572)."""
+
+    source: str
+    dataset: str
+    input: str
+    state: str  # ok | gone | unknown
+    detail: str = ""
+
+    def to_json(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> DownloadCheck:
+        return cls(**data)
+
+
+def check_downloads(
+    provider: Any, *, transport: httpx.BaseTransport | None = None
+) -> list[DownloadCheck]:
+    """Ask for each file ``provider``'s datasets download, with their default options, and
+    stop before the content. A file is ``gone`` when its address says so (404, 410) or
+    answers with a web page; an outage or a refusal is ``unknown``. Crawled APIs and files
+    the user supplies have no address to check."""
+    checks = []
+    with httpx.Client(
+        timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True, transport=transport
+    ) as client:
+        for dataset in provider.datasets():
+            params = dataset.effective_params()
+            for item in dataset.inputs:
+                if item.kind != "file":
+                    continue
+                try:
+                    url = input_address(provider, dataset, item, params)
+                    if not url:
+                        continue
+                    state, detail = _download_state(client, url)
+                except Exception as exc:  # noqa: BLE001 - a check reports, it never raises
+                    state, detail = UNKNOWN, type(exc).__name__
+                checks.append(DownloadCheck(dataset.source, dataset.name, item.name, state, detail))
+    return checks
+
+
+def _download_state(client: httpx.Client, url: str) -> tuple[str, str]:
+    with client.stream("GET", url) as response:
+        if response.status_code in (404, 410):
+            return GONE, f"status {response.status_code}"
+        if response.status_code >= 400:
+            return UNKNOWN, f"status {response.status_code}"
+        if response.headers.get("content-type", "").lower().startswith("text/html"):
+            return GONE, "a web page instead of the file"
+    return OK, ""
 
 
 def age(built_at: str, now: datetime | None = None) -> str:

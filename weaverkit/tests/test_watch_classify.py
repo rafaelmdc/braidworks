@@ -34,6 +34,7 @@ REMOVED = f("shape", "removed", "breaking", path="rows[].name")
 CONTROL = f("known-answer", "control-found", "notice")
 MOVED = f("known-answer", "value-changed", "data", path="go.count")
 NEWER = f("local-release", "new-release", "data", key="release")
+NO_FILE = f("local-download", "download-gone", "breaking", key="reactions sbml")
 ADDED = f("shape", "added", "additive", path="note")
 
 
@@ -44,17 +45,18 @@ ADDED = f("shape", "added", "additive", path="note")
         (2, [FAILED, REMOVED], [], BROKE),
         (2, [MISSING], [], BROKE),
         (3, [ALL_MISSING], [], BROKE),
-        (4, [DOWN], [TRANSIENT, TRANSIENT], GONE),
-        (4, [SERVER], [GONE, GONE], GONE),
-        (5, [DOWN], [HEALTHY, TRANSIENT], TRANSIENT),
-        (5, [SERVER], [], TRANSIENT),
-        (6, [SUNSET, ADDED], [], DEPRECATED),
-        (7, [REMOVED], [], NOTICE),
-        (7, [CONTROL], [], NOTICE),
-        (8, [NEWER], [], NEW_RELEASE),
-        (9, [MOVED, ADDED], [], DATA_CHANGED),
-        (10, [ADDED], [], ADDITIVE_ONLY),
-        (11, [], [], HEALTHY),
+        (4, [NO_FILE], [], BROKE),
+        (5, [DOWN], [TRANSIENT, TRANSIENT], GONE),
+        (5, [SERVER], [GONE, GONE], GONE),
+        (6, [DOWN], [HEALTHY, TRANSIENT], TRANSIENT),
+        (6, [SERVER], [], TRANSIENT),
+        (7, [SUNSET, ADDED], [], DEPRECATED),
+        (8, [REMOVED], [], NOTICE),
+        (8, [CONTROL], [], NOTICE),
+        (9, [NEWER], [], NEW_RELEASE),
+        (10, [MOVED, ADDED], [], DATA_CHANGED),
+        (11, [ADDED], [], ADDITIVE_ONLY),
+        (12, [], [], HEALTHY),
     ],
 )
 def test_the_decision_table(row, findings, history, verdict):

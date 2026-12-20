@@ -26,7 +26,7 @@ import time
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 from platformdirs import user_cache_dir
 
@@ -117,6 +117,16 @@ def fetch_remote_md5(url: str) -> str | None:
     return parts[0].lower() if parts else None
 
 
+def _opened_for(response: Any, destination: Path) -> Any:
+    """``destination``, opened for the file ``response`` carries. No source's data is a web
+    page, but a file that moved often leads to one, with status 200 (#572)."""
+    if (response.headers.get("Content-Type") or "").lower().startswith("text/html"):
+        raise ValueError(
+            "the source answered with a web page instead of a file: the file may have moved"
+        )
+    return destination.open("wb")
+
+
 def download(
     url: str,
     destination: Path,
@@ -146,7 +156,7 @@ def download(
     try:
         with (
             urllib.request.urlopen(request, timeout=timeout) as response,
-            destination.open("wb") as handle,
+            _opened_for(response, destination) as handle,
         ):
             total_header = response.headers.get("Content-Length")
             total = int(total_header) if total_header else None

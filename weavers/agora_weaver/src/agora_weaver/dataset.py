@@ -6,13 +6,13 @@ Two data sources, joined at query time:
   ``ncbi_taxid -> {reconstruction_id, gcf}`` (AGORA2 Supplementary Table S1). Ships in
   the package, so the ``core`` output group works offline for all 7,302 reconstructions.
 - **The reaction DB** (a SQLite built by ``setup.ensure_agora_db``) — the per-model
-  reaction repertoire parsed from the AGORA2 SBML archive, plus the VMH reaction
-  crosswalk (abbreviation -> subsystem/EC/KEGG/Rhea). Heavy, consent-gated; only needed
-  for the ``reactions`` group.
+  reaction repertoire and each reaction's subsystem/EC/KEGG/Rhea, all parsed from the
+  AGORA2 SBML archive. Heavy, consent-gated; only needed for the ``reactions`` group.
 """
 
 from __future__ import annotations
 
+import codecs
 import csv
 import hashlib
 import json
@@ -22,6 +22,7 @@ import sqlite3
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
+from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
 from functools import lru_cache
 from importlib.resources import files
@@ -198,7 +199,6 @@ def reactions_for(
 # --- SBML parsing / build -------------------------------------------------------
 
 # SBML reaction ids are prefixed 'R_'; the remainder is the VMH abbreviation.
-_RXN_TAG = "{http://www.sbml.org/sbml/level3/version1/core}reaction"
 # libSBML encodes non-alphanumerics as '__<ascii>__' (e.g. '(' -> '__40__'); decode
 # back to the canonical VMH abbreviation so exchange/transport ids join the crosswalk.
 _SBML_CODE = re.compile(r"__(\d+)__")
@@ -209,48 +209,126 @@ def _decode_sbml_id(sid: str) -> str:
     return _SBML_CODE.sub(lambda m: chr(int(m.group(1))), sid)
 
 
-def iter_sbml_reactions(sbml_bytes_or_stream: Any) -> Iterator[str]:
-    """Yield VMH reaction abbreviations (``R_`` stripped, SBML-decoded) from one SBML stream.
+class _Utf8:
+    """An SBML byte stream read as text, one wrong byte at a time rather than all or
+    nothing: the AGORA2 archive writes some drug names (``β``) in another encoding, and a
+    strict reader would lose the whole model, E. coli K-12 among them."""
 
-    Streams with ``iterparse`` and clears elements, so an 8 MB model never fully
-    materialises. Tolerant of namespaced or bare ``<reaction>`` tags.
+    def __init__(self, raw: Any) -> None:
+        self._raw = raw
+        self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
+
+    def read(self, size: int = -1) -> str:
+        while data := self._raw.read(size):
+            if text := self._decoder.decode(data):
+                return text
+        return self._decoder.decode(b"", final=True)
+
+
+# One reaction's annotations: (subsystem, ec, kegg, rhea), each None when absent.
+Annotations = tuple[str | None, str | None, str | None, str | None]
+_RESOURCE = re.compile(r"identifiers\.org/(ec-code|kegg\.reaction|rhea)[/:](.+)$")
+_FIELDS = ("subsystem", "ec-code", "kegg.reaction", "rhea")
+
+
+def read_model(stream: Any) -> dict[str, Annotations]:
+    """One SBML model's reactions, in order, each with the annotations the model gives it:
+    its subsystem (the named group it belongs to), EC numbers, KEGG and Rhea ids.
+
+    Reaction ids are VMH abbreviations (``R_`` stripped, SBML-decoded). Streams with
+    ``iterparse`` and drops finished elements, so a model never fully materialises.
     """
+    found: dict[str, dict[str, list[str]]] = {}
     parents: list[ET.Element] = []
     has_model = False
-    for event, elem in ET.iterparse(sbml_bytes_or_stream, events=("start", "end")):
+    reaction: dict[str, list[str]] | None = None
+    group: str | None = None
+    for event, elem in ET.iterparse(_Utf8(stream), events=("start", "end")):
+        tag = elem.tag.rsplit("}", 1)[-1]
         if event == "start":
-            local_tag = elem.tag.rsplit("}", 1)[-1]
-            if not parents and local_tag != "sbml":
+            if not parents and tag != "sbml":
                 raise ET.ParseError("expected SBML root element")
-            has_model = has_model or local_tag == "model"
+            has_model = has_model or tag == "model"
             parents.append(elem)
+            if tag == "reaction":
+                rid = elem.get("id") or ""
+                reaction = (
+                    found.setdefault(_decode_sbml_id(rid[2:]), {}) if rid.startswith("R_") else None
+                )
+            elif tag == "group":
+                group = (_attribute(elem, "name") or "").strip() or None
+            elif tag == "li" and reaction is not None:
+                if match := _RESOURCE.search(_attribute(elem, "resource") or ""):
+                    _add(reaction, match[1], match[2])
+            elif tag == "member" and group:
+                member = _decode_sbml_id((_attribute(elem, "idRef") or "").removeprefix("R_"))
+                if member in found:
+                    _add(found[member], "subsystem", group)
             continue
-        tag = elem.tag
-        if tag == _RXN_TAG or tag.rsplit("}", 1)[-1] == "reaction":
-            rid = elem.get("id") or ""
-            if rid.startswith("R_"):
-                yield _decode_sbml_id(rid[2:])
+        if tag == "reaction":
+            reaction = None
+        elif tag == "group":
+            group = None
         parents.pop()
         if parents:
             parents[-1].remove(elem)
         elem.clear()
     if not has_model:
         raise ET.ParseError("SBML model element missing")
+    return {
+        rid: tuple(", ".join(values[f]) if values.get(f) else None for f in _FIELDS)
+        for rid, values in found.items()
+    }
+
+
+def _attribute(elem: ET.Element, name: str) -> str | None:
+    """An attribute by its local name: SBML's packages and RDF put theirs in namespaces."""
+    return next((v for k, v in elem.attrib.items() if k.rsplit("}", 1)[-1] == name), None)
+
+
+def _add(values: dict[str, list[str]], field: str, value: str) -> None:
+    if (value := value.strip()) and value not in values.setdefault(field, []):
+        values[field].append(value)
+
+
+def iter_sbml_reactions(sbml_bytes_or_stream: Any) -> Iterator[str]:
+    """Yield the VMH reaction abbreviations of one SBML stream."""
+    yield from read_model(sbml_bytes_or_stream)
+
+
+class _Consensus:
+    """Reaction annotations gathered over every model: for each field, the value most
+    models give (the first in alphabetical order on a tie), so no single model decides."""
+
+    def __init__(self) -> None:
+        self._votes: dict[str, tuple[Counter, Counter, Counter, Counter]] = {}
+
+    def add(self, reactions: Mapping[str, Annotations]) -> None:
+        for rid, values in reactions.items():
+            votes = self._votes.setdefault(rid, (Counter(), Counter(), Counter(), Counter()))
+            for counter, value in zip(votes, values, strict=True):
+                if value is not None:
+                    counter[value] += 1
+
+    def rows(self) -> Iterator[tuple[str, str | None, str | None, str | None, str | None]]:
+        for rid, votes in sorted(self._votes.items()):
+            yield (rid, *(min(v, key=lambda x: (-v[x], x)) if v else None for v in votes))
 
 
 def _build_reaction_db(
     sbml_zip: str | Path,
-    rxn_info: Iterable[tuple[str, str | None, str | None, str | None, str | None]],
+    rxn_info: Iterable[tuple[str, str | None, str | None, str | None, str | None]] | None,
     db_path: str | Path,
     *,
     content_hash: str,
     annotation_source: str | None = None,
     sbml_source: str | None = None,
 ) -> int:
-    """Build the reaction SQLite from the AGORA2 SBML zip + the VMH reaction crosswalk.
+    """Build the reaction SQLite from the AGORA2 SBML zip.
 
     Streams every ``*.xml`` model in ``sbml_zip``, recording (reconstruction, reaction)
-    membership; ``rxn_info`` rows are ``(abbreviation, subsystem, ec, kegg, rhea)``.
+    membership. Reaction annotations come from the models, unless ``rxn_info`` supplies
+    ``(abbreviation, subsystem, ec, kegg, rhea)`` rows.
     Returns the number of membership rows written.
     """
     if not content_hash.strip():
@@ -258,9 +336,9 @@ def _build_reaction_db(
     annotation_digest = hashlib.sha256()
     annotation_count = 0
 
-    def annotated_rows():
+    def annotated_rows(rows):
         nonlocal annotation_count
-        for row in rxn_info:
+        for row in rows:
             annotation_digest.update(json.dumps(row, separators=(",", ":")).encode())
             annotation_digest.update(b"\n")
             annotation_count += 1
@@ -271,11 +349,7 @@ def _build_reaction_db(
     con = sqlite3.connect(db_path)
     try:
         con.executescript(_SCHEMA)
-        con.executemany(
-            "INSERT OR REPLACE INTO rxn_info (abbreviation, subsystem, ec, kegg, rhea) "
-            "VALUES (?, ?, ?, ?, ?)",
-            annotated_rows(),
-        )
+        consensus = _Consensus()
         written = 0
         skipped = 0
         processed = 0
@@ -288,7 +362,8 @@ def _build_reaction_db(
                     with open_member(zf, name) as fh:
                         # Materialize per model so a malformed one is skipped, not fatal — a
                         # multi-thousand-model archive can carry the odd corrupt SBML file.
-                        rows = [(reconstruction, abbrev) for abbrev in iter_sbml_reactions(fh)]
+                        reactions = read_model(fh)
+                        rows = [(reconstruction, abbrev) for abbrev in reactions]
                 except ET.ParseError as exc:
                     logger.warning("skipping malformed SBML model %s: %s", name, exc)
                     skipped += 1
@@ -298,6 +373,8 @@ def _build_reaction_db(
                     )
                     continue
                 processed += 1
+                if rxn_info is None:
+                    consensus.add(reactions)
                 con.execute(
                     "INSERT INTO model_coverage VALUES (?, ?, ?, ?, ?)",
                     (reconstruction, "processed", len(set(rows)), name, None),
@@ -307,6 +384,11 @@ def _build_reaction_db(
                     rows,
                 )
                 written += cur.rowcount if cur.rowcount and cur.rowcount > 0 else 0
+        con.executemany(
+            "INSERT OR REPLACE INTO rxn_info (abbreviation, subsystem, ec, kegg, rhea) "
+            "VALUES (?, ?, ?, ?, ?)",
+            annotated_rows(consensus.rows() if rxn_info is None else rxn_info),
+        )
         if written == 0:
             raise ValueError("no reactions parsed from the AGORA2 SBML archive")
         if skipped:
@@ -328,7 +410,11 @@ def _build_reaction_db(
                 ("build_id", uuid.uuid4().hex),
                 ("annotation_sha256", annotation_digest.hexdigest()),
                 ("annotation_rows", str(annotation_count)),
-                ("annotation_source", annotation_source or "caller-supplied"),
+                (
+                    "annotation_source",
+                    annotation_source
+                    or ("the SBML models" if rxn_info is None else "caller-supplied"),
+                ),
                 ("sbml_source", sbml_source or str(sbml_zip)),
                 ("annotation_hash_encoding", "ordered-json-rows-v1"),
             ],
@@ -366,7 +452,7 @@ def reaction_db_is_valid(path: Path) -> bool:
 
 def build_reaction_db(
     sbml_zip: str | Path,
-    rxn_info: Iterable[tuple[str, str | None, str | None, str | None, str | None]],
+    rxn_info: Iterable[tuple[str, str | None, str | None, str | None, str | None]] | None,
     db_path: str | Path,
     *,
     content_hash: str,

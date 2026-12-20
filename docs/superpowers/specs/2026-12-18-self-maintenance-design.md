@@ -139,14 +139,15 @@ no second store. Its rules are an **ordered decision table**, with one test per 
 | 1 | a newly seen 401/403 | **broke** (auth) |
 | 2 | a positive control fails or is a miss, and its negative control behaves | **broke** |
 | 3 | every positive and negative control is a miss (an endpoint silently gone: `lookup` reads 400/404 as a miss) | **broke** |
-| 4 | unreachable or 5xx in this run and the previous two | **gone** |
-| 5 | unreachable, 5xx, 429 or a timeout in this run only | **transient** |
-| 6 | `Deprecation`/`Sunset` seen (step 2) | **deprecated** |
-| 7 | a breaking shape finding with behaviour still passing | **notice** |
-| 8 | a newer release of local data than the one this repository names (step 3) | **new release** |
-| 9 | a known answer changed while shape and behaviour hold | **data changed** |
-| 10 | additive shape findings only | **additive** |
-| 11 | otherwise | **healthy** |
+| 4 | a file a source's local setup downloads is gone (#572) | **broke** |
+| 5 | unreachable or 5xx in this run and the previous two | **gone** |
+| 6 | unreachable, 5xx, 429 or a timeout in this run only | **transient** |
+| 7 | `Deprecation`/`Sunset` seen (step 2) | **deprecated** |
+| 8 | a breaking shape finding with behaviour still passing | **notice** |
+| 9 | a newer release of local data than the one this repository names (step 3) | **new release** |
+| 10 | a known answer changed while shape and behaviour hold | **data changed** |
+| 11 | additive shape findings only | **additive** |
+| 12 | otherwise | **healthy** |
 
 Behaviour decides whether a source broke; the shape diff explains it. A breaking shape
 change that hasn't broken behaviour yet (row 7) is a **notice**: worth fixing before it
@@ -289,6 +290,11 @@ defaults to a dry run that writes the job summary only. The workflow gains
 - **NCBI counts as behind after 30 days**, since it republishes its dump daily.
 - **Not built: publishing a snapshot for a new release (#450).** Publishing is the
   owner's decision.
+- **Download addresses are checked too (#572).** VMH moved AGORA2's archive and nothing
+  noticed: only APIs and release names were watched. The weekly watch now asks for every
+  file a local setup downloads and stops before the content. A 404 or a web page in the
+  file's place is **broke**; an outage or refusal is only noted. Crawled APIs are not
+  covered by this check.
 - **Provider notices** are listed in `docs/internal/upstream-notices.md`.
 
 ## Left to the builder

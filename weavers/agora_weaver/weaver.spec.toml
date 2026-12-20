@@ -11,7 +11,7 @@ db_name = "agora"
 weaver_id = "agora"
 kind = "lookup"
 title = "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
-version = "0.4.3"
+version = "0.4.4"
 license = "CC-BY-NC-4.0"
 citation = "https://doi.org/10.1038/s41587-022-01628-0"
 bibtex = '''
@@ -34,8 +34,8 @@ fingerprint_source = "AGORA2 release tag for the bundled crosswalk (v2.01); reac
 backends = ["local"]
 # Real excerpts. (1) The bundled crosswalk row (from AGORA2 Supplementary Table S1):
 # ncbi_taxid -> reconstruction id (MicrobeID) + source RefSeq assembly (GCF).
-# (2) A reaction from that model's SBML (id 'R_<VMH abbreviation>'), enriched with the
-# VMH /_api/reactions/ crosswalk (subsystem / EC / KEGG / Rhea).
+# (2) A reaction from that model's SBML (id 'R_<VMH abbreviation>'), with the EC, KEGG and
+# Rhea ids and the subsystem group the model gives it.
 source_sample = """
 # AGORA2 Supplementary Table S1 (selected columns)
 ncbi_taxid	microbe_id	gcf
@@ -46,9 +46,11 @@ ncbi_taxid	microbe_id	gcf
 # {"id":"microbe_1261","name":"Abiotrophia defectiva ATCC 49176","reconstruction_id":1261,"curation_status":"2.01","source":"AGORA2","family_key":"agora2_2.01","version":"2.01"}
 # Same explicit release selector with format=sbml: valid XML, model id="microbe_1261".
 
-# AGORA2_SBML.zip :: Abiotrophia_defectiva_ATCC_49176.xml  (reaction element)
-<reaction id="R_ACGAMK" name="N-Acetylglucosamine kinase" ...>
-# VMH /_api/reactions/?abbreviation=ACGAMK -> {"subsystem":"Aminosugar metabolism","ecnumber":"2.7.1.59","keggId":"R02326"}
+# Observed 2026-12-19 in AGORA2_SBML.zip :: Abiotrophia_defectiva_ATCC_49176.xml (excerpts)
+<reaction metaid="R_23DHMPO" sboTerm="SBO:0000176" id="R_23DHMPO" name="(R)-2,3-Dihydroxy-3-methylpentanoate:NADP+ oxidoreductase" reversible="true" ...>
+  <rdf:li rdf:resource="http://identifiers.org/ec-code/1.1.1.86"/>
+  <rdf:li rdf:resource="http://identifiers.org/metanetx.reaction/MNXR83171"/>
+  <rdf:li rdf:resource="http://identifiers.org/seed.reactions/rxn03435"/>
 """
 
 # One organism (by taxid) -> its AGORA2 reconstruction(s) + optional reaction repertoire.

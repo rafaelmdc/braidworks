@@ -142,3 +142,71 @@ def test_setup_list_shows_the_newer_release(monkeypatch, capsys, tmp_path):
     assert json.loads(capsys.readouterr().out)[0]["latest"]["state"] == "newer"
     assert _run("setup", "--list", "--offline", "--format", "json") == 0
     assert "latest" not in json.loads(capsys.readouterr().out)[0]
+
+
+# --- are the files a source's setup downloads still there? (#572) ----------------------
+
+
+class Files:
+    """A provider with a plain file, a file addressed by a param, one the user supplies,
+    and a crawl."""
+
+    def datasets(self):
+        from braidworks.core.capability import Parameter
+        from braidworks.core.localdata import DataInput
+
+        return (
+            LocalDataset(
+                "toy", "toy", "d", "CC0-1.0", "toy", "toy.sqlite",
+                inputs=(
+                    DataInput("plain", kind="file", url="https://x.test/plain.zip"),
+                    DataInput("dated", kind="file", url="https://x.test/{month}.bz2"),
+                    DataInput("own", kind="file", optional=True),
+                    DataInput("api", kind="crawl"),
+                ),
+                params=(Parameter("month", "string", default="202611"),),
+            ),
+        )  # fmt: skip
+
+
+def _downloads(respond):
+    from braidworks.core.releases import check_downloads
+
+    asked = []
+
+    def handler(request):
+        asked.append(str(request.url))
+        return respond(request)
+
+    checks = check_downloads(Files(), transport=httpx.MockTransport(handler))
+    assert sorted(asked) == ["https://x.test/202611.bz2", "https://x.test/plain.zip"]
+    return {c.input: (c.state, c.detail) for c in checks}
+
+
+def test_files_that_are_there_are_ok():
+    reply = httpx.Response(200, headers={"content-type": "application/zip"})
+    assert _downloads(lambda r: reply) == {"plain": ("ok", ""), "dated": ("ok", "")}
+
+
+def test_a_missing_file_or_a_web_page_in_its_place_is_gone():
+    def respond(request):
+        if "plain" in str(request.url):  # what VMH answers for a file it moved
+            return httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"})
+        return httpx.Response(404)
+
+    assert _downloads(respond) == {
+        "plain": ("gone", "a web page instead of the file"),
+        "dated": ("gone", "status 404"),
+    }
+
+
+def test_an_outage_or_a_refusal_is_unknown_not_gone():
+    def respond(request):
+        if "plain" in str(request.url):
+            raise httpx.ConnectTimeout("slow")
+        return httpx.Response(503)
+
+    assert _downloads(respond) == {
+        "plain": ("unknown", "ConnectTimeout"),
+        "dated": ("unknown", "status 503"),
+    }
