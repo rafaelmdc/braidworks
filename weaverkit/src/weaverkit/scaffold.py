@@ -457,6 +457,18 @@ def _implementation_md_source(spec: WeaverSpec) -> str:
         ]
         next_n += 1
 
+    lines += [
+        f"## {next_n}. List the provider's calls",
+        "",
+        (
+            "- [ ] list every call the provider offers in `upstream.toml`, each `used`, "
+            "`add`, `skip` (with a reason) or `later`: `weaverkit upstream --source "
+            f"{spec.db_name}` writes it from an API definition; `--strict` requires it"
+        ),
+        "",
+    ]
+    next_n += 1
+
     keyless_api = "api" in spec.backends and spec.api_key == "none"
     if keyless_api:
         lines += [

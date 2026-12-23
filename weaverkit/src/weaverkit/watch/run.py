@@ -24,11 +24,22 @@ from braidworks.core.releases import (
 )
 
 from weaverkit.spec import WeaverSpec, load_spec
+from weaverkit.upstream import load as load_index
+from weaverkit.upstream import new_calls
 from weaverkit.watch import baseline as baselines
 from weaverkit.watch.classify import Verdict, classify, history_from_rows
 from weaverkit.watch.detectors import detect
 from weaverkit.watch.issues import Action
-from weaverkit.watch.model import BREAKING, DATA, Evidence, Finding, KnownAnswer, Run, safe
+from weaverkit.watch.model import (
+    ADDITIVE,
+    BREAKING,
+    DATA,
+    Evidence,
+    Finding,
+    KnownAnswer,
+    Run,
+    safe,
+)
 from weaverkit.watch.probes import probe_goldens
 from weaverkit.watch.signals import (
     api_surface,
@@ -54,6 +65,7 @@ class SourceResult:
     downloads: int = 0  # local data: how many of its files' addresses could be checked
     api_definition: dict[str, Any] = field(default_factory=dict)
     signal_errors: list[str] = field(default_factory=list)
+    new_calls: list[str] = field(default_factory=list)  # in the provider's API, not upstream.toml
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -68,6 +80,7 @@ class SourceResult:
             "downloads": self.downloads,
             "api_operations": len(self.api_definition),
             "signal_errors": self.signal_errors,
+            "new_calls": self.new_calls,
         }
 
 
@@ -89,6 +102,7 @@ async def watch_backend(
     baseline: dict[str, Any] | None,
     extra: Sequence[Observation] = (),
     include_mocks: bool = False,
+    index_path: Path | None = None,
 ) -> SourceResult:
     """Probe one backend and compare what came back with its baseline."""
     answers, observations = await probe_goldens(weaver, spec, backend, include_mocks=include_mocks)
@@ -97,17 +111,26 @@ async def watch_backend(
     result = SourceResult(source, backend, answers, observations)
     watch_spec = spec.watch if spec.watch and spec.watch.backend == backend else None
     used = set((baseline or {}).get("endpoints", {})) | {o.key for o in observations}
-    gather_signals(result, watch_spec, sorted(used))
+    gather_signals(result, watch_spec, sorted(used), index_path=index_path)
     evidence = Evidence(
         source, backend, tuple(answers), tuple(observations),
         release=result.release, api_definition=result.api_definition,
         errors=tuple(result.signal_errors),
     )  # fmt: skip
-    result.findings = detect(evidence, baseline)
+    result.findings = detect(evidence, baseline) + [
+        Finding(source, backend, "upstream-index", "new-call", ADDITIVE, key=safe(call, 200))
+        for call in result.new_calls  # logged: someone decides used, add, skip or later
+    ]
     return result
 
 
-def gather_signals(result: SourceResult, watch: Any, endpoint_keys: Sequence[str]) -> None:
+def gather_signals(
+    result: SourceResult,
+    watch: Any,
+    endpoint_keys: Sequence[str],
+    *,
+    index_path: Path | None = None,
+) -> None:
     """Read the provider's release and API definition, as its ``[watch]`` table says.
     A signal that cannot be read is noted in the summary, never judged: it is ours to
     fix (a moved URL), not the source's answers."""
@@ -124,6 +147,8 @@ def gather_signals(result: SourceResult, watch: Any, endpoint_keys: Sequence[str
         try:
             definition = load_definition(fetch_text(watch.openapi_url))
             result.api_definition = api_surface(definition, endpoint_keys)
+            if index_path is not None and index_path.is_file():  # calls not yet decided on
+                result.new_calls = new_calls(definition, load_index(index_path))
         except Exception as exc:  # noqa: BLE001 - a signal never stops the run
             result.signal_errors.append(f"api definition: {type(exc).__name__}")
 
@@ -152,8 +177,9 @@ async def watch(
             for backend in api_backends(spec):
                 path = baselines.baseline_path(weavers, source, backend)
                 result = await watch_backend(
-                    weaver, spec, backend, baseline=baselines.load(path), extra=extra
-                )
+                    weaver, spec, backend, baseline=baselines.load(path), extra=extra,
+                    index_path=Path(weavers) / f"{source}_weaver" / "upstream.toml",
+                )  # fmt: skip
                 if record_baselines:
                     baselines.record(
                         path, result.observations, date, result.answers,

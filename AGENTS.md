@@ -32,6 +32,7 @@ uv run weaverkit references          # print the source citations for all discov
 make tags-check                      # list any package versions missing a release tag
 make docs-run                        # run the docs' code blocks offline (LIVE=1 for real)
 make readme-example                  # rewrite the README's example table from a real run
+weaverkit upstream --source <db>     # list every call the provider offers in upstream.toml, keeping decisions
 make watch                           # probe API sources live, compare with their baselines (#456)
 make watch-record SOURCE=<db>        # re-record a source's baselines from live answers; review the diff
 ```
@@ -100,7 +101,8 @@ Do **not** hand-write a weaver from scratch. Follow the loop:
    manifest matches + reachable + real fingerprints) and `cd weavers/<db>_weaver &&
    make test`. The **definition of done** is the `--strict` gate (what the generated
    `IMPLEMENTATION.md` ends on): `weaverkit verify --spec ... --package <db>_weaver
-   --strict` — it additionally fails while any `# TODO` placeholder remains and runs
+   --strict` — it additionally fails while any `# TODO` placeholder remains, requires
+   `upstream.toml` (every call the provider offers, each `used`, `add`, `skip` or `later`), and runs
    the golden examples (against a fixture or a configured backend; plain `verify`
    lets them skip).
    > **Run the live E2E after touching any `api` backend.** CI only exercises mocked
