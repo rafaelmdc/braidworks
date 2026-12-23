@@ -84,6 +84,7 @@ nav:
           - how-to/run-the-offline-demo.md
       - Contribute and release:
           - how-to/implement-a-weaver.md
+          - how-to/maintain-a-weaver.md
           - how-to/write-documentation.md
           - how-to/release.md
           - how-to/migrate-to-core-0.12.md

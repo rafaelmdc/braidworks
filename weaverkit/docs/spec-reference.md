@@ -103,6 +103,13 @@ the watch judges a positive golden by its fields, not its values (those move ups
 exact values are checked offline only.
 
 
+## `[[retired]]`: a source, or part of it, shut down for good (#461)
+
+Optional. `since` (YYYY-MM-DD) and `reason` are required; `backends` (default: the whole
+source) and `replacement` are optional. Routes leave the retired part out and
+`braidworks doctor` shows the date and reason. See
+[maintain a weaver](../../docs/how-to/maintain-a-weaver.md#retire-a-source).
+
 ## `[watch]`: what else the provider publishes (#456)
 
 Optional. Tells `weaverkit watch` where the provider announces change, beyond its

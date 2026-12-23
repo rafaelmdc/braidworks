@@ -1,0 +1,23 @@
+# Who reviews changes to each part of Braidworks (#461).
+# To take on a source, put your GitHub name on its line; see docs/how-to/maintain-a-weaver.md.
+
+*                         @rafaelmdc
+/braidworks-core/         @rafaelmdc
+/weaverkit/               @rafaelmdc
+/weavers/agora_weaver/    @rafaelmdc
+/weavers/alphafold_weaver/ @rafaelmdc
+/weavers/bacdive_weaver/  @rafaelmdc
+/weavers/disbiome_weaver/ @rafaelmdc
+/weavers/example_weaver/  @rafaelmdc
+/weavers/faprotax_weaver/ @rafaelmdc
+/weavers/gmrepo_weaver/   @rafaelmdc
+/weavers/gtdb_weaver/     @rafaelmdc
+/weavers/mondo_weaver/    @rafaelmdc
+/weavers/ncbi_weaver/     @rafaelmdc
+/weavers/pdbe_weaver/     @rafaelmdc
+/weavers/quickgo_weaver/  @rafaelmdc
+/weavers/reactome_weaver/ @rafaelmdc
+/weavers/string_weaver/   @rafaelmdc
+/weavers/uniprot_weaver/  @rafaelmdc
+/weavers/wikidata_weaver/ @rafaelmdc
+/weavers/wikipedia_weaver/ @rafaelmdc

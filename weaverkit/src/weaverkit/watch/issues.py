@@ -23,7 +23,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
-from weaverkit.watch.classify import ISSUE_LABELS, WORKING, Verdict
+from weaverkit.watch.classify import GONE, ISSUE_LABELS, WORKING, Verdict
 from weaverkit.watch.model import Finding, Run, safe
 
 LABELS = {
@@ -123,6 +123,19 @@ def render_body(verdict: Verdict, run: Run, run_url: str) -> str:
             for f in verdict.findings
         ],
     }
+    if verdict.verdict == GONE:
+        lines += [
+            "",
+            "### If it does not come back",
+            "",
+            (
+                f"Retire it: add a `[[retired]]` table to `weavers/{verdict.source}_weaver/"
+                "weaver.spec.toml` with the date and the reason, and regenerate its `vocab.py`. "
+                "Routes then leave it out, and `braidworks doctor` tells users why. A maintainer "
+                "decides; see [maintain a weaver](https://github.com/rafaelmdc/braidworks/blob/main/"
+                "docs/how-to/maintain-a-weaver.md#retire-a-source)."
+            ),
+        ]
     lines += [
         "",
         f"Reproduce: `make watch SOURCE={verdict.source}` (real network).",

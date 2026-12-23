@@ -66,6 +66,15 @@ def check_manifest(manifest: WeaverManifest, spec: WeaverSpec) -> list[str]:
             f"manifest provenance bibtex differs from the spec's [weaver].bibtex — {regen}"
         )
 
+    expected_retired = tuple(
+        (r.since, r.reason, tuple(r.backends), r.replacement) for r in spec.retired
+    )
+    declared_retired = tuple(
+        (r.since, r.reason, tuple(r.backends), r.replacement) for r in manifest.retired
+    )
+    if declared_retired != expected_retired:
+        problems.append(f"manifest retired differs from the spec's [[retired]] — {regen}")
+
     if manifest.weaver_id != spec.resolved_weaver_id:
         problems.append(
             f"manifest weaver_id {manifest.weaver_id!r} != spec weaver_id "

@@ -116,6 +116,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         *(["    Parameter,"] if any(c.parameters for c in spec.capabilities) else []),
         "    Provenance,",
         *(["    RequestPolicy,"] if spec.backend_policies else []),
+        *(["    Retirement,"] if spec.retired else []),
         *(["    TypeStandard,"] if type_standards(spec) else []),
         "    WeaverManifest,",
         ")",
@@ -167,6 +168,21 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "CHUNK_SIZES = {"
         + ", ".join(f"{c.id!r}: {c.chunk_size}" for c in spec.capabilities if c.chunk_size)
         + "}",
+        *(
+            [
+                "",
+                "# What of this source shut down for good, from [[retired]] in the spec.",
+                "RETIRED = (",
+                *(
+                    f"    Retirement(since={r.since!r}, reason={r.reason!r}, "
+                    f"backends={r.backends!r}, replacement={r.replacement!r}),"
+                    for r in spec.retired
+                ),
+                ")",
+            ]
+            if spec.retired
+            else []
+        ),
         "",
         "",
         "def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:",
@@ -178,6 +194,7 @@ def _vocab_source(spec: WeaverSpec) -> str:
         "        provenance=PROVENANCE,",
         "        type_descriptions=dict(TYPE_DESCRIPTIONS),",
         "        type_standards=dict(TYPE_STANDARDS),",
+        *(["        retired=RETIRED,"] if spec.retired else []),
         "        capabilities=(",
     ]
     for cap in spec.capabilities:

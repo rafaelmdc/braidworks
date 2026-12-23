@@ -103,7 +103,7 @@ class BraidRegistry:
         if manifest.weaver_id in self._weavers:
             raise InvalidManifestError(f"weaver_id {manifest.weaver_id!r} is already registered")
         self._weavers[manifest.weaver_id] = weaver
-        self._manifests[manifest.weaver_id] = manifest
+        self._manifests[manifest.weaver_id] = manifest.without_retired()
         self._declared[manifest.weaver_id] = declaration
         self._graph = None  # invalidate cached projection
 
