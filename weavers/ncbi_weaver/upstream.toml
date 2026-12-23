@@ -1,0 +1,773 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-23"
+from = "https://www.ncbi.nlm.nih.gov/datasets/docs/v2/openapi3/openapi3.docs.yaml"
+
+[[call]]
+id = "GET /genome/accession/{accessions}/download_summary"
+summary = "Get a download summary (preview) of a genome data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/download_summary"
+summary = "Get a download summary (preview) of a genome data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accessions}/dataset_report"
+summary = "Get a genome assembly report by genome assembly accession"
+decision = "used"
+capability = "ncbi.describe_genome"
+
+[[call]]
+id = "GET /genome/taxon/{taxons}/dataset_report"
+summary = "Get a genome assembly report by taxon"
+decision = "used"
+capability = "ncbi.list_genomes"
+
+[[call]]
+id = "GET /genome/bioproject/{bioprojects}/dataset_report"
+summary = "Get genome assembly reports by BioProject accession"
+decision = "later"
+reason = "genomes of a BioProject; needs a BioProject key"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/biosample/{biosample_ids}/dataset_report"
+summary = "Get genome assembly reports by BioSample accession"
+decision = "later"
+reason = "genomes of a BioSample (metagenome samples); needs a BioSample key"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/wgs/{wgs_accessions}/dataset_report"
+summary = "Get a genome assembly data report by WGS accession"
+decision = "skip"
+reason = "assemblies are looked up by assembly accession; WGS project ids are not a key"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/assembly_name/{assembly_names}/dataset_report"
+summary = "Get genome assembly reports by assembly name"
+decision = "skip"
+reason = "assembly names are not unique; assemblies are looked up by accession"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/dataset_report"
+summary = "Get a genome assembly report"
+decision = "skip"
+reason = "the POST form of `GET /genome/accession/{accessions}/dataset_report`, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/sequence_accession/{accession}/sequence_assemblies"
+summary = "Get a genome assembly accession for a nucleotide sequence accession"
+decision = "later"
+reason = "a nucleotide sequence to its genome assembly; nucleotide.insdc.accession exists, nothing asks for this route yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/sequence_assemblies"
+summary = "Get a genome assembly accession for a nucleotide sequence accession"
+decision = "later"
+reason = "the POST form of `GET /genome/sequence_accession/{accession}/sequence_assemblies`: a nucleotide sequence to its genome assembly; nucleotide.insdc.accession exists, nothing asks for this route yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accession}/sequence_reports"
+summary = "Get a genome sequence report by genome assembly accession"
+decision = "used"
+capability = "ncbi.describe_genome"
+
+[[call]]
+id = "POST /genome/sequence_reports"
+summary = "Get a genome sequence report by genome assembly accession"
+decision = "skip"
+reason = "the POST form of `GET /genome/accession/{accession}/sequence_reports`, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accessions}/links"
+summary = "Get assembly links by genome assembly accession"
+decision = "later"
+reason = "links from an assembly to other resources; not identifiers anything routes on yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/links"
+summary = "Get assembly links by genome assembly accession"
+decision = "later"
+reason = "the POST form of `GET /genome/accession/{accessions}/links`: links from an assembly to other resources; not identifiers anything routes on yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/taxon/{species_taxon}/checkm_histogram"
+summary = "Get CheckM histogram data by species taxon"
+decision = "skip"
+reason = "data for a plot; a genome's own CheckM values come with its dataset_report"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/checkm_histogram"
+summary = "Get CheckM histogram data by species taxon"
+decision = "skip"
+reason = "the POST form of `GET /genome/taxon/{species_taxon}/checkm_histogram`: data for a plot; a genome's own CheckM values come with its dataset_report"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /biosample/accession/{accessions}/biosample_report"
+summary = "Get BioSample dataset reports by accession(s)"
+decision = "later"
+reason = "sample metadata (host, site, disease) behind microbiome runs; needs a BioSample key"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accessions}/download"
+summary = "Get a genome data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/download"
+summary = "Get a genome data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}/download"
+summary = "Get a gene data package by GeneID"
+decision = "later"
+reason = "gene and protein sequences (FASTA), a #464 candidate; needs a sequence output"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/download"
+summary = "Get a gene data package"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /protein/accession/{accessions}/download"
+summary = "Get a prokaryote gene data package by RefSeq protein accession"
+decision = "later"
+reason = "protein sequences by RefSeq accession, with the gene sequence candidate in #464"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /protein/accession/download"
+summary = "Get a prokaryote gene data package by RefSeq protein accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accession}/annotation_report/download"
+summary = "Get a genome annotation data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/annotation_report/download"
+summary = "Get a genome annotation data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{tax_ids}/download"
+summary = "Get a taxonomy data package by Taxonomy ID"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/download"
+summary = "Get a taxonomy data package by Taxonomy ID"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accessions}/check"
+summary = "Check the validity of a genome assembly accession"
+decision = "skip"
+reason = "checks an accession is valid; a lookup already says when it is not found"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/check"
+summary = "Check the validity of a genome assembly accession"
+decision = "skip"
+reason = "the POST form of `GET /genome/accession/{accessions}/check`: checks an accession is valid; a lookup already says when it is not found"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /organelle/accession/{accessions}/download"
+summary = "Get an organelle data package by nucleotide accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /organelle/download"
+summary = "Get an organelle data package"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /version"
+summary = "Retrieve service version"
+decision = "skip"
+reason = "the service version: the weekly watch reads it, it is not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}"
+summary = "Get gene reports by GeneID"
+decision = "skip"
+reason = "an older form of the gene dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/accession/{accessions}"
+summary = "Get gene metadata by RefSeq Accession"
+decision = "skip"
+reason = "an older form of the gene dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/symbol/{symbols}/taxon/{taxon}"
+summary = "Get gene metadata by gene symbol"
+decision = "skip"
+reason = "an older form of the gene dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/taxon/{taxon}"
+summary = "Get gene reports by taxonomic identifier"
+decision = "skip"
+reason = "an older form of the gene dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene"
+summary = "Get gene metadata as JSON"
+decision = "skip"
+reason = "the POST form of `GET /gene/id/{gene_ids}`: an older form of the gene dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}/dataset_report"
+summary = "Get a gene data report by GeneID"
+decision = "used"
+capability = "ncbi.describe_gene"
+
+[[call]]
+id = "GET /gene/accession/{accessions}/dataset_report"
+summary = "Get a gene data report by RefSeq nucleotide or protein accession"
+decision = "add"
+reason = "a gene from a RefSeq protein or nucleotide accession; links refseq.protein.id, which UniProt already maps, to NCBI genes"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/symbol/{symbols}/taxon/{taxon}/dataset_report"
+summary = "Get a gene data report by symbol and taxon"
+decision = "used"
+capability = "ncbi.resolve_gene"
+
+[[call]]
+id = "GET /gene/taxon/{taxon}/dataset_report"
+summary = "Get a gene data report by taxon"
+decision = "skip"
+reason = "every gene of a taxon: a bulk download, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/locus_tag/{locus_tags}/dataset_report"
+summary = "Get a gene data report by locus tag"
+decision = "later"
+reason = "genes by locus tag (prokaryote annotation); needs a locus-tag key"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/dataset_report"
+summary = "Get a gene data report"
+decision = "skip"
+reason = "the POST form of `GET /gene/id/{gene_ids}/dataset_report`, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}/product_report"
+summary = "Get a gene product report by GeneID"
+decision = "used"
+capability = "ncbi.describe_gene"
+
+[[call]]
+id = "GET /gene/accession/{accessions}/product_report"
+summary = "Get a gene product report by RefSeq nucleotide or protein accession"
+decision = "skip"
+reason = "describe_gene reads products by gene id, once the gene is found"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/symbol/{symbols}/taxon/{taxon}/product_report"
+summary = "Get a gene product report by symbol and taxon"
+decision = "skip"
+reason = "resolve_gene finds the gene id; describe_gene then reads its products"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/taxon/{taxon}/product_report"
+summary = "Get a gene product report by taxon"
+decision = "skip"
+reason = "every gene product of a taxon: a bulk download, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/locus_tag/{locus_tags}/product_report"
+summary = "Get a gene product report by locus tag"
+decision = "later"
+reason = "with genes by locus tag"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/product_report"
+summary = "Get a gene product report"
+decision = "skip"
+reason = "the POST form of `GET /gene/id/{gene_ids}/product_report`, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}/download_summary"
+summary = "Get a download summary of a gene data package by GeneID"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/download_summary"
+summary = "Get a download summary of a gene data package"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/taxon/{taxon}/counts"
+summary = "Get gene counts by taxon"
+decision = "skip"
+reason = "a count of a taxon's genes: a statistic, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/taxon/counts"
+summary = "Get gene counts by taxon"
+decision = "skip"
+reason = "the POST form of `GET /gene/taxon/{taxon}/counts`: a count of a taxon's genes: a statistic, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_id}/orthologs"
+summary = "Get a gene data report for a gene ortholog set by GeneID"
+decision = "used"
+capability = "ncbi.list_orthologs"
+
+[[call]]
+id = "POST /gene/orthologs"
+summary = "Get a gene data report for a gene ortholog set by GeneID"
+decision = "skip"
+reason = "the POST form of `GET /gene/id/{gene_id}/orthologs`, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/taxon/{taxon}/annotation/{annotation_name}/chromosome_summary"
+summary = "Get gene counts per chromosome by taxon and annotation name"
+decision = "skip"
+reason = "gene counts per chromosome: a statistic, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accession}/annotation_report"
+summary = "Get genome annotation reports by genome assembly accession"
+decision = "later"
+reason = "every annotated gene of a genome: a large list; no capability needs it yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/annotation_report"
+summary = "Get genome annotation reports by genome assembly accession"
+decision = "later"
+reason = "the POST form of `GET /genome/accession/{accession}/annotation_report`: every annotated gene of a genome: a large list; no capability needs it yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accession}/annotation_summary"
+summary = "Get genome annotation report summary information by genome assembly accession"
+decision = "later"
+reason = "counts of a genome's annotated features"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/annotation_summary"
+summary = "Get genome annotation report summary information by genome assembly accession"
+decision = "later"
+reason = "the POST form of `GET /genome/accession/{accession}/annotation_summary`: counts of a genome's annotated features"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accession}/annotation_report/download_summary"
+summary = "Get a download summary (preview) of a genome annotation data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/annotation_report/download_summary"
+summary = "Get a download summary (preview) of a genome annotation data package by genome assembly accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /organelle/accessions/{accessions}/dataset_report"
+summary = "Get an organelle data report by nucleotide accession"
+decision = "later"
+reason = "organelle genomes (mitochondria, plastids); nothing asks for them yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /organelle/taxon/{taxons}/dataset_report"
+summary = "Get an organelle data report by taxon"
+decision = "later"
+reason = "organelle genomes of a taxon; nothing asks for them yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /organelle/dataset_report"
+summary = "Get an organelle data report"
+decision = "later"
+reason = "the POST form of `GET /organelle/accessions/{accessions}/dataset_report`: organelle genomes (mitochondria, plastids); nothing asks for them yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxons}"
+summary = "Use taxonomic identifiers to get taxonomic metadata"
+decision = "skip"
+reason = "an older form of the taxonomy dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy"
+summary = "Get taxonomy metadata by taxon"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon/{taxons}`: an older form of the taxonomy dataset_report call, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/biocollections/id/{collection_ids}/dataset_report"
+summary = "Get a biocollection report by collection ID or code"
+decision = "later"
+reason = "culture collections (ATCC, DSM); BacDive already maps culture collection ids"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/biocollections/dataset_report"
+summary = "Get a biocollection report by collection ID or code"
+decision = "later"
+reason = "the POST form of `GET /taxonomy/biocollections/id/{collection_ids}/dataset_report`: culture collections (ATCC, DSM); BacDive already maps culture collection ids"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxons}/dataset_report"
+summary = "Get a taxonomy data report by taxon"
+decision = "used"
+capability = "ncbi.list_children"
+
+[[call]]
+id = "POST /taxonomy/dataset_report"
+summary = "Get a taxonomy data report by taxon"
+decision = "used"
+capability = "ncbi.describe_taxon, ncbi.resolve_name"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxons}/name_report"
+summary = "Get a taxonomy names report by taxon"
+decision = "add"
+reason = "every name a taxon has had (synonyms, common names); lets old names in published tables resolve"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/name_report"
+summary = "Get a taxonomy names report by taxon"
+decision = "add"
+reason = "the POST form of `GET /taxonomy/taxon/{taxons}/name_report`: every name a taxon has had (synonyms, common names); lets old names in published tables resolve"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{tax_id}/related_ids"
+summary = "Get child nodes, and optionally parent nodes, for a given taxon by Taxonomy ID"
+decision = "skip"
+reason = "list_children reads a taxon's children, and describe_taxon its lineage"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/related_ids"
+summary = "Get child nodes, and optionally parent nodes, for a given taxon by Taxonomy ID"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon/{tax_id}/related_ids`: list_children reads a taxon's children, and describe_taxon its lineage"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxons}/filtered_subtree"
+summary = "Get a filtered taxonomic subtree by taxon"
+decision = "skip"
+reason = "a whole subtree is a download; list_children walks one level at a time"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/filtered_subtree"
+summary = "Get a filtered taxonomic subtree by taxon"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon/{taxons}/filtered_subtree`: a whole subtree is a download; list_children walks one level at a time"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon_suggest/{taxon_query}"
+summary = "Get a list of taxonomy names and IDs by partial taxonomic name"
+decision = "used"
+capability = "ncbi.resolve_name"
+
+[[call]]
+id = "POST /taxonomy/taxon_suggest"
+summary = "Get a list of taxonomy names and IDs by partial taxonomic name"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon_suggest/{taxon_query}`, which we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxon}/links"
+summary = "Get external links by Taxonomy ID"
+decision = "later"
+reason = "links from a taxon to other resources; not identifiers anything routes on yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/links"
+summary = "Get external links by Taxonomy ID"
+decision = "later"
+reason = "the POST form of `GET /taxonomy/taxon/{taxon}/links`: links from a taxon to other resources; not identifiers anything routes on yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxon}/image"
+summary = "Get a taxonomy image by taxon"
+decision = "skip"
+reason = "images; nothing to query with"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/image"
+summary = "Get a taxonomy image by taxon"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon/{taxon}/image`: images; nothing to query with"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/taxon/{taxon}/image/metadata"
+summary = "Get taxonomy image metadata by Taxonomy ID"
+decision = "skip"
+reason = "image credits; nothing to query with"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /taxonomy/image/metadata"
+summary = "Get taxonomy image metadata by Taxonomy ID"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon/{taxon}/image/metadata`: image credits; nothing to query with"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/{taxon}/genome"
+summary = "Get a download summary of a virus genome data package by taxon"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus/genome"
+summary = "Get a download summary of a virus genome data package"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/sars2/protein/{proteins}"
+summary = "Get a download summary of a SARS-CoV-2 protein data package by protein name"
+decision = "skip"
+reason = "SARS-CoV-2 data packages; outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus/taxon/sars2/protein"
+summary = "Get a download summary of a SARS-CoV-2 protein data package by protein name"
+decision = "skip"
+reason = "SARS-CoV-2 data packages; outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/{taxon}/genome/table"
+summary = "Get virus genome metadata in a tabular format"
+decision = "skip"
+reason = "a table export of the virus report"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/sars2/protein/{proteins}/table"
+summary = "Get SARS-CoV-2 protein metadata in a tabular format by protein name"
+decision = "skip"
+reason = "SARS-CoV-2 only, a table export"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/{taxon}/dataset_report"
+summary = "Get a virus data report by taxon"
+decision = "later"
+reason = "virus genomes of a taxon; outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/accession/{accessions}/dataset_report"
+summary = "Get a virus data report by nucleotide accession"
+decision = "later"
+reason = "virus genomes (gget exposes them); outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus"
+summary = "Get a virus data report"
+decision = "later"
+reason = "the POST form of `GET /virus/accession/{accessions}/dataset_report`: virus genomes (gget exposes them); outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/{taxon}/annotation_report"
+summary = "Get a virus annotation report by taxon"
+decision = "later"
+reason = "virus genome annotation; with the virus reports"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/accession/{accessions}/annotation_report"
+summary = "Get a virus annotation report by nucleotide accession"
+decision = "later"
+reason = "virus genome annotation; with the virus reports"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus/annotation_report"
+summary = "Get a virus annotation report"
+decision = "later"
+reason = "the POST form of `GET /virus/accession/{accessions}/annotation_report`: virus genome annotation; with the virus reports"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/accession/{accessions}/check"
+summary = "Check the validity of a virus genome nucleotide accession"
+decision = "skip"
+reason = "checks an accession is valid; a lookup already says when it is not found"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus/check"
+summary = "Check the validity of a virus genome nucleotide accession"
+decision = "skip"
+reason = "the POST form of `GET /virus/accession/{accessions}/check`: checks an accession is valid; a lookup already says when it is not found"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/{taxon}/genome/download"
+summary = "Get a virus genome data package by taxon"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/accession/{accessions}/genome/download"
+summary = "Get a virus genome data package by nucleotide accession"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus/genome/download"
+summary = "Get a virus genome data package"
+decision = "skip"
+reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /virus/taxon/sars2/protein/{proteins}/download"
+summary = "Get a SARS-CoV-2 protein data package by protein name"
+decision = "skip"
+reason = "SARS-CoV-2 data packages; outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /virus/taxon/sars2/protein/download"
+summary = "Get a SARS-CoV-2 protein data package"
+decision = "skip"
+reason = "SARS-CoV-2 data packages; outside the current scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/accession/{accession}/revision_history"
+summary = "Get a revision history for a genome assembly by genome assembly accession"
+decision = "later"
+reason = "earlier versions of an assembly"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /genome/revision_history"
+summary = "Get a revision history for a genome assembly by genome assembly accession"
+decision = "later"
+reason = "the POST form of `GET /genome/accession/{accession}/revision_history`: earlier versions of an assembly"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}/expression_report"
+summary = "Get a gene expression report by GeneID"
+decision = "later"
+reason = "gene expression; outside the current protein and microbiome scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/expression_report"
+summary = "Get a gene expression report by GeneID"
+decision = "later"
+reason = "the POST form of `GET /gene/id/{gene_ids}/expression_report`: gene expression; outside the current protein and microbiome scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /gene/id/{gene_ids}/links"
+summary = "Get gene links by GeneID"
+decision = "later"
+reason = "links from a gene to other resources; not identifiers anything routes on yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /gene/links"
+summary = "Get gene links by GeneID"
+decision = "later"
+reason = "the POST form of `GET /gene/id/{gene_ids}/links`: links from a gene to other resources; not identifiers anything routes on yet"
+decided = "2026-12-23"
