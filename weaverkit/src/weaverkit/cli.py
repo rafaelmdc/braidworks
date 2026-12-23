@@ -20,6 +20,7 @@ import asyncio
 import importlib
 import sys
 import tomllib
+from datetime import date
 from pathlib import Path
 
 from braidworks.core import ATTRIBUTION_REQUIRED, citation_requirement, is_known_license
@@ -210,6 +211,37 @@ def _first_runnable_backend(weaver, backends: tuple[str, ...]) -> str | None:
     return None
 
 
+def _today() -> date:
+    from datetime import UTC, datetime
+
+    return datetime.now(UTC).date()
+
+
+def _upstream_checks(
+    spec: WeaverSpec, spec_path: str | Path, *, today: date | None = None
+) -> tuple[list[str], list[str]]:
+    """``(problems, warnings)`` for the source's upstream.toml beside its spec (#463)."""
+    from weaverkit import upstream
+
+    path = Path(spec_path).parent / upstream.FILENAME
+    if not path.is_file():
+        return [], [
+            (
+                f"no {upstream.FILENAME}: list every call the provider offers and what you "
+                "decided (`weaverkit upstream --source <db>`; --strict requires it)"
+            )
+        ]
+    index = upstream.load(path)
+    found = upstream.problems(index, {c.id for c in spec.capabilities})
+    warnings = []
+    if upstream.stale(index, today=today or _today()):
+        warnings.append(
+            f"{upstream.FILENAME} was last checked against the provider on {index.checked}; "
+            "compare it again (`weaverkit upstream --source <db>`)"
+        )
+    return [f"{upstream.FILENAME}: {p}" for p in found], warnings
+
+
 def _strict_problems(package: str, spec: WeaverSpec, weaver) -> list[str]:
     """Definition-of-done: no placeholders, and golden runs against deterministic data.
 
@@ -330,6 +362,41 @@ def cmd_watch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_upstream(args: argparse.Namespace) -> int:
+    """Write a source's upstream.toml from its provider's API definition (#463)."""
+    import json as _json
+
+    from weaverkit import upstream
+    from weaverkit.spec import load_spec as _load
+    from weaverkit.watch.signals import fetch_text, load_definition
+
+    folder = Path(args.weavers) / f"{args.source}_weaver"
+    spec = _load(folder / "weaver.spec.toml")
+    path = folder / upstream.FILENAME
+    previous = upstream.load(path) if path.is_file() else None
+    url = spec.watch.openapi_url if spec.watch else ""
+    if not url:
+        if previous is None:
+            upstream.write(path, upstream.UpstreamIndex(_today().isoformat(), spec.source_url))
+        print(f"{args.source} publishes no API definition: list its calls in {path} by hand")
+        return 0
+    baseline = folder / "watch" / "api.json"
+    endpoints = _json.loads(baseline.read_text())["endpoints"] if baseline.is_file() else {}
+    index = upstream.from_definition(
+        load_definition(fetch_text(url)), endpoints, url=url, today=_today(), previous=previous
+    )
+    upstream.write(path, index)
+    counts = {
+        d or "undecided": sum(c.decision == d for c in index.calls)
+        for d in ("", *upstream.DECISIONS)
+    }
+    print(
+        f"{path}: {len(index.calls)} calls · "
+        + ", ".join(f"{n} {d}" for d, n in counts.items() if n)
+    )
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     spec, problems = _load_validated(args.spec)
     if problems:
@@ -359,6 +426,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
     conformance = check_manifest(weaver.MANIFEST, spec)
     conformance += check_fingerprints(weaver, list(spec.backends))
+    upstream_problems, upstream_warnings = _upstream_checks(spec, args.spec)
+    conformance += upstream_problems
     conformance += check_local_data(package, weaver.MANIFEST, spec)
     conformance += check_request_policies(weaver, spec)
     conformance += check_api_backends(weaver, spec, package)
@@ -369,11 +438,15 @@ def cmd_verify(args: argparse.Namespace) -> int:
     advisories = _provenance_warnings(spec) + _version_drift_warning(spec, args.spec)
     advisories += request_policy_warnings(spec, weaver)
     advisories += description_warnings(weaver.MANIFEST, spec)
+    if not args.strict:
+        advisories += upstream_warnings
     for w in advisories:
         print(f"warning: {w}", file=sys.stderr)
 
     if args.strict:
-        incomplete = _strict_problems(package, spec, weaver)
+        incomplete = _strict_problems(package, spec, weaver) + [
+            w for w in upstream_warnings if w.startswith("no ")
+        ]
         if incomplete:
             _print_problems(f"{package} is not done (--strict):", incomplete)
             return 1
@@ -550,6 +623,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="definition-of-done: fail if any scaffold placeholder remains or golden can't run",
     )
     p_verify.set_defaults(func=cmd_verify)
+
+    p_up = sub.add_parser(
+        "upstream", help="list every call a source's provider offers, keeping decisions (#463)"
+    )
+    p_up.add_argument("--source", required=True, help="the source, e.g. ncbi")
+    p_up.add_argument("--weavers", default="weavers", help="the weavers folder")
+    p_up.set_defaults(func=cmd_upstream)
 
     p_watch = sub.add_parser(
         "watch",

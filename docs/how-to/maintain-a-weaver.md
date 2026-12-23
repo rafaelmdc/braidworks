@@ -13,6 +13,22 @@ pull request that puts your GitHub name on its line.
 Issues sized for one source are labelled
 [`good first issue`](https://github.com/rafaelmdc/braidworks/labels/good%20first%20issue).
 
+## Keep the list of the provider's calls
+
+`upstream.toml`, beside the spec, lists every call the provider offers and what was
+decided about it: `used` (and by which capability), `add`, `skip` (with a reason) or
+`later`. It also says when it was last compared with the provider (`checked`).
+
+<!-- run: skip: real network, and the reader's own source -->
+```bash
+uv run weaverkit upstream --source <source>   # from the provider's API definition
+```
+
+The command keeps the decisions already made and marks new calls undecided; `verify`
+fails until each one has a decision, and warns when the list is more than six months
+old. For a provider without an API definition, list its calls by hand from its
+documentation. The weekly watch logs calls the provider has added since.
+
 ## Answer the weekly watch
 
 Every Monday the live workflow asks each source a few questions it knows the answers
