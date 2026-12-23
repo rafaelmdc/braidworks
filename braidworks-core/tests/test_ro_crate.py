@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import io
 import json
 import zipfile
@@ -121,6 +123,11 @@ def test_cli_writes_a_crate(monkeypatch, tmp_path, capsys):
     assert "ro-crate-metadata.json" in _unzip(out.read_bytes())
 
 
+_NETWORK = re.compile(
+    r"Connection (aborted|refused|reset)|RemoteDisconnected|timed out|Max retries"
+)
+
+
 def test_crate_passes_the_ro_crate_validator(result, tmp_path):
     services = pytest.importorskip("rocrate_validator.services")
     (tmp_path / "run.zip").write_bytes(result.to_crate())
@@ -138,6 +145,11 @@ def test_crate_passes_the_ro_crate_validator(result, tmp_path):
             # who ran it and who publishes it are the user's to say; Braidworks can't know
             if "publisher" not in str(i.message) and "agent" not in str(i.message)
         ]
+        # A check that downloads a remote file can fail on the network alone; that says
+        # nothing about the crate. Any other issue still fails the test.
+        offline = [i for i in issues if _NETWORK.search(i)]
+        if offline and offline == issues:
+            pytest.skip(f"the validator could not reach a remote file: {offline[0][:120]}")
         assert issues == [], severity
 
 
