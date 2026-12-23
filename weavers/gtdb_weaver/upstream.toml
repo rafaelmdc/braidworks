@@ -1,0 +1,303 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-23"
+from = "https://gtdb-api.ecogenomic.org/openapi.json"
+
+[[call]]
+id = "GET /species/all"
+summary = "Returns a list of all species clusters."
+decision = "skip"
+reason = "every record at once: a bulk download, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /species/search/{species}"
+summary = "Return information about a species."
+decision = "later"
+reason = "a species cluster's details (representative, ANI radius)"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{name}"
+summary = "Return the direct descendants of this taxon."
+decision = "later"
+reason = "a GTDB taxon's children; nothing asks for GTDB children yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/search/{taxon}"
+summary = "Search for a taxon in the current release, returning partial matches."
+decision = "used"
+capability = "describe_gtdb_taxonomy"
+
+[[call]]
+id = "GET /taxon/search/{taxon}/all-releases"
+summary = "Search for a taxon across all releases (including NCBI), returning partial matches."
+decision = "later"
+reason = "a name search across every release, NCBI included; the previous-releases call covers renames"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{taxon}/genomes"
+summary = "Return the genomes that belong to this taxon (optionally only species representatives)."
+decision = "add"
+reason = "the genomes of a GTDB taxon (or only its representatives); links GTDB taxa to genome.accession, which NCBI describes"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{taxon}/previous-releases"
+summary = "Search for a taxon by name across previous releases, returning the releases they were present in."
+decision = "add"
+reason = "a taxon's names in earlier GTDB releases; GTDB renames taxa between releases, so names in older papers need it"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{taxon}/previous-releases/paginated"
+summary = "Search for a taxon by name across previous releases, returning the releases they were present in (paginated)."
+decision = "skip"
+reason = "the paged form of the previous-releases call"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{taxon}/gc-histogram-bins"
+summary = "Return the bins for plotting GC% content in a histogram."
+decision = "skip"
+reason = "data for a plot"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{taxon}/card"
+summary = "Return information about a taxon for the genome page."
+decision = "later"
+reason = "a taxon page's summary"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxon/{taxon}/genomes-detail"
+summary = "Return detailed information about the genomes that belong to this taxon (optionally only species representatives)."
+decision = "later"
+reason = "the detailed form of the taxon's genome list"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/count"
+summary = "Return the count of genomes in all species clusters."
+decision = "skip"
+reason = "genome counts per species: a statistic, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/count/{fmt}"
+summary = "Download the count of genomes in all species clusters."
+decision = "skip"
+reason = "a file export of the genome counts"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/not-in-literature"
+summary = "Returns a list of all GTDB proposed taxa."
+decision = "skip"
+reason = "a list of GTDB-proposed taxa, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/partial/{taxon}"
+summary = "Find the partial taxonomy given a taxon."
+decision = "skip"
+reason = "describe_gtdb_taxonomy already returns the lineage"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxonomy/partial/{taxon}/all-releases"
+summary = "Find the partial taxonomy given a taxon across all releases (including NCBI)."
+decision = "later"
+reason = "a lineage across every release"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /sankey"
+summary = "Create a sankey diagram for the given parameters."
+decision = "skip"
+reason = "draws a diagram"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /search/gtdb"
+summary = "Search for a taxon by name."
+decision = "used"
+capability = "describe_gtdb_taxonomy"
+
+[[call]]
+id = "GET /search/gtdb/{fmt}"
+summary = "Download the results of a GTDB search."
+decision = "skip"
+reason = "a file export of the search we use"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/{accession}/metadata"
+summary = "Return minimal metadata about a specific genome, namely if it is listed as a surveillance genome within NCBI."
+decision = "skip"
+reason = "describe_genome reads the fuller genome card"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genome/{accession}/taxon-history"
+summary = "Return the taxonomic history of a specific genome across GTDB releases."
+decision = "used"
+capability = "describe_genome"
+
+[[call]]
+id = "GET /genome/{accession}/card"
+summary = "Return mostly all metadata associated with a genome for display on the genome page."
+decision = "used"
+capability = "describe_genome"
+
+[[call]]
+id = "GET /genome/{accession}/marker-summary"
+summary = "Return information about the canonical marker genes used for phylogenetic inference."
+decision = "later"
+reason = "the marker genes behind a genome's placement"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /genomes/all"
+summary = "Return a list of all GTDB genomes"
+decision = "skip"
+reason = "every record at once: a bulk download, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /advanced/options"
+summary = "Return a list of all valid options in the advanced search."
+decision = "skip"
+reason = "the advanced search's vocabulary"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /advanced/operators"
+summary = "Return a list of all valid operators in the advanced search."
+decision = "skip"
+reason = "the advanced search's vocabulary"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /advanced/columns"
+summary = "Return a list of all valid columns in the advanced search."
+decision = "skip"
+reason = "the advanced search's vocabulary"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /advanced/search"
+summary = "Return the result of an advanced search query."
+decision = "later"
+reason = "searches genomes by their properties: a query language, not a lookup by id"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /advanced/search/download/{fmt}"
+summary = "Download the result of a Advanced Search query in delimited format."
+decision = "skip"
+reason = "a file export of the advanced search"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /advanced/search/download-genomes"
+summary = "Download a shell script to download genomes from Advanced Search results."
+decision = "skip"
+reason = "a shell script to download genomes"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /status/db"
+summary = "Return the database status."
+decision = "skip"
+reason = "the service's health"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /meta/version"
+summary = "Return the API version."
+decision = "skip"
+reason = "the API version: the weekly watch reads it, it is not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /sitemap"
+summary = "Generate the sitemap content for the GTDB website."
+decision = "skip"
+reason = "the website's sitemap"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /taxa/all"
+summary = "Return all taxa in the GTDB."
+decision = "skip"
+reason = "every record at once: a bulk download, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /skani/config"
+summary = "Retrieve the server side configuration for ANI jobs."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /skani/job"
+summary = "Create a new skani job."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "PUT /skani/job"
+summary = "Create a new skani job (with file upload)."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /skani/validate/genomes"
+summary = "Validate the genomes are present in the ANI database."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /skani/job/{jobId}/query"
+summary = "Retrieve information about a specific job for the query page."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /skani/job/{jobId}/table"
+summary = "Retrieve information about a specific job for the table page."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /skani/job/{jobId}/status"
+summary = "Retrieve progress information about a specific job."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /skani/job/{job_id}/heatmap"
+summary = "Retrieve the heatmap data for a specific job."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /skani/job/{jobId}/table/download"
+summary = "Download the result of a skani job in delimited format."
+decision = "skip"
+reason = "genome comparison (ANI) by uploading genomes: a compute job, not a lookup"
+decided = "2026-12-23"
