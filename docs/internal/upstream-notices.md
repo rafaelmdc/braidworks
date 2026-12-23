@@ -20,3 +20,17 @@ person has to subscribe; put your name there when you do.
 | BacDive | bacdive | [News](https://bacdive.dsmz.de/news) | nobody yet |
 | Wikimedia | wikidata, wikipedia | [mediawiki-api-announce](https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce.lists.wikimedia.org/) | nobody yet; pageview months automatic |
 | AGORA2, Disbiome, GMrepo | agora, disbiome, gmrepo (local) | publish no releases we can read | nobody |
+
+## Listing Braidworks on providers' pages (owner to submit)
+
+Several providers list third-party tools, which also puts the maintainer on their list
+for advance notice of API changes. Submitting is the owner's, in their name. Draft text:
+
+> **Braidworks** (https://github.com/rafaelmdc/braidworks) connects biological databases
+> in one query: give it the identifiers you have and the fields you need, and it finds a
+> route through UniProt, PDBe, QuickGO, Reactome and others, recording where every value
+> came from. Python, command line and browser; open source.
+
+Where to submit: EMBL-EBI's [support and feedback page](https://www.ebi.ac.uk/about/contact/support/)
+covers PDBe, QuickGO and AlphaFold. For UniProt and Reactome, use the contact link on
+each site; neither page could be confirmed from here (checked 2026-12-23).

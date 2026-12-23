@@ -352,7 +352,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.63.1"
+version = "0.64.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -3003,7 +3003,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.43.0"
+version = "0.44.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

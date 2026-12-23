@@ -30,6 +30,7 @@ from braidworks.core.capability import (
     OutputGroup,
     Parameter,
     Provenance,
+    Retirement,
     TypeStandard,
     WeaverManifest,
 )
@@ -219,6 +220,7 @@ __all__ = [
     "Reference",
     "RequestPolicy",
     "ResolverRecord",
+    "Retirement",
     "ReviewDecision",
     "ReviewPolicy",
     "ReviewQueueItem",

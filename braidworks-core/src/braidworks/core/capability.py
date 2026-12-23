@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 
@@ -337,6 +337,38 @@ class TypeStandard:
 
 
 @dataclass(frozen=True)
+class Retirement:
+    """A source, or some of its backends, no longer works for good: its provider shut it
+    down. Routes leave it out and ``doctor`` says why; a local copy keeps working when
+    only the API retired. Declared in the spec's ``[[retired]]`` (#461)."""
+
+    since: str  # YYYY-MM-DD
+    reason: str
+    backends: tuple[str, ...] = ()  # empty: the whole source
+    replacement: str = ""  # a source that covers it now, if any
+
+    def covers(self, backend: str) -> bool:
+        return not self.backends or backend in self.backends
+
+    def to_json(self) -> dict[str, Any]:
+        data: dict[str, Any] = {"since": self.since, "reason": self.reason}
+        if self.backends:
+            data["backends"] = list(self.backends)
+        if self.replacement:
+            data["replacement"] = self.replacement
+        return data
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> Retirement:
+        return cls(
+            since=data["since"],
+            reason=data["reason"],
+            backends=tuple(data.get("backends", ())),
+            replacement=data.get("replacement", ""),
+        )
+
+
+@dataclass(frozen=True)
 class WeaverManifest:
     """Static declaration of a weaver's capabilities. Read before instantiation."""
 
@@ -357,6 +389,8 @@ class WeaverManifest:
     # Each type's identifier standard (CURIE prefix, category), from the toolkit's key
     # table. Optional: empty for weavers generated before standards existed.
     type_standards: dict[str, TypeStandard] = field(default_factory=dict, hash=False)
+    # What of this source has retired, for good (#461). Empty for a working source.
+    retired: tuple[Retirement, ...] = ()
 
     def capability(self, capability_id: str) -> Capability | None:
         for c in self.capabilities:
@@ -381,6 +415,8 @@ class WeaverManifest:
                 type_id: standard.to_json()
                 for type_id, standard in sorted(self.type_standards.items())
             }
+        if self.retired:
+            data["retired"] = [r.to_json() for r in self.retired]
         return data
 
     @classmethod
@@ -397,4 +433,17 @@ class WeaverManifest:
                 type_id: TypeStandard.from_json(value)
                 for type_id, value in data.get("type_standards", {}).items()
             },
+            retired=tuple(Retirement.from_json(r) for r in data.get("retired", ())),
         )
+
+    def without_retired(self) -> WeaverManifest:
+        """This manifest as routing sees it: retired backends left out of each capability,
+        and a capability with none left out entirely."""
+        if not self.retired:
+            return self
+        capabilities = []
+        for cap in self.capabilities:
+            kept = tuple(b for b in cap.backends if not any(r.covers(b) for r in self.retired))
+            if kept:
+                capabilities.append(replace(cap, backends=kept))
+        return replace(self, capabilities=tuple(capabilities))

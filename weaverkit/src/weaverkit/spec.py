@@ -193,6 +193,40 @@ class GoldenSpec:
             raise SpecError(f"golden 'input'/'expect' must be tables: {exc}") from None
 
 
+@dataclass(frozen=True)
+class RetiredSpec:
+    """``[[retired]]``: a source, or some of its backends, shut down for good (#461).
+    Routes then leave it out and ``braidworks doctor`` says when and why."""
+
+    since: str
+    reason: str
+    backends: tuple[str, ...] = ()  # empty: the whole source
+    replacement: str = ""
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RetiredSpec:
+        return cls(
+            since=str(data.get("since", "")),
+            reason=str(data.get("reason", "")).strip(),
+            backends=tuple(str(b) for b in data.get("backends", ())),
+            replacement=str(data.get("replacement", "")),
+        )
+
+
+def validate_retired(retired: RetiredSpec, backends: tuple[str, ...]) -> list[str]:
+    problems = []
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", retired.since):
+        problems.append(f"[[retired]] since {retired.since!r} must be a date, YYYY-MM-DD")
+    if not retired.reason:
+        problems.append("[[retired]] needs a reason, which doctor shows to users")
+    problems += [
+        f"[[retired]] names backend {name!r}, which the spec does not declare"
+        for name in retired.backends
+        if name not in backends
+    ]
+    return problems
+
+
 _WATCH_KEYS = ("backend", "version_url", "version_header", "openapi_url")
 
 
@@ -400,6 +434,7 @@ class WeaverSpec:
     backend_policies: dict[str, dict] = field(default_factory=dict)
     golden: tuple[GoldenSpec, ...] = field(default_factory=tuple)
     watch: WatchSpec | None = None
+    retired: tuple[RetiredSpec, ...] = ()
     # Optional ``[types]`` table: per-weaver descriptions that override the key
     # registry for types this weaver consumes or produces.
     type_overrides: dict[str, str] = field(default_factory=dict)
@@ -490,6 +525,7 @@ class WeaverSpec:
                 capabilities=tuple(CapabilitySpec.from_dict(c) for c in data.get("capability", ())),
                 golden=tuple(GoldenSpec.from_dict(g) for g in data.get("golden", ())),
                 watch=WatchSpec.from_dict(data["watch"]) if "watch" in data else None,
+                retired=tuple(RetiredSpec.from_dict(r) for r in data.get("retired", ())),
                 type_overrides={str(k): str(v) for k, v in data.get("types", {}).items()},
                 new_keys={
                     str(k): str(v.get("description", "") if isinstance(v, dict) else v)
@@ -632,6 +668,8 @@ def validate_spec(spec: WeaverSpec) -> list[str]:
     problems: list[str] = []
     if spec.watch is not None:
         problems += validate_watch(spec.watch, set(spec.backend_policies))
+    for retired in spec.retired:
+        problems += validate_retired(retired, spec.backends)
     for cap in spec.capabilities:
         if cap.chunk_size is not None and (
             isinstance(cap.chunk_size, bool)

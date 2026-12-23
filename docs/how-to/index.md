@@ -21,5 +21,6 @@ Steps for a task you already have in mind. Each guide assumes Braidworks is
 | Show Braidworks without a network | [Run the offline demo](run-the-offline-demo.md) |
 
 For contributors and maintainers: [implement a weaver](implement-a-weaver.md),
+[maintain a weaver](maintain-a-weaver.md),
 [write documentation](write-documentation.md) and [rehearse a release](release.md).
 Upgrade notes: [core 0.12](migrate-to-core-0.12.md), [core 0.13](migrate-to-core-0.13.md).

@@ -49,8 +49,12 @@ def backend_readiness(registry: BraidRegistry, weaver_id: str) -> tuple[list[str
     active = registry.get_manifest(weaver_id)
     ready: list[str] = []
     needs_setup: list[str] = []
-    declared = registry.get_declared_manifest(weaver_id).capabilities
-    for backend in sorted({b for cap in declared for b in cap.backends}):
+    declaration = registry.get_declared_manifest(weaver_id)
+    declared = declaration.capabilities
+    retired = {
+        b for cap in declared for b in cap.backends for r in declaration.retired if r.covers(b)
+    }
+    for backend in sorted({b for cap in declared for b in cap.backends} - retired):
         enabled = active is not None and any(backend in c.backends for c in active.capabilities)
         try:
             ok = enabled and weaver.backend_ready(backend)

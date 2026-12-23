@@ -1004,6 +1004,11 @@ SETUP_GUIDE = (
 )
 
 
+def _retired_text(retirement) -> str:
+    text = f"retired since {retirement.since}: {retirement.reason}"
+    return text + (f"; use {retirement.replacement} instead" if retirement.replacement else "")
+
+
 def _print_local_data(installed: set[str], *, offline: bool) -> None:
     """Doctor's view of the local data that is set up: its release, its age, and whether
     a newer release is out."""
@@ -1064,6 +1069,10 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
         enabled, not_set_up = backend_readiness(registry, manifest.weaver_id)
         needs_setup = needs_setup or bool(not_set_up)
         label = f"  {{mark}} {manifest.weaver_id:<{width}}  v{manifest.version:<8} "
+        retired = [r for r in manifest.retired if not r.backends]
+        if retired:
+            print(label.format(mark="†") + _retired_text(retired[0]))
+            continue
         if not not_set_up:
             print(label.format(mark="✓") + f"ready ({', '.join(enabled)})")
         elif enabled:
@@ -1078,6 +1087,8 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
                 + f"needs setup: {', '.join(not_set_up)}"
                 + _setup_hint(manifest.weaver_id)
             )
+        for part in (r for r in manifest.retired if r.backends):
+            print(f"  {'':<{width + 14}}{', '.join(part.backends)} {_retired_text(part)}")
     if needs_setup:
         print(f"  To set up local data: {SETUP_GUIDE}")
     _print_local_data({m.weaver_id for m in manifests}, offline=args.offline)

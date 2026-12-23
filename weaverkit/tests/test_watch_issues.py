@@ -138,3 +138,12 @@ def test_upstream_text_in_field_paths_is_neutralized():
     body = render_body(classify("pdbe", "api", [FAILED, hostile], []), RUN, "https://x.test")
     assert "<script>" not in body and "`rm" not in body
     assert max(len(line) for line in body.splitlines() if "ignore" in line) < 200
+
+
+def test_a_gone_source_is_proposed_for_retirement():
+    down = Finding("pdbe", "api", "reachability", "unreachable", "transient", key="g")
+    verdict = classify("pdbe", "api", [down], ["transient", "transient"])
+    assert verdict.verdict == "gone"
+    body = render_body(verdict, RUN, "https://x.test")
+    assert "[[retired]]" in body and "maintain-a-weaver.md" in body
+    assert "[[retired]]" not in render_body(classify("pdbe", "api", [FAILED], []), RUN, "")
