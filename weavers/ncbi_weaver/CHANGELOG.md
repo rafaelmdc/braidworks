@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Fix the P1.17 review's findings: outages no longer read as breaks, fewer false alarms (#455) (#579)
 - Test the oldest supported libraries and Python 3.13 and 3.14; install AGORA without a compiler (#459) (#573)
 
 ## 0.4.9 (2026-12-19)
