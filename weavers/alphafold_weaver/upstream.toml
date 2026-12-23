@@ -1,0 +1,75 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-23"
+from = "https://alphafold.ebi.ac.uk/api/openapi.json"
+
+[[call]]
+id = "GET /kinase-annotations/{substrate_accession}"
+summary = "Get kinase annotations"
+decision = "later"
+reason = "predicted kinases for a substrate; outside the current structure scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /kinase-substrates/{kinase_accession}"
+summary = "Get kinase substrates"
+decision = "later"
+reason = "predicted substrates of a kinase; outside the current structure scope"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /kinase-summary/{kinase_accession}"
+summary = "Get kinase summary"
+decision = "later"
+reason = "a kinase's summary; with the kinase calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /kinase-substrates"
+summary = "Get substrates for multiple kinases"
+decision = "later"
+reason = "the batch form of kinase substrates"
+decided = "2026-12-23"
+
+[[call]]
+id = "POST /phosphorylation-sites"
+summary = "Get phosphorylation sites"
+decision = "later"
+reason = "predicted phosphorylation sites; with the kinase calls"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /prediction/{qualifier}"
+summary = "Get all models for a UniProt accession or a model ID"
+decision = "used"
+capability = "describe_model, describe_prediction, list_models"
+
+[[call]]
+id = "GET /complex/{qualifier}"
+summary = "Get complex details for a UniProt accession or a model ID"
+decision = "later"
+reason = "predicted complexes for a protein; a newer part of AlphaFold DB, nothing routes on complexes yet"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /uniprot/summary/{qualifier}.json"
+summary = "Get summary details for a UniProt residue range"
+decision = "skip"
+reason = "the 3D-Beacons summary of the same models describe_model reads"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /sequence/summary"
+summary = "Get Sequence Summary"
+decision = "later"
+reason = "find models by sequence; needs a sequence input"
+decided = "2026-12-23"
+
+[[call]]
+id = "GET /annotations/{qualifier}.json"
+summary = "Get all annotations for a UniProt residue range"
+decision = "add"
+reason = "AlphaMissense variant-effect scores for a protein's residues; the model record already links them (amAnnotationsUrl)"
+decided = "2026-12-23"
