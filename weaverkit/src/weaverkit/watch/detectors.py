@@ -9,6 +9,7 @@ Findings never carry upstream values: a field path, an endpoint key, a status, a
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import Any, Protocol
 
@@ -26,7 +27,15 @@ from weaverkit.watch.model import (
 )
 from weaverkit.watch.shapes import baseline_shape, diff_shapes
 
-_TRANSIENT_MARKERS = ("green-light if expected", "timeout", "timed out", "rate limit", "429")
+# What core writes when the source could not be reached or failed on its side: transport
+# errors by class name, a 5xx or 429 status, a spent retry budget. An outage is transient,
+# and gone only when it lasts; a wrong answer is never one of these.
+_TRANSIENT = re.compile(
+    r"green-light if expected|timeout|timed out|rate limit|retry budget|"
+    r"\b(429|5\d\d)\b|\b(Connect|Read|Write|Pool)(Error|Timeout)\b|"
+    r"RemoteProtocolError|RetryBudgetExceeded|ProxyError|SSL|certificate",
+    re.IGNORECASE,
+)
 
 
 class Detector(Protocol):
@@ -136,9 +145,14 @@ class ProtocolDetector:
             source, backend = group[0].source, group[0].backend
             known = set(endpoints.get(key, {}).get("statuses", []))
             for status in sorted({o.status for o in group} - known):
-                if status in (401, 403):
+                if status == 401:
                     findings.append(
                         Finding(source, backend, self.name, "auth", BREAKING, key=key,
+                                detail=f"status {status}")
+                    )  # fmt: skip
+                elif status == 403:  # a firewall or a rate block as often as an auth change
+                    findings.append(
+                        Finding(source, backend, self.name, "refused", NOTICE, key=key,
                                 detail=f"status {status}")
                     )  # fmt: skip
                 elif 400 <= status < 500 and status not in (400, 404, 429) and known:
@@ -261,5 +275,4 @@ def detect(
 def _transient(answer: KnownAnswer) -> bool:
     if answer.status != "error":
         return False
-    text = " ".join(answer.errors).lower()
-    return any(marker in text for marker in _TRANSIENT_MARKERS)
+    return bool(_TRANSIENT.search(" ".join(answer.errors)))

@@ -16,8 +16,10 @@ _MAX_PATH = 120
 
 
 def safe(text: str, limit: int = _MAX_PATH) -> str:
-    """Upstream-controlled text (a field name) cut to a plain alphabet and a length."""
-    return _SAFE.sub("?", text)[:limit]
+    """Upstream-controlled text (a field name, a header) cut to a plain alphabet and a
+    length, and never a Markdown link: ``](`` is split, and backticks are dropped, so a
+    value cannot leave a code span."""
+    return _SAFE.sub("?", text)[:limit].replace("](", "] (")
 
 
 #: A finding's severity: whether it can mean the source broke.

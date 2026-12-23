@@ -23,7 +23,7 @@
  },
  "endpoints": {
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}": {
-   "samples": 4,
+   "samples": 8,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -144,7 +144,7 @@
    ]
   },
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/ancestors": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -272,7 +272,7 @@
    ]
   },
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/complete": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -524,8 +524,7 @@
           },
           "required": [
            "dbCode",
-           "dbId",
-           "name"
+           "dbId"
           ],
           "type": "object"
          },
@@ -566,7 +565,7 @@
    ]
   },
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/paths/{id}": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -613,7 +612,7 @@
    ]
   },
   "list_gene_products GET www.ebi.ac.uk/QuickGO/services/annotation/search": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -763,7 +762,7 @@
    ]
   },
   "list_go_terms GET www.ebi.ac.uk/QuickGO/services/annotation/search": {
-   "samples": 21,
+   "samples": 42,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -952,6 +951,6 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "version": 1
 }

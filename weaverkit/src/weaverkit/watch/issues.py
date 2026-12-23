@@ -91,7 +91,7 @@ def render_body(verdict: Verdict, run: Run, run_url: str) -> str:
     ]
     if answers:
         lines += ["", "### Known answers", ""]
-        lines += [f"- {f.kind}: `{safe(f.key, 200)}` ({safe(f.detail)})" for f in answers]
+        lines += [f"- {f.kind}: `{safe(f.key, 200)}` (`{safe(f.detail)}`)" for f in answers]
     if shapes:
         lines += ["", "### What changed in the answers", "", "```"]
         for key in sorted({f.key for f in shapes}):
@@ -101,7 +101,7 @@ def render_body(verdict: Verdict, run: Run, run_url: str) -> str:
     if others:
         lines += ["", "### Other signals", ""]
         lines += [
-            f"- {f.detector} {f.kind} @ `{safe(f.key, 200)}` {safe(f.detail)}" for f in others
+            f"- {f.detector} {f.kind} @ `{safe(f.key, 200)}` `{safe(f.detail)}`" for f in others
         ]
     block = {
         "source": verdict.source,

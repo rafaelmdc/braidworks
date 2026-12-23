@@ -61,7 +61,7 @@
  },
  "endpoints": {
   "describe_protein GET rest.uniprot.org/uniprotkb/search": {
-   "samples": 6,
+   "samples": 10,
    "shape": {
     "properties": {
      "results": {
@@ -186,8 +186,7 @@
              "description",
              "diseaseAccession",
              "diseaseCrossReference",
-             "diseaseId",
-             "evidences"
+             "diseaseId"
             ],
             "type": "object"
            },
@@ -234,8 +233,6 @@
                 }
                },
                "required": [
-                "chainId",
-                "geneName",
                 "intActId",
                 "uniProtKBAccession"
                ],
@@ -306,7 +303,6 @@
               "isoformIds",
               "isoformSequenceStatus",
               "name",
-              "sequenceIds",
               "synonyms"
              ],
              "type": "object"
@@ -348,7 +344,6 @@
                 }
                },
                "required": [
-                "evidences",
                 "value"
                ],
                "type": "object"
@@ -405,7 +400,6 @@
                 }
                },
                "required": [
-                "evidences",
                 "id",
                 "value"
                ],
@@ -436,9 +430,7 @@
                  }
                 },
                 "required": [
-                 "evidenceCode",
-                 "id",
-                 "source"
+                 "evidenceCode"
                 ],
                 "type": "object"
                },
@@ -449,7 +441,6 @@
               }
              },
              "required": [
-              "evidences",
               "value"
              ],
              "type": "object"
@@ -458,8 +449,7 @@
            }
           },
           "required": [
-           "commentType",
-           "texts"
+           "commentType"
           ],
           "type": "object"
          },
@@ -678,9 +668,7 @@
               }
              },
              "required": [
-              "evidenceCode",
-              "id",
-              "source"
+              "evidenceCode"
              ],
              "type": "object"
             },
@@ -766,12 +754,7 @@
            }
           },
           "required": [
-           "alternativeSequence",
            "description",
-           "evidences",
-           "featureCrossReferences",
-           "featureId",
-           "ligand",
            "location",
            "type"
           ],
@@ -1048,18 +1031,9 @@
              }
             },
             "required": [
-             "authoringGroup",
-             "authors",
-             "citationCrossReferences",
              "citationType",
-             "firstPage",
              "id",
-             "journal",
-             "lastPage",
-             "publicationDate",
-             "submissionDatabase",
-             "title",
-             "volume"
+             "publicationDate"
             ],
             "type": "object"
            },
@@ -1115,8 +1089,6 @@
           },
           "required": [
            "citation",
-           "evidences",
-           "referenceComments",
            "referenceNumber",
            "referencePositions"
           ],
@@ -1208,9 +1180,7 @@
           },
           "required": [
            "database",
-           "evidences",
            "id",
-           "isoformId",
            "properties"
           ],
           "type": "object"
@@ -1247,7 +1217,7 @@
    ]
   },
   "map_from_accession GET rest.uniprot.org/idmapping/results/{id}": {
-   "samples": 2,
+   "samples": 4,
    "shape": {
     "properties": {
      "results": {
@@ -1279,7 +1249,7 @@
    ]
   },
   "map_from_accession POST rest.uniprot.org/idmapping/run": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "jobId": {
@@ -1296,7 +1266,7 @@
    ]
   },
   "map_to_accession GET rest.uniprot.org/idmapping/results/{id}": {
-   "samples": 16,
+   "samples": 28,
    "shape": {
     "properties": {
      "failedIds": {
@@ -1337,7 +1307,7 @@
    ]
   },
   "map_to_accession GET rest.uniprot.org/idmapping/uniprotkb/results/{id}": {
-   "samples": 16,
+   "samples": 28,
    "shape": {
     "properties": {
      "failedIds": {
@@ -1476,8 +1446,7 @@
                "description",
                "diseaseAccession",
                "diseaseCrossReference",
-               "diseaseId",
-               "evidences"
+               "diseaseId"
               ],
               "type": "object"
              },
@@ -1524,8 +1493,6 @@
                   }
                  },
                  "required": [
-                  "chainId",
-                  "geneName",
                   "intActId",
                   "uniProtKBAccession"
                  ],
@@ -1596,7 +1563,6 @@
                 "isoformIds",
                 "isoformSequenceStatus",
                 "name",
-                "sequenceIds",
                 "synonyms"
                ],
                "type": "object"
@@ -1638,7 +1604,6 @@
                   }
                  },
                  "required": [
-                  "evidences",
                   "value"
                  ],
                  "type": "object"
@@ -1695,7 +1660,6 @@
                   }
                  },
                  "required": [
-                  "evidences",
                   "id",
                   "value"
                  ],
@@ -1726,9 +1690,7 @@
                    }
                   },
                   "required": [
-                   "evidenceCode",
-                   "id",
-                   "source"
+                   "evidenceCode"
                   ],
                   "type": "object"
                  },
@@ -1739,7 +1701,6 @@
                 }
                },
                "required": [
-                "evidences",
                 "value"
                ],
                "type": "object"
@@ -1748,19 +1709,7 @@
              }
             },
             "required": [
-             "cofactors",
-             "commentType",
-             "disease",
-             "events",
-             "ftp",
-             "interactions",
-             "isoforms",
-             "molecule",
-             "note",
-             "resourceName",
-             "resourceUrl",
-             "subcellularLocations",
-             "texts"
+             "commentType"
             ],
             "type": "object"
            },
@@ -1847,21 +1796,7 @@
               }
              },
              "required": [
-              "ALTERNATIVE PRODUCTS",
-              "CAUTION",
-              "COFACTOR",
-              "DISEASE",
-              "DOMAIN",
-              "FUNCTION",
-              "INDUCTION",
-              "INTERACTION",
-              "MISCELLANEOUS",
-              "PTM",
-              "SIMILARITY",
-              "SUBCELLULAR LOCATION",
-              "SUBUNIT",
-              "TISSUE SPECIFICITY",
-              "WEB RESOURCE"
+              "SUBCELLULAR LOCATION"
              ],
              "type": "object"
             },
@@ -1920,21 +1855,7 @@
               }
              },
              "required": [
-              "Alternative sequence",
-              "Beta strand",
-              "Binding site",
-              "Chain",
-              "Compositional bias",
-              "Cross-link",
-              "DNA binding",
-              "Helix",
-              "Modified residue",
-              "Motif",
-              "Mutagenesis",
-              "Natural variant",
-              "Region",
-              "Site",
-              "Turn"
+              "Region"
              ],
              "type": "object"
             },
@@ -1943,7 +1864,6 @@
             }
            },
            "required": [
-            "countByCommentType",
             "countByFeatureType",
             "uniParcId"
            ],
@@ -1987,9 +1907,7 @@
                 }
                },
                "required": [
-                "evidenceCode",
-                "id",
-                "source"
+                "evidenceCode"
                ],
                "type": "object"
               },
@@ -2075,12 +1993,7 @@
              }
             },
             "required": [
-             "alternativeSequence",
              "description",
-             "evidences",
-             "featureCrossReferences",
-             "featureId",
-             "ligand",
              "location",
              "type"
             ],
@@ -2140,8 +2053,7 @@
              }
             },
             "required": [
-             "geneName",
-             "synonyms"
+             "geneName"
             ],
             "type": "object"
            },
@@ -2378,10 +2290,7 @@
              "type": "array"
             }
            },
-           "required": [
-            "alternativeNames",
-            "recommendedName"
-           ],
+           "required": [],
            "type": "object"
           },
           "proteinExistence": {
@@ -2451,18 +2360,9 @@
                }
               },
               "required": [
-               "authoringGroup",
-               "authors",
-               "citationCrossReferences",
                "citationType",
-               "firstPage",
                "id",
-               "journal",
-               "lastPage",
-               "publicationDate",
-               "submissionDatabase",
-               "title",
-               "volume"
+               "publicationDate"
               ],
               "type": "object"
              },
@@ -2540,8 +2440,6 @@
             },
             "required": [
              "citation",
-             "evidences",
-             "referenceComments",
              "referenceNumber",
              "referencePositions"
             ],
@@ -2637,9 +2535,7 @@
             },
             "required": [
              "database",
-             "evidences",
              "id",
-             "isoformId",
              "properties"
             ],
             "type": "object"
@@ -2652,19 +2548,16 @@
          },
          "required": [
           "annotationScore",
-          "comments",
           "entryAudit",
           "entryType",
           "extraAttributes",
           "features",
-          "genes",
           "keywords",
           "organism",
           "primaryAccession",
           "proteinDescription",
           "proteinExistence",
           "references",
-          "secondaryAccessions",
           "sequence",
           "uniProtKBCrossReferences",
           "uniProtkbId"
@@ -2691,7 +2584,7 @@
    ]
   },
   "map_to_accession POST rest.uniprot.org/idmapping/run": {
-   "samples": 16,
+   "samples": 28,
    "shape": {
     "properties": {
      "jobId": {
@@ -2708,7 +2601,7 @@
    ]
   },
   "resolve_protein GET rest.uniprot.org/uniprotkb/search": {
-   "samples": 18,
+   "samples": 31,
    "shape": {
     "properties": {
      "results": {
@@ -2740,9 +2633,7 @@
                  }
                 },
                 "required": [
-                 "evidenceCode",
-                 "id",
-                 "source"
+                 "evidenceCode"
                 ],
                 "type": "object"
                },
@@ -3010,7 +2901,7 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "release": "2026_04",
  "version": 1
 }

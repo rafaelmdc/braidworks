@@ -126,5 +126,24 @@ class ReadmeExampleTests(unittest.TestCase):
         self.assertEqual(len(example.rows(example.current(readme))), 4)
 
 
+class OfflineNetworkTests(unittest.TestCase):
+    def test_offline_doctor_and_setup_list_ask_nobody(self):
+        import subprocess
+
+        # `command braidworks ARGS` would run the real program; print ARGS instead
+        script = run_docs._PRELUDE + 'command() { shift; echo "$@"; }\n'
+        cases = (
+            ("braidworks setup --list", "setup --list --offline"),
+            ("braidworks doctor", "doctor --offline"),
+            ("braidworks setup ncbi", "setup ncbi --yes"),
+        )
+        for line, want in cases:
+            done = subprocess.run(
+                ["bash", "-c", script + line], capture_output=True, text=True, check=True,
+                env={"PATH": "/usr/bin:/bin", "DOCS_OFFLINE": "1"},
+            )  # fmt: skip
+            self.assertEqual(done.stdout.strip(), want)
+
+
 if __name__ == "__main__":
     unittest.main()

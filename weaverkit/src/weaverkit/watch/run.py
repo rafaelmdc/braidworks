@@ -12,7 +12,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import httpx
 from braidworks.core.localdata import status_of
 from braidworks.core.observe import Observation
 from braidworks.core.releases import (
@@ -73,8 +72,13 @@ class SourceResult:
 
 
 def api_backends(spec: WeaverSpec) -> list[str]:
-    """The backends a spec declares a request policy for: the ones that call an API."""
-    return sorted(spec.backend_policies)
+    """The backends a spec declares a request policy for (the ones that call an API),
+    leaving out any it retired: a source that shut down is not watched (#461)."""
+    return [b for b in sorted(spec.backend_policies) if not _retired(spec, b)]
+
+
+def _retired(spec: Any, backend: str) -> bool:
+    return any(not r.backends or backend in r.backends for r in getattr(spec, "retired", ()))
 
 
 async def watch_backend(
@@ -114,13 +118,13 @@ def gather_signals(result: SourceResult, watch: Any, endpoint_keys: Sequence[str
     if watch.version_url:
         try:
             result.release = parse_release(fetch_text(watch.version_url))
-        except (httpx.HTTPError, OSError) as exc:
+        except Exception as exc:  # noqa: BLE001 - a signal never stops the run
             result.signal_errors.append(f"version: {type(exc).__name__}")
     if watch.openapi_url:
         try:
             definition = load_definition(fetch_text(watch.openapi_url))
             result.api_definition = api_surface(definition, endpoint_keys)
-        except (httpx.HTTPError, OSError, ValueError) as exc:
+        except Exception as exc:  # noqa: BLE001 - a signal never stops the run
             result.signal_errors.append(f"api definition: {type(exc).__name__}")
 
 
@@ -165,7 +169,9 @@ async def watch(
     return results
 
 
-def watch_local(providers: Mapping[str, Any]) -> list[SourceResult]:
+def watch_local(
+    providers: Mapping[str, Any], specs: Mapping[str, Any] | None = None
+) -> list[SourceResult]:
     """Each local-data source's newest upstream release (#458), one result per source.
 
     Only a source whose release this repository names (GTDB's default, FAPROTAX's bundled
@@ -174,6 +180,12 @@ def watch_local(providers: Mapping[str, Any]) -> list[SourceResult]:
 
     The files each source's setup downloads are looked for too (#572): one that is gone
     breaks the source's setup."""
+    specs = specs or {}
+    providers = {
+        name: provider
+        for name, provider in providers.items()
+        if name not in specs or not _retired(specs[name], "local")
+    }
     items = [
         (provider, dataset, status_of(dataset, dataset.default_path()))
         for provider in providers.values()
@@ -265,6 +277,8 @@ def summary(
         for f in detail:
             where = f" {f.path}" if f.path else ""
             note = f" — {f.detail}" if f.detail else ""
-            lines.append(f"[{f.severity}] {f.source}:{f.backend} {f.kind}{where} @ {f.key}{note}")
+            lines.append(
+                safe(f"[{f.severity}] {f.source}:{f.backend} {f.kind}{where} @ {f.key}{note}", 400)
+            )
         lines.append("```")
     return "\n".join(lines) + "\n"

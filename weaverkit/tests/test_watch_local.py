@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from braidworks.core.localdata import LocalDataset
 from braidworks.core.releases import LatestRelease
 from weaverkit.watch.classify import HEALTHY, ISSUE_LABELS, NEW_RELEASE, WORKING
@@ -107,3 +109,31 @@ def test_a_download_that_could_not_be_checked_is_only_noted(monkeypatch):
     results = _with_downloads(monkeypatch, ("unknown", "status 503"))
     assert decide(results, [], RUN) == []
     assert "toy: download table file0: status 503" in summary(RUN, results)
+
+
+def test_a_404_for_a_dated_default_download_is_unknown_not_gone():
+    import httpx
+    from braidworks.core.capability import Parameter
+    from braidworks.core.localdata import DataInput
+    from braidworks.core.releases import check_downloads
+
+    class Monthly:
+        def datasets(self):
+            return (LocalDataset("toy", "m", "d", "CC0-1.0", "toy", "m.sqlite",
+                                 inputs=(DataInput("dump", kind="file", url="https://x.test/{month}.bz2"),),
+                                 params=(Parameter("month", "string", default="202612"),)),)  # fmt: skip
+
+    (check,) = check_downloads(
+        Monthly(), transport=httpx.MockTransport(lambda r: httpx.Response(404))
+    )
+    assert check.state == "unknown"  # this month's dump may not be published yet
+
+
+def test_retired_sources_are_not_watched(tmp_path, monkeypatch):
+    from weaverkit.watch import run
+
+    monkeypatch.setattr(
+        run, "check_downloads", lambda provider: (_ for _ in ()).throw(AssertionError)
+    )
+    retired = SimpleNamespace(retired=(SimpleNamespace(backends=("local",)),))
+    assert run.watch_local({"toy": NoReleases()}, specs={"toy": retired}) == []

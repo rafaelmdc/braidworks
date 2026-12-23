@@ -23,7 +23,7 @@
  },
  "endpoints": {
   "describe_structure GET www.ebi.ac.uk/pdbe/api/mappings/uniprot/{id}": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "additionalProperties": {
      "properties": {
@@ -137,7 +137,7 @@
    ]
   },
   "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/assembly": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "additionalProperties": {
      "items": {
@@ -213,7 +213,7 @@
    ]
   },
   "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/ligand_monomers": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "additionalProperties": {
      "items": {
@@ -288,7 +288,7 @@
    ]
   },
   "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/molecules": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "additionalProperties": {
      "items": {
@@ -465,24 +465,15 @@
        }
       },
       "required": [
-       "bound_details",
        "ca_p_only",
-       "chem_comp_ids",
        "entity_id",
-       "gene_name",
        "in_chains",
        "in_struct_asyms",
-       "length",
        "molecule_name",
        "molecule_type",
        "mutation_flag",
        "number_of_copies",
-       "pdb_sequence",
-       "pdb_sequence_indices_with_multiple_residues",
        "sample_preparation",
-       "sequence",
-       "source",
-       "synonym",
        "weight"
       ],
       "type": "object"
@@ -496,7 +487,7 @@
    ]
   },
   "describe_structure POST www.ebi.ac.uk/pdbe/api/pdb/entry/summary": {
-   "samples": 5,
+   "samples": 10,
    "shape": {
     "additionalProperties": {
      "items": {
@@ -648,7 +639,7 @@
    ]
   },
   "describe_structure POST www.ebi.ac.uk/pdbe/api/validation/summary_quality_scores/entry": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "additionalProperties": {
      "properties": {
@@ -680,7 +671,7 @@
    ]
   },
   "list_structures GET www.ebi.ac.uk/pdbe/api/mappings/best_structures/{id}": {
-   "samples": 4,
+   "samples": 8,
    "shape": {
     "additionalProperties": {
      "items": {
@@ -743,7 +734,7 @@
    ]
   },
   "list_structures POST www.ebi.ac.uk/pdbe/api/mappings/best_structures": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "additionalProperties": {
      "items": {
@@ -785,7 +776,6 @@
        "end",
        "experimental_method",
        "pdb_id",
-       "resolution",
        "start",
        "tax_id",
        "unp_end",
@@ -802,6 +792,6 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "version": 1
 }

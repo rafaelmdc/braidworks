@@ -441,8 +441,13 @@ class WeaverManifest:
         and a capability with none left out entirely."""
         if not self.retired:
             return self
+        if any(not r.backends for r in self.retired):
+            return replace(self, capabilities=())
         capabilities = []
         for cap in self.capabilities:
+            if not cap.backends:  # every backend: a partial retirement cannot narrow it
+                capabilities.append(cap)
+                continue
             kept = tuple(b for b in cap.backends if not any(r.covers(b) for r in self.retired))
             if kept:
                 capabilities.append(replace(cap, backends=kept))

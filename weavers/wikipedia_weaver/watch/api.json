@@ -15,7 +15,7 @@
  },
  "endpoints": {
   "describe_pageviews GET wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/all-agents/{id}/monthly/{id}/{id}": {
-   "samples": 4,
+   "samples": 8,
    "shape": {
     "properties": {
      "items": {
@@ -68,6 +68,6 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "version": 1
 }

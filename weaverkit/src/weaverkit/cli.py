@@ -277,9 +277,13 @@ def cmd_watch(args: argparse.Namespace) -> int:
     if not args.record:
         from braidworks.core.localdata import sources as local_sources
 
-        results += watch_local(
-            {k: v for k, v in local_sources().items() if not args.source or k in args.source}
-        )
+        chosen = {k: v for k, v in local_sources().items() if not args.source or k in args.source}
+        specs = {
+            name: _load(weavers / f"{name}_weaver" / "weaver.spec.toml")
+            for name in chosen
+            if (weavers / f"{name}_weaver" / "weaver.spec.toml").is_file()
+        }
+        results += watch_local(chosen, specs)
     rows: list[dict[str, str]] = []
     if args.history and Path(args.history).is_file():
         import csv
