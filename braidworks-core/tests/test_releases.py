@@ -196,7 +196,8 @@ def test_a_missing_file_or_a_web_page_in_its_place_is_gone():
 
     assert _downloads(respond) == {
         "plain": ("gone", "a web page instead of the file"),
-        "dated": ("gone", "status 404"),
+        # an address made from options (this month) may just not be published yet
+        "dated": ("unknown", "status 404 for the newest default"),
     }
 
 

@@ -68,7 +68,10 @@ def load_definition(text: str) -> dict[str, Any]:
     except ValueError:
         import yaml
 
-        data = yaml.safe_load(text)
+        try:
+            data = yaml.safe_load(text)
+        except yaml.YAMLError as exc:  # e.g. a web page served where the definition was
+            raise ValueError("not an OpenAPI document") from exc
     if not isinstance(data, dict) or "paths" not in data:
         raise ValueError("not an OpenAPI document")
     return data
@@ -104,7 +107,7 @@ def _used(endpoint_keys: Iterable[str]) -> list[tuple[str, list[str]]]:
 
 def _operation(op: Mapping[str, Any], shared: Sequence[Any]) -> dict[str, Any]:
     params: dict[str, bool] = {}
-    for param in [*shared, *op.get("parameters", [])]:
+    for param in [*(shared or ()), *(op.get("parameters") or ())]:
         if isinstance(param, dict) and "name" in param:
             name = safe(f"{param.get('in', '')}:{param['name']}", 80)
             params[name] = bool(param.get("required", False))
@@ -136,5 +139,5 @@ def api_surface(definition: Mapping[str, Any], endpoint_keys: Iterable[str]) -> 
         best = max(matching, key=lambda c: (c[3], len(c[2])))
         op_method, path, _, _, item = best
         key = f"{op_method.upper()} {safe(path, 200)}"
-        surface[key] = _operation(item[op_method], item.get("parameters", []))
+        surface[key] = _operation(item[op_method], item.get("parameters") or [])
     return dict(sorted(surface.items()))

@@ -16,7 +16,7 @@
  },
  "endpoints": {
   " GET version-12-5.string-db.org/api/json/version": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "items": {
      "properties": {
@@ -40,7 +40,7 @@
    ]
   },
   "list_interactions GET version-12-5.string-db.org/api/json/get_string_ids": {
-   "samples": 7,
+   "samples": 12,
    "shape": {
     "items": {
      "properties": {
@@ -84,7 +84,7 @@
    ]
   },
   "list_interactions GET version-12-5.string-db.org/api/json/interaction_partners": {
-   "samples": 4,
+   "samples": 7,
    "shape": {
     "items": {
      "properties": {
@@ -170,7 +170,7 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "release": "12.5",
  "version": 1
 }

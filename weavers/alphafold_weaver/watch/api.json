@@ -40,7 +40,7 @@
  },
  "endpoints": {
   "describe_model GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 7,
+   "samples": 12,
    "shape": {
     "items": {
      "properties": {
@@ -179,9 +179,6 @@
      },
      "required": [
       "allVersions",
-      "amAnnotationsHg19Url",
-      "amAnnotationsHg38Url",
-      "amAnnotationsUrl",
       "bcifUrl",
       "chainId",
       "cifUrl",
@@ -232,7 +229,7 @@
    ]
   },
   "describe_prediction GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 3,
+   "samples": 5,
    "shape": {
     "items": {
      "properties": {
@@ -423,7 +420,7 @@
    ]
   },
   "list_models GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 3,
+   "samples": 5,
    "shape": {
     "items": {
      "properties": {
@@ -562,9 +559,6 @@
      },
      "required": [
       "allVersions",
-      "amAnnotationsHg19Url",
-      "amAnnotationsHg38Url",
-      "amAnnotationsUrl",
       "bcifUrl",
       "chainId",
       "cifUrl",
@@ -614,6 +608,6 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "version": 1
 }

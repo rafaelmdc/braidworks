@@ -55,7 +55,7 @@ def _with_required(shape: Mapping[str, Any]) -> dict[str, Any]:
     }
     if "properties" in shape:
         out["properties"] = {k: _with_required(v) for k, v in shape["properties"].items()}
-        out["required"] = sorted(shape["properties"])
+        out["required"] = list(shape.get("required", sorted(shape["properties"])))
     if "items" in shape:
         out["items"] = _with_required(shape["items"])
     if "additionalProperties" in shape:
@@ -92,9 +92,17 @@ def diff_shapes(
     """How ``observed`` differs from ``baseline``, field by field."""
     changes: list[ShapeChange] = []
     old, new = _types(baseline), _types(observed)
+    if "number" in old:  # a whole number is a number: JSON writes 1.0 as 1
+        new = {"number" if t == "integer" else t for t in new}
     here = path or "(root)"
     if old and new and not (new <= old):
-        if old == {"null"} or (new - old) == {"null"} or (old & new):
+        numbers = {"integer", "number"}
+        if (
+            old == {"null"}
+            or (new - old) == {"null"}
+            or (old & new)
+            or (old & numbers and new & numbers)
+        ):
             changes.append(ShapeChange("widened", here))
         else:
             changes.append(ShapeChange("retyped", here))
@@ -109,9 +117,9 @@ def diff_shapes(
                 changes.append(ShapeChange("added", _join(path, name)))
             else:
                 changes += diff_shapes(old_props[name], new_props[name], _join(path, name))
-    elif "properties" in baseline and "additionalProperties" in observed:
+    elif _only(baseline, "properties") and "additionalProperties" in observed:
         changes.append(ShapeChange("retyped", here))  # fixed fields became a map
-    elif "additionalProperties" in baseline and "properties" in observed:
+    elif _only(baseline, "additionalProperties") and "properties" in observed:
         changes.append(ShapeChange("retyped", here))  # a map became fixed fields
     elif "additionalProperties" in baseline and "additionalProperties" in observed:
         changes += diff_shapes(
@@ -120,6 +128,12 @@ def diff_shapes(
     if "items" in baseline and "items" in observed:
         changes += diff_shapes(baseline["items"], observed["items"], f"{path}[]" if path else "[]")
     return changes
+
+
+def _only(shape: Mapping[str, Any], kind: str) -> bool:
+    """The baseline saw only this structure (a map or fixed fields), never the other."""
+    other = "additionalProperties" if kind == "properties" else "properties"
+    return kind in shape and other not in shape
 
 
 def _join(path: str, name: str) -> str:

@@ -22,7 +22,7 @@
   }
  },
  "api_definition": {
-  "GET /data/database/version": {
+  "GET /ContentService/data/database/version": {
    "body": false,
    "deprecated": false,
    "parameters": {
@@ -30,7 +30,7 @@
     "query:view": false
    }
   },
-  "GET /data/mapping/{resource}/{identifier}/pathways": {
+  "GET /ContentService/data/mapping/{resource}/{identifier}/pathways": {
    "body": false,
    "deprecated": false,
    "parameters": {
@@ -41,7 +41,7 @@
     "query:view": false
    }
   },
-  "GET /data/participants/{id}": {
+  "GET /ContentService/data/participants/{id}": {
    "body": false,
    "deprecated": false,
    "parameters": {
@@ -50,7 +50,7 @@
     "query:view": false
    }
   },
-  "GET /data/pathway/{id}/containedEvents": {
+  "GET /ContentService/data/pathway/{id}/containedEvents": {
    "body": false,
    "deprecated": false,
    "parameters": {
@@ -59,7 +59,7 @@
     "query:view": false
    }
   },
-  "POST /data/query/ids": {
+  "POST /ContentService/data/query/ids": {
    "body": true,
    "deprecated": false,
    "parameters": {
@@ -70,13 +70,13 @@
  },
  "endpoints": {
   "describe_pathway GET reactome.org/ContentService/data/database/version": {
-   "samples": 1,
+   "samples": 2,
    "statuses": [
     200
    ]
   },
   "describe_pathway GET reactome.org/ContentService/data/participants/{id}": {
-   "samples": 2,
+   "samples": 4,
    "shape": {
     "items": {
      "properties": {
@@ -143,7 +143,7 @@
    ]
   },
   "describe_pathway POST reactome.org/ContentService/data/query/ids": {
-   "samples": 4,
+   "samples": 7,
    "shape": {
     "items": {
      "properties": {
@@ -344,17 +344,12 @@
          }
         },
         "required": [
-         "category",
          "className",
          "dbId",
          "displayName",
          "eventOf",
-         "hasDiagram",
-         "hasEHLD",
-         "isChimeric",
          "isInDisease",
          "isInferred",
-         "lastUpdatedDate",
          "maxDepth",
          "name",
          "releaseDate",
@@ -424,16 +419,13 @@
          "consumedByEvent",
          "dbId",
          "displayName",
-         "endCoordinate",
          "inDisease",
          "maxDepth",
          "name",
-         "referenceType",
          "schemaClass",
          "speciesName",
          "stId",
-         "stIdVersion",
-         "startCoordinate"
+         "stIdVersion"
         ],
         "type": "object"
        },
@@ -573,8 +565,6 @@
          "className",
          "dbId",
          "displayName",
-         "hasDiagram",
-         "hasEHLD",
          "inferredFrom",
          "isInDisease",
          "isInferred",
@@ -773,16 +763,10 @@
      },
      "required": [
       "className",
-      "crossReference",
       "dbId",
       "displayName",
-      "figure",
-      "hasDiagram",
-      "hasEHLD",
-      "hasEvent",
       "isInDisease",
       "isInferred",
-      "lastUpdatedDate",
       "literatureReference",
       "maxDepth",
       "name",
@@ -805,7 +789,7 @@
    ]
   },
   "describe_reaction POST reactome.org/ContentService/data/query/ids": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "items": {
      "properties": {
@@ -924,16 +908,13 @@
          "consumedByEvent",
          "dbId",
          "displayName",
-         "endCoordinate",
          "inDisease",
          "maxDepth",
          "name",
-         "referenceType",
          "schemaClass",
          "speciesName",
          "stId",
-         "stIdVersion",
-         "startCoordinate"
+         "stIdVersion"
         ],
         "type": "object"
        },
@@ -1439,7 +1420,7 @@
    ]
   },
   "list_pathways GET reactome.org/ContentService/data/mapping/UniProt/{id}/pathways": {
-   "samples": 6,
+   "samples": 10,
    "shape": {
     "items": {
      "properties": {
@@ -1499,12 +1480,10 @@
       "className",
       "dbId",
       "displayName",
-      "doi",
       "hasDiagram",
       "hasEHLD",
       "isInDisease",
       "isInferred",
-      "lastUpdatedDate",
       "maxDepth",
       "name",
       "releaseDate",
@@ -1523,7 +1502,7 @@
    ]
   },
   "list_reactions GET reactome.org/ContentService/data/pathway/{id}/containedEvents": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "items": {
      "properties": {
@@ -1628,7 +1607,6 @@
             "className",
             "dbId",
             "displayName",
-            "doi",
             "eventOf",
             "hasDiagram",
             "hasEHLD",
@@ -1750,19 +1728,11 @@
       }
      },
      "required": [
-      "category",
       "className",
       "dbId",
-      "definition",
       "displayName",
-      "doi",
-      "eventOf",
-      "hasDiagram",
-      "hasEHLD",
-      "isChimeric",
       "isInDisease",
       "isInferred",
-      "lastUpdatedDate",
       "maxDepth",
       "name",
       "releaseDate",
@@ -1783,7 +1753,7 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "release": "99",
  "version": 1
 }

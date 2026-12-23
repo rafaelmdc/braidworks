@@ -189,7 +189,7 @@
  },
  "endpoints": {
   "ncbi.describe_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/dataset_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -346,8 +346,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -387,8 +386,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -428,8 +426,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -656,7 +653,7 @@
    ]
   },
   "ncbi.describe_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/product_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -840,7 +837,6 @@
               },
               "required": [
                "accession_version",
-               "ensembl_protein",
                "isoform_name",
                "length",
                "name"
@@ -856,13 +852,9 @@
             },
             "required": [
              "accession_version",
-             "cds",
-             "ensembl_transcript",
              "genomic_locations",
              "length",
              "name",
-             "protein",
-             "select_category",
              "type"
             ],
             "type": "object"
@@ -918,7 +910,7 @@
    ]
   },
   "ncbi.describe_genome GET api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{id}/dataset_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -1132,8 +1124,6 @@
                }
               },
               "required": [
-               "db",
-               "label",
                "value"
               ],
               "type": "object"
@@ -1480,7 +1470,7 @@
    ]
   },
   "ncbi.describe_genome GET api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{id}/sequence_reports": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -1552,7 +1542,7 @@
    ]
   },
   "ncbi.describe_taxon POST api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/dataset_report": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "reports": {
@@ -1835,7 +1825,7 @@
    ]
   },
   "ncbi.list_children GET api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon/{id}/dataset_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -1985,8 +1975,7 @@
             "genus",
             "kingdom",
             "order",
-            "phylum",
-            "species"
+            "phylum"
            ],
            "type": "object"
           },
@@ -2040,9 +2029,7 @@
             }
            },
            "required": [
-            "authority",
-            "name",
-            "notes"
+            "name"
            ],
            "type": "object"
           },
@@ -2101,18 +2088,12 @@
           }
          },
          "required": [
-          "children",
           "classification",
-          "counts",
           "current_scientific_name",
-          "current_scientific_name_is_formal",
           "genetic_code",
           "genomic_moltype",
           "group_name",
-          "has_type_material",
           "parents",
-          "rank",
-          "secondary_tax_ids",
           "tax_id"
          ],
          "type": "object"
@@ -2141,7 +2122,7 @@
    ]
   },
   "ncbi.list_genomes GET api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/{id}/dataset_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -2183,7 +2164,6 @@
              },
              "required": [
               "non_coding",
-              "other",
               "protein_coding",
               "pseudogene",
               "total"
@@ -2319,7 +2299,6 @@
               }
              },
              "required": [
-              "comment",
               "organism",
               "title"
              ],
@@ -2364,7 +2343,6 @@
               }
              },
              "required": [
-              "contacts",
               "name"
              ],
              "type": "object"
@@ -2389,8 +2367,6 @@
                }
               },
               "required": [
-               "db",
-               "label",
                "value"
               ],
               "type": "object"
@@ -2423,15 +2399,8 @@
             "accession",
             "attributes",
             "bioprojects",
-            "collected_by",
-            "collection_date",
             "description",
-            "geo_loc_name",
-            "host",
-            "host_disease",
-            "isolation_source",
             "last_updated",
-            "lat_lon",
             "models",
             "owner",
             "package",
@@ -2483,7 +2452,6 @@
           "bioproject_accession",
           "bioproject_lineage",
           "biosample",
-          "comments",
           "paired_assembly",
           "refseq_category",
           "release_date",
@@ -2751,7 +2719,7 @@
    ]
   },
   "ncbi.list_orthologs GET api.ncbi.nlm.nih.gov/datasets/v2/gene/id/{id}/orthologs": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -2820,8 +2788,6 @@
              }
             },
             "required": [
-             "annotation_name",
-             "annotation_release_date",
              "assembly_accession",
              "assembly_name",
              "genomic_locations"
@@ -2908,8 +2874,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -2949,8 +2914,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -2990,8 +2954,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -3167,23 +3130,13 @@
           "alternate_names",
           "annotations",
           "chromosomes",
-          "common_name",
           "description",
-          "ensembl_gene_ids",
           "gene_groups",
           "gene_id",
           "gene_ontology",
-          "locus_tag",
-          "map_locations",
-          "nomenclature_authority",
-          "omim_ids",
           "orientation",
           "protein_count",
-          "reference_standards",
-          "summary",
-          "swiss_prot_accessions",
           "symbol",
-          "synonyms",
           "tax_id",
           "taxname",
           "transcript_count",
@@ -3222,7 +3175,7 @@
    ]
   },
   "ncbi.resolve_gene GET api.ncbi.nlm.nih.gov/datasets/v2/gene/symbol/{id}/taxon/{id}/dataset_report": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "reports": {
@@ -3379,8 +3332,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -3420,8 +3372,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -3461,8 +3412,7 @@
                "evidence_code",
                "go_id",
                "name",
-               "qualifier",
-               "reference"
+               "qualifier"
               ],
               "type": "object"
              },
@@ -3689,7 +3639,7 @@
    ]
   },
   "ncbi.resolve_name GET api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon_suggest/{id}": {
-   "samples": 3,
+   "samples": 5,
    "shape": {
     "properties": {},
     "required": [],
@@ -3700,7 +3650,7 @@
    ]
   },
   "ncbi.resolve_name POST api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/dataset_report": {
-   "samples": 7,
+   "samples": 12,
    "shape": {
     "properties": {
      "reports": {
@@ -3865,13 +3815,7 @@
             }
            },
            "required": [
-            "class",
-            "domain",
-            "family",
-            "genus",
-            "kingdom",
-            "order",
-            "phylum"
+            "domain"
            ],
            "type": "object"
           },
@@ -3906,7 +3850,6 @@
             }
            },
            "required": [
-            "authority",
             "name"
            ],
            "type": "object"
@@ -3997,15 +3940,9 @@
          },
          "required": [
           "children",
-          "classification",
           "counts",
           "current_scientific_name",
-          "current_scientific_name_is_formal",
           "genetic_code",
-          "genomic_moltype",
-          "group_name",
-          "parents",
-          "rank",
           "tax_id"
          ],
          "type": "object"
@@ -4032,7 +3969,7 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "release": "18.44.1",
  "version": 1
 }

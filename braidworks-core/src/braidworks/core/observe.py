@@ -260,7 +260,9 @@ def _type_name(value: Any) -> str:
 def shape_of(value: Any, _depth: int = 0) -> dict[str, Any]:
     """A JSON value's shape as a small JSON Schema (``type``, ``properties``, ``items``,
     ``additionalProperties``): types only. An object whose keys are identifiers
-    (``{"P04637": {...}}``) is a map; an empty list's items are unknown."""
+    (``{"P04637": {...}}``) is a map; an empty list's items, and an empty object's fields,
+    are unknown. ``required`` lists the fields an object had; over a list's items, the
+    fields every item had."""
     kind = _type_name(value)
     if _depth >= _MAX_DEPTH or kind not in ("array", "object"):
         return {"type": kind}
@@ -272,7 +274,9 @@ def shape_of(value: Any, _depth: int = 0) -> dict[str, Any]:
             items = merge_shapes(items, shape_of(item, _depth + 1))
         return {"type": "array", "items": items}
     keys = list(value)
-    if keys and all(_ID_KEY.match(str(k)) for k in keys):
+    if not keys:
+        return {"type": "object"}
+    if all(_ID_KEY.match(str(k)) for k in keys):
         merged = None
         for item in value.values():
             merged = merge_shapes(merged, shape_of(item, _depth + 1))
@@ -280,6 +284,7 @@ def shape_of(value: Any, _depth: int = 0) -> dict[str, Any]:
     return {
         "type": "object",
         "properties": {str(k): shape_of(v, _depth + 1) for k, v in sorted(value.items())},
+        "required": sorted(str(k) for k in keys),
     }
 
 
@@ -303,6 +308,10 @@ def merge_shapes(a: Mapping[str, Any] | None, b: Mapping[str, Any] | None) -> di
                 a.get("properties", {}).get(name), b.get("properties", {}).get(name)
             )
         out["properties"] = props
+        if "properties" in a and "properties" in b:
+            out["required"] = sorted(set(a.get("required", ())) & set(b.get("required", ())))
+        else:
+            out["required"] = list((a if "properties" in a else b).get("required", ()))
     if "additionalProperties" in a or "additionalProperties" in b:
         out["additionalProperties"] = merge_shapes(
             a.get("additionalProperties"), b.get("additionalProperties")

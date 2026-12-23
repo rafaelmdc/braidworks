@@ -59,7 +59,7 @@
  },
  "endpoints": {
   "describe_genome GET gtdb-api.ecogenomic.org/genome/{id}/card": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "genome": {
@@ -510,7 +510,7 @@
    ]
   },
   "describe_genome GET gtdb-api.ecogenomic.org/genome/{id}/taxon-history": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "items": {
      "properties": {
@@ -558,7 +558,7 @@
    ]
   },
   "describe_gtdb_taxonomy GET gtdb-api.ecogenomic.org/search/gtdb": {
-   "samples": 6,
+   "samples": 10,
    "shape": {
     "properties": {
      "rows": {
@@ -614,7 +614,7 @@
    ]
   },
   "describe_gtdb_taxonomy GET gtdb-api.ecogenomic.org/taxon/{id}/genomes": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "type": "array"
    },
@@ -623,7 +623,7 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "release": "2.28.1",
  "version": 1
 }

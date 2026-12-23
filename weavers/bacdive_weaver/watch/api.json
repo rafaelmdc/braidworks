@@ -30,7 +30,7 @@
  },
  "endpoints": {
   "describe_strain GET api.bacdive.dsmz.de/v2/fetch/{id}": {
-   "samples": 2,
+   "samples": 4,
    "shape": {
     "properties": {
      "count": {
@@ -68,9 +68,7 @@
             },
             "required": [
              "@ref",
-             "composition",
              "growth",
-             "link",
              "name"
             ],
             "type": "object"
@@ -258,8 +256,7 @@
             },
             "required": [
              "@ref",
-             "sample type",
-             "sampling date"
+             "sample type"
             ],
             "type": "object"
            },
@@ -371,14 +368,9 @@
              }
             },
             "required": [
-             "DOI",
-             "Pubmed-ID",
              "authors",
              "journal",
-             "mesh",
              "title",
-             "topic",
-             "topic2",
              "year"
             ],
             "type": "object"
@@ -1225,7 +1217,6 @@
             "required": [
              "@ref",
              "activity",
-             "ec",
              "value"
             ],
             "type": "object"
@@ -1303,9 +1294,7 @@
             "required": [
              "@ref",
              "Chebi-ID",
-             "indole test",
-             "metabolite",
-             "voges-proskauer-test"
+             "metabolite"
             ],
             "type": "object"
            },
@@ -1426,13 +1415,7 @@
            }
           },
           "required": [
-           "@id",
-           "authors",
-           "catalogue",
-           "doi/url",
-           "journal",
-           "pubmed",
-           "title"
+           "@id"
           ],
           "type": "object"
          },
@@ -1489,8 +1472,7 @@
             },
             "required": [
              "@ref",
-             "GC-content",
-             "method"
+             "GC-content"
             ],
             "type": "object"
            },
@@ -1527,7 +1509,6 @@
             "required": [
              "@ref",
              "BV-BRC accession",
-             "IMG accession",
              "INSDC accession",
              "NCBI tax ID",
              "assembly level",
@@ -1578,7 +1559,7 @@
    ]
   },
   "describe_traits GET api.bacdive.dsmz.de/v2/fetch/{id}": {
-   "samples": 10,
+   "samples": 20,
    "shape": {
     "properties": {
      "count": {
@@ -1616,9 +1597,7 @@
             },
             "required": [
              "@ref",
-             "composition",
              "growth",
-             "link",
              "name"
             ],
             "type": "object"
@@ -1673,7 +1652,6 @@
             },
             "required": [
              "@ref",
-             "PH range",
              "ability",
              "pH",
              "type"
@@ -1733,7 +1711,6 @@
           }
          },
          "required": [
-          "culture medium",
           "culture temp"
          ],
          "type": "object"
@@ -1853,9 +1830,7 @@
           "NCBI tax id",
           "description",
           "doi",
-          "enterobase link",
-          "keywords",
-          "strain history"
+          "keywords"
          ],
          "type": "object"
         },
@@ -1936,10 +1911,7 @@
             },
             "required": [
              "@ref",
-             "biosafety level",
-             "biosafety level comment",
-             "pathogenicity animal",
-             "pathogenicity human"
+             "biosafety level"
             ],
             "type": "object"
            },
@@ -1963,9 +1935,7 @@
            "required": [
             "@ref",
             "biosafety level",
-            "biosafety level comment",
-            "pathogenicity animal",
-            "pathogenicity human"
+            "biosafety level comment"
            ],
            "type": [
             "array",
@@ -2013,8 +1983,7 @@
              }
             },
             "required": [
-             "@ref",
-             "sample type"
+             "@ref"
             ],
             "type": "object"
            },
@@ -2048,11 +2017,7 @@
             }
            },
            "required": [
-            "@ref",
-            "continent",
-            "country",
-            "origin.country",
-            "sample type"
+            "@ref"
            ],
            "type": [
             "array",
@@ -2126,10 +2091,7 @@
            "type": "object"
           }
          },
-         "required": [
-          "isolation",
-          "isolation source categories"
-         ],
+         "required": [],
          "type": "object"
         },
         "Literature": {
@@ -2172,15 +2134,9 @@
              }
             },
             "required": [
-             "DOI",
-             "Pubmed-ID",
              "authors",
              "journal",
-             "mesh",
-             "title",
-             "topic",
-             "topic2",
-             "year"
+             "title"
             ],
             "type": "object"
            },
@@ -2218,10 +2174,7 @@
             "Pubmed-ID",
             "authors",
             "journal",
-            "mesh",
             "title",
-            "topic",
-            "topic2",
             "year"
            ],
            "type": [
@@ -2297,7 +2250,6 @@
          "required": [
           "@ref",
           "culture collection no.",
-          "literature",
           "straininfo link"
          ],
          "type": "object"
@@ -2328,9 +2280,7 @@
             },
             "required": [
              "@ref",
-             "cell length",
              "cell shape",
-             "cell width",
              "gram stain",
              "motility"
             ],
@@ -2353,8 +2303,7 @@
            "required": [
             "@ref",
             "cell shape",
-            "gram stain",
-            "motility"
+            "gram stain"
            ],
            "type": [
             "array",
@@ -2537,7 +2486,6 @@
           "order",
           "phylum",
           "species",
-          "strain designation",
           "type strain"
          ],
          "type": "object"
@@ -2645,7 +2593,6 @@
              "MEL",
              "ODC",
              "ONPG",
-             "OX",
              "RHA",
              "SAC",
              "Sor",
@@ -2728,16 +2675,13 @@
            },
            "required": [
             "@ref",
-            "ADH Arg",
             "AMY",
             "ARA",
             "CIT",
             "GEL",
             "GLU",
             "H2S",
-            "IND",
             "INO",
-            "LDC Lys",
             "MAN",
             "MEL",
             "ODC",
@@ -4777,7 +4721,6 @@
             "required": [
              "@ref",
              "activity",
-             "ec",
              "value"
             ],
             "type": "object"
@@ -4913,10 +4856,7 @@
             "required": [
              "@ref",
              "Chebi-ID",
-             "indole test",
-             "metabolite",
-             "methylred-test",
-             "voges-proskauer-test"
+             "metabolite"
             ],
             "type": "object"
            },
@@ -4940,8 +4880,7 @@
            "required": [
             "@ref",
             "Chebi-ID",
-            "metabolite",
-            "voges-proskauer-test"
+            "metabolite"
            ],
            "type": [
             "array",
@@ -5042,18 +4981,7 @@
            "type": "object"
           }
          },
-         "required": [
-          "API 20E",
-          "API 50CHac",
-          "API biotype100",
-          "API zym",
-          "antibiotic resistance",
-          "enzymes",
-          "metabolite production",
-          "metabolite tests",
-          "metabolite utilization",
-          "oxygen tolerance"
-         ],
+         "required": [],
          "type": "object"
         },
         "Reference": {
@@ -5085,11 +5013,7 @@
            }
           },
           "required": [
-           "@id",
-           "authors",
-           "catalogue",
-           "doi/url",
-           "title"
+           "@id"
           ],
           "type": "object"
          },
@@ -5213,7 +5137,6 @@
             },
             "required": [
              "@ref",
-             "BV-BRC accession",
              "INSDC accession",
              "NCBI tax ID",
              "assembly level",
@@ -5253,7 +5176,6 @@
            },
            "required": [
             "@ref",
-            "BV-BRC accession",
             "INSDC accession",
             "NCBI tax ID",
             "assembly level",
@@ -5266,9 +5188,7 @@
            ]
           }
          },
-         "required": [
-          "Genome sequences"
-         ],
+         "required": [],
          "type": "object"
         }
        },
@@ -5303,7 +5223,7 @@
    ]
   },
   "describe_traits GET api.bacdive.dsmz.de/v2/taxon/{id}/{id}": {
-   "samples": 42,
+   "samples": 84,
    "shape": {
     "properties": {
      "count": {
@@ -5341,7 +5261,7 @@
    ]
   },
   "list_strains GET api.bacdive.dsmz.de/v2/taxon/{id}/{id}": {
-   "samples": 21,
+   "samples": 42,
    "shape": {
     "properties": {
      "count": {
@@ -5379,7 +5299,7 @@
    ]
   },
   "map_from_strain GET api.bacdive.dsmz.de/v2/fetch/{id}": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "count": {
@@ -5417,9 +5337,7 @@
             },
             "required": [
              "@ref",
-             "composition",
              "growth",
-             "link",
              "name"
             ],
             "type": "object"
@@ -5689,14 +5607,9 @@
              }
             },
             "required": [
-             "DOI",
-             "Pubmed-ID",
              "authors",
              "journal",
-             "mesh",
              "title",
-             "topic",
-             "topic2",
              "year"
             ],
             "type": "object"
@@ -6009,7 +5922,6 @@
             "required": [
              "@ref",
              "activity",
-             "ec",
              "value"
             ],
             "type": "object"
@@ -6136,13 +6048,7 @@
            }
           },
           "required": [
-           "@id",
-           "authors",
-           "catalogue",
-           "doi/url",
-           "journal",
-           "pubmed",
-           "title"
+           "@id"
           ],
           "type": "object"
          },
@@ -6199,8 +6105,7 @@
             },
             "required": [
              "@ref",
-             "GC-content",
-             "method"
+             "GC-content"
             ],
             "type": "object"
            },
@@ -6288,7 +6193,7 @@
    ]
   },
   "map_to_strain GET api.bacdive.dsmz.de/v2/culturecollectionno/{id}": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "count": {
@@ -6320,7 +6225,7 @@
    ]
   },
   "map_to_strain GET api.bacdive.dsmz.de/v2/sequence_genome/{id}": {
-   "samples": 1,
+   "samples": 2,
    "shape": {
     "properties": {
      "count": {
@@ -6352,6 +6257,6 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "version": 1
 }

@@ -111,3 +111,13 @@ def test_doctor_names_the_replacement_of_a_retired_source(monkeypatch, capsys, t
     _, out = _doctor(monkeypatch, capsys, _registry(GONE_ALL))
     assert "† toy" in out
     assert "retired since 2027-01-31: the provider closed; use other instead" in out
+
+
+def test_a_capability_for_every_backend_survives_a_partial_retirement():
+    from dataclasses import replace
+
+    every = replace(CAP, backends=())
+    manifest = WeaverManifest(weaver_id="t", version="1", capabilities=(every,), retired=(GONE_API,))
+    assert manifest.without_retired().capabilities == (every,)
+    whole = WeaverManifest(weaver_id="t", version="1", capabilities=(every,), retired=(GONE_ALL,))
+    assert whole.without_retired().capabilities == ()

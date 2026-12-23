@@ -24,6 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Leave no credentials in the checkout: the tests and docs steps run third-party
+          # code, and only the drift-log step below needs to push (it is given the token).
+          persist-credentials: false
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
         with:
@@ -96,6 +100,8 @@ jobs:
       - name: Record the run in the drift log (#436)
         # Scheduled runs on main only: a manual run on a branch is not a weekly sample.
         if: always() && github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           uv run python tools/live_log.py add live.log --run-id "${{ github.run_id }}" \
             --date "$(date -u +%F)" --commit "${GITHUB_SHA::7}" --watch watch.json
@@ -104,6 +110,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/internal/live-runs.tsv
           git commit -m "chore(live-log): record live run ${{ github.run_id }} [skip ci]"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}"
           for attempt in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep 5

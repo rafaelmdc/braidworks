@@ -84,6 +84,7 @@ async def test_the_shape_holds_types_not_values():
                 "len": {"type": ["integer", "null"]},
                 "name": {"type": "string"},
             },
+            "required": ["len", "name"],
         },
     }
     assert "p53" not in json.dumps(shape) and "393" not in json.dumps(shape)
@@ -142,11 +143,14 @@ def test_shape_of_marks_empty_lists_as_unknown_items():
     assert shape_of({"items": []}) == {
         "type": "object",
         "properties": {"items": {"type": "array"}},
+        "required": ["items"],
     }
     assert shape_of([{"a": 1}, {"a": "x", "b": True}]) == {
         "type": "array",
         "items": {
             "type": "object",
             "properties": {"a": {"type": ["integer", "string"]}, "b": {"type": "boolean"}},
+            "required": ["a"],  # only the fields every item had
         },
     }
+    assert shape_of({}) == {"type": "object"}  # an empty object: its fields are unknown

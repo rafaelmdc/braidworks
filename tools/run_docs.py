@@ -68,6 +68,10 @@ uv() {
 }
 braidworks() {
   if [ "$1" = setup ] && [ -n "${2:-}" ] && [ "${2#-}" = "$2" ]; then set -- "$@" --yes; fi
+  # offline, doctor and setup --list must not ask the sources for their newest releases
+  if [ -n "${DOCS_OFFLINE:-}" ] && { [ "$1" = doctor ] || [[ " $* " == *" --list "* ]]; }; then
+    set -- "$@" --offline
+  fi
   command braidworks "$@"
 }
 """
@@ -251,7 +255,7 @@ def check(block: Block) -> None:
 class Page:
     """One page's empty folder, its environment and its Python interpreter."""
 
-    def __init__(self, folder: Path, data: Path) -> None:
+    def __init__(self, folder: Path, data: Path, *, live: bool = False) -> None:
         self.folder = folder
         (folder / "examples").symlink_to(ROOT / "examples")  # the checkout's, as pages name it
         bin_folder = Path(sys.executable).parent
@@ -261,6 +265,7 @@ class Page:
             "BRAIDWORKS_DATA_DIR": str(data),
             "HOME": str(folder),  # a page may use ~/.cache; never the real one
             "MPLBACKEND": "agg",
+            **({} if live else {"DOCS_OFFLINE": "1"}),
         }
         self._python: subprocess.Popen | None = None
         self._answers = None
@@ -327,7 +332,7 @@ def run_page(path: Path, data: Path, *, live: bool) -> list[str]:
     ran = checked = skipped = 0
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="docs-") as tmp:
-        page = Page(Path(tmp), data)
+        page = Page(Path(tmp), data, live=live)
         try:
             for block in found:
                 if block.skip:

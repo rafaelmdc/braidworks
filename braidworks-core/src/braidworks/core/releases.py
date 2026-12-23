@@ -168,10 +168,18 @@ def check_downloads(
                     if not url:
                         continue
                     state, detail = _download_state(client, url)
+                    if state == GONE and detail == "status 404" and _dated(provider, item):
+                        # the default (this month's) file may not be published yet
+                        state, detail = UNKNOWN, "status 404 for the newest default"
                 except Exception as exc:  # noqa: BLE001 - a check reports, it never raises
                     state, detail = UNKNOWN, type(exc).__name__
                 checks.append(DownloadCheck(dataset.source, dataset.name, item.name, state, detail))
     return checks
+
+
+def _dated(provider: Any, item: Any) -> bool:
+    """Whether a download's address depends on its options (a month, a release)."""
+    return "{" in (item.url or "") or getattr(provider, "input_url", None) is not None
 
 
 def _download_state(client: httpx.Client, url: str) -> tuple[str, str]:

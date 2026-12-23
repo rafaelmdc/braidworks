@@ -29,7 +29,7 @@
  },
  "endpoints": {
   "describe_taxon GET www.wikidata.org/w/api.php": {
-   "samples": 2,
+   "samples": 4,
    "shape": {
     "properties": {
      "entities": {
@@ -100,23 +100,7 @@
                    "type": "string"
                   }
                  },
-                 "required": [
-                  "after",
-                  "amount",
-                  "before",
-                  "calendarmodel",
-                  "entity-type",
-                  "id",
-                  "language",
-                  "lowerBound",
-                  "numeric-id",
-                  "precision",
-                  "text",
-                  "time",
-                  "timezone",
-                  "unit",
-                  "upperBound"
-                 ],
+                 "required": [],
                  "type": [
                   "object",
                   "string"
@@ -196,19 +180,7 @@
                      "type": "integer"
                     }
                    },
-                   "required": [
-                    "after",
-                    "before",
-                    "calendarmodel",
-                    "entity-type",
-                    "id",
-                    "language",
-                    "numeric-id",
-                    "precision",
-                    "text",
-                    "time",
-                    "timezone"
-                   ],
+                   "required": [],
                    "type": [
                     "object",
                     "string"
@@ -307,19 +279,7 @@
                         "type": "integer"
                        }
                       },
-                      "required": [
-                       "after",
-                       "before",
-                       "calendarmodel",
-                       "entity-type",
-                       "id",
-                       "language",
-                       "numeric-id",
-                       "precision",
-                       "text",
-                       "time",
-                       "timezone"
-                      ],
+                      "required": [],
                       "type": [
                        "object",
                        "string"
@@ -378,10 +338,7 @@
            "required": [
             "id",
             "mainsnak",
-            "qualifiers",
-            "qualifiers-order",
             "rank",
-            "references",
             "type"
            ],
            "type": "object"
@@ -3282,7 +3239,7 @@
    ]
   },
   "map_from_taxid POST query.wikidata.org/sparql": {
-   "samples": 2,
+   "samples": 4,
    "shape": {
     "properties": {
      "head": {
@@ -3437,7 +3394,7 @@
    ]
   },
   "resolve_taxon POST query.wikidata.org/sparql": {
-   "samples": 3,
+   "samples": 6,
    "shape": {
     "properties": {
      "head": {
@@ -3592,6 +3549,6 @@
    ]
   }
  },
- "recorded": "2026-12-19",
+ "recorded": "2026-12-23",
  "version": 1
 }
