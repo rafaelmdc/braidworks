@@ -1,0 +1,92 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://github.com/monarch-initiative/mondo/releases"
+
+[[call]]
+id = "FILE mondo.obo"
+summary = "the full ontology (OBO)"
+decision = "used"
+capability = "describe_disease, mondo.lookup_by_mesh, mondo.lookup_by_meddra, mondo.lookup_by_name"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo.owl / mondo.json"
+summary = "the full ontology in OWL and JSON"
+decision = "skip"
+reason = "the same ontology as the OBO file we read"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo-base / mondo-simple (OBO, OWL, JSON)"
+summary = "reduced forms of the ontology"
+decision = "skip"
+reason = "the full OBO file covers them"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo-rare (OBO, OWL, JSON, nodes, edges)"
+summary = "the rare-disease subset"
+decision = "add"
+reason = "whether a disease is rare; the OBO file's subset tags carry it, so it needs no new download"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo-clingen (OBO, OWL, JSON, nodes, edges)"
+summary = "the ClinGen subset"
+decision = "later"
+reason = "ClinGen-curated diseases; with subsets"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo-international (OBO, OWL, JSON)"
+summary = "labels in other languages"
+decision = "later"
+reason = "disease names in other languages"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo_nodes.tsv / mondo_edges.tsv"
+summary = "the ontology as node and edge tables"
+decision = "skip"
+reason = "the OBO file covers them"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo_obsoletioncandidates.tsv"
+summary = "terms that may be obsoleted"
+decision = "later"
+reason = "warn when a disease may be obsoleted"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo_release_diff_*.tsv"
+summary = "new and changed terms in this release"
+decision = "skip"
+reason = "the release's changelog"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "FILE mondo.sssom.tsv (separate repository)"
+summary = "Mondo's mappings in SSSOM: an optional input the user supplies (--from sssom=FILE)"
+decision = "used"
+capability = "mondo.lookup_by_mesh, mondo.lookup_by_meddra"
+listed = "by hand"
+
+[[call]]
+id = "FILE source-versions.tsv"
+summary = "the versions of Mondo's sources"
+decision = "skip"
+reason = "release metadata"
+decided = "2026-12-25"
+listed = "by hand"

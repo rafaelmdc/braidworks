@@ -1,0 +1,6 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://github.com/rafaelmdc/braidworks/blob/main/weavers/example_weaver/src/example_weaver/data/example_traits.csv"
