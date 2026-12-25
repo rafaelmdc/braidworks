@@ -1,0 +1,883 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://reactome.org/ContentService/openapi.json"
+
+[[call]]
+id = "GET /ContentService/citation/download"
+summary = ""
+decision = "skip"
+reason = "citation exports for the website"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/citation/export"
+summary = ""
+decision = "skip"
+reason = "citation exports for the website"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/citation/export/{id}"
+summary = ""
+decision = "skip"
+reason = "citation exports for the website"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/citation/pathway/{id}"
+summary = ""
+decision = "skip"
+reason = "citation exports for the website"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/citation/static/{id}"
+summary = ""
+decision = "skip"
+reason = "citation exports for the website"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/complex/{id}/subunits"
+summary = "A list with the entities contained in a given complex"
+decision = "later"
+reason = "a complex's subunits; nothing routes on complexes yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/complexes/{resource}/{identifier}"
+summary = "A list of complexes containing the pair (identifier, resource)"
+decision = "later"
+reason = "the complexes a protein is part of; nothing routes on complexes yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/content/contributors"
+summary = "Contributors"
+decision = "skip"
+reason = "the website's contents, contributors and DOIs"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/content/doi"
+summary = "DOI pathways"
+decision = "skip"
+reason = "the website's contents, contributors and DOIs"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/content/toc"
+summary = "Table of Contents pathways"
+decision = "skip"
+reason = "the website's contents, contributors and DOIs"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/database/info"
+summary = ""
+decision = "skip"
+reason = "the database's metadata"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/database/name"
+summary = "The name of current database"
+decision = "skip"
+reason = "the database's name"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/database/version"
+summary = "The version number of current database"
+decision = "used"
+capability = "describe_pathway"
+
+[[call]]
+id = "GET /ContentService/data/detail/{id}/getReverseGraph"
+summary = ""
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/detail/{id}/getSubGraph"
+summary = ""
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/detail/{id}/locationsInPWB"
+summary = ""
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/diagram/{id}/entities/{instance}"
+summary = ""
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/discover/{id}"
+summary = "The schema.org for an Event in Reactome knowledgebase"
+decision = "skip"
+reason = "schema.org markup for search engines"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/diseases"
+summary = "The list of disease objects"
+decision = "later"
+reason = "Reactome's disease annotations; MONDO is the disease hub here"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/diseases/doid"
+summary = "The list of diseases DOID"
+decision = "later"
+reason = "disease ids (DOID) Reactome uses"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/entity/{id}/componentOf"
+summary = "A list of larger structures containing the entity"
+decision = "later"
+reason = "an entity's or event's wider context; nothing asks for it yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/entity/{id}/in-depth"
+summary = "getPhysicalEntityInDepth"
+decision = "later"
+reason = "an entity's or event's wider context; nothing asks for it yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/entity/{id}/otherForms"
+summary = "All other forms of a PhysicalEntity"
+decision = "later"
+reason = "an entity's or event's wider context; nothing asks for it yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/event/{id}/ancestors"
+summary = "The ancestors of a given event"
+decision = "later"
+reason = "a pathway's place in the hierarchy (its top-level pathway), often used to group results"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/event/{id}/in-depth"
+summary = "getEventInDepth"
+decision = "later"
+reason = "an entity's or event's wider context; nothing asks for it yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/eventsHierarchy/{id}"
+summary = "The full event hierarchy for a given species"
+decision = "skip"
+reason = "a species' whole pathway tree: a bulk download"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/instance/{id}/referrers"
+summary = "Referrals for a single instance"
+decision = "skip"
+reason = "internal references between entries"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/mapping/{resource}/{identifier}/pathways"
+summary = "The lower level pathways where an identifier can be mapped to"
+decision = "used"
+capability = "list_pathways"
+
+[[call]]
+id = "GET /ContentService/data/mapping/{resource}/{identifier}/reactions"
+summary = "The reactions where an identifier can be mapped to"
+decision = "add"
+reason = "the reactions a protein takes part in; links protein.uniprot.accession straight to reaction.reactome.id, which describe_reaction reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/orthology/{id}/species/{speciesId}"
+summary = "The orthology for a given event or entity"
+decision = "later"
+reason = "the same pathway or entity in another species"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/participants/{id}"
+summary = "A list of participants for a given event"
+decision = "used"
+capability = "describe_pathway"
+
+[[call]]
+id = "GET /ContentService/data/participants/{id}/participatingPhysicalEntities"
+summary = "A list of participating PhysicalEntities for a given event"
+decision = "skip"
+reason = "describe_pathway already reads an event's participants"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/participants/{id}/referenceEntities"
+summary = "A list of participating ReferenceEntities for a given event"
+decision = "skip"
+reason = "describe_pathway already reads an event's participants"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathway/{id}/containedEvents"
+summary = "All the events contained in the given event"
+decision = "used"
+capability = "list_reactions"
+
+[[call]]
+id = "GET /ContentService/data/pathway/{id}/containedEvents/{attribute}"
+summary = "A single property for each event contained in the given event"
+decision = "skip"
+reason = "one attribute of the contained events list_reactions reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/low/diagram/entity/{id}"
+summary = "A list of lower level pathways with diagram containing a given entity or event"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/low/diagram/entity/{id}/allForms"
+summary = "A list of lower level pathways with diagram containing any form of a given entity"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/low/diagram/identifier/{id}/allForms"
+summary = ""
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/low/entity/{id}"
+summary = "A list of lower level pathways containing a given entity or event"
+decision = "skip"
+reason = "list_pathways already finds the lower-level pathways for a protein"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/low/entity/{id}/allForms"
+summary = "A list of lower level pathways containing any form of a given entity"
+decision = "skip"
+reason = "list_pathways already finds the lower-level pathways for a protein"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/top/{id}"
+summary = "All Reactome top level pathways"
+decision = "skip"
+reason = "every top-level pathway of a species: a list, not a lookup"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/pathways/top/{id}/curated"
+summary = ""
+decision = "skip"
+reason = "every curated top-level pathway: a list, not a lookup"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/people/name/{name}"
+summary = "A list of people with first or last name partly matching a given string"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/people/name/{name}/exact"
+summary = "A list of people with first AND last name exactly matching a given string"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}"
+summary = "A person by his/her identifier"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}/authoredPathways"
+summary = "A list of pathways authored by a given person"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}/authoredReactions"
+summary = "A list of reactions authored by a given person"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}/publications"
+summary = "A list of publications authored by a given person"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}/reviewedPathways"
+summary = "A list of pathways reviewed by a given person"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}/reviewedReactions"
+summary = "A list of reactions reviewed by a given person"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/person/{id}/{attribute}"
+summary = "A person's property by his/her identifier"
+decision = "skip"
+reason = "Reactome's curators and authors"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/abridged/{id}"
+summary = ""
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/abridged/{id}/{attribute}"
+summary = ""
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/enhanced/v2/{id}"
+summary = "More information on an entry in Reactome knowledgebase"
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/enhanced/{id}"
+summary = "More information on an entry in Reactome knowledgebase"
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/ids/map"
+summary = ""
+decision = "skip"
+reason = "describe_* read entries with POST query/ids"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/data/query/ids/map"
+summary = "A list of entries with their mapping to the provided identifiers"
+decision = "skip"
+reason = "describe_* read entries with POST query/ids"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/{id}"
+summary = "An entry in Reactome knowledgebase"
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/{id}/more"
+summary = ""
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/{id}/normalPathway"
+summary = "A single property of an entry in Reactome knowledgebase"
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/{id}/stId"
+summary = "A single property of an entry in Reactome knowledgebase"
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/query/{id}/{attribute}"
+summary = "A single property of an entry in Reactome knowledgebase"
+decision = "skip"
+reason = "other forms of the entry lookup describe_pathway and describe_reaction make (POST query/ids)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/referenceMolecules"
+summary = ""
+decision = "skip"
+reason = "every reference molecule or sequence: a bulk list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/referenceMolecules/identifiers"
+summary = ""
+decision = "skip"
+reason = "every reference molecule or sequence: a bulk list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/referenceSequences"
+summary = ""
+decision = "skip"
+reason = "every reference molecule or sequence: a bulk list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/referenceSequences/identifiers"
+summary = ""
+decision = "skip"
+reason = "every reference molecule or sequence: a bulk list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/model"
+summary = "A list of Reactome data model"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/{id}"
+summary = "A list of entries corresponding to a given schema class"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/{id}/attributes"
+summary = "Attribute table for a schema class"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/{id}/count"
+summary = "Number of entries belonging to the specified schema class"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/{id}/min"
+summary = "A list of simplified entries corresponding to a given schema class"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/{id}/reference"
+summary = "A list of simplified reference objects corresponding to a given schema class"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/schema/{id}/referrals"
+summary = "Referrals for a schema class"
+decision = "skip"
+reason = "Reactome's data model, for developers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/species/all"
+summary = "The list of all species in Reactome"
+decision = "skip"
+reason = "the species list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/data/species/main"
+summary = "The list of main species in Reactome"
+decision = "skip"
+reason = "the species list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/diagram/{identifier}.{ext}"
+summary = "Exports a given pathway diagram to the specified image format (png, jpg, jpeg, svg, gif)"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/document/event/{identifier}.pdf"
+summary = "Exports the content of a given event (pathway or reaction) to a PDF document"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/event/{identifier}.sbgn"
+summary = "Exports a given pathway or reaction to SBGN"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/event/{identifier}.sbml"
+summary = "Exports a given pathway or reaction to SBML"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/fireworks/{species}.{ext}"
+summary = "Exports a given pathway overview to the specified image format (png, jpg, jpeg, svg, gif)"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/reaction/{identifier}.{ext}"
+summary = "Exports a given reaction to the specified image format (png, jpg, jpeg, svg, gif)"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/reaction/{id}/diagram"
+summary = "Exports a given reaction diagram and graph as JSON"
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/sbml/{id}"
+summary = ""
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/exporter/voronoi/{id}"
+summary = ""
+decision = "skip"
+reason = "diagram, image and file exports (PNG, PDF, SBML, SBGN)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/expression/{id}"
+summary = "A selection's genes across the tissues of its species (spec 024)"
+decision = "later"
+reason = "a selection's genes across tissues; outside the current scope"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/psicquic/molecule/{resource}/{acc}/details"
+summary = "Retrieve clustered interaction, sorted by score, of a given accession by resource."
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/psicquic/molecule/{resource}/{acc}/summary"
+summary = "Retrieve a summary of a given accession by resource"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/psicquic/resources"
+summary = "Retrieve a list of all Psicquic Registries services"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/static/molecule/enhanced/{id}/details"
+summary = "Retrieve a custom interaction information of a given accession in Reactome knowledgebase for UI to use, including Reactome entity number"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/static/molecule/{id}/details"
+summary = "Retrieve a detailed interaction information of a given accession"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/static/molecule/{id}/pathways"
+summary = "Retrieve a list of lower level pathways where the interacting molecules can be found"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/static/molecule/{id}/summary"
+summary = "Retrieve a summary of a given accession"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/interactors/static/molecule/{id}/withEntities"
+summary = "Interactions for an accession with each interactor's Reactome physical entities pre-resolved"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/openapi.json"
+summary = ""
+decision = "skip"
+reason = "the API definition itself: the weekly watch reads it"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/references/mapping/{identifier}"
+summary = "All ReferenceEntities for a given identifier"
+decision = "later"
+reason = "Reactome's reference entities for an outside identifier; UniProt already maps identifiers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/references/mapping/{identifier}/xrefs"
+summary = "All cross references and physical entities associated with a given identifier"
+decision = "later"
+reason = "cross references for an identifier; UniProt already maps identifiers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/diagram/summary"
+summary = ""
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/diagram/{diagram}"
+summary = "Performs a Solr query (diagram widget scoped) for a given QueryObject"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/diagram/{diagram}/occurrences/{instance}"
+summary = "Performs a Solr query (diagram widget scoped) for a given QueryObject"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/diagram/{pathwayId}/flag"
+summary = "A list of diagram entities plus pathways from the provided list containing the specified identifier"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/facet"
+summary = "A list of facets corresponding to the whole Reactome search data"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/facet_query"
+summary = "A list of facets corresponding to a specific query"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/fireworks"
+summary = "Performs a Solr query (fireworks widget scoped) for a given QueryObject"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/fireworks/flag"
+summary = "Performs a Solr query (fireworks widget scoped) for a given QueryObject"
+decision = "skip"
+reason = "data for the website's pathway diagrams"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/icon/facet"
+summary = "Icon category facets"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/icon/query"
+summary = "Paginated icon search results"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/icon/{identifier}"
+summary = "Icon detail by identifier"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/pathways/of/{dbId}"
+summary = "Find the different pathways containing a specific entity determined by its dbId. Can customise the output using fields"
+decision = "skip"
+reason = "list_pathways already finds a protein's pathways"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/query"
+summary = "Queries Solr against the Reactome knowledgebase"
+decision = "later"
+reason = "free-text search: a resolve_pathway from a name could use it"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/query/paginated"
+summary = "Queries Solr against the Reactome knowledgebase"
+decision = "skip"
+reason = "the paged form of the search"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/spellcheck"
+summary = "Spell-check suggestions for a given query"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ContentService/search/suggest"
+summary = "Auto-suggestions for a given query"
+decision = "skip"
+reason = "the website's search widgets"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/contact"
+summary = "contact"
+decision = "skip"
+reason = "the website's contact form and downloads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/data/orthologies/ids/species/{speciesId}"
+summary = "The orthologies of a given set of events or entities"
+decision = "later"
+reason = "the batch form of orthology"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/data/query/ids"
+summary = "A list of entries in Reactome knowledgebase"
+decision = "used"
+capability = "describe_pathway, describe_reaction"
+
+[[call]]
+id = "POST /ContentService/download/{filename}"
+summary = ""
+decision = "skip"
+reason = "the website's contact form and downloads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/psicquic/molecules/{resource}/details"
+summary = "Retrieve clustered interaction, sorted by score, of a given accession(s) by resource."
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/psicquic/molecules/{resource}/summary"
+summary = "Retrieve a summary of a given accession list by resource."
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/static/molecules/details"
+summary = "Retrieve a detailed interaction information of a given accession"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/static/molecules/summary"
+summary = "Retrieve a summary of a given accession list"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/token/{token}"
+summary = "Retrieve custom interactions associated with a token"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/upload/psicquic/url"
+summary = "Registry custom PSICQUIC resource"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/upload/tuple/content"
+summary = "Paste file content and get a summary associated with a token"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/upload/tuple/form"
+summary = "Parse file and retrieve a summary associated with a token"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/interactors/upload/tuple/url"
+summary = "Send file via URL and get a summary associated with a token"
+decision = "skip"
+reason = "protein interactions from IntAct and PSICQUIC; STRING already provides interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /ContentService/references/mapping/xrefs"
+summary = "All cross references and physical entities associated with a list of given identifiers"
+decision = "later"
+reason = "the batch form of the cross references"
+decided = "2026-12-25"
