@@ -1,0 +1,469 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://rest.uniprot.org/uniprotkb/api/docs https://rest.uniprot.org/idmapping/api/docs https://rest.uniprot.org/uniref/api/docs https://rest.uniprot.org/uniparc/api/docs https://rest.uniprot.org/proteomes/api/docs https://rest.uniprot.org/unisave/api/docs"
+
+[[call]]
+id = "GET /uniprotkb/{accession}"
+summary = "Get UniProtKB entry by a single accession."
+decision = "skip"
+reason = "describe_protein reads entries in batches through search"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprotkb/stream"
+summary = "Download UniProtKB entries retrieved by a search query. (Max. 10 million entries)"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /uniprotkb/search"
+summary = "Retrieve UniProtKB entries by a search query."
+decision = "used"
+capability = "describe_protein, resolve_protein"
+
+[[call]]
+id = "POST /idmapping/run"
+summary = "Submit ID Mapping job."
+decision = "used"
+capability = "map_from_accession, map_to_accession"
+
+[[call]]
+id = "GET /idmapping/uniref/results/{jobId}"
+summary = "Search result of UniRef cluster (or clusters) by a submitted job id."
+decision = "later"
+reason = "mapping to UniRef clusters; needs a UniRef key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/uniref/results/stream/{jobId}"
+summary = "Stream an UniRef cluster (or clusters) retrieved by a submitted job id."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/uniprotkb/results/{jobId}"
+summary = "Search result for a UniProtKB protein entry (or entries) mapped by a submitted job id."
+decision = "used"
+capability = "map_to_accession"
+
+[[call]]
+id = "GET /idmapping/uniprotkb/results/stream/{jobId}"
+summary = "Download UniProtKB protein entry (or entries) mapped by a submitted job id."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/uniparc/results/{jobId}"
+summary = "Search result of UniParc sequence entry (or entries) by a submitted job id."
+decision = "later"
+reason = "mapping to UniParc sequences; needs a UniParc key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/uniparc/results/stream/{jobId}"
+summary = "Stream a UniParc sequence entry (or entries) by a submitted job id."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/stream/{jobId}"
+summary = "Stream result by a submitted job id."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/status/{jobId}"
+summary = "Get status of ID Mapping job."
+decision = "used"
+capability = "map_from_accession, map_to_accession"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /idmapping/results/{jobId}"
+summary = "Search result by a submitted job id."
+decision = "used"
+capability = "map_from_accession, map_to_accession"
+
+[[call]]
+id = "GET /idmapping/details/{jobId}"
+summary = "Get details of ID Mapping job."
+decision = "skip"
+reason = "a job's settings; its status and results are enough"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniref/{id}"
+summary = "Get UniRef cluster entry by a single cluster id."
+decision = "later"
+reason = "a UniRef cluster (proteins grouped by sequence identity); needs a UniRef key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniref/{id}/members"
+summary = "Retrieve UniRef cluster members by a single cluster id."
+decision = "later"
+reason = "a UniRef cluster's members; with UniRef clusters"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniref/{id}/members/stream"
+summary = "Download UniRef cluster members by a single cluster id."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniref/{id}/light"
+summary = "Get a light UniRef cluster entry by a single cluster id."
+decision = "skip"
+reason = "a shorter form of the UniRef cluster call"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniref/stream"
+summary = "Download light UniRef cluster entries retrieved by a search query. (Max. 10 million entries)"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniref/search"
+summary = "Retrieve light UniRef cluster entries by a search query."
+decision = "later"
+reason = "search UniRef clusters; with UniRef clusters"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/{upi}"
+summary = "Get UniParc entry by a single upi."
+decision = "later"
+reason = "a UniParc sequence and every database holding it; needs a UniParc key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/{upi}/light"
+summary = "Get UniParc light entry by a single upi."
+decision = "skip"
+reason = "a shorter form of the UniParc call"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/{upi}/databases"
+summary = "Retrieve UniParc database cross-reference entries by a upi."
+decision = "later"
+reason = "with UniParc sequences"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/{upi}/databases/stream"
+summary = "Download all UniParc database cross-reference entries by a upi."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/stream"
+summary = "Download UniParc entries retrieved by a search query."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/search"
+summary = "Retrieve UniParc entries by a search query."
+decision = "later"
+reason = "search UniParc; with UniParc sequences"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/proteome/{upId}"
+summary = "Get UniParc fasta by Proteome UPID"
+decision = "skip"
+reason = "every sequence of a proteome as FASTA: a bulk download"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniparc/proteome/{upId}/stream"
+summary = "Download UniParc entries by Proteome UPID"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /proteomes/{upid}"
+summary = "Get proteome entry by a single upid."
+decision = "later"
+reason = "a proteome (an organism's protein set); needs a proteome key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /proteomes/stream"
+summary = "Download proteome entries retrieved by a search query."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /proteomes/search"
+summary = "Retrieve proteome entries by a search query."
+decision = "later"
+reason = "an organism's proteomes; needs a proteome key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /genecentric/{accession}"
+summary = "Retrieve a GeneCentric entry by a single UniProtKB accession."
+decision = "later"
+reason = "a gene's canonical protein and isoforms"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /genecentric/upid/{upid}"
+summary = "Retrieve GeneCentric entries of a single Proteome ID."
+decision = "skip"
+reason = "every gene of a proteome: a bulk list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /genecentric/stream"
+summary = "Download GeneCentric entries retrieved by a search query."
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /genecentric/search"
+summary = "Retrieve GeneCentric entries by a search query."
+decision = "skip"
+reason = "describe_protein's search covers gene names"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /unisave/{accession}"
+summary = "Get entry information based on a single accession."
+decision = "later"
+reason = "an entry's version history"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /unisave/{accession}/status"
+summary = "Get status information a single accession."
+decision = "add"
+reason = "whether an accession was merged, demerged or deleted; UniProtKB dropped many unreviewed entries in 2025, so accessions in older tables need it"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /unisave/{accession}/diff"
+summary = "Get the differences between the contents of two versions of an entry."
+decision = "skip"
+reason = "the text difference between two entry versions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprotkb/{accession}/publications"
+summary = "an entry's publications"
+decision = "later"
+reason = "papers about a protein; publications are not an entity here yet"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /taxonomy/{taxonId}"
+summary = "a taxon"
+decision = "skip"
+reason = "NCBI Taxonomy is the taxonomy source here; UniProt's mirrors it"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /taxonomy/search"
+summary = "search a taxons"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /taxonomy/stream"
+summary = "download a taxons"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /keywords/{keywordId}"
+summary = "a UniProt keyword"
+decision = "later"
+reason = "keywords as their own entity; describe_protein can return a protein's keywords"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /keywords/search"
+summary = "search a UniProt keywords"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /keywords/stream"
+summary = "download a UniProt keywords"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /diseases/{diseaseId}"
+summary = "a UniProt disease entry"
+decision = "later"
+reason = "UniProt's disease entries; MONDO is the disease source here"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /diseases/search"
+summary = "search a UniProt disease entrys"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /diseases/stream"
+summary = "download a UniProt disease entrys"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /locations/{locationId}"
+summary = "a subcellular location"
+decision = "later"
+reason = "the location vocabulary; describe_protein can return a protein's locations"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /locations/search"
+summary = "search a subcellular locations"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /locations/stream"
+summary = "download a subcellular locations"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /citations/{citationId}"
+summary = "a citation"
+decision = "skip"
+reason = "publication records; publications are not an entity here"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /citations/search"
+summary = "search a citations"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /citations/stream"
+summary = "download a citations"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /database/{databaseId}"
+summary = "a cross-referenced database"
+decision = "skip"
+reason = "the list of databases UniProt links to"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /database/search"
+summary = "search a cross-referenced databases"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /database/stream"
+summary = "download a cross-referenced databases"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /unirule/{uniruleId}"
+summary = "an annotation rule"
+decision = "skip"
+reason = "annotation rules, for curators"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /unirule/search"
+summary = "search an annotation rules"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /unirule/stream"
+summary = "download an annotation rules"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /arba/{arbaId}"
+summary = "an ARBA annotation rule"
+decision = "skip"
+reason = "annotation rules, for curators"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /arba/search"
+summary = "search an ARBA annotation rules"
+decision = "skip"
+reason = "search form; with the call by id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /arba/stream"
+summary = "download an ARBA annotation rules"
+decision = "skip"
+reason = "the download form of a call; Braidworks pages through the search form"
+decided = "2026-12-25"
+listed = "by hand"

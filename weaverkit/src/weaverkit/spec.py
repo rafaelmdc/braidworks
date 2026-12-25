@@ -238,7 +238,7 @@ class WatchSpec:
     backend: str = "api"
     version_url: str = ""
     version_header: str = ""
-    openapi_url: str = ""
+    openapi_urls: tuple[str, ...] = ()  # one or more OpenAPI definitions, merged
     unknown: tuple[str, ...] = ()
 
     @classmethod
@@ -247,9 +247,17 @@ class WatchSpec:
             backend=str(data.get("backend", "api")),
             version_url=str(data.get("version_url", "")),
             version_header=str(data.get("version_header", "")),
-            openapi_url=str(data.get("openapi_url", "")),
+            openapi_urls=_urls(data.get("openapi_url", ())),
             unknown=tuple(sorted(str(k) for k in data if k not in _WATCH_KEYS)),
         )
+
+
+def _urls(value: Any) -> tuple[str, ...]:
+    """``openapi_url`` as written: one URL, or a list of them (a provider with one
+    definition per service, as UniProt)."""
+    if isinstance(value, str):
+        return (value,) if value else ()
+    return tuple(str(v) for v in value)
 
 
 def validate_watch(watch: WatchSpec, backends: set[str]) -> list[str]:
@@ -259,8 +267,9 @@ def validate_watch(watch: WatchSpec, backends: set[str]) -> list[str]:
         problems.append(
             f"[watch] backend {watch.backend!r} has no [backend.{watch.backend}] request policy"
         )
-    for name in ("version_url", "openapi_url"):
-        url = getattr(watch, name)
+    for name, url in [("version_url", watch.version_url)] + [
+        ("openapi_url", u) for u in watch.openapi_urls
+    ]:
         if url and not url.startswith("https://"):
             problems.append(f"[watch] {name} must be an https:// URL")
     return problems

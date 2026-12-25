@@ -116,11 +116,12 @@ def test_null_parameter_lists_are_read_as_empty():
 def test_any_failure_reading_a_signal_is_noted_not_raised(monkeypatch):
     from types import SimpleNamespace
 
-    from weaverkit.watch import run
+    from weaverkit.watch import run, signals
 
     monkeypatch.setattr(run, "fetch_text", lambda url: (_ for _ in ()).throw(RuntimeError("x")))
+    monkeypatch.setattr(signals, "fetch_text", lambda url: (_ for _ in ()).throw(RuntimeError("x")))
     result = run.SourceResult("toy", "api")
-    watch = SimpleNamespace(version_header="", version_url="https://v", openapi_url="https://o")
+    watch = SimpleNamespace(version_header="", version_url="https://v", openapi_urls=("https://o",))
     run.gather_signals(result, watch, [])
     assert result.signal_errors == ["version: RuntimeError", "api definition: RuntimeError"]
 

@@ -274,4 +274,13 @@ miss = true
 # What else the provider publishes, for the upstream watch (#456): read by `weaverkit watch`.
 [watch]
 version_header = "x-uniprot-release"
-openapi_url = "https://rest.uniprot.org/uniprotkb/api/docs"
+# UniProt publishes one definition per service; the support services (taxonomy, keywords,
+# diseases …) publish none and are listed by hand in upstream.toml.
+openapi_url = [
+  "https://rest.uniprot.org/uniprotkb/api/docs",
+  "https://rest.uniprot.org/idmapping/api/docs",
+  "https://rest.uniprot.org/uniref/api/docs",
+  "https://rest.uniprot.org/uniparc/api/docs",
+  "https://rest.uniprot.org/proteomes/api/docs",
+  "https://rest.uniprot.org/unisave/api/docs",
+]

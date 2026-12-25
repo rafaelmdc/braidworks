@@ -368,14 +368,14 @@ def cmd_upstream(args: argparse.Namespace) -> int:
 
     from weaverkit import upstream
     from weaverkit.spec import load_spec as _load
-    from weaverkit.watch.signals import fetch_text, load_definition
+    from weaverkit.watch.signals import load_definitions
 
     folder = Path(args.weavers) / f"{args.source}_weaver"
     spec = _load(folder / "weaver.spec.toml")
     path = folder / upstream.FILENAME
     previous = upstream.load(path) if path.is_file() else None
-    url = spec.watch.openapi_url if spec.watch else ""
-    if not url:
+    urls = spec.watch.openapi_urls if spec.watch else ()
+    if not urls:
         if previous is None:
             upstream.write(path, upstream.UpstreamIndex(_today().isoformat(), spec.source_url))
         print(f"{args.source} publishes no API definition: list its calls in {path} by hand")
@@ -383,7 +383,7 @@ def cmd_upstream(args: argparse.Namespace) -> int:
     baseline = folder / "watch" / "api.json"
     endpoints = _json.loads(baseline.read_text())["endpoints"] if baseline.is_file() else {}
     index = upstream.from_definition(
-        load_definition(fetch_text(url)), endpoints, url=url, today=_today(), previous=previous
+        load_definitions(urls), endpoints, url=" ".join(urls), today=_today(), previous=previous
     )
     upstream.write(path, index)
     counts = {

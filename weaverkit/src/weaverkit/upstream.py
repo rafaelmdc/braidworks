@@ -49,6 +49,7 @@ class UpstreamCall:
     capability: str = ""  # for used: which capability makes the call
     reason: str = ""  # for skip (required) and later
     decided: str = ""  # YYYY-MM-DD
+    listed: str = ""  # "by hand" for a call no definition lists; kept when regenerating
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,7 @@ def load(path: Path) -> UpstreamIndex:
             capability=str(c.get("capability", "")),
             reason=str(c.get("reason", "")),
             decided=str(c.get("decided", "")),
+            listed=str(c.get("listed", "")),
         )
         for c in data.get("call", ())
     )
@@ -90,7 +92,7 @@ def write(path: Path, index: UpstreamIndex) -> None:
     for call in index.calls:
         lines += ["", "[[call]]", f"id = {_string(call.id)}", f"summary = {_string(call.summary)}"]
         lines.append(f"decision = {_string(call.decision)}")
-        for name in ("capability", "reason", "decided"):
+        for name in ("capability", "reason", "decided", "listed"):
             if value := getattr(call, name):
                 lines.append(f"{name} = {_string(value)}")
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -147,10 +149,12 @@ def from_definition(
     for op_id, summary, _ in _operations(definition):
         if op_id in used:
             calls.append(UpstreamCall(op_id, summary, "used", capability=used[op_id]))
-        elif op_id in kept and kept[op_id].decision != "used":
+        elif op_id in kept:  # a person's decision, a used one the recording missed included
             calls.append(replace(kept[op_id], summary=summary))
         else:
             calls.append(UpstreamCall(op_id, summary, ""))
+    listed = {c.id for c in calls}
+    calls += [c for c in kept.values() if c.listed and c.id not in listed]
     return UpstreamIndex(today.isoformat(), url, tuple(calls))
 
 
