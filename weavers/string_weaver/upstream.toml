@@ -1,0 +1,164 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://string-db.org/help/api/"
+
+[[call]]
+id = "GET /api/json/get_string_ids"
+summary = "map identifiers to STRING ids"
+decision = "used"
+capability = "list_interactions"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/interaction_partners"
+summary = "a protein's interaction partners"
+decision = "used"
+capability = "list_interactions"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/version"
+summary = "the STRING version"
+decision = "skip"
+reason = "the weekly watch reads it, it is not a lookup"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/network"
+summary = "the interactions among a set of proteins"
+decision = "later"
+reason = "a question about a set of proteins as a whole; Braidworks answers per input, and whether it runs analyses is #481"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/enrichment"
+summary = "functional enrichment of a protein set"
+decision = "later"
+reason = "a question about a set of proteins as a whole; Braidworks answers per input, and whether it runs analyses is #481"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/ppi_enrichment"
+summary = "whether a protein set has more interactions than expected"
+decision = "later"
+reason = "a question about a set of proteins as a whole; Braidworks answers per input, and whether it runs analyses is #481"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/valuesranks_enrichment_submit"
+summary = "submit a ranked-values enrichment job"
+decision = "later"
+reason = "a question about a set of proteins as a whole; Braidworks answers per input, and whether it runs analyses is #481"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/valuesranks_enrichment_status"
+summary = "a ranked-values enrichment job's status"
+decision = "later"
+reason = "a question about a set of proteins as a whole; Braidworks answers per input, and whether it runs analyses is #481"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/valuesranks_enrichment_remove"
+summary = "remove a ranked-values enrichment job"
+decision = "skip"
+reason = "job housekeeping"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/downloadenrichmentresults"
+summary = "download enrichment results"
+decision = "skip"
+reason = "the file form of enrichment"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/image/enrichmentfigure"
+summary = "an enrichment figure"
+decision = "skip"
+reason = "an image"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/functional_annotation"
+summary = "the functional terms STRING holds for proteins"
+decision = "later"
+reason = "GO, KEGG and Pfam terms per protein; QuickGO and UniProt already give these"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/functional_terms"
+summary = "proteins annotated with functional terms"
+decision = "later"
+reason = "with the functional annotations"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/geneset_description"
+summary = "a description of a protein set"
+decision = "later"
+reason = "a question about a set of proteins as a whole; Braidworks answers per input, and whether it runs analyses is #481"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/homology"
+summary = "similarity scores between proteins (within and across species)"
+decision = "later"
+reason = "sequence similarity; NCBI's orthologs cover genes across species"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/homology_best"
+summary = "a protein's best hits in other species"
+decision = "later"
+reason = "best hits per species; NCBI's orthologs cover genes across species"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/get_link"
+summary = "a link to the network on the STRING website"
+decision = "skip"
+reason = "a website link"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/network_image_url"
+summary = "the URL of a network image"
+decision = "skip"
+reason = "an image"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/image/network"
+summary = "a network image (PNG, high-resolution or SVG)"
+decision = "skip"
+reason = "an image"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/json/get_api_key"
+summary = "request an API key"
+decision = "skip"
+reason = "account setup; STRING needs no key for these calls"
+decided = "2026-12-25"
+listed = "by hand"
