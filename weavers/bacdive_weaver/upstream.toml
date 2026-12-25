@@ -1,0 +1,82 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://api.bacdive.dsmz.de/"
+
+[[call]]
+id = "GET /v2/fetch/{bacdive_id}"
+summary = "a strain's record (up to 100 ids, semicolon-joined)"
+decision = "used"
+capability = "describe_strain, describe_traits, map_from_strain"
+listed = "by hand"
+
+[[call]]
+id = "GET /v2/taxon/{genus}/{species_epithet}/{subspecies_epithet}"
+summary = "BacDive ids of a taxon (genus, species, subspecies)"
+decision = "used"
+capability = "describe_traits, list_strains"
+listed = "by hand"
+
+[[call]]
+id = "GET /v2/culturecollectionno/{culturecollectionno}"
+summary = "BacDive ids for a culture collection number"
+decision = "used"
+capability = "map_to_strain"
+listed = "by hand"
+
+[[call]]
+id = "GET /v2/sequence_genome/{seq_acc_num}"
+summary = "BacDive ids for a genome accession"
+decision = "used"
+capability = "map_to_strain"
+listed = "by hand"
+
+[[call]]
+id = "GET /v2/sequence_16s/{seq_acc_num}"
+summary = "BacDive ids for a 16S sequence accession"
+decision = "add"
+reason = "a strain from its 16S rRNA sequence accession; links nucleotide.insdc.accession, a key that exists, to BacDive strains"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /fetch/{bacdive_id}"
+summary = "a strain's record (version 1)"
+decision = "skip"
+reason = "the version 1 form: BacDive froze it at its April 2025 content; Braidworks reads version 2"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /taxon/{genus}/{species_epithet}/{subspecies_epithet}"
+summary = "BacDive ids of a taxon (version 1)"
+decision = "skip"
+reason = "the version 1 form: BacDive froze it at its April 2025 content; Braidworks reads version 2"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /culturecollectionno/{culturecollectionno}"
+summary = "BacDive ids for a culture collection number (version 1)"
+decision = "skip"
+reason = "the version 1 form: BacDive froze it at its April 2025 content; Braidworks reads version 2"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /sequence_16s/{seq_acc_num}"
+summary = "BacDive ids for a 16S accession (version 1)"
+decision = "skip"
+reason = "the version 1 form: BacDive froze it at its April 2025 content; Braidworks reads version 2"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /sequence_genome/{seq_acc_num}"
+summary = "BacDive ids for a genome accession (version 1)"
+decision = "skip"
+reason = "the version 1 form: BacDive froze it at its April 2025 content; Braidworks reads version 2"
+decided = "2026-12-25"
+listed = "by hand"
