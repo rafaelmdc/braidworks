@@ -163,3 +163,8 @@ expect = { "structure.pdb.title" = "TUMOR SUPPRESSOR P53 COMPLEXED WITH DNA" }
 capability = "list_structures"
 input = { "protein.uniprot.accession" = "X0X0X0" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456). PDBe documents version 2
+# of its API; the unversioned paths we call answer the same way.
+[watch]
+openapi_url = "https://www.ebi.ac.uk/pdbe/api/openapi.json"
