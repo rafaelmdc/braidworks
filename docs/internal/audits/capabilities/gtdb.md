@@ -5,13 +5,13 @@ Checked 2026-12-23. Every call, with its decision and reason, is in
 
 ## Calls
 
-The GTDB API offers **43 calls**: 4 used, **2 add**, 8 later, 29 skip. (It had 42 on
+The GTDB API offers **43 calls**: 4 used, **1 add**, 8 later, 30 skip. (It had 42 on
 2026-12-19; `PUT /skani/job` is new.)
 
 | Decision | What |
 | --- | --- |
-| used | taxon search and name search (taxonomy), a genome's card and taxonomic history |
-| **add** | **a taxon's names in earlier releases**; **the genomes of a GTDB taxon** (or only its representatives), which links GTDB taxa to `genome.accession` |
+| used | name search and a taxon's representative genomes (taxonomy), a genome's card and taxonomic history |
+| **add** | **a taxon's names in earlier releases** |
 | later | searches across every release, species-cluster details, a taxon's children, marker genes, the advanced search |
 | skip | bulk lists, statistics and plot data, file exports, ANI compute jobs, the service's own metadata |
 
@@ -33,4 +33,7 @@ of the other tools checked covers GTDB.
 ## Add list for #471
 
 1. A taxon's names in earlier GTDB releases (`GET /taxon/{taxon}/previous-releases`).
-2. The genomes of a GTDB taxon, optionally only representatives (`GET /taxon/{taxon}/genomes`).
+
+Corrected 2026-12-25: the genomes of a GTDB taxon were listed as an add, but
+`describe_gtdb_taxonomy` already calls that endpoint for a taxon's representatives; the
+first version of the call-matching mistook it for the taxon search.

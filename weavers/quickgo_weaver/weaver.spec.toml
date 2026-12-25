@@ -293,3 +293,12 @@ expect = { "go.term.name" = "apoptotic process" }
 capability = "list_go_terms"
 input = { "protein.uniprot.accession" = "X0X0X0" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456). The annotation service's
+# definition (services/annotation/api.json) comes back empty, so its calls are listed by
+# hand in upstream.toml.
+[watch]
+openapi_url = [
+  "https://www.ebi.ac.uk/QuickGO/services/ontology/api.json",
+  "https://www.ebi.ac.uk/QuickGO/services/geneproduct/api.json",
+]

@@ -127,6 +127,16 @@ def _operation(op: Mapping[str, Any], shared: Sequence[Any]) -> dict[str, Any]:
     }
 
 
+def fit(template: list[str], used: list[str]) -> tuple[int, int, int]:
+    """How well an OpenAPI path fits a recorded path (higher is better): words that match
+    exactly, then fewer words matched only by a hidden id, then the longer path. A hidden
+    ``{id}`` should land on a placeholder (``{ids}``), not on a word (``graph``)."""
+    tail = used[len(used) - len(template) :]
+    exact = sum(t == u and not t.startswith("{") for t, u in zip(template, tail, strict=True))
+    loose = sum(not t.startswith("{") and u == "{id}" for t, u in zip(template, tail, strict=True))
+    return exact, -loose, len(template)
+
+
 def api_surface(definition: Mapping[str, Any], endpoint_keys: Iterable[str]) -> dict[str, Any]:
     """The operations of ``definition`` that the source calls (by its recorded endpoint
     keys). Each used endpoint keeps its most specific match (most literal segments)."""
@@ -145,7 +155,7 @@ def api_surface(definition: Mapping[str, Any], endpoint_keys: Iterable[str]) -> 
         matching = [c for c in candidates if c[0] == method and _matches(c[2], segments)]
         if not matching:
             continue
-        best = max(matching, key=lambda c: (c[3], len(c[2])))
+        best = max(matching, key=lambda c: fit(c[2], segments))
         op_method, path, _, _, item = best
         key = f"{op_method.upper()} {safe(path, 200)}"
         surface[key] = _operation(item[op_method], item.get("parameters") or [])

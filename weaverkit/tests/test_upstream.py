@@ -189,7 +189,34 @@ def test_a_spec_can_name_several_definitions_and_they_are_merged(monkeypatch):
 
 def test_a_used_decision_the_recording_missed_is_kept():
     # a call made only sometimes (polling a job that is usually done) may not be recorded
-    status = UpstreamCall("POST /virus", "s", "used", capability="ncbi.describe_gene")
+    status = UpstreamCall("POST /virus", "s", "used", capability="ncbi.describe_gene", decided="2026-12-25")
     previous = UpstreamIndex("2026-12-01", "u", (status,))
-    again = from_definition(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous)
+    again = from_definition(
+        DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous
+    )
     assert next(c for c in again.calls if c.id == "POST /virus").decision == "used"
+
+
+def test_a_hidden_id_prefers_a_placeholder_over_a_literal_word():
+    # /terms/GO:0006915 is recorded as /terms/{id}; it is /terms/{ids}, not /terms/graph
+    from weaverkit.watch.signals import api_surface
+
+    definition = {"paths": {
+        "/ontology/go/terms/graph": {"get": {"summary": "a sub-graph"}},
+        "/ontology/go/terms/{ids}": {"get": {"summary": "terms by id"}},
+        "/ontology/go/terms/{ids}/paths/{toIds}": {"get": {"summary": "paths"}},
+    }}  # fmt: skip
+    keys = ["describe_go_term GET h/QuickGO/services/ontology/go/terms/{id}",
+            "describe_go_term GET h/QuickGO/services/ontology/go/terms/{id}/paths/{id}"]  # fmt: skip
+    used = {c.id for c in from_definition(definition, keys, url="u", today=date(2026, 12, 25)).calls
+            if c.decision == "used"}  # fmt: skip
+    assert used == {"GET /ontology/go/terms/{ids}", "GET /ontology/go/terms/{ids}/paths/{toIds}"}
+    assert set(api_surface(definition, keys)) == used
+
+
+def test_a_generated_used_that_is_no_longer_derived_becomes_undecided():
+    # no `decided` date: the generator wrote it, so it is re-derived, not kept
+    stale = UpstreamCall("POST /virus", "s", "used", capability="ncbi.describe_gene")
+    previous = UpstreamIndex("2026-12-01", "u", (stale,))
+    again = from_definition(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous)
+    assert next(c for c in again.calls if c.id == "POST /virus").decision == ""

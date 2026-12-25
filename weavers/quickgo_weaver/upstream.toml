@@ -1,0 +1,335 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://www.ebi.ac.uk/QuickGO/services/ontology/api.json https://www.ebi.ac.uk/QuickGO/services/geneproduct/api.json"
+
+[[call]]
+id = "GET /ontology/ae/relations"
+summary = "Annotation extension relations hierarchy"
+decision = "skip"
+reason = "annotation extension relations and validation, for curators"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/ae/relations/{domain}"
+summary = "Returns the set of relations that can be used with a specific GO term."
+decision = "skip"
+reason = "annotation extension relations and validation, for curators"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/ae/{goTermId}/validate/{candidate}"
+summary = "whether a given extension is valid or not, and, if not, why not"
+decision = "skip"
+reason = "annotation extension relations and validation, for curators"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/search"
+summary = "Searches a simple user query, e.g., query=apopto"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms"
+summary = "Get information on all terms and page through the results"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/graph"
+summary = "Fetches a sub-graph of the ontology"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}"
+summary = "Get core information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/ancestors"
+summary = "Retrieves the ancestors of specified ontology terms"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/chart"
+summary = "Retrieves the PNG image corresponding to the specified ontology terms"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/chart/coords"
+summary = "Retrieves coordinate information about terms within the PNG chart from the chart sub-resource"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/children"
+summary = "Retrieves the children of specified ontology terms"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/complete"
+summary = "Get complete information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/constraints"
+summary = "Get taxonomy constraint information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/descendants"
+summary = "Retrieves the descendants of specified ontology terms"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/guidelines"
+summary = "Get annotation guideline information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/history"
+summary = "Get history information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/paths/{toIds}"
+summary = "Retrieves the paths between two specified sets of ontology terms. Each path is formed from a list of (term, relationship, term) triples."
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/secondaryids"
+summary = "Get secondary ids for given (CSV) list of ids. Response Term list have primary and list of secondary ids (if exists) irrespective of input id (which can be primary or secondary)"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/xontologyrelations"
+summary = "Get cross ontology relationship information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/eco/terms/{ids}/xrefs"
+summary = "Get cross-reference information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "ECO evidence terms as their own entity; annotations carry their evidence codes"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/about"
+summary = "Get meta-data information about the gene ontology service"
+decision = "skip"
+reason = "the ontology's version and metadata"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/search"
+summary = "Searches a simple user query, e.g., query=apopto"
+decision = "later"
+reason = "find GO terms by words: a resolve_go_term from a name could use it"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/slim"
+summary = "Gets slimming information for the provided slim-set, where the slims can be reached only via the provided relationships"
+decision = "add"
+reason = "maps a protein's GO terms to a GO slim (a short, broad term set); how annotation results are usually summarised"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms"
+summary = "Get information on all terms and page through the results"
+decision = "skip"
+reason = "every GO term, page by page: a bulk download"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/graph"
+summary = "Fetches a sub-graph of the ontology"
+decision = "skip"
+reason = "a sub-graph for drawing; describe_go_term reads ancestors and paths"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}"
+summary = "Get core information about a (CSV) list of terms based on their ids"
+decision = "used"
+capability = "describe_go_term"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/ancestors"
+summary = "Retrieves the ancestors of specified ontology terms"
+decision = "used"
+capability = "describe_go_term"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/chart"
+summary = "Retrieves the PNG image corresponding to the specified ontology terms"
+decision = "skip"
+reason = "a PNG image of the terms"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/chart/coords"
+summary = "Retrieves coordinate information about terms within the PNG chart from the chart sub-resource"
+decision = "skip"
+reason = "image coordinates"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/children"
+summary = "Retrieves the children of specified ontology terms"
+decision = "later"
+reason = "a GO term's children; nothing walks down the ontology yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/complete"
+summary = "Get complete information about a (CSV) list of terms based on their ids"
+decision = "used"
+capability = "describe_go_term"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/constraints"
+summary = "Get taxonomy constraint information about a (CSV) list of terms based on their ids"
+decision = "skip"
+reason = "taxon constraints on annotating a term, for curators"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/descendants"
+summary = "Retrieves the descendants of specified ontology terms"
+decision = "later"
+reason = "every term below a GO term; nothing walks down the ontology yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/guidelines"
+summary = "Get annotation guideline information about a (CSV) list of terms based on their ids"
+decision = "skip"
+reason = "annotation guidelines, for curators"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/history"
+summary = "Get history information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "a GO term's history (obsoleted, merged); useful for terms in older papers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/paths/{toIds}"
+summary = "Retrieves the paths between two specified sets of ontology terms. Each path is formed from a list of (term, relationship, term) triples."
+decision = "used"
+capability = "describe_go_term"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/secondaryids"
+summary = "Get secondary ids for given (CSV) list of ids. Response Term list have primary and list of secondary ids (if exists) irrespective of input id (which can be primary or secondary)"
+decision = "later"
+reason = "a GO term's former ids; with the term history"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/xontologyrelations"
+summary = "Get cross ontology relationship information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "relations to terms in other ontologies (e.g. ChEBI)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /ontology/go/terms/{ids}/xrefs"
+summary = "Get cross-reference information about a (CSV) list of terms based on their ids"
+decision = "later"
+reason = "cross references of a GO term"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /geneproduct/search"
+summary = "Searches the gene product data-set for a specified value"
+decision = "skip"
+reason = "UniProt resolves protein names"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /geneproduct/targetset/{name}"
+summary = "Retrieves gene products associated with a specified target set"
+decision = "skip"
+reason = "curated target sets (e.g. KRUK); not a lookup"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /geneproduct/{ids}"
+summary = "Retrieves details about a list of gene product IDs specified in CSV format"
+decision = "later"
+reason = "QuickGO's gene product records (proteins, RNAs, complexes); UniProt describes proteins"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /annotation/search"
+summary = "search annotations"
+decision = "used"
+capability = "list_gene_products, list_go_terms"
+listed = "by hand"
+
+[[call]]
+id = "GET /annotation/downloadSearch"
+summary = "download annotations as GAF, GPAD or TSV"
+decision = "skip"
+reason = "the file download form of the search"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /annotation/stats"
+summary = "annotation statistics for a query"
+decision = "later"
+reason = "counts of annotations by evidence, term and taxon"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /annotation/coterms/{id}"
+summary = "GO terms annotated together with a term"
+decision = "later"
+reason = "co-occurring GO terms"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /annotation/about"
+summary = "the annotation data's version"
+decision = "skip"
+reason = "the data's version and metadata"
+decided = "2026-12-25"
+listed = "by hand"
