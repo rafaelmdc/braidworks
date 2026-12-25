@@ -1,0 +1,1377 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://www.ebi.ac.uk/pdbe/api/openapi.json"
+
+[[call]]
+id = "GET /beacons/uniprot/summary/{uniprot_qualifier}.json"
+summary = "Get PDB structure summary for a UniProt"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /beacons/uniprot/{uniprot_qualifier}.json"
+summary = "Get all PDB chains for a UniProt residue range"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /beacons/annotations/{uniprot_qualifier}.json"
+summary = "Get annotations for a UniProt residue range"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /compound/similarity/{hetcode}"
+summary = "Get similar ligands"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /compound/substructures/{hetcode}"
+summary = "Get substructures for the compound"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /compound/interaction/{hetcode}"
+summary = "Get aggregated interaction data for the compound"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /compound/uniprot/{hetcode}"
+summary = "Get details of interacting proteins and\n               functional annotations of the compound"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/deposition_summary"
+summary = "Get deposited entries count (monthly) summary"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/deposition_summary_size"
+summary = "Get deposited entries size (monthly) summary"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/sequence/{pdb_id}/{chain_id}"
+summary = "Get sequence for a PDB ID and chain ID"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/symmetry/{pdb_id}"
+summary = "Get symmetry data for a PDB entry or an assembly"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/tunnels/{pdb_id}"
+summary = "Get tunnels data for a PDB entry or assembly"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/funpdbe/{pdb_id}"
+summary = "Get FunPDBe resources for a PDB entry"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/funpdbe_annotation/{pdb_id}"
+summary = "Get all FunPDBe annotations for a PDB entry"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/funpdbe_annotation/{resource}/{pdb_id}"
+summary = "Get a specific FunPDBe annotations for a PDB entry"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/bound_molecules/{pdb_id}"
+summary = "Get bound molecules in a PDB entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/carbohydrate-polymer/{pdb_id}"
+summary = "Get carbohydrate polymers in a PDB entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/bound_excluding_branched/{pdb_id}"
+summary = "Get bound molecules excluding carbohydrate polymers in a PDB entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/bound_molecule_interactions/{pdb_id}/{bm_id}"
+summary = "Get bound molecule interactions in a PDB entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/carbohydrate_polymer_interactions/{pdb_id}/{bm_id}/{entity_id}"
+summary = "Get carbohydrate polymer interactions in a PDB entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/bound_ligand_interactions/{pdb_id}/{chain_id}/{seq_id}"
+summary = "Get bound ligand interactions"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/sequence_conservation/{pdb_id}/{entity_id}"
+summary = "Get sequence conservations for a PDB Entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/uniprot_mapping/{pdb_id}/{entity_id}"
+summary = "Get UniProt mapping for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/secondary_structure/{pdb_id}/{entity_id}"
+summary = "Get secondary structures for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/binding_sites/{pdb_id}/{entity_id}"
+summary = "Get binding sites for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/interfaces/{pdb_id}/{entity_id}"
+summary = "Get interface residues for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/annotations/{pdb_id}/{entity_id}"
+summary = "Get annotations for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/domains/{pdb_id}/{entity_id}"
+summary = "Get sequence and structural domains for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/chains/{pdb_id}/{entity_id}"
+summary = "Get chain details for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/rfam/{pdb_id}/{entity_id}"
+summary = "Get Rfam details for an entity"
+decision = "later"
+reason = "nucleic acid (Rfam) mappings; nothing covers RNA families yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/variation/{pdb_id}/{entity_id}"
+summary = "Get variation details for an entity"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/assembly"
+summary = "Assembly"
+decision = "used"
+capability = "describe_structure"
+
+[[call]]
+id = "GET /pdb/entry/assembly/{pdb_id}"
+summary = "Assembly"
+decision = "skip"
+reason = "the single-entry form of a batched call we use"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/electron_density_statistics"
+summary = "Electron density statistics"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/electron_density_statistics/{pdb_id}"
+summary = "Electron density statistics"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/files"
+summary = "URLs of various files associated with a given set of PDB entries"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/files/{pdb_id}"
+summary = "URLs of various files associated with a PDB entry"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/summary"
+summary = "Summary"
+decision = "used"
+capability = "describe_structure"
+
+[[call]]
+id = "GET /pdb/entry/summary/{pdb_id}"
+summary = "Summary"
+decision = "skip"
+reason = "the single-entry form of a batched call we use"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/nmr_resources"
+summary = "NMR Resources(s)"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/nmr_resources/{pdb_id}"
+summary = "NMR Resources(s)"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/mutated_AA_or_NA"
+summary = "Mutated residues"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/mutated_AA_or_NA/{pdb_id}"
+summary = "Mutated residues"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/modified_AA_or_NA"
+summary = "Modified residues"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/modified_AA_or_NA/{pdb_id}"
+summary = "Modified residues"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/ligand_monomers"
+summary = "Ligands"
+decision = "used"
+capability = "describe_structure"
+
+[[call]]
+id = "GET /pdb/entry/ligand_monomers/{pdb_id}"
+summary = "Ligands"
+decision = "skip"
+reason = "the single-entry form of a batched call we use"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/related_publications"
+summary = "Related publications"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/related_publications/{pdb_id}"
+summary = "Related publications"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/polymer_coverage"
+summary = "Observed ranges"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/polymer_coverage/{pdb_id}"
+summary = "Observed ranges"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/polymer_coverage/{pdb_id}/chain/{chain_id}"
+summary = "Observed ranges in a PDB chain"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/status"
+summary = "Release status"
+decision = "later"
+reason = "the batch form of an entry's status"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/status/{pdb_id}"
+summary = "Release status"
+decision = "later"
+reason = "whether an entry is obsolete and what replaced it; useful for ids in older papers"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/entities"
+summary = "Molecules in the entry"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/molecules"
+summary = "Molecules in the entry"
+decision = "used"
+capability = "describe_structure"
+
+[[call]]
+id = "GET /pdb/entry/entities/{pdb_id}"
+summary = "Molecules in the entry"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/molecules/{pdb_id}"
+summary = "Molecules in the entry"
+decision = "skip"
+reason = "the single-entry form of a batched call we use"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/publications"
+summary = "Publications associated with the entry (alias /entry/citations)"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/citations"
+summary = "Publications associated with the entry (alias /entry/citations)"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/publications/{pdb_id}"
+summary = "Publications associated with the entry (alias /entry/citations)"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/citations/{pdb_id}"
+summary = "Publications associated with the entry (alias /entry/citations)"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/secondary_structure"
+summary = "Secondary structure"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/secondary_structure/{pdb_id}"
+summary = "Secondary structure"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/residue_listing/{pdb_id}"
+summary = "List of residues with modelling information."
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/residue_listing/{pdb_id}/chain/{pdb_chain_id}"
+summary = "List of residues with modelling information for a particular PDB chain."
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/observed_residues_ratio"
+summary = "Ratio of observed residues"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/observed_residues_ratio/{pdb_id}"
+summary = "Ratio of observed residues"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/related_experiment_data"
+summary = "Related dataset"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/related_experiment_data/{pdb_id}"
+summary = "Related dataset"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/carbohydrate_polymer"
+summary = "Carbohydrate polymer"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/carbohydrate_polymer/{pdb_id}"
+summary = "Carbohydrate polymer"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/cofactor/{pdb_id}"
+summary = "Functional annotation of molecules in the entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/drugbank/{pdb_id}"
+summary = "DrugBank annotation of molecules in the entry"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/branched"
+summary = "Get branched carbohydrate entities"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/branched/{pdb_id}"
+summary = "Get branched carbohydrate entities"
+decision = "later"
+reason = "a structure's bound molecules and their chemistry; with the ligand work"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/entry/experiment"
+summary = "Experiment(s)"
+decision = "skip"
+reason = "describe_structure already returns the method"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/experiment/{pdb_id}"
+summary = "Experiment(s)"
+decision = "skip"
+reason = "describe_structure already returns the method"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/complex_summary_stats/{pdb_id}"
+summary = "Summary stats for an entry from a complex view"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/ligand_summary_stats/{pdb_id}"
+summary = "Ligand summary statistics"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/llm_annotations/summary/{pdb_id}"
+summary = "Get LLM Annotations for a PDB Entry"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/llm_annotations/summary/{pdb_id}/{chain_id}/{residue_id}"
+summary = "llm_annotations"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/{pdb_id}/fasta"
+summary = "Get FASTA sequences for entities in a PDB entry."
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/entry/interface_residues/{pdb_id}"
+summary = "Get PISA interface residues for a PDB entry"
+decision = "skip"
+reason = "per-entity and per-residue details of an entry; describe_structure returns the entry's summary"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/summary"
+summary = "Summary."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/summary/{hetcode}"
+summary = "Summary"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/files"
+summary = "URLs of various files associated with a hetcode."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/files/{hetcode}"
+summary = "URLs of various files associated with a hetcode."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/atoms"
+summary = "Atoms."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/atoms/{hetcode}"
+summary = "Atoms."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/bonds"
+summary = "Bonds."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/bonds/{hetcode}"
+summary = "Bonds."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/in_pdb"
+summary = "PDB entries containing the compound."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/in_pdb/{hetcode}"
+summary = "PDB entries containing the compound."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/mappings"
+summary = "Compound mapping."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/mappings/{hetcode}"
+summary = "Compound mapping"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/cofactors"
+summary = "Cofactors"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/cofactors/het/{hetcode}"
+summary = "Related cofactor annotation."
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/supercomponents"
+summary = "List of ligands containing a chemical component as its subcomponent"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/supercomponents/{hetcode}"
+summary = "List of ligands containing a chemical component as its subcomponent"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/bound_in_pdb"
+summary = "PDB entries where a ligand exist as a non-polymer entity or a branched entity"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/bound_in_pdb/{hetcode}"
+summary = "PDB entries where a ligand exist as a non-polymer entity or a branched entity"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/interacting_chains"
+summary = "Details of ligand interacting PDB chains includingtheir EC numbers and Uniprot IDs"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/interacting_chains/{hetcode}"
+summary = "Details of ligand interacting PDB chains includingtheir EC numbers and Uniprot IDs"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pdb/compound/substructures"
+summary = "Get substructures for the compound"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pdb/compound/substructures/{hetcode}"
+summary = "Get substructures for the compound"
+decision = "later"
+reason = "ligands as their own entity (by chemical component code); needs a ligand key"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/RNA_pucker_suite_outliers/entry/{pdb_id}"
+summary = "Suite and pucker outliers in RNA chains"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/protein-ramachandran-sidechain-outliers/entry"
+summary = "Ramachandran and sidechain outliers in protein chains"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/protein-ramachandran-sidechain-outliers/entry/{pdb_id}"
+summary = "Ramachandran and sidechain outliers in protein chains"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/protein-RNA-DNA-geometry-outlier-residues/entry/{pdb_id}"
+summary = "Residues with geometric outliers in protein, DNA, RNA chains."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/rama_sidechain_listing/entry/{pdb_id}"
+summary = "Backbone and sidechain quality of all protein residues."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/xray_refine_data_stats/entry/{pdb_id}"
+summary = "Descriptors of diffraction data and refinement"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/model_quality_xray/entry/{pdb_id}"
+summary = "Complete set of descriptors for diffraction data model quality, experimental information, crystal info, software, data quality and refinement"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/summary_quality_scores/entry"
+summary = "Summary of global absolute percentiles."
+decision = "used"
+capability = "describe_structure"
+
+[[call]]
+id = "GET /validation/summary_quality_scores/entry/{pdb_id}"
+summary = "Summary of global absolute percentiles."
+decision = "skip"
+reason = "the single-entry form of a batched call we use"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/residuewise_outlier_summary/entry"
+summary = "A list of outlier types found in residues."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/residuewise_outlier_summary/entry/{pdb_id}"
+summary = "A list of outlier types found in residues."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/global-percentiles/entry"
+summary = "Global and relative percentiles of entry-wide validation metrics."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/global-percentiles/entry/{pdb_id}"
+summary = "Global and relative percentiles of entry-wide validation metrics."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/key_validation_stats/entry"
+summary = "A little more detail than global percentiles."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/key_validation_stats/entry/{pdb_id}"
+summary = "A little more detail than global percentiles."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/vdw_clashes/entry"
+summary = "A list of van der Waal overlaps in unit-id notation"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/vdw_clashes/entry/{pdb_id}"
+summary = "A list of van der Waal overlaps in unit-id notation"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/outliers/all"
+summary = "All outliers in unit-id notation."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/outliers/all/{pdb_id}"
+summary = "All outliers in unit-id notation."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/ligand_monomer/entry/{pdb_id}/chain/{chain_id}/residue_number/{residue_number}"
+summary = "Returns experimental and geometry validation for a given ligand"
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/nmr_cyrange_cores/entry"
+summary = "Domains (cores) identified by the NMR validation pipeline."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/nmr_cyrange_cores/entry/{pdb_id}"
+summary = "Domains (cores) identified by the NMR validation pipeline."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /validation/nmr_ensemble_clustering/entry"
+summary = "Information on NMR ensemble cluster analysis."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /validation/nmr_ensemble_clustering/entry/{pdb_id}"
+summary = "Information on NMR ensemble cluster analysis."
+decision = "skip"
+reason = "detailed validation tables; describe_structure returns the summary quality scores"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/ligand_sites/{uniprot_accession}"
+summary = "Get ligand binding residues for a UniProt accession"
+decision = "later"
+reason = "the residues that bind ligands; with the ligand list"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/{uniprot_accession}"
+summary = "Get all PDB structures for a UniProt accession including Pfam mappings"
+decision = "skip"
+reason = "list_structures already returns every structure of a protein"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/complex/{uniprot_accession}"
+summary = "Get list of complexes in which the protein interacts"
+decision = "later"
+reason = "the complexes a protein is part of; nothing routes on complexes yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/best_structures/{uniprot_accession}"
+summary = "Get list of best structures for a UniProt accession"
+decision = "skip"
+reason = "the same list as mappings/best_structures, which list_structures reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/best_non_overlapping_structures/{uniprot_accession}"
+summary = "Get non-overlapping structures for a UniProt accession"
+decision = "skip"
+reason = "a subset of the best structures list_structures returns"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/ligands/{uniprot_accession}"
+summary = "Get interacting small molecules for a UniProt accession"
+decision = "add"
+reason = "the small molecules bound to a protein across its structures (PDBe-KB); what drug and binding-site work starts from"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/interface_residues/{uniprot_accession}"
+summary = "Get interface residues for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/interaction_partners/{uniprot_accession}"
+summary = "Get interaction partners for a UniProt accession"
+decision = "later"
+reason = "partners seen together in structures; STRING already gives interactions"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/secondary_structures/variation/{uniprot_accession}"
+summary = "Get secondary structure variation mappings for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/secondary_structures/{uniprot_accession}"
+summary = "Get secondary structure mappings for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/flexibility_predictions/{uniprot_accession}"
+summary = "Get flexibility predictions for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/domains/{uniprot_accession}"
+summary = "Get sequence and structural domains for a UniProt accession"
+decision = "later"
+reason = "sequence and structural domains (Pfam, CATH, SCOP) of a protein; needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/unipdb/{uniprot_accession}"
+summary = "Get PDB structure mappings for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure mappings, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/annotations/simulated_rsa_classes/{uniprot_accession}"
+summary = "Get simulated residue RSA class annotations for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/annotations/simulated_membrane_interaction/{uniprot_accession}"
+summary = "Get simulated residue membrane interaction annotations for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/annotations/{uniprot_accession}"
+summary = "Get PDBe-KB annotations for a UniProt accession or for a category"
+decision = "later"
+reason = "PDBe-KB partner annotations for a protein"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/sequence_conservation/{uniprot_accession}/{residue_number}"
+summary = "Get sequence conservations for a UniProt Residue"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/sequence_conservation/{uniprot_accession}"
+summary = "Get sequence conservations for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/similar_proteins/{uniprot_accession}"
+summary = "Get similar proteins for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/superposition/{uniprot_accession}"
+summary = "Get superposition details for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/variation/{uniprot_accession}"
+summary = "Get variation details for a UniProt accession"
+decision = "later"
+reason = "variants mapped onto structures"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/summary_stats/{uniprot_accession}"
+summary = "Get summary statistics for a UniProt accession"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/processed_proteins/{uniprot_accession}"
+summary = "Get processed protein details for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/annotation_partners/{uniprot_accession}"
+summary = "Get KB annotation partner details for a UniProt accession"
+decision = "skip"
+reason = "residue-level structure annotations, for viewers"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/llm_annotations/summary/{uniprot_accession}"
+summary = "llm_annotations"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /uniprot/llm_annotations/summary/{uniprot_accession}/{uniprot_residue}"
+summary = "llm_annotations"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pepvep/structures"
+summary = "Get PDB structure details for a list of UniProt accessions and positions"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /pepvep/summary_stats"
+summary = "Get PDB structure details with additional annotations for a list of UniProt accessions and positions"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/ensembl_to_pdb/{gene_id}"
+summary = "Get PDB structures for a gene"
+decision = "later"
+reason = "structures for an Ensembl gene: another route to what UniProt already maps"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/isoforms/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> UniProt best isoform)"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/all_isoforms/{accession}"
+summary = "SIFTS Mappings (PDB <-> UniProt all isoforms)"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/uniref90/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> UniProt UniRef90 cluster members)"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/homologene_uniref90/{pdb_id}"
+summary = "SIFTS Mappings(PDB -> Members of both UniProt UniRef90 and Homologene clusters)"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/uniprot/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> UniProt)"
+decision = "used"
+capability = "describe_structure"
+
+[[call]]
+id = "GET /mappings/interpro/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> InterPro)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/pfam/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> Pfam)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/cath/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> CATH)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/cath_b/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> CATH-B)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/scop/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> SCOP)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/scop2/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> SCOP2)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/scop2b/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> SCOP2B)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/go/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> GO)"
+decision = "skip"
+reason = "QuickGO already gives a protein's GO terms; EC numbers come with UniProt"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/ec/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> EC)"
+decision = "skip"
+reason = "QuickGO already gives a protein's GO terms; EC numbers come with UniProt"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/ensembl/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> Ensembl)"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/hmmer/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> HMMER)"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/sequence_domains/{pdb_id}"
+summary = "Mappings to sequence domain resources (i.e. Pfam and InterPro)."
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/structural_domains/{pdb_id}"
+summary = "Mappings from protein chains to both SCOP and CATH as assigned by the SIFTS process."
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/{accession}"
+summary = "SIFTS Mappings"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/homologene/{pdb_id}/{entity_id}"
+summary = "Homologene"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /mappings/best_structures"
+summary = "Best Structures"
+decision = "used"
+capability = "list_structures"
+
+[[call]]
+id = "GET /mappings/best_structures/{uniprot_accession}"
+summary = "Best Structures"
+decision = "used"
+capability = "list_structures"
+
+[[call]]
+id = "GET /mappings/uniprot_to_pfam/{uniprot_accession}"
+summary = "UniProt to Pfam mapping"
+decision = "later"
+reason = "domain mappings (SIFTS); needs domain keys"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/uniprot_segments/{pdb_id}"
+summary = "SIFTS Mappings (PDB -> UniProt) with UniProt segments"
+decision = "skip"
+reason = "other forms of the SIFTS mapping describe_structure reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /mappings/uniprot_publications/{uniprot_accession}"
+summary = "UniProt related publications"
+decision = "later"
+reason = "papers about a structure; publications are not an entity here yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /topology/entry/{pdb_id}"
+summary = "2D secondary structure layout for protein chains in the entry"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /topology/entry/{pdb_id}/chain/{chain_id}"
+summary = "2D secondary structure layout for a particular protein chain in the entry"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /complex/details/{id}"
+summary = "Retrieve macromolecular complex information by PDB Complex ID, Complex Portal ID, UniProt/Rfam accession, or PDB ID."
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /complex/bound_molecules_summary/{pdb_complex_id}"
+summary = "Retrieve an aggregated summary of small-molecule ligands associated with a macromolecular complex."
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /complex/interactions/{pdb_complex_id}"
+summary = "Retrieve subcomplexes and supercomplexes associated with a macromolecular complex."
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /complex/pisa_assemblies_params/{pdb_complex_id}"
+summary = "Retrieve PISA-calculated structural and energetic properties for different structural instances associated with a macromolecular complex."
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /complex/id_history/{pdb_complex_id}"
+summary = "Get history records for a given PDB Complex ID"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /nucleic_mappings/rfam/{pdb_id}"
+summary = "Nucleic Acid Mappings (PDB -> Rfam)"
+decision = "later"
+reason = "nucleic acid (Rfam) mappings; nothing covers RNA families yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /nucleic_mappings/sequence_domains/{pdb_id}"
+summary = "Mappings to nucleic acid sequence domain resources (i.e. Rfam)"
+decision = "later"
+reason = "nucleic acid (Rfam) mappings; nothing covers RNA families yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /nucleic_mappings/{accession}"
+summary = "Nucleic Acid Mappings (PDB -> Rfam)"
+decision = "later"
+reason = "nucleic acid (Rfam) mappings; nothing covers RNA families yet"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pisa/interface/{pdb_id}/{assembly_id}/{interface_id}"
+summary = "Single Interface details"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pisa/assembly/{pdb_id}/{assembly_id}"
+summary = "Assembly details"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /pisa/interfaces/{pdb_id}/{assembly_id}"
+summary = "All Interfaces for an Assembly"
+decision = "skip"
+reason = "website, viewer and summary data (PISA, topology, 3D-Beacons, FunPDBe, LLM summaries)"
+decided = "2026-12-25"
