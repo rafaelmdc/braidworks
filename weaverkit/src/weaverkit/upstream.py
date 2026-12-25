@@ -34,7 +34,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from weaverkit.watch.signals import _METHODS, _matches, _segments, _used
+from weaverkit.watch.signals import _METHODS, _matches, _segments, _used, fit
 
 DECISIONS = ("used", "add", "skip", "later")
 STALE_AFTER_DAYS = 183
@@ -125,10 +125,7 @@ def _used_by(definition: Mapping[str, Any], endpoint_keys: Iterable[str]) -> dic
                 if op_id.split(" ", 1)[0].lower() == method and _matches(template, segments)
             ]
             if matching:
-                best, _ = max(
-                    matching,
-                    key=lambda m: (sum(not s.startswith("{") for s in m[1]), len(m[1])),
-                )
+                best, _ = max(matching, key=lambda m: fit(m[1], segments))
                 by_operation.setdefault(best, set()).add(capability)
     return {op: ", ".join(sorted(caps)) for op, caps in by_operation.items()}
 
@@ -149,7 +146,9 @@ def from_definition(
     for op_id, summary, _ in _operations(definition):
         if op_id in used:
             calls.append(UpstreamCall(op_id, summary, "used", capability=used[op_id]))
-        elif op_id in kept:  # a person's decision, a used one the recording missed included
+        elif op_id in kept and (kept[op_id].decision != "used" or kept[op_id].decided):
+            # a person's decision, a used one the recording missed included (it has a date);
+            # a generated used that is no longer derived is decided again
             calls.append(replace(kept[op_id], summary=summary))
         else:
             calls.append(UpstreamCall(op_id, summary, ""))

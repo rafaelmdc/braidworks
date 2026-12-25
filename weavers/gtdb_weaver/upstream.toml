@@ -2,7 +2,7 @@
 # decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
 # this from the provider's API definition and keeps the decisions.
 
-checked = "2026-12-23"
+checked = "2026-12-25"
 from = "https://gtdb-api.ecogenomic.org/openapi.json"
 
 [[call]]
@@ -29,8 +29,9 @@ decided = "2026-12-23"
 [[call]]
 id = "GET /taxon/search/{taxon}"
 summary = "Search for a taxon in the current release, returning partial matches."
-decision = "used"
-capability = "describe_gtdb_taxonomy"
+decision = "skip"
+reason = "a partial-name search; describe_gtdb_taxonomy uses the full name search"
+decided = "2026-12-25"
 
 [[call]]
 id = "GET /taxon/search/{taxon}/all-releases"
@@ -42,9 +43,8 @@ decided = "2026-12-23"
 [[call]]
 id = "GET /taxon/{taxon}/genomes"
 summary = "Return the genomes that belong to this taxon (optionally only species representatives)."
-decision = "add"
-reason = "the genomes of a GTDB taxon (or only its representatives); links GTDB taxa to genome.accession, which NCBI describes"
-decided = "2026-12-23"
+decision = "used"
+capability = "describe_gtdb_taxonomy"
 
 [[call]]
 id = "GET /taxon/{taxon}/previous-releases"
