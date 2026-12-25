@@ -1,0 +1,541 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://www.wikidata.org/w/rest.php/wikibase/v1/openapi.json"
+
+[[call]]
+id = "GET /wikibase/v1/openapi.json"
+summary = "Retrieve the OpenAPI document"
+decision = "skip"
+reason = "the API definition itself"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/property-data-types"
+summary = "Retrieve the map of Property data types to value types"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibase/v1/entities/items"
+summary = "Create a Wikibase Item"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}"
+summary = "Retrieve a single Wikibase Item by ID"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/items/{item_id}"
+summary = "Change a single Wikibase Item by ID"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/sitelinks"
+summary = "Retrieve an Item's Sitelinks"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/items/{item_id}/sitelinks"
+summary = "Change an Item's Sitelinks"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/sitelinks/{site_id}"
+summary = "Retrieve an Item's Sitelink"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/items/{item_id}/sitelinks/{site_id}"
+summary = "Add / Replace an Item's Sitelink"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/items/{item_id}/sitelinks/{site_id}"
+summary = "Delete an Item's Sitelink"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/labels"
+summary = "Retrieve an Item's labels"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/items/{item_id}/labels"
+summary = "Change an Item's Labels"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/labels/{language_code}"
+summary = "Retrieve an Item's label in a specific language"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/items/{item_id}/labels/{language_code}"
+summary = "Add / Replace an Item's label in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/items/{item_id}/labels/{language_code}"
+summary = "Delete an Item's label in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/labels_with_language_fallback/{language_code}"
+summary = "Retrieve an Item's label in a specific language, with language fallback"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/descriptions"
+summary = "Retrieve an Item's descriptions"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/items/{item_id}/descriptions"
+summary = "Change an Item's descriptions"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/descriptions/{language_code}"
+summary = "Retrieve an Item's description in a specific language"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/items/{item_id}/descriptions/{language_code}"
+summary = "Add / Replace an Item's description in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/items/{item_id}/descriptions/{language_code}"
+summary = "Delete an Item's description in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/descriptions_with_language_fallback/{language_code}"
+summary = "Retrieve an Item's description in a specific language, with language fallback"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/aliases"
+summary = "Retrieve an Item's aliases"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/items/{item_id}/aliases"
+summary = "Change an Item's aliases"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/aliases/{language_code}"
+summary = "Retrieve an Item's aliases in a specific language"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibase/v1/entities/items/{item_id}/aliases/{language_code}"
+summary = "Create / Add an Item's aliases in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/statements"
+summary = "Retrieve Statements from an Item"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibase/v1/entities/items/{item_id}/statements"
+summary = "Add a new Statement to an Item"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/items/{item_id}/statements/{statement_id}"
+summary = "Retrieve a single Statement from an Item"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/items/{item_id}/statements/{statement_id}"
+summary = "Replace a single Statement of an Item"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/items/{item_id}/statements/{statement_id}"
+summary = "Change elements of a single Statement of an Item"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/items/{item_id}/statements/{statement_id}"
+summary = "Delete a single Statement from an Item"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibase/v1/entities/properties"
+summary = "Create a Wikibase Property"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}"
+summary = "Retrieve a single Wikibase Property by ID"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/properties/{property_id}"
+summary = "Change a single Wikibase Property by ID"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/labels"
+summary = "Retrieve a Property's labels"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/properties/{property_id}/labels"
+summary = "Change a Property's Labels"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/labels/{language_code}"
+summary = "Retrieve a Property's label in a specific language"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/properties/{property_id}/labels/{language_code}"
+summary = "Add / Replace a Property's label in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/properties/{property_id}/labels/{language_code}"
+summary = "Delete a Property's label in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/labels_with_language_fallback/{language_code}"
+summary = "Retrieve a Property's label in a specific language, with language fallback"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/descriptions"
+summary = "Retrieve a Property's descriptions"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/properties/{property_id}/descriptions"
+summary = "Change a Property's descriptions"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/descriptions/{language_code}"
+summary = "Retrieve a Property's description in a specific language"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/properties/{property_id}/descriptions/{language_code}"
+summary = "Add / Replace a Property's description in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/properties/{property_id}/descriptions/{language_code}"
+summary = "Delete a Property's description in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/descriptions_with_language_fallback/{language_code}"
+summary = "Retrieve a Property's description in a specific language, with language fallback"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/aliases"
+summary = "Retrieve a Property's aliases"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/properties/{property_id}/aliases"
+summary = "Change a Property's aliases"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/aliases/{language_code}"
+summary = "Retrieve a Property's aliases in a specific language"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibase/v1/entities/properties/{property_id}/aliases/{language_code}"
+summary = "Create / Add a Property's aliases in a specific language"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/statements"
+summary = "Retrieve Statements from a Property"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibase/v1/entities/properties/{property_id}/statements"
+summary = "Add a new Statement to a Property"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/entities/properties/{property_id}/statements/{statement_id}"
+summary = "Retrieve a single Statement from a Property"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/entities/properties/{property_id}/statements/{statement_id}"
+summary = "Replace a single Statement of a Property"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/entities/properties/{property_id}/statements/{statement_id}"
+summary = "Change elements of a single Statement of a Property"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/entities/properties/{property_id}/statements/{statement_id}"
+summary = "Delete a single Statement from a Property"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/statements/{statement_id}"
+summary = "Retrieve a single Statement"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "PUT /wikibase/v1/statements/{statement_id}"
+summary = "Replace a single Statement"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibase/v1/statements/{statement_id}"
+summary = "Change elements of a single Statement"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "DELETE /wikibase/v1/statements/{statement_id}"
+summary = "Delete a single Statement"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/search/items"
+summary = "Simple Item search by label and aliases"
+decision = "later"
+reason = "find items by label; resolve_taxon searches by scientific name through SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/search/properties"
+summary = "Simple Property search by label and aliases"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/suggest/items"
+summary = "Simple Item search by prefix, for labels and aliases"
+decision = "later"
+reason = "find items by label; resolve_taxon searches by scientific name through SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibase/v1/suggest/properties"
+summary = "Simple Property search by prefix, for labels and aliases"
+decision = "skip"
+reason = "Wikidata's REST interface to the same items; Braidworks reads them in batches through api.php (wbgetentities) and SPARQL"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibaselexeme/v0/entities/lexemes"
+summary = "Create a Lexeme"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /wikibaselexeme/v0/entities/lexemes/{lexeme_id}"
+summary = "Retrieve a single Lexeme by ID"
+decision = "skip"
+reason = "lexemes (words), not taxa"
+decided = "2026-12-25"
+
+[[call]]
+id = "PATCH /wikibaselexeme/v0/entities/lexemes/{lexeme_id}"
+summary = "Change a single Lexeme by ID"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibaselexeme/v0/entities/lexemes/{lexeme_id}/statements"
+summary = "Add a new Statement to a Lexeme"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibaselexeme/v0/entities/lexemes/{lexeme_id}/forms"
+summary = "Add a new Form to a Lexeme"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "POST /wikibaselexeme/v0/entities/lexemes/{lexeme_id}/senses"
+summary = "Add a new Sense to a Lexeme"
+decision = "skip"
+reason = "edits Wikidata; Braidworks only reads"
+decided = "2026-12-25"
+
+[[call]]
+id = "GET /w/api.php?action=wbgetentities"
+summary = "items by QID: labels, descriptions, sitelinks, claims"
+decision = "used"
+capability = "describe_taxon"
+listed = "by hand"
+
+[[call]]
+id = "POST /sparql"
+summary = "the Wikidata Query Service (SPARQL)"
+decision = "used"
+capability = "map_from_taxid, resolve_taxon"
+listed = "by hand"
+
+[[call]]
+id = "GET /sparql"
+summary = "the GET form of the query service"
+decision = "skip"
+reason = "the POST form carries longer batched queries"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /w/api.php?action=wbsearchentities"
+summary = "search items by label"
+decision = "later"
+reason = "find items by label; resolve_taxon searches by scientific name through SPARQL"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /w/api.php?action=wbgetclaims"
+summary = "one item's claims"
+decision = "skip"
+reason = "wbgetentities already returns claims, in batches"
+decided = "2026-12-25"
+listed = "by hand"

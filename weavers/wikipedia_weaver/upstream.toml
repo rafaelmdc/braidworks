@@ -1,0 +1,109 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/"
+
+[[call]]
+id = "GET /metrics/pageviews/per-article/{project}/{access}/{agent}/{article}/{granularity}/{start}/{end}"
+summary = "page views for a page"
+decision = "used"
+capability = "describe_pageviews"
+listed = "by hand"
+
+[[call]]
+id = "page views: aggregate"
+summary = "page views of a whole project"
+decision = "skip"
+reason = "a project's total, not a page's"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "page views: by country"
+summary = "a project's page views by country"
+decision = "skip"
+reason = "a project's total, not a page's"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "page views: an editor's edited pages"
+summary = "page views of the pages an editor edited"
+decision = "skip"
+reason = "editing and editor statistics; about Wikipedia's editing, not a topic's popularity"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "page views: most-viewed pages"
+summary = "a project's most-viewed pages"
+decision = "skip"
+reason = "a ranking, not a lookup"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "page views: most-viewed pages for a country"
+summary = "most-viewed pages in a country"
+decision = "skip"
+reason = "a ranking, not a lookup"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "page views: most-viewed pages an editor edited"
+summary = "most-viewed pages an editor edited"
+decision = "skip"
+reason = "editing and editor statistics; about Wikipedia's editing, not a topic's popularity"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "page views: legacy page counts"
+summary = "page counts before 2015"
+decision = "later"
+reason = "page counts from before 2015, for long time series"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "unique devices"
+summary = "a project's unique devices"
+decision = "skip"
+reason = "a project's total, not a page's"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "editors: number, by country, new users, most active"
+summary = "editor statistics"
+decision = "skip"
+reason = "editing and editor statistics; about Wikipedia's editing, not a topic's popularity"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "edits: edits, changes in page length, edited pages"
+summary = "edit statistics, per project or per page"
+decision = "later"
+reason = "how often a page is edited: attention, like page views; nothing asks for it yet"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "media files: media requests, video plays"
+summary = "media file statistics"
+decision = "skip"
+reason = "media files, not pages"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "commons: categories, media files, users"
+summary = "Wikimedia Commons statistics"
+decision = "skip"
+reason = "Commons, not Wikipedia pages"
+decided = "2026-12-25"
+listed = "by hand"
