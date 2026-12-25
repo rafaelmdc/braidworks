@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Decide every Reactome call, and record its capability matrix (#463) (#583)
 - Fix the P1.17 review's findings: outages no longer read as breaks, fewer false alarms (#455) (#579)
 - Test the oldest supported libraries and Python 3.13 and 3.14; install AGORA without a compiler (#459) (#573)
 - Watch providers' releases and API definitions, and warn before an upstream change breaks answers (#456) (#570)
