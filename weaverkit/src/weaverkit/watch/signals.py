@@ -77,6 +77,15 @@ def load_definition(text: str) -> dict[str, Any]:
     return data
 
 
+def load_definitions(urls: Iterable[str]) -> dict[str, Any]:
+    """Several OpenAPI definitions read as one: their paths merged. Each service's paths
+    already carry its prefix (``/uniprotkb/…``, ``/idmapping/…``)."""
+    paths: dict[str, Any] = {}
+    for url in urls:
+        paths.update(load_definition(fetch_text(url)).get("paths") or {})
+    return {"paths": paths}
+
+
 def _segments(path: str) -> list[str]:
     return [s for s in path.split("/") if s]
 

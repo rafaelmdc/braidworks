@@ -133,7 +133,7 @@ def test_verify_reports_an_unsound_index_and_warns_about_a_missing_or_old_one(tm
 def test_the_watch_notes_calls_the_provider_added(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from weaverkit.watch import run
+    from weaverkit.watch import run, signals
 
     write(
         tmp_path / "upstream.toml",
@@ -141,8 +141,9 @@ def test_the_watch_notes_calls_the_provider_added(tmp_path, monkeypatch):
     )
     grown = {"paths": {**DEFINITION["paths"], "/gene/new": {"get": {"summary": "new"}}}}
     monkeypatch.setattr(run, "fetch_text", lambda url: __import__("json").dumps(grown))
+    monkeypatch.setattr(signals, "fetch_text", lambda url: __import__("json").dumps(grown))
     result = run.SourceResult("ncbi", "api")
-    watch = SimpleNamespace(version_header="", version_url="", openapi_url="https://o")
+    watch = SimpleNamespace(version_header="", version_url="", openapi_urls=("https://o",))
     run.gather_signals(result, watch, ENDPOINTS, index_path=tmp_path / "upstream.toml")
     assert result.new_calls == ["GET /gene/new"]
 
@@ -153,3 +154,42 @@ def test_the_worklist_asks_for_the_index():
 
     spec = load_spec(Path(__file__).parent / "fixtures" / "valid.weaver.spec.toml")
     assert "upstream.toml" in _implementation_md_source(spec)
+
+
+# --- several definitions, and calls listed by hand --------------------------------------
+
+
+def test_calls_listed_by_hand_survive_regeneration():
+    hand = UpstreamCall("GET /taxonomy/{id}", "a taxon", "later", reason="r", listed="by hand")
+    previous = UpstreamIndex("2026-12-01", "u", (hand,))
+    again = from_definition(
+        DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous
+    )
+    assert hand in again.calls
+
+
+def test_a_spec_can_name_several_definitions_and_they_are_merged(monkeypatch):
+    import json
+
+    from weaverkit.spec import WatchSpec
+    from weaverkit.watch import signals
+
+    watch = WatchSpec.from_dict({"openapi_url": ["https://a/docs", "https://b/docs"]})
+    assert watch.openapi_urls == ("https://a/docs", "https://b/docs")
+    assert WatchSpec.from_dict({"openapi_url": "https://a/docs"}).openapi_urls == (
+        "https://a/docs",
+    )
+    docs = {
+        "https://a/docs": {"paths": {"/a": {"get": {}}}},
+        "https://b/docs": {"paths": {"/b": {"get": {}}}},
+    }
+    monkeypatch.setattr(signals, "fetch_text", lambda url: json.dumps(docs[url]))
+    assert sorted(signals.load_definitions(watch.openapi_urls)["paths"]) == ["/a", "/b"]
+
+
+def test_a_used_decision_the_recording_missed_is_kept():
+    # a call made only sometimes (polling a job that is usually done) may not be recorded
+    status = UpstreamCall("POST /virus", "s", "used", capability="ncbi.describe_gene")
+    previous = UpstreamIndex("2026-12-01", "u", (status,))
+    again = from_definition(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous)
+    assert next(c for c in again.calls if c.id == "POST /virus").decision == "used"

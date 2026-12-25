@@ -44,7 +44,7 @@ from weaverkit.watch.probes import probe_goldens
 from weaverkit.watch.signals import (
     api_surface,
     fetch_text,
-    load_definition,
+    load_definitions,
     parse_release,
     release_from_headers,
 )
@@ -143,9 +143,9 @@ def gather_signals(
             result.release = parse_release(fetch_text(watch.version_url))
         except Exception as exc:  # noqa: BLE001 - a signal never stops the run
             result.signal_errors.append(f"version: {type(exc).__name__}")
-    if watch.openapi_url:
+    if watch.openapi_urls:
         try:
-            definition = load_definition(fetch_text(watch.openapi_url))
+            definition = load_definitions(watch.openapi_urls)
             result.api_definition = api_surface(definition, endpoint_keys)
             if index_path is not None and index_path.is_file():  # calls not yet decided on
                 result.new_calls = new_calls(definition, load_index(index_path))
