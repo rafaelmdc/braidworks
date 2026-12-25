@@ -150,3 +150,8 @@ expect = { "wikipedia.title" = "Brown_bear" }
 capability = "resolve_taxon"
 input = { "organism.scientific_name" = "Notarealus fakenamei" }
 miss = true
+
+# What else the provider publishes, for the upstream watch (#456). The REST API is another
+# interface to the same items; Braidworks reads them through api.php and SPARQL.
+[watch]
+openapi_url = "https://www.wikidata.org/w/rest.php/wikibase/v1/openapi.json"
