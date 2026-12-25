@@ -1,0 +1,50 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://disbiome.ugent.be:8080/"
+
+[[call]]
+id = "GET /experiment"
+summary = "every experiment (association, method, sample, direction)"
+decision = "used"
+capability = "disbiome.list_diseases, disbiome.list_taxa, disbiome.describe_disease"
+listed = "by hand"
+
+[[call]]
+id = "GET /disease"
+summary = "every disease"
+decision = "used"
+capability = "disbiome.list_taxa, disbiome.describe_disease"
+listed = "by hand"
+
+[[call]]
+id = "GET /organism"
+summary = "every organism"
+decision = "used"
+capability = "disbiome.list_diseases, disbiome.list_taxa"
+listed = "by hand"
+
+[[call]]
+id = "GET /publication"
+summary = "every publication"
+decision = "used"
+capability = "disbiome.list_diseases, disbiome.list_taxa"
+listed = "by hand"
+
+[[call]]
+id = "GET /sample"
+summary = "the sample types"
+decision = "skip"
+reason = "experiment rows already carry the sample type's name"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /method"
+summary = "the detection methods"
+decision = "skip"
+reason = "experiment rows already carry the method's name"
+decided = "2026-12-25"
+listed = "by hand"

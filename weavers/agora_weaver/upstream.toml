@@ -1,0 +1,92 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://vmh.life/apiMigration"
+
+[[call]]
+id = "FILE AGORA2/version2.01/.../AGORA2_SBML.zip"
+summary = "every AGORA2 model (SBML)"
+decision = "used"
+capability = "list_reactions, describe_reaction"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/getMicrobeReconstructions"
+summary = "one model (SBML)"
+decision = "used"
+capability = "describe_metabolic_reconstruction"
+listed = "by hand"
+
+[[call]]
+id = "FILE AGORA2 mat files and per-letter SBML archives"
+summary = "the same models in MATLAB form, and older packaging"
+decision = "skip"
+reason = "the same models as the archive we read"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/getFermentationHandler"
+summary = "a microbe's carbon sources and fermentation products"
+decision = "add"
+reason = "what a microbe consumes and produces, a core microbiome question; one call per reconstruction"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/getBodyLocationHandler"
+summary = "body sites where a microbe is found"
+decision = "later"
+reason = "where a microbe lives; BacDive's isolation source covers strains"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/getMicrobeHandler"
+summary = "a microbe's reactions and metabolites"
+decision = "skip"
+reason = "list_reactions reads the same from the models"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/getRxnHandler"
+summary = "one reaction: formula, metabolites, genes"
+decision = "later"
+reason = "a reaction's formula; the models carry it too"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/getMetHandler"
+summary = "one metabolite"
+decision = "later"
+reason = "metabolites are not an entity here yet"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/getNumCharHandler"
+summary = "a reconstruction's matrix statistics"
+decision = "skip"
+reason = "model statistics, for modellers"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public/sparql"
+summary = "VMH's SPARQL endpoint (100 requests an hour)"
+decision = "later"
+reason = "reaction annotations; the models already carry them"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /api/public (diseases, genes, foods, diets, drugs, …)"
+summary = "VMH's human-metabolism handlers"
+decision = "skip"
+reason = "human metabolism and nutrition, not microbes"
+decided = "2026-12-25"
+listed = "by hand"

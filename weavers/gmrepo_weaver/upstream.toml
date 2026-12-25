@@ -1,0 +1,113 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://github.com/evolgeniusteam/GMrepoProgrammableAccess"
+
+[[call]]
+id = "POST /api/get_all_gut_microbes"
+summary = "every taxon's gut-wide summary"
+decision = "used"
+capability = "gmrepo.list_abundances"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/get_all_phenotypes"
+summary = "the phenotype catalogue"
+decision = "used"
+capability = "gmrepo.list_phenotypes, gmrepo.list_runs"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getPhenotypesAndAbundanceSummaryOfAAssociatedTaxon"
+summary = "a taxon's phenotypes and abundance summary"
+decision = "used"
+capability = "gmrepo.list_abundances, gmrepo.list_phenotypes"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getAssociatedRunsByPhenotypeMeshIDLimit"
+summary = "a phenotype's runs"
+decision = "used"
+capability = "gmrepo.list_runs, gmrepo.sample_profiles"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getFullTaxonomicProfileByRunID"
+summary = "a run's taxonomic profile"
+decision = "used"
+capability = "gmrepo.describe_run, gmrepo.sample_profiles"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getAssociatedSpeciesByMeshID"
+summary = "the species associated with a phenotype (marker taxa)"
+decision = "add"
+reason = "a disease's marker species, GMrepo's main use; links disease.mesh.id to ncbi.taxon.id"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getAssociatedGeneraByMeshID"
+summary = "the genera associated with a phenotype"
+decision = "add"
+reason = "a disease's marker genera, with the species"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/countAssociatedRunsByPhenotypeMeshID"
+summary = "how many runs a phenotype has"
+decision = "skip"
+reason = "list_runs returns the runs and their total"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getAssociatedPhenotypesAndAbundancesOfATaxon"
+summary = "a taxon's phenotypes and abundances"
+decision = "skip"
+reason = "list_phenotypes already reads a taxon's phenotypes"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getMicrobeAbundancesByPhenotypeMeshIDAndNCBITaxonID"
+summary = "a taxon's abundance across a phenotype's runs"
+decision = "later"
+reason = "per-run abundance of one taxon in one phenotype; sample_profiles covers profiles per run"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getMicrobeAbundancesByPhenotypeMeshIDAndProjectID"
+summary = "abundances in one project"
+decision = "later"
+reason = "projects (studies) are not an entity here yet"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getAssociatedProjectsByMeshID"
+summary = "a phenotype's projects"
+decision = "later"
+reason = "projects (studies) are not an entity here yet"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getCuratedProjectsList"
+summary = "every curated project"
+decision = "later"
+reason = "projects (studies) are not an entity here yet"
+decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "POST /api/getStatisticsByProjectsByMeshID"
+summary = "a phenotype's project statistics"
+decision = "later"
+reason = "projects (studies) are not an entity here yet"
+decided = "2026-12-25"
+listed = "by hand"

@@ -1,0 +1,21 @@
+# Every call this source's provider offers, and what we decided about it (#463).
+# decision: used | add | skip (needs a reason) | later. `weaverkit upstream` rewrites
+# this from the provider's API definition and keeps the decisions.
+
+checked = "2026-12-25"
+from = "https://pages.uoregon.edu/slouca/LoucaLab/archive/FAPROTAX/"
+
+[[call]]
+id = "FILE FAPROTAX.txt"
+summary = "the functional group rules (shipped in the package)"
+decision = "used"
+capability = "describe_ecology"
+listed = "by hand"
+
+[[call]]
+id = "FILE collapse_table.py"
+summary = "FAPROTAX's script to map taxa tables to functions"
+decision = "skip"
+reason = "describe_ecology applies the rules itself"
+decided = "2026-12-25"
+listed = "by hand"
