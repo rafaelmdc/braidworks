@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "alphafold"
-WEAVER_VERSION = "0.3.4"
+WEAVER_VERSION = "0.3.5"
 WEAVER_TITLE = "AlphaFold predicted structure (accession -> model + confidence)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -32,6 +32,8 @@ PROVENANCE = Provenance(
 # What each consumed/produced type means — from the spec's [types] table, else
 # weaverkit's key registry. Lets users find fields by meaning.
 TYPE_DESCRIPTIONS = {
+    "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table.",
+    "protein.alphamissense.residues": "AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1).",
     "protein.uniprot.accession": "UniProt accession for one protein — the main protein join key.",
     "structure.alphafold.confidence": "Observed PAE/pLDDT references with model version, coverage and metric semantics.",
     "structure.alphafold.entry_id": "This protein's AlphaFold model id.",
@@ -125,6 +127,24 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 ),
                 backends=backends,
                 max_batch_size=25,
+            ),
+            Capability(
+                id="describe_missense",
+                consumes=frozenset({"protein.uniprot.accession"}),
+                produces=frozenset(
+                    {"protein.alphamissense.detail", "protein.alphamissense.residues"}
+                ),
+                output_groups=(
+                    OutputGroup(
+                        id="missense",
+                        outputs=frozenset(
+                            {"protein.alphamissense.detail", "protein.alphamissense.residues"}
+                        ),
+                    ),
+                ),
+                backends=tuple(b for b in ("api",) if b in backends),
+                max_batch_size=25,
+                lists=frozenset({"protein.alphamissense.residues"}),
             ),
             Capability(
                 id="list_models",

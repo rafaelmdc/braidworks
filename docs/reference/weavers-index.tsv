@@ -6,6 +6,7 @@ agora	list_genomes	lookup	none	local	microbe.agora.reconstruction_id	genome.acce
 agora	list_reactions	lookup	none	local	microbe.agora.reconstruction_id	reaction.vmh.id;microbe.agora.reaction_listing	
 agora	describe_reaction	lookup	none	local	reaction.vmh.id	reaction.vmh.record	
 alphafold	describe_model	lookup	none	api;archive	protein.uniprot.accession	structure.alphafold.entry_id;structure.alphafold.mean_plddt;structure.alphafold.model_url;structure.alphafold.pae_image_url;structure.alphafold.version;structure.alphafold.confidence;structure.alphafold.records	
+alphafold	describe_missense	lookup	none	api	protein.uniprot.accession	protein.alphamissense.residues;protein.alphamissense.detail	
 alphafold	list_models	lookup	none	api;archive	protein.uniprot.accession	structure.alphafold.model_id;structure.alphafold.models;structure.alphafold.model_coverage	
 alphafold	describe_prediction	lookup	none	api;archive	structure.alphafold.model_id	structure.alphafold.entry_id;structure.alphafold.mean_plddt;structure.alphafold.model_url;structure.alphafold.pae_image_url;structure.alphafold.version;structure.alphafold.confidence;structure.alphafold.records	
 bacdive	describe_traits	lookup	none	api	organism.scientific_name	microbe.trait.gram_stain;microbe.trait.cell_shape;microbe.trait.motility;microbe.trait.spore_formation;microbe.trait.oxygen_tolerance;microbe.trait.optimum_temp;microbe.trait.optimum_ph;microbe.trait.records	

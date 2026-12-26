@@ -81,6 +81,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "gtdb.genome.history": "Observed GTDB genome-specific history, distinct from species/tree assertions.",
     "structure.pdb.entities": "Observed PDBe entities detail with provider identity and availability.",
     "structure.pdb.assemblies": "Observed PDBe assemblies detail with provider identity and availability.",
+    "protein.alphamissense.residues": "AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1).",
+    "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table.",
     "protein.ligand.ids": "PDB chemical component ids of every small molecule seen bound to this protein.",
     "protein.ligand.records": "Every small molecule seen bound to this protein — id, name, PDB entries, role.",
     "structure.pdb.ligands": "Observed PDBe ligands detail with provider identity and availability.",

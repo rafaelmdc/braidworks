@@ -214,6 +214,25 @@ class AlphafoldApiBackend(ApiBackend):
             ),
         )
 
+    @handles("describe_missense")
+    async def describe_missense(self, batch: Batch) -> list[LookupRecord]:
+        """AlphaMissense: the mean predicted pathogenicity of substitutions at each residue,
+        from ``GET /api/annotations/{accession}.json?type=MUTAGEN`` (one accession per call;
+        404 when AlphaFold DB has no scores)."""
+
+        async def request(accessions: list[str]) -> dict[str, dict[str, Any]]:
+            (accession,) = accessions
+            resp = await self.http.get(
+                f"/api/annotations/{accession}.json", params={"type": "MUTAGEN"}
+            )
+            resp.raise_for_status()
+            values = _missense(resp.json())
+            return {accession: values} if values else {}
+
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self.lookup(ids, request, chunk_size=1, source="AlphaFold annotations")
+        return batch.records(ids, found, lambda q, values: LookupRecord(q, True, dict(values)))
+
     @handles("list_models")
     async def list_models(self, batch: Batch) -> list[LookupRecord]:
         ids = batch.keys("protein.uniprot.accession")
@@ -252,6 +271,44 @@ class AlphafoldApiBackend(ApiBackend):
             return _record(query, candidates[0], confidence)
 
         return batch.records(ids, found, build)
+
+
+def _missense(body: Any) -> dict[str, Any] | None:
+    """The AlphaMissense annotation -> one row per residue (position, amino acid, mean
+    score), or ``None`` when the answer carries none."""
+    if not isinstance(body, dict):
+        raise InvalidResponse("AlphaFold annotations response must be an object")
+    sequence = body.get("sequence") or ""
+    annotation = next(
+        (
+            a
+            for a in body.get("annotation") or []
+            if isinstance(a, dict) and a.get("type") == "MUTAGEN"
+        ),
+        None,
+    )
+    if annotation is None:
+        return None
+    residues = []
+    for region in annotation.get("regions") or []:
+        start, end = region.get("start"), region.get("end")
+        if not isinstance(start, int) or start != end:
+            raise InvalidResponse("AlphaMissense region must be a single residue")
+        try:
+            score = float(region["annotation_value"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise InvalidResponse("AlphaMissense score must be a number") from exc
+        residue = sequence[start - 1] if 0 < start <= len(sequence) else None
+        residues.append({"position": start, "residue": residue, "mean_score": score})
+    residues.sort(key=lambda r: r["position"])
+    detail = {
+        "model": body.get("id"),
+        "substitutions_url": annotation.get("source_url"),
+        "evidence": annotation.get("evidence"),
+        "scale": [0, 1],
+        "interpretation": "mean AlphaMissense pathogenicity over the 19 substitutions at a residue",
+    }
+    return {"protein.alphamissense.residues": residues, "protein.alphamissense.detail": detail}
 
 
 _MODEL_ID = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]*)@v([1-9][0-9]*)")

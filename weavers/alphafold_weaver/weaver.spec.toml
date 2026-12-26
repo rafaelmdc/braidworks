@@ -10,7 +10,7 @@ db_name = "alphafold"
 weaver_id = "alphafold"
 kind = "lookup"
 title = "AlphaFold predicted structure (accession -> model + confidence)"
-version = "0.3.4"
+version = "0.3.5"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkab1061"
 bibtex = '''
@@ -90,6 +90,19 @@ max_batch_size = 25
   [[capability.group]]
   id = "full"
   outputs = ["structure.alphafold.records"]
+
+# describe_missense (#467): AlphaMissense, the mean predicted pathogenicity of amino-acid
+# substitutions at each residue. API-only: GET /api/annotations/{accession}.json?type=MUTAGEN.
+[[capability]]
+id = "describe_missense"
+consumes = ["protein.uniprot.accession"]
+backends = ["api"]
+max_batch_size = 25
+lists = ["protein.alphamissense.residues"]
+
+  [[capability.group]]
+  id = "missense"
+  outputs = ["protein.alphamissense.residues", "protein.alphamissense.detail"]
 
 # Backend-scoped enumeration: API-returned entries or supplied archive fragments/isoforms.
 [[capability]]
