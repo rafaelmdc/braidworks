@@ -81,6 +81,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "gtdb.genome.history": "Observed GTDB genome-specific history, distinct from species/tree assertions.",
     "structure.pdb.entities": "Observed PDBe entities detail with provider identity and availability.",
     "structure.pdb.assemblies": "Observed PDBe assemblies detail with provider identity and availability.",
+    "protein.ligand.ids": "PDB chemical component ids of every small molecule seen bound to this protein.",
+    "protein.ligand.records": "Every small molecule seen bound to this protein — id, name, PDB entries, role.",
     "structure.pdb.ligands": "Observed PDBe ligands detail with provider identity and availability.",
     "structure.pdb.mappings": "Observed PDBe mappings detail with provider identity and availability.",
     "structure.pdb.residues": "Observed PDBe residues detail with provider identity and availability.",
@@ -383,6 +385,7 @@ KEY_STANDARDS: dict[str, KeyStandard] = {
     "protein.pfam.id": _id("PFAM", "biolink:ProteinFamily"),
     "pdb.id": _id("pdb"),
     "structure.pdb.ids": _id("pdb"),
+    "protein.ligand.ids": _id("pdb.ligand", "biolink:ChemicalEntity"),
     "culture.collection.id": _no_prefix(
         "Values span many culture collections (DSM, ATCC, JCM ...), each with its own "
         "prefix, so one key cannot name one.",

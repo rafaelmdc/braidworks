@@ -112,6 +112,28 @@ def _sort_key(rec: dict[str, Any]) -> tuple[float, float, str]:
     )
 
 
+def _ligand_records(rows: Any) -> list[dict[str, Any]]:
+    """PDBe's ligand list (one ``{ligand_id: detail}`` object per ligand) -> one record
+    per ligand, sorted by id."""
+    if not isinstance(rows, list):
+        raise InvalidResponse("PDBe ligands must be a list")
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise InvalidResponse("PDBe ligand must be an object")
+        for ligand_id, detail in row.items():
+            if not isinstance(detail, dict):
+                raise InvalidResponse("PDBe ligand detail must be an object")
+            out[ligand_id] = {
+                "id": ligand_id,
+                "name": detail.get("name"),
+                "pdb_ids": sorted(set(detail.get("pdbs") or [])),
+                "acts_as": list(detail.get("acts_as") or []),
+                "directly_interacts": detail.get("directly_interacts"),
+            }
+    return [out[k] for k in sorted(out)]
+
+
 def _extract(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Dedup PDBe (structure, chain) rows to distinct best structures, ordered."""
     chains: dict[str, dict[str, dict[str, Any]]] = {}
@@ -220,6 +242,37 @@ class PdbeApiBackend(ApiBackend):
         ids = batch.keys("protein.uniprot.accession")
         found = await self.lookup(ids, request, source="PDBe API")
         return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _extract(rows)))
+
+    @handles("list_ligands")
+    async def list_ligands(self, batch: Batch) -> list[LookupRecord]:
+        """Every small molecule seen bound to a protein in PDB structures. PDBe answers
+        one accession per call (``GET /uniprot/ligands/{accession}``; no POST form)."""
+
+        async def request(chunk: list[str]) -> dict[str, list[dict[str, Any]]]:
+            (accession,) = chunk
+            response = await self.http.get(f"/uniprot/ligands/{accession}")
+            response.raise_for_status()
+            body = response.json()
+            if not isinstance(body, dict):
+                raise InvalidResponse("PDBe ligands response must be an object")
+            rows = next((v for k, v in body.items() if k.upper() == accession.upper()), None)
+            ligands = _ligand_records(rows) if rows is not None else []
+            return {accession: ligands} if ligands else {}
+
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self.lookup(ids, request, chunk_size=1, source="PDBe ligands")
+        return batch.records(
+            ids,
+            found,
+            lambda q, rows: LookupRecord(
+                q,
+                True,
+                {
+                    "protein.ligand.ids": [r["id"] for r in rows],
+                    "protein.ligand.records": rows,
+                },
+            ),
+        )
 
     @handles("describe_structure")
     async def describe_structure(self, batch: Batch) -> list[LookupRecord]:

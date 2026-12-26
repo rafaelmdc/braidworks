@@ -179,3 +179,21 @@ async def test_live_entities_assemblies_ligands_sifts_and_artifact_urls():
         artifacts = values["structure.pdb.coordinates"]
         assert artifacts["acquired"] is False
         assert artifacts["assemblies"][0]["mmcif_gz_url"].endswith("1cbs-assembly-1.cif.gz")
+
+
+async def test_live_list_ligands():
+    """#466: carbonic anhydrase 2 binds zinc and hundreds of inhibitors."""
+    from braidworks.core import Strand, StrandSet, WeaveStatus, skip_if_transient
+    from pdbe_weaver import build_pdbe_weaver
+
+    (result,) = await build_pdbe_weaver().execute_batch(
+        "list_ligands",
+        [StrandSet.from_strands("e", [Strand("protein.uniprot.accession", "P00918")])],
+        requested_outputs=frozenset({"protein.ligand.ids", "protein.ligand.records"}),
+        backend="api",
+    )
+    skip_if_transient(result)
+    assert result.status is WeaveStatus.OK
+    values = {s.type_id: s.value for s in result.strands}
+    ids = list(values["protein.ligand.ids"])
+    assert "ZN" in ids and len(ids) > 100 and ids == sorted(ids)

@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "pdbe"
-WEAVER_VERSION = "0.2.7"
+WEAVER_VERSION = "0.2.8"
 WEAVER_TITLE = "PDB experimental structures via PDBe (accession -> structures)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -33,6 +33,8 @@ PROVENANCE = Provenance(
 # weaverkit's key registry. Lets users find fields by meaning.
 TYPE_DESCRIPTIONS = {
     "pdb.id": "A PDB / PDBe structure id.",
+    "protein.ligand.ids": "PDB chemical component ids of every small molecule seen bound to this protein.",
+    "protein.ligand.records": "Every small molecule seen bound to this protein — id, name, PDB entries, role.",
     "protein.uniprot.accession": "UniProt accession for one protein — the main protein join key.",
     "structure.pdb.assemblies": "Observed PDBe assemblies detail with provider identity and availability.",
     "structure.pdb.coordinates": "Observed PDBe coordinates detail with provider identity and availability.",
@@ -54,6 +56,9 @@ TYPE_DESCRIPTIONS = {
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
     "pdb.id": TypeStandard(prefix="pdb", category="", text=False),
+    "protein.ligand.ids": TypeStandard(
+        prefix="pdb.ligand", category="biolink:ChemicalEntity", text=False
+    ),
     "protein.uniprot.accession": TypeStandard(
         prefix="UniProtKB", category="biolink:Protein", text=False
     ),
@@ -77,7 +82,7 @@ REQUEST_POLICIES = {
 
 # Ids per request for a capability whose endpoint differs from its backend's
 # policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
-CHUNK_SIZES = {"list_structures": 100}
+CHUNK_SIZES = {"list_structures": 100, "list_ligands": 1}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
@@ -108,6 +113,20 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 set_outputs=frozenset({"pdb.id"}),
                 totals={"structure.pdb.ids": "structure.pdb.count"},
                 lists=frozenset({"structure.pdb.records"}),
+            ),
+            Capability(
+                id="list_ligands",
+                consumes=frozenset({"protein.uniprot.accession"}),
+                produces=frozenset({"protein.ligand.ids", "protein.ligand.records"}),
+                output_groups=(
+                    OutputGroup(
+                        id="ligands",
+                        outputs=frozenset({"protein.ligand.ids", "protein.ligand.records"}),
+                    ),
+                ),
+                backends=backends,
+                max_batch_size=100,
+                lists=frozenset({"protein.ligand.ids", "protein.ligand.records"}),
             ),
             Capability(
                 id="describe_structure",
