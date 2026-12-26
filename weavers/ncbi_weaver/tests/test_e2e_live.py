@@ -305,3 +305,38 @@ async def test_live_api_unknown_taxonomy_is_no_match():
     )[0]
     skip_if_transient(result)
     assert result.status is WeaveStatus.NO_MATCH
+
+
+async def _live(cap, type_id, value, outputs):
+    out = await build_ncbi_weaver(enable_api=True).execute_batch(
+        cap,
+        [StrandSet.from_strands("e", [Strand(type_id, value)])],
+        requested_outputs=frozenset(outputs),
+        backend="api",
+    )
+    skip_if_transient(out[0])
+    assert out[0].status is WeaveStatus.OK
+    return {s.type_id: s.value for s in out[0].strands}
+
+
+async def test_live_audit_adds():
+    """API drift check for the #464 adds: gene position, CheckM, RefSeq -> gene, names."""
+    gene = await _live(vocab.DESCRIBE_GENE, vocab.GENE_ID, 7157, {vocab.GENE_LOCATIONS})
+    grch38 = [r for r in gene[vocab.GENE_LOCATIONS] if r["assembly_name"].startswith("GRCh38")]
+    assert grch38 and grch38[0]["chromosome"] == "17" and grch38[0]["start"] > 7_000_000
+
+    genome = await _live(
+        vocab.DESCRIBE_GENOME, vocab.GENOME_ACCESSION, "GCF_000005845.2",
+        {vocab.CHECKM_COMPLETENESS, vocab.CHECKM_CONTAMINATION},
+    )  # fmt: skip
+    assert genome[vocab.CHECKM_COMPLETENESS] > 95 and genome[vocab.CHECKM_CONTAMINATION] < 5
+
+    mapped = await _live(
+        vocab.MAP_TO_GENE, vocab.REFSEQ_PROTEIN_ID, "NP_000537.3", vocab.MAP_TO_GENE_OUTPUTS
+    )
+    assert mapped[vocab.GENE_ID] == 7157 and mapped[vocab.GENE_SYMBOL] == "TP53"
+
+    names = await _live(vocab.DESCRIBE_TAXON_NAMES, vocab.TAXON_ID, 853, {vocab.TAXON_NAMES})
+    kinds = {(n["name"], n["kind"]) for n in names[vocab.TAXON_NAMES]}
+    assert ("Faecalibacterium prausnitzii", "scientific name") in kinds
+    assert ("Fusobacterium prausnitzii", "homotypic synonym") in kinds

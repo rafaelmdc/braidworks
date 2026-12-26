@@ -277,9 +277,9 @@ capability = "ncbi.describe_gene"
 [[call]]
 id = "GET /gene/accession/{accessions}/dataset_report"
 summary = "Get a gene data report by RefSeq nucleotide or protein accession"
-decision = "add"
-reason = "a gene from a RefSeq protein or nucleotide accession; links refseq.protein.id, which UniProt already maps, to NCBI genes"
-decided = "2026-12-23"
+decision = "used"
+capability = "ncbi.map_to_gene"
+decided = "2026-12-26"
 
 [[call]]
 id = "GET /gene/symbol/{symbols}/taxon/{taxon}/dataset_report"
@@ -503,16 +503,16 @@ capability = "ncbi.describe_taxon, ncbi.resolve_name"
 [[call]]
 id = "GET /taxonomy/taxon/{taxons}/name_report"
 summary = "Get a taxonomy names report by taxon"
-decision = "add"
-reason = "every name a taxon has had (synonyms, common names); lets old names in published tables resolve"
-decided = "2026-12-23"
+decision = "used"
+capability = "ncbi.describe_taxon_names"
+decided = "2026-12-26"
 
 [[call]]
 id = "POST /taxonomy/name_report"
 summary = "Get a taxonomy names report by taxon"
-decision = "add"
-reason = "the POST form of `GET /taxonomy/taxon/{taxons}/name_report`: every name a taxon has had (synonyms, common names); lets old names in published tables resolve"
-decided = "2026-12-23"
+decision = "skip"
+reason = "the POST form of `GET /taxonomy/taxon/{taxons}/name_report`, which we use"
+decided = "2026-12-26"
 
 [[call]]
 id = "GET /taxonomy/taxon/{tax_id}/related_ids"

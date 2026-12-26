@@ -119,7 +119,7 @@ async def answer(
         return await method(queries, taxon=options.get("taxon", "9606"))
     if capability_id in (vocab.DESCRIBE_GENE, vocab.DESCRIBE_GENOME):
         return await method(queries, groups=groups)
-    return await method(queries)  # describe_taxon_history
+    return await method(queries)  # describe_taxon_history, map_to_gene, describe_taxon_names
 
 
 _OPERATIONS = {
@@ -130,4 +130,6 @@ _OPERATIONS = {
     vocab.RESOLVE_GENE: "resolve_gene",
     vocab.DESCRIBE_GENE: "describe_gene",
     vocab.LIST_ORTHOLOGS: "list_orthologs",
+    vocab.MAP_TO_GENE: "map_to_gene",
+    vocab.DESCRIBE_TAXON_NAMES: "describe_taxon_names",
 }

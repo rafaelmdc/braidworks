@@ -40,6 +40,8 @@ ASSEMBLY_ORGANISM = "genome.assembly.organism"
 ASSEMBLY_DETAIL = "genome.assembly.detail"
 SEQUENCE_COVERAGE = "genome.sequence.coverage"
 SEQUENCE_RECORDS = "genome.sequence.records"
+CHECKM_COMPLETENESS = "genome.checkm.completeness"
+CHECKM_CONTAMINATION = "genome.checkm.contamination"
 
 PROTEIN_QUERY = "protein.query"  # gene symbol input to resolve_gene (shared molecular entry)
 GENE_ID = "gene.ncbi.id"  # the NCBI gene join key
@@ -50,6 +52,9 @@ GENE_ORGANISM = "gene.organism"
 GENE_DETAIL = "gene.detail"
 GENE_PRODUCT_COVERAGE = "gene.product.coverage"
 GENE_PRODUCTS = "gene.product.records"
+GENE_LOCATIONS = "gene.location.records"
+REFSEQ_PROTEIN_ID = "refseq.protein.id"  # input to map_to_gene
+TAXON_NAMES = "ncbi.taxon.names"
 ORTHOLOG_COUNT = "gene.ortholog.count"
 ORTHOLOG_RECORDS = "gene.ortholog.records"
 
@@ -67,7 +72,7 @@ LINEAGE_OUTPUTS = frozenset({LINEAGE, SPECIES_ID})
 TAXID_CORE_OUTPUTS = frozenset({SCIENTIFIC_NAME, TAXON_RANK, PARENT_ID})
 
 WEAVER_ID = "ncbi"
-WEAVER_VERSION = "0.4.9"
+WEAVER_VERSION = "0.5.0"
 WEAVER_TITLE = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -82,12 +87,14 @@ PROVENANCE = Provenance(
 RESOLVE_NAME = "ncbi.resolve_name"
 DESCRIBE_TAXON = "ncbi.describe_taxon"
 DESCRIBE_TAXON_HISTORY = "ncbi.describe_taxon_history"
+DESCRIBE_TAXON_NAMES = "ncbi.describe_taxon_names"
 LIST_CHILDREN = "ncbi.list_children"
 LIST_GENOMES = "ncbi.list_genomes"
 DESCRIBE_GENOME = "ncbi.describe_genome"
 RESOLVE_GENE = "ncbi.resolve_gene"
 DESCRIBE_GENE = "ncbi.describe_gene"
 LIST_ORTHOLOGS = "ncbi.list_orthologs"
+MAP_TO_GENE = "ncbi.map_to_gene"
 
 # NCBI Datasets v2 caps batch requests at 1000 taxons; the local backend handles
 # any size, so the stricter API limit governs the shared capability.
@@ -158,7 +165,16 @@ def list_children_capability(*, backends: tuple[str, ...]) -> Capability:
 
 
 LIST_GENOMES_OUTPUTS = frozenset({GENOME_ACCESSION, ASSEMBLY_COUNT, ASSEMBLY_RECORDS})
-ASSEMBLY_GROUP = frozenset({ASSEMBLY_TITLE, ASSEMBLY_LEVEL, ASSEMBLY_ORGANISM, ASSEMBLY_DETAIL})
+ASSEMBLY_GROUP = frozenset(
+    {
+        ASSEMBLY_TITLE,
+        ASSEMBLY_LEVEL,
+        ASSEMBLY_ORGANISM,
+        ASSEMBLY_DETAIL,
+        CHECKM_COMPLETENESS,
+        CHECKM_CONTAMINATION,
+    }
+)
 SEQUENCES_GROUP = frozenset({SEQUENCE_RECORDS, SEQUENCE_COVERAGE})
 
 
@@ -222,7 +238,11 @@ def describe_genome_capability(*, backends: tuple[str, ...]) -> Capability:
 
 
 RESOLVE_GENE_OUTPUTS = frozenset({GENE_ID, GENE_SYMBOL, GENE_NAME, GENE_ORGANISM})
-GENE_SUMMARY_GROUP = frozenset({GENE_SYMBOL, GENE_NAME, GENE_TYPE, GENE_ORGANISM, GENE_DETAIL})
+GENE_SUMMARY_GROUP = frozenset(
+    {GENE_SYMBOL, GENE_NAME, GENE_TYPE, GENE_ORGANISM, GENE_DETAIL, GENE_LOCATIONS}
+)
+MAP_TO_GENE_OUTPUTS = frozenset({GENE_ID, GENE_SYMBOL})
+TAXON_NAMES_OUTPUTS = frozenset({TAXON_NAMES})
 GENE_PRODUCTS_GROUP = frozenset({GENE_PRODUCTS, GENE_PRODUCT_COVERAGE})
 ORTHOLOG_OUTPUTS = frozenset({GENE_ID, ORTHOLOG_COUNT, ORTHOLOG_RECORDS})
 
@@ -268,6 +288,7 @@ def describe_gene_capability(*, backends: tuple[str, ...]) -> Capability:
             OutputGroup(id="summary", outputs=GENE_SUMMARY_GROUP),
             OutputGroup(id="products", outputs=GENE_PRODUCTS_GROUP),
         ),
+        lists=frozenset({GENE_LOCATIONS}),
         backends=backends,
         max_batch_size=MAX_BATCH_SIZE,
     )
@@ -300,11 +321,45 @@ def list_orthologs_capability(*, backends: tuple[str, ...]) -> Capability:
     )
 
 
+def map_to_gene_capability(*, backends: tuple[str, ...]) -> Capability:
+    """``ncbi.map_to_gene``: a RefSeq protein accession -> its NCBI gene id.
+
+    Deterministic, one gene per accession. API-only: ``gene/accession/{accs}/dataset_report``,
+    which echoes each answer's ``query``.
+    """
+    return Capability(
+        id=MAP_TO_GENE,
+        consumes=frozenset({REFSEQ_PROTEIN_ID}),
+        produces=MAP_TO_GENE_OUTPUTS,
+        output_groups=(OutputGroup(id="gene", outputs=MAP_TO_GENE_OUTPUTS),),
+        backends=backends,
+        max_batch_size=MAX_BATCH_SIZE,
+    )
+
+
+def describe_taxon_names_capability(*, backends: tuple[str, ...]) -> Capability:
+    """``ncbi.describe_taxon_names``: a taxid -> every name NCBI records for it.
+
+    The scientific name, synonyms, informal and common names, each with its kind and
+    authority. API-only: ``taxonomy/taxon/{taxons}/name_report``.
+    """
+    return Capability(
+        id=DESCRIBE_TAXON_NAMES,
+        consumes=frozenset({TAXON_ID}),
+        produces=TAXON_NAMES_OUTPUTS,
+        output_groups=(OutputGroup(id="names", outputs=TAXON_NAMES_OUTPUTS),),
+        lists=frozenset({TAXON_NAMES}),
+        backends=backends,
+        max_batch_size=MAX_BATCH_SIZE,
+    )
+
+
 # What each consumed/produced type means — from the spec's [types] table, else
 # weaverkit's key registry. Lets users find fields by meaning. Hand-maintained
 # here (ncbi vocab is handwritten); `weaverkit verify` checks it against the spec.
 TYPE_DESCRIPTIONS = {
     "gene.detail": "Full record of this gene — symbol, description, type, chromosomes, synonyms, xrefs.",
+    "gene.location.records": "Where this gene lies in each annotated assembly — sequence, chromosome, start, end, strand.",
     "gene.name": "The full name of this gene.",
     "gene.ncbi.id": "NCBI Gene id for one gene.",
     "gene.organism": "The source organism of this gene.",
@@ -321,12 +376,15 @@ TYPE_DESCRIPTIONS = {
     "genome.assembly.organism": "The source organism of one genome assembly.",
     "genome.assembly.records": "Genome assemblies for this organism — accession, organism, level, RefSeq category.",
     "genome.assembly.title": "The name of one genome assembly.",
+    "genome.checkm.completeness": "CheckM estimate of how complete one genome assembly is, in percent.",
+    "genome.checkm.contamination": "CheckM estimate of contamination in one genome assembly, in percent.",
     "genome.sequence.coverage": "Completion and observed/returned record counts for NCBI sequence reports.",
     "genome.sequence.records": "The sequences in one genome — name, role, length, RefSeq/GenBank accession.",
     "ncbi.taxon.children_count": "How many child taxa this organism has at the requested rank.",
     "ncbi.taxon.children_records": "This organism's child taxa — taxid, name, rank.",
     "ncbi.taxon.history": "Requested/current taxid, merge chain, deletion and dump history availability.",
     "ncbi.taxon.id": "NCBI Taxonomy id for one organism — the main organism join key.",
+    "ncbi.taxon.names": "Every name NCBI records for this taxon — scientific, synonyms, informal and common names, with authority.",
     "ncbi.taxon.lineage": "An organism's ranked lineage, from species up to root.",
     "ncbi.taxon.match_type": "How the name resolved to this taxid — exact, synonym, fuzzy, or taxid.",
     "ncbi.taxon.parent_id": "The parent taxon of this organism.",
@@ -340,6 +398,7 @@ TYPE_DESCRIPTIONS = {
     ),
     "organism.scientific_name": "An organism's canonical scientific name — joins clade-keyed datasets.",
     "protein.query": "The text you start from — a gene symbol, protein name, or accession.",
+    "refseq.protein.id": "NCBI RefSeq protein accession (NP_/XP_) for one protein.",
 }
 
 
@@ -360,6 +419,7 @@ TYPE_STANDARDS = {
     "organism.name": TypeStandard(prefix="", category="", text=True),
     "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
     "protein.query": TypeStandard(prefix="", category="", text=True),
+    "refseq.protein.id": TypeStandard(prefix="refseq", category="biolink:Protein", text=False),
 }
 
 # How each API backend's provider wants to be asked — from [backend.<name>]
@@ -408,6 +468,8 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         capabilities.append(resolve_gene_capability(backends=("api",)))
         capabilities.append(describe_gene_capability(backends=("api",)))
         capabilities.append(list_orthologs_capability(backends=("api",)))
+        capabilities.append(map_to_gene_capability(backends=("api",)))
+        capabilities.append(describe_taxon_names_capability(backends=("api",)))
     return WeaverManifest(
         weaver_id=WEAVER_ID,
         version=WEAVER_VERSION,
