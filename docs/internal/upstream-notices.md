@@ -34,3 +34,26 @@ for advance notice of API changes. Submitting is the owner's, in their name. Dra
 Where to submit: EMBL-EBI's [support and feedback page](https://www.ebi.ac.uk/about/contact/support/)
 covers PDBe, QuickGO and AlphaFold. For UniProt and Reactome, use the contact link on
 each site; neither page could be confirmed from here (checked 2026-12-23).
+
+## Problems found at providers (owner to report)
+
+Found during the capability audit (#463). Nothing in Braidworks depends on a fix; each is
+worked around. Reporting is the owner's, in their name. Draft text follows each.
+
+| Provider | Problem (checked) | Our workaround |
+| --- | --- | --- |
+| GMrepo | `https://gmrepo.humangut.info/api` answers a Django debug page (status 500, "TemplateDoesNotExist"), which shows server file paths and software versions (2026-12-25) | calls listed from GMrepo's access examples on GitHub |
+| QuickGO | `https://www.ebi.ac.uk/QuickGO/services/annotation/api.json` is empty, so the annotation calls cannot be read from a definition (2026-12-24) | annotation calls listed by hand in `upstream.toml` |
+
+GMrepo, by email to the contact on its site (send privately, not as a public issue: the
+page exposes server details):
+
+> The page https://gmrepo.humangut.info/api returns a Django debug error page
+> (TemplateDoesNotExist: index.html), which shows the server's file paths and software versions.
+> Django's `DEBUG` setting appears to be on in production. The API calls themselves work.
+
+QuickGO, through EMBL-EBI's support page:
+
+> The OpenAPI definition at https://www.ebi.ac.uk/QuickGO/services/annotation/api.json
+> comes back empty, while the ontology and geneproduct definitions are complete. Could
+> the annotation definition be restored?

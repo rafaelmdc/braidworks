@@ -11,8 +11,8 @@ NCBI Datasets v2 offers **111 calls**: 10 used, **3 add**, 34 later, 64 skip.
 | Decision | Calls | What |
 | --- | --- | --- |
 | used | 10 | taxonomy reports and name suggestions, genome and sequence reports, gene reports, products, orthologs |
-| **add** | 3 | a gene from a **RefSeq accession** (links `refseq.protein.id`, which UniProt already maps); **every name a taxon has had** (synonyms, common names; GET and POST) |
-| later | 34 | genes by locus tag; gene and protein **sequences**; BioSample and BioProject reports; links; genome annotation; virus and organelle genomes; expression; culture collections |
+| **add** | 5 | a gene from a **RefSeq accession** (links `refseq.protein.id`, which UniProt already maps); **every name a taxon has had** (synonyms, common names; GET and POST); **gene and protein sequences** (FASTA; moved from later on 2026-12-26, the gap three competitors cover) |
+| later | 32 | genes by locus tag; BioSample and BioProject reports; links; genome annotation; virus and organelle genomes; expression; culture collections |
 | skip | 64 | zipped data packages (the same records come through the report calls), POST forms of calls we use, older forms of current calls, whole-taxon dumps, statistics, images, accession checks |
 
 ## Fields the used calls return but Braidworks does not expose
@@ -35,7 +35,7 @@ NCBI Datasets v2 offers **111 calls**: 10 used, **3 add**, 34 later, 64 skip.
 | biomaRt | NCBI gene ids as an attribute of Ensembl genes |
 
 Braidworks already covers what these use NCBI for in the protein and microbiome cases,
-except gene positions and sequences (above) and virus genomes (later).
+except gene positions and sequences (both now adds) and virus genomes (later).
 
 ## Literature
 
@@ -55,3 +55,4 @@ except gene positions and sequences (above) and virus genomes (later).
 2. Every name a taxon has had (`GET` and `POST /taxonomy/.../name_report`).
 3. A gene's genomic position, from the gene report already called.
 4. A genome's CheckM completeness and contamination, from the genome report already called.
+5. Gene and protein sequences (`GET /gene/id/{gene_ids}/download`, `GET /protein/accession/{accessions}/download`).
