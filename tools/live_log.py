@@ -49,7 +49,8 @@ _PREFIX = re.compile(r"^\S+\s+[^\t]*\t\d{4}-\d\d-\d\dT[\d:.]+Z ")  # gh run view
 _STAMP = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ")  # raw step log
 _ENTER = re.compile(r"Entering directory '.*/weavers/(\w+)_weaver'")
 _LEAVE = re.compile(r"Leaving directory '.*/weavers/(\w+)_weaver'")
-_SUMMARY = re.compile(r"^=*\s*(\d+ \w+(?:, \d+ \w+)*) in [\d.]+s")
+# Counts can be two words ("10 subtests passed"); those are not tests and are not counted.
+_SUMMARY = re.compile(r"^=*\s*(\d+ [a-z]+(?: [a-z]+)?(?:, \d+ [a-z]+(?: [a-z]+)?)*) in [\d.]+s")
 _UPSTREAM = re.compile(r"upstream .*green-light if expected:.*")
 
 
@@ -75,7 +76,7 @@ def parse(text: str, sources: list[str] | None = None) -> list[dict]:
             current = None
             continue
         if m := _SUMMARY.match(line.strip()):
-            for count, kind in re.findall(r"(\d+) (\w+)", m.group(1)):
+            for count, kind in re.findall(r"(\d+) ([a-z]+(?: [a-z]+)?)", m.group(1)):
                 key = {"passed": "passed", "failed": "failed", "error": "failed",
                        "errors": "failed", "skipped": "skipped"}.get(kind)  # fmt: skip
                 if key:
