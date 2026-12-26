@@ -148,6 +148,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "genome.assembly.detail": "Full detail of one assembly — submitter, dates, length/GC/N50, gene counts.",
     "genome.sequence.records": "The sequences in one genome — name, role, length, RefSeq/GenBank accession.",
     "genome.sequence.coverage": "Completion and observed/returned record counts for NCBI sequence reports.",
+    "genome.checkm.completeness": "CheckM estimate of how complete one genome assembly is, in percent.",
+    "genome.checkm.contamination": "CheckM estimate of contamination in one genome assembly, in percent.",
     # NCBI gene outputs (ncbi_weaver resolve_gene / describe_gene / list_orthologs)
     # (gene.symbol is a shared join key — see SHARED_KEYS — consumed by uniprot map_to_accession)
     "gene.name": "The full name of this gene.",
@@ -158,6 +160,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "gene.product.coverage": "Completion and observed/returned transcript counts for NCBI product reports.",
     "gene.ortholog.count": "How many orthologs this gene has across organisms.",
     "gene.ortholog.records": "This gene's orthologs — gene id, symbol, organism.",
+    "gene.location.records": "Where this gene lies in each annotated assembly — sequence, chromosome, start, end, strand.",
+    "ncbi.taxon.names": "Every name NCBI records for this taxon — scientific, synonyms, informal and common names, with authority.",
     # microbe trait outputs (example_weaver / bacdive_weaver / future trait weavers)
     "microbe.trait.gram_stain": "This microbe's Gram stain — positive or negative.",
     "microbe.trait.records": "Selected strain identity, scope and raw phenotype evidence with conflicts.",

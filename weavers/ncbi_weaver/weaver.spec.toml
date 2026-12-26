@@ -7,7 +7,7 @@ db_name = "ncbi"
 weaver_id = "ncbi"
 kind = "resolver"
 title = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
-version = "0.4.9"
+version = "0.5.0"
 license = "Public Domain"
 citation = "https://doi.org/10.1093/nar/gkag1211"
 bibtex = '''
@@ -200,7 +200,7 @@ max_batch_size = 1000
 
   [[capability.group]]
   id = "assembly"
-  outputs = ["genome.assembly.title", "genome.assembly.level", "genome.assembly.organism", "genome.assembly.detail"]
+  outputs = ["genome.assembly.title", "genome.assembly.level", "genome.assembly.organism", "genome.assembly.detail", "genome.checkm.completeness", "genome.checkm.contamination"]
 
   [[capability.group]]
   id = "sequences"
@@ -232,10 +232,11 @@ id = "ncbi.describe_gene"
 consumes = ["gene.ncbi.id"]
 backends = ["api"]
 max_batch_size = 1000
+lists = ["gene.location.records"]
 
   [[capability.group]]
   id = "summary"
-  outputs = ["gene.symbol", "gene.name", "gene.type", "gene.organism", "gene.detail"]
+  outputs = ["gene.symbol", "gene.name", "gene.type", "gene.organism", "gene.detail", "gene.location.records"]
 
   [[capability.group]]
   id = "products"
@@ -260,6 +261,31 @@ set_outputs = ["gene.ncbi.id"]
   name = "taxon_filter"
   type = "string"
   description = "Restrict orthologs to this taxid/clade (e.g. 40674 mammals)."
+
+# ncbi.map_to_gene: a RefSeq protein accession -> its NCBI gene (#464). API-only:
+# gene/accession/{accs}/dataset_report, mapped back by the echoed query.
+[[capability]]
+id = "ncbi.map_to_gene"
+consumes = ["refseq.protein.id"]
+backends = ["api"]
+max_batch_size = 1000
+
+  [[capability.group]]
+  id = "gene"
+  outputs = ["gene.ncbi.id", "gene.symbol"]
+
+# ncbi.describe_taxon_names: a taxid -> every name NCBI records for it (#464). API-only:
+# taxonomy/taxon/{taxons}/name_report.
+[[capability]]
+id = "ncbi.describe_taxon_names"
+consumes = ["ncbi.taxon.id"]
+backends = ["api"]
+max_batch_size = 1000
+lists = ["ncbi.taxon.names"]
+
+  [[capability.group]]
+  id = "names"
+  outputs = ["ncbi.taxon.names"]
 
 # Golden inputs are resident in the deterministic fixture DB (ncbi_weaver.fixture,
 # the Faecalibacterium clade) so `weaverkit verify --strict` runs them reproducibly.

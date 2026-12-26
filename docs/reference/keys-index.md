@@ -29,15 +29,15 @@ Registered bridge keys — what links weavers together.
 | `enzyme.ec` | An Enzyme Commission (EC) number. | `EC` · `biolink:MolecularActivity` | — | — |
 | `gene.ensembl.id` | Ensembl gene id for one gene. | `ENSEMBL` · `biolink:Gene` | `uniprot:map_from_accession` | `uniprot:map_to_accession` |
 | `gene.hgnc.id` | HGNC id for one human gene. | `HGNC` · `biolink:Gene` | — | `uniprot:map_to_accession` |
-| `gene.ncbi.id` | NCBI Gene id for one gene. | `NCBIGene` · `biolink:Gene` | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.list_orthologs`, `uniprot:map_from_accession` | `ncbi:ncbi.describe_gene`, `ncbi:ncbi.list_orthologs`, `uniprot:map_to_accession` |
-| `gene.symbol` | A gene's official symbol, e.g. TP53 — joins gene databases. | text | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene` | `uniprot:map_to_accession` |
+| `gene.ncbi.id` | NCBI Gene id for one gene. | `NCBIGene` · `biolink:Gene` | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.list_orthologs`, `ncbi:ncbi.map_to_gene`, `uniprot:map_from_accession` | `ncbi:ncbi.describe_gene`, `ncbi:ncbi.list_orthologs`, `uniprot:map_to_accession` |
+| `gene.symbol` | A gene's official symbol, e.g. TP53 — joins gene databases. | text | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene`, `ncbi:ncbi.map_to_gene` | `uniprot:map_to_accession` |
 | `genome.accession` | NCBI genome assembly accession (GCF_/GCA_) — the genome join key. | `ncbi.assembly` · `biolink:Genome` | `agora:list_genomes`, `bacdive:map_from_strain`, `ncbi:ncbi.list_genomes` | `agora:list_reconstructions`, `bacdive:map_to_strain`, `gtdb:describe_genome`, `ncbi:ncbi.describe_genome` |
 | `go.term` | A Gene Ontology term id. | `GO` | `quickgo:list_go_terms` | `quickgo:describe_go_term`, `quickgo:list_gene_products` |
 | `gtdb.taxon.id` | GTDB genome-based taxonomy id for one organism. | `gtdb` · `biolink:OrganismTaxon` | `gtdb:describe_gtdb_taxonomy` | — |
 | `metagenome.run_id` | Observed sequencing run accession; produced and consumed by GMrepo run workflows. | `insdc.run` | `gmrepo:gmrepo.list_runs` | `gmrepo:gmrepo.describe_run` |
 | `microbe.agora.reconstruction_id` | Release-qualified AGORA reconstruction ID; list_reconstructions produces and describe_reconstruction consumes it. | no prefix | `agora:list_reconstructions` | `agora:describe_reconstruction`, `agora:list_genomes`, `agora:list_reactions` |
 | `microbe.bacdive.strain_id` | BacDive strain record integer ID; list_strains produces and describe_strain consumes it. | `bacdive` · `biolink:OrganismTaxon` | `bacdive:list_strains`, `bacdive:map_to_strain` | `bacdive:describe_strain`, `bacdive:map_from_strain` |
-| `ncbi.taxon.id` | NCBI Taxonomy id for one organism — the main organism join key. | `NCBITaxon` · `biolink:OrganismTaxon` | `disbiome:disbiome.list_taxa`, `ncbi:ncbi.resolve_name`, `ncbi:ncbi.list_children`, `uniprot:resolve_protein`, `uniprot:describe_protein` | `agora:describe_metabolic_reconstruction`, `agora:list_reconstructions`, `disbiome:disbiome.list_diseases`, `example:describe_traits`, `gmrepo:gmrepo.list_abundances`, `gmrepo:gmrepo.list_phenotypes`, `gtdb:describe_gtdb_taxonomy`, `gtdb:describe_gtdb_tree_placement`, `ncbi:ncbi.describe_taxon`, `ncbi:ncbi.describe_taxon_history`, `ncbi:ncbi.list_children`, `ncbi:ncbi.list_genomes`, `wikidata:map_from_taxid` |
+| `ncbi.taxon.id` | NCBI Taxonomy id for one organism — the main organism join key. | `NCBITaxon` · `biolink:OrganismTaxon` | `disbiome:disbiome.list_taxa`, `ncbi:ncbi.resolve_name`, `ncbi:ncbi.list_children`, `uniprot:resolve_protein`, `uniprot:describe_protein` | `agora:describe_metabolic_reconstruction`, `agora:list_reconstructions`, `disbiome:disbiome.list_diseases`, `example:describe_traits`, `gmrepo:gmrepo.list_abundances`, `gmrepo:gmrepo.list_phenotypes`, `gtdb:describe_gtdb_taxonomy`, `gtdb:describe_gtdb_tree_placement`, `ncbi:ncbi.describe_taxon`, `ncbi:ncbi.describe_taxon_history`, `ncbi:ncbi.list_children`, `ncbi:ncbi.list_genomes`, `ncbi:ncbi.describe_taxon_names`, `wikidata:map_from_taxid` |
 | `ncbi.taxon.lineage` | An organism's ranked lineage, from species up to root. | — | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | `faprotax:describe_ecology` |
 | `ncbi.taxon.rank` | An organism's taxonomic rank, e.g. species or genus. | text | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | — |
 | `ncbi.taxon.species_id` | The species-rank taxid for an organism (a strain/subspecies climbs to its species) — the join key for species-level datasets. | `NCBITaxon` · `biolink:OrganismTaxon` | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | `disbiome:disbiome.list_diseases` |
@@ -53,7 +53,7 @@ Registered bridge keys — what links weavers together.
 | `reaction.reactome.id` | Reactome reaction-like event stable identifier; produced by recursive pathway listing and consumed by describe_reaction. | `REACT` · `biolink:MolecularActivity` | `reactome:list_reactions` | `reactome:describe_reaction` |
 | `reaction.rhea.id` | A Rhea reaction id. | `RHEA` · `biolink:MolecularActivity` | — | — |
 | `reaction.vmh.id` | Observed VMH reaction abbreviation; produced by AGORA list_reactions and consumed by describe_reaction. | `vmh.reaction` · `biolink:MolecularActivity` | `agora:list_reactions` | `agora:describe_reaction` |
-| `refseq.protein.id` | NCBI RefSeq protein accession (NP_/XP_) for one protein. | `refseq` · `biolink:Protein` | `uniprot:map_from_accession` | `uniprot:map_to_accession` |
+| `refseq.protein.id` | NCBI RefSeq protein accession (NP_/XP_) for one protein. | `refseq` · `biolink:Protein` | `uniprot:map_from_accession` | `ncbi:ncbi.map_to_gene`, `uniprot:map_to_accession` |
 | `string.id` | Taxon-scoped STRING protein ID; produced by STRING interactions and UniProt mapping. | `string` · `biolink:Protein` | `string:list_interactions`, `uniprot:map_from_accession` | `uniprot:map_to_accession` |
 | `structure.alphafold.model_id` | Version-qualified AlphaFold entry (entryId@vN); produced by list_models, consumed by describe_prediction. | no prefix | `alphafold:list_models` | `alphafold:describe_prediction` |
 | `wikidata.qid` | Wikidata item id (Qxxxx) for one taxon — joins Wikidata/Wikipedia datasets. | `WIKIDATA` | `wikidata:resolve_taxon`, `wikidata:map_from_taxid` | `wikidata:describe_taxon` |
@@ -78,6 +78,7 @@ Descriptive payload fields; nothing joins on them.
 | `drugbank.id` | DrugBank ids of the drugs that target this protein. | `DRUGBANK` · `biolink:Drug` | `uniprot:map_from_accession` | — |
 | `eggnog.group` | This protein's eggNOG orthologous-group id. | no prefix · `biolink:GeneFamily` | `uniprot:map_from_accession` | — |
 | `gene.detail` | Full record of this gene — symbol, description, type, chromosomes, synonyms, xrefs. | — | `ncbi:ncbi.describe_gene` | — |
+| `gene.location.records` | Where this gene lies in each annotated assembly — sequence, chromosome, start, end, strand. | — | `ncbi:ncbi.describe_gene` | — |
 | `gene.name` | The full name of this gene. | — | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene` | — |
 | `gene.organism` | The source organism of this gene. | — | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene` | — |
 | `gene.ortholog.count` | How many orthologs this gene has across organisms. | — | `ncbi:ncbi.list_orthologs` | — |
@@ -91,6 +92,8 @@ Descriptive payload fields; nothing joins on them.
 | `genome.assembly.organism` | The source organism of one genome assembly. | — | `ncbi:ncbi.describe_genome` | — |
 | `genome.assembly.records` | Genome assemblies for this organism — accession, organism, level, RefSeq category. | — | `ncbi:ncbi.list_genomes` | — |
 | `genome.assembly.title` | The name of one genome assembly. | — | `ncbi:ncbi.describe_genome` | — |
+| `genome.checkm.completeness` | CheckM estimate of how complete one genome assembly is, in percent. | — | `ncbi:ncbi.describe_genome` | — |
+| `genome.checkm.contamination` | CheckM estimate of contamination in one genome assembly, in percent. | — | `ncbi:ncbi.describe_genome` | — |
 | `genome.sequence.coverage` | Completion and observed/returned record counts for NCBI sequence reports. | — | `ncbi:ncbi.describe_genome` | — |
 | `genome.sequence.records` | The sequences in one genome — name, role, length, RefSeq/GenBank accession. | — | `ncbi:ncbi.describe_genome` | — |
 | `go.annotation.coverage` | Pagination coverage, source counts and page-cap completeness. | — | `quickgo:list_go_terms` | — |
@@ -162,6 +165,7 @@ Descriptive payload fields; nothing joins on them.
 | `ncbi.taxon.children_records` | This organism's child taxa — taxid, name, rank. | — | `ncbi:ncbi.list_children` | — |
 | `ncbi.taxon.history` | Requested/current taxid, merge chain, deletion and dump history availability. | — | `ncbi:ncbi.describe_taxon_history` | — |
 | `ncbi.taxon.match_type` | How the name resolved to this taxid — exact, synonym, fuzzy, or taxid. | — | `ncbi:ncbi.resolve_name` | — |
+| `ncbi.taxon.names` | Every name NCBI records for this taxon — scientific, synonyms, informal and common names, with authority. | — | `ncbi:ncbi.describe_taxon_names` | — |
 | `ncbi.taxon.parent_id` | The parent taxon of this organism. | `NCBITaxon` · `biolink:OrganismTaxon` | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | — |
 | `ncbi.taxon.review_required` | Flag: the name match was ambiguous. | — | `ncbi:ncbi.resolve_name` | — |
 | `organism.vernacular_names` | Common (vernacular) names for one taxon, from Wikidata. | — | `wikidata:resolve_taxon`, `wikidata:map_from_taxid` | — |

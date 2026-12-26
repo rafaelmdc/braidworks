@@ -114,6 +114,14 @@ def _objects(value: Any, label: str) -> list[dict[str, Any]]:
     return value
 
 
+def _position(value: Any) -> int | None:
+    """A genomic coordinate (NCBI sends them as strings) as an integer, or ``None``."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _identifier(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, (str, int)) or not str(value).isdigit():
         raise InvalidResponse("NCBI identifier must be a positive integer")
@@ -245,6 +253,33 @@ def _rescore(query: str, name: str | None) -> float:
     return float(fuzz.token_set_ratio(query.lower(), name.lower()))
 
 
+_NAME_KINDS = (
+    ("homotypic_synonyms", "homotypic synonym"),
+    ("heterotypic_synonyms", "heterotypic synonym"),
+    ("informal_names", "informal name"),
+)
+
+
+def _taxon_names(taxon: dict[str, Any]) -> list[dict[str, Any]]:
+    """One name report -> its names: scientific first, then synonyms, informal names,
+    and the curators' common and group names, each as NCBI lists them."""
+    current = taxon.get("current_scientific_name") or {}
+    names = [{"name": current.get("name"), "kind": "scientific name",
+              "authority": current.get("authority")}]  # fmt: skip
+    for field, kind in _NAME_KINDS:
+        for entry in current.get(field) or []:
+            # Synonyms come as objects; informal names as plain strings.
+            entry = {"name": entry} if isinstance(entry, str) else entry
+            if entry.get("name"):
+                names.append(
+                    {"name": entry["name"], "kind": kind, "authority": entry.get("authority")}
+                )
+    for field, kind in (("curator_common_name", "common name"), ("group_name", "group name")):
+        if taxon.get(field):
+            names.append({"name": taxon[field], "kind": kind, "authority": None})
+    return [n for n in names if n["name"]]
+
+
 class DatasetsV2Backend(ApiBackend):
     """Resolution backend backed by the NCBI Datasets v2 REST API."""
 
@@ -310,6 +345,8 @@ class DatasetsV2Backend(ApiBackend):
         vocab.RESOLVE_GENE,
         vocab.DESCRIBE_GENE,
         vocab.LIST_ORTHOLOGS,
+        vocab.MAP_TO_GENE,
+        vocab.DESCRIBE_TAXON_NAMES,
     )
     async def run(self, batch: Batch) -> list[Any]:
         """Every API capability, through the routing the local backend shares."""
@@ -674,6 +711,17 @@ class DatasetsV2Backend(ApiBackend):
                 "gene_counts": (ann.get("stats") or {}).get("gene_counts"),
             },
         }
+        checkm = a.get("checkm_info") or {}
+        if checkm:
+            values[vocab.CHECKM_COMPLETENESS] = checkm.get("completeness")
+            values[vocab.CHECKM_CONTAMINATION] = checkm.get("contamination")
+            values[vocab.ASSEMBLY_DETAIL]["checkm"] = {
+                "completeness": checkm.get("completeness"),
+                "contamination": checkm.get("contamination"),
+                "completeness_percentile": checkm.get("completeness_percentile"),
+                "marker_set": checkm.get("checkm_marker_set"),
+                "version": checkm.get("checkm_version"),
+            }
         return values
 
     async def _fetch_sequences(self, acc: str) -> list[dict[str, Any]]:
@@ -697,8 +745,29 @@ class DatasetsV2Backend(ApiBackend):
     # --- gene capabilities --------------------------------------------------
 
     @staticmethod
+    def _gene_locations(g: dict[str, Any]) -> list[dict[str, Any]]:
+        """Every annotated position of a gene, in the order NCBI lists the assemblies."""
+        out: list[dict[str, Any]] = []
+        for annotation in g.get("annotations") or []:
+            for loc in annotation.get("genomic_locations") or []:
+                span = loc.get("genomic_range") or {}
+                out.append(
+                    {
+                        "assembly": annotation.get("assembly_accession"),
+                        "assembly_name": annotation.get("assembly_name"),
+                        "sequence_accession": loc.get("genomic_accession_version"),
+                        "chromosome": loc.get("sequence_name"),
+                        "start": _position(span.get("begin")),
+                        "end": _position(span.get("end")),
+                        "orientation": span.get("orientation"),
+                    }
+                )
+        return out
+
+    @staticmethod
     def _gene_summary(g: dict[str, Any]) -> dict[str, Any]:
         return {
+            vocab.GENE_LOCATIONS: DatasetsV2Backend._gene_locations(g),
             vocab.GENE_SYMBOL: g.get("symbol"),
             vocab.GENE_NAME: g.get("description"),
             vocab.GENE_TYPE: g.get("type"),
@@ -895,6 +964,70 @@ class DatasetsV2Backend(ApiBackend):
                         }
                     )
         return out
+
+    async def map_to_gene(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
+        """RefSeq protein accessions -> their NCBI gene, in chunked multi-accession
+        ``gene/accession/{accs}/dataset_report`` requests mapped back by the echoed
+        ``query``. An accession NCBI does not know is a miss."""
+        accs = [str(q.get(vocab.REFSEQ_PROTEIN_ID, "") or "").strip() for q in queries]
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            out: dict[str, dict[str, Any]] = {}
+            async for body in self._report_pages(
+                f"/gene/accession/{','.join(quote(a, safe='') for a in chunk)}/dataset_report",
+                {"page_size": _PAGE_LIMIT},
+                "gene",
+            ):
+                for r in body.get("reports") or []:
+                    gene = r.get("gene") or {}
+                    if gene.get("gene_id") is None:
+                        continue
+                    for echoed in r.get("query") or []:
+                        # One gene per accession; should two answer, the lowest id wins.
+                        if echoed in chunk and (
+                            echoed not in out or int(gene["gene_id"]) < int(out[echoed]["gene_id"])
+                        ):
+                            out[echoed] = gene
+            return out
+
+        found = await self.lookup(
+            sorted({a for a in accs if a}), request, chunk_size=_ACC_CHUNK, source="NCBI gene"
+        )
+
+        def build(q: dict[str, Any], gene: dict[str, Any]) -> LookupRecord:
+            values = {vocab.GENE_ID: int(gene["gene_id"]), vocab.GENE_SYMBOL: gene.get("symbol")}
+            return LookupRecord(query=q, found=True, values=values)
+
+        return Batch("", queries).records(accs, found, build)
+
+    async def describe_taxon_names(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
+        """Taxids -> every name NCBI records for each, from chunked multi-taxon
+        ``taxonomy/taxon/{taxons}/name_report`` requests."""
+        taxids = [str(q.get(vocab.TAXON_ID, "") or "").strip() for q in queries]
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            out: dict[str, dict[str, Any]] = {}
+            async for body in self._report_pages(
+                f"/taxonomy/taxon/{','.join(chunk)}/name_report",
+                {"page_size": _PAGE_LIMIT},
+                "taxonomy",
+            ):
+                for r in body.get("reports") or []:
+                    taxon = r.get("taxonomy") or {}
+                    if str(taxon.get("tax_id")) in chunk:
+                        out[str(taxon["tax_id"])] = taxon
+            return out
+
+        found = await self.lookup(
+            sorted({t for t in taxids if t}), request, chunk_size=_TAXON_CHUNK, source="NCBI names"
+        )
+
+        def build(q: dict[str, Any], taxon: dict[str, Any]) -> LookupRecord:
+            return LookupRecord(
+                query=q, found=True, values={vocab.TAXON_NAMES: _taxon_names(taxon)}
+            )
+
+        return Batch("", queries).records(taxids, found, build)
 
     async def list_orthologs(
         self, queries: list[dict[str, Any]], *, taxon_filter: str | None = None
