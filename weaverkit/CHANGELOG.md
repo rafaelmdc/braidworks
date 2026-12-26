@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Say when a UniProt accession was merged, demerged or deleted (#465) (#597)
 - Add gene and protein sequences to NCBI (#464) (#596)
 - Add gene positions, CheckM genome quality, gene from a RefSeq protein and a taxon's names to NCBI (#464) (#594)
 
