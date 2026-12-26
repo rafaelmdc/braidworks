@@ -53,7 +53,7 @@ Registered bridge keys — what links weavers together.
 | `reaction.reactome.id` | Reactome reaction-like event stable identifier; produced by recursive pathway listing and consumed by describe_reaction. | `REACT` · `biolink:MolecularActivity` | `reactome:list_reactions` | `reactome:describe_reaction` |
 | `reaction.rhea.id` | A Rhea reaction id. | `RHEA` · `biolink:MolecularActivity` | — | — |
 | `reaction.vmh.id` | Observed VMH reaction abbreviation; produced by AGORA list_reactions and consumed by describe_reaction. | `vmh.reaction` · `biolink:MolecularActivity` | `agora:list_reactions` | `agora:describe_reaction` |
-| `refseq.protein.id` | NCBI RefSeq protein accession (NP_/XP_) for one protein. | `refseq` · `biolink:Protein` | `uniprot:map_from_accession` | `ncbi:ncbi.map_to_gene`, `uniprot:map_to_accession` |
+| `refseq.protein.id` | NCBI RefSeq protein accession (NP_/XP_) for one protein. | `refseq` · `biolink:Protein` | `uniprot:map_from_accession` | `ncbi:ncbi.map_to_gene`, `ncbi:ncbi.describe_protein`, `uniprot:map_to_accession` |
 | `string.id` | Taxon-scoped STRING protein ID; produced by STRING interactions and UniProt mapping. | `string` · `biolink:Protein` | `string:list_interactions`, `uniprot:map_from_accession` | `uniprot:map_to_accession` |
 | `structure.alphafold.model_id` | Version-qualified AlphaFold entry (entryId@vN); produced by list_models, consumed by describe_prediction. | no prefix | `alphafold:list_models` | `alphafold:describe_prediction` |
 | `wikidata.qid` | Wikidata item id (Qxxxx) for one taxon — joins Wikidata/Wikipedia datasets. | `WIKIDATA` | `wikidata:resolve_taxon`, `wikidata:map_from_taxid` | `wikidata:describe_taxon` |
@@ -85,6 +85,8 @@ Descriptive payload fields; nothing joins on them.
 | `gene.ortholog.records` | This gene's orthologs — gene id, symbol, organism. | — | `ncbi:ncbi.list_orthologs` | — |
 | `gene.product.coverage` | Completion and observed/returned transcript counts for NCBI product reports. | — | `ncbi:ncbi.describe_gene` | — |
 | `gene.product.records` | The transcripts and proteins this gene makes — accessions and names. | — | `ncbi:ncbi.describe_gene` | — |
+| `gene.protein.sequence.records` | The protein sequences this gene makes — RefSeq accession, isoform, amino acids. | — | `ncbi:ncbi.describe_gene` | — |
+| `gene.sequence.records` | This gene's nucleotide sequence in each annotated assembly — location and bases. | — | `ncbi:ncbi.describe_gene` | — |
 | `gene.type` | What kind of gene this is — protein_coding, ncRNA, pseudo, … | — | `ncbi:ncbi.describe_gene` | — |
 | `genome.assembly.count` | How many genome assemblies exist for this organism. | — | `ncbi:ncbi.list_genomes` | — |
 | `genome.assembly.detail` | Full detail of one assembly — submitter, dates, length/GC/N50, gene counts. | — | `ncbi:ncbi.describe_genome` | — |
@@ -197,6 +199,9 @@ Descriptive payload fields; nothing joins on them.
 | `protein.uniprot.mapping.records` | The ids this protein mapped to — id plus reviewed/db. | — | `uniprot:map_to_accession`, `uniprot:map_from_accession` | — |
 | `reaction.reactome.detail` | Source reaction participants, literature, curation and inference assertions. | — | `reactome:describe_reaction` | — |
 | `reaction.vmh.record` | VMH reaction annotation and observed model membership with database provenance. | — | `agora:describe_reaction` | — |
+| `refseq.protein.name` | The name NCBI gives one RefSeq protein. | — | `ncbi:ncbi.describe_protein` | — |
+| `refseq.protein.organism` | The source organism of one RefSeq protein. | — | `ncbi:ncbi.describe_protein` | — |
+| `refseq.protein.sequence` | The amino-acid sequence of one RefSeq protein. | — | `ncbi:ncbi.describe_protein` | — |
 | `structure.alphafold.confidence` | Observed PAE/pLDDT references with model version, coverage and metric semantics. | — | `alphafold:describe_model`, `alphafold:describe_prediction` | — |
 | `structure.alphafold.entry_id` | This protein's AlphaFold model id. | no prefix | `alphafold:describe_model`, `alphafold:describe_prediction` | — |
 | `structure.alphafold.mean_plddt` | The AlphaFold model's mean pLDDT confidence, 0–100. | — | `alphafold:describe_model`, `alphafold:describe_prediction` | — |

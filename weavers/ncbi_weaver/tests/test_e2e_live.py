@@ -340,3 +340,17 @@ async def test_live_audit_adds():
     kinds = {(n["name"], n["kind"]) for n in names[vocab.TAXON_NAMES]}
     assert ("Faecalibacterium prausnitzii", "scientific name") in kinds
     assert ("Fusobacterium prausnitzii", "homotypic synonym") in kinds
+
+
+async def test_live_sequences():
+    """API drift check for #464's sequences: TP53's gene and proteins, one RefSeq protein."""
+    gene = await _live(vocab.DESCRIBE_GENE, vocab.GENE_ID, 7157, vocab.GENE_SEQUENCES_GROUP)
+    assert any(r["location"].startswith("NC_000017") for r in gene[vocab.GENE_SEQUENCES])
+    proteins = {r["accession"]: r for r in gene[vocab.GENE_PROTEIN_SEQUENCES]}
+    assert proteins["NP_000537.3"]["sequence"].startswith("MEEPQSDPSV")
+
+    protein = await _live(
+        vocab.DESCRIBE_PROTEIN, vocab.REFSEQ_PROTEIN_ID, "NP_000537.3", vocab.PROTEIN_OUTPUTS
+    )
+    assert len(protein[vocab.PROTEIN_SEQUENCE]) == 393  # p53 isoform a
+    assert protein[vocab.PROTEIN_ORGANISM] == "Homo sapiens"

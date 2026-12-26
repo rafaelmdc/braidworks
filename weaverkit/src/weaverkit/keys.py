@@ -160,6 +160,11 @@ OUTPUT_KEYS: dict[str, str] = {
     "gene.product.coverage": "Completion and observed/returned transcript counts for NCBI product reports.",
     "gene.ortholog.count": "How many orthologs this gene has across organisms.",
     "gene.ortholog.records": "This gene's orthologs — gene id, symbol, organism.",
+    "gene.sequence.records": "This gene's nucleotide sequence in each annotated assembly — location and bases.",
+    "gene.protein.sequence.records": "The protein sequences this gene makes — RefSeq accession, isoform, amino acids.",
+    "refseq.protein.sequence": "The amino-acid sequence of one RefSeq protein.",
+    "refseq.protein.name": "The name NCBI gives one RefSeq protein.",
+    "refseq.protein.organism": "The source organism of one RefSeq protein.",
     "gene.location.records": "Where this gene lies in each annotated assembly — sequence, chromosome, start, end, strand.",
     "ncbi.taxon.names": "Every name NCBI records for this taxon — scientific, synonyms, informal and common names, with authority.",
     # microbe trait outputs (example_weaver / bacdive_weaver / future trait weavers)

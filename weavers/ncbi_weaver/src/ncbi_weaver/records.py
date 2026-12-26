@@ -132,4 +132,5 @@ _OPERATIONS = {
     vocab.LIST_ORTHOLOGS: "list_orthologs",
     vocab.MAP_TO_GENE: "map_to_gene",
     vocab.DESCRIBE_TAXON_NAMES: "describe_taxon_names",
+    vocab.DESCRIBE_PROTEIN: "describe_protein",
 }

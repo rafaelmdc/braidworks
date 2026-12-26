@@ -37,9 +37,10 @@ ncbi	ncbi.list_children	resolver	optional	local;api	ncbi.taxon.id	ncbi.taxon.id;
 ncbi	ncbi.list_genomes	resolver	optional	api	ncbi.taxon.id	genome.accession;genome.assembly.count;genome.assembly.records	
 ncbi	ncbi.describe_genome	resolver	optional	api	genome.accession	genome.assembly.title;genome.assembly.level;genome.assembly.organism;genome.assembly.detail;genome.checkm.completeness;genome.checkm.contamination;genome.sequence.records;genome.sequence.coverage	
 ncbi	ncbi.resolve_gene	resolver	optional	api	protein.query	gene.ncbi.id;gene.symbol;gene.name;gene.organism	
-ncbi	ncbi.describe_gene	resolver	optional	api	gene.ncbi.id	gene.symbol;gene.name;gene.type;gene.organism;gene.detail;gene.location.records;gene.product.records;gene.product.coverage	
+ncbi	ncbi.describe_gene	resolver	optional	api	gene.ncbi.id	gene.symbol;gene.name;gene.type;gene.organism;gene.detail;gene.location.records;gene.product.records;gene.product.coverage;gene.sequence.records;gene.protein.sequence.records	
 ncbi	ncbi.list_orthologs	resolver	optional	api	gene.ncbi.id	gene.ncbi.id;gene.ortholog.count;gene.ortholog.records	
 ncbi	ncbi.map_to_gene	resolver	optional	api	refseq.protein.id	gene.ncbi.id;gene.symbol	
+ncbi	ncbi.describe_protein	resolver	optional	api	refseq.protein.id	refseq.protein.sequence;refseq.protein.name;refseq.protein.organism	
 ncbi	ncbi.describe_taxon_names	resolver	optional	api	ncbi.taxon.id	ncbi.taxon.names	
 pdbe	list_structures	lookup	none	api	protein.uniprot.accession	pdb.id;structure.pdb.ids;structure.pdb.count;structure.pdb.records	
 pdbe	describe_structure	lookup	none	api	pdb.id	structure.pdb.title;structure.pdb.method;structure.pdb.release_date;structure.pdb.detail;structure.pdb.quality;structure.pdb.entities;structure.pdb.assemblies;structure.pdb.ligands;structure.pdb.mappings;structure.pdb.residues;structure.pdb.coordinates	

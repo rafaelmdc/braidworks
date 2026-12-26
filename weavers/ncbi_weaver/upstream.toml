@@ -145,8 +145,8 @@ decided = "2026-12-23"
 [[call]]
 id = "GET /gene/id/{gene_ids}/download"
 summary = "Get a gene data package by GeneID"
-decision = "add"
-reason = "gene and protein sequences (FASTA): the sequence gap competitors cover (gget, biomaRt, BioServices)"
+decision = "used"
+capability = "ncbi.describe_gene"
 decided = "2026-12-26"
 
 [[call]]
@@ -159,8 +159,8 @@ decided = "2026-12-23"
 [[call]]
 id = "GET /protein/accession/{accessions}/download"
 summary = "Get a prokaryote gene data package by RefSeq protein accession"
-decision = "add"
-reason = "protein sequences by RefSeq accession, with the gene sequences"
+decision = "used"
+capability = "ncbi.describe_protein"
 decided = "2026-12-26"
 
 [[call]]

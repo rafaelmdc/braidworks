@@ -15,9 +15,10 @@ Exact source outputs, coverage and implementation constraints. Start with
 | `ncbi.list_genomes` | `ncbi.taxon.id` | `genomes`; expands `genome.accession` | `api` | `reference_only`, `annotated_only`, `assembly_level` |
 | `ncbi.describe_genome` | `genome.accession` | `assembly`, `sequences` | `api` | — |
 | `ncbi.resolve_gene` | `protein.query` | `gene` | `api` | `taxon` |
-| `ncbi.describe_gene` | `gene.ncbi.id` | `summary`, `products` | `api` | — |
+| `ncbi.describe_gene` | `gene.ncbi.id` | `summary`, `products`, `sequences` | `api` | — |
 | `ncbi.list_orthologs` | `gene.ncbi.id` | `orthologs`; expands `gene.ncbi.id` | `api` | `taxon_filter` |
 | `ncbi.map_to_gene` | `refseq.protein.id` | `gene` | `api` | — |
+| `ncbi.describe_protein` | `refseq.protein.id` | `sequence` | `api` | — |
 | `ncbi.describe_taxon_names` | `ncbi.taxon.id` | `names` | `api` | — |
 <!-- weaverkit:capabilities:end -->
 

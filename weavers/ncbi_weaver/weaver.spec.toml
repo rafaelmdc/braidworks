@@ -7,7 +7,7 @@ db_name = "ncbi"
 weaver_id = "ncbi"
 kind = "resolver"
 title = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
-version = "0.5.0"
+version = "0.5.1"
 license = "Public Domain"
 citation = "https://doi.org/10.1093/nar/gkag1211"
 bibtex = '''
@@ -232,7 +232,7 @@ id = "ncbi.describe_gene"
 consumes = ["gene.ncbi.id"]
 backends = ["api"]
 max_batch_size = 1000
-lists = ["gene.location.records"]
+lists = ["gene.location.records", "gene.sequence.records", "gene.protein.sequence.records"]
 
   [[capability.group]]
   id = "summary"
@@ -241,6 +241,11 @@ lists = ["gene.location.records"]
   [[capability.group]]
   id = "products"
   outputs = ["gene.product.records", "gene.product.coverage"]
+
+  # Gene and protein FASTA from gene/id/{ids}/download, one zip per chunk (#464).
+  [[capability.group]]
+  id = "sequences"
+  outputs = ["gene.sequence.records", "gene.protein.sequence.records"]
 
 # ncbi.list_orthologs: one NCBI gene id -> its ortholog gene ids across taxa. gene.ncbi.id
 # is a set output (the fan dimension): "this gene -> its ortholog in every species". API-only.
@@ -273,6 +278,18 @@ max_batch_size = 1000
   [[capability.group]]
   id = "gene"
   outputs = ["gene.ncbi.id", "gene.symbol"]
+
+# ncbi.describe_protein: a RefSeq protein accession -> its sequence, name and organism
+# (#464). API-only: protein/accession/{accs}/download, FASTA in a zip.
+[[capability]]
+id = "ncbi.describe_protein"
+consumes = ["refseq.protein.id"]
+backends = ["api"]
+max_batch_size = 1000
+
+  [[capability.group]]
+  id = "sequence"
+  outputs = ["refseq.protein.sequence", "refseq.protein.name", "refseq.protein.organism"]
 
 # ncbi.describe_taxon_names: a taxid -> every name NCBI records for it (#464). API-only:
 # taxonomy/taxon/{taxons}/name_report.

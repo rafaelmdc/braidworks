@@ -22,7 +22,10 @@ The HTTP client is injectable (``client=``) so tests drive it with an
 
 from __future__ import annotations
 
+import io
 import logging
+import re
+import zipfile
 from collections.abc import AsyncIterator, Awaitable, Callable
 from copy import deepcopy
 from dataclasses import replace
@@ -253,6 +256,31 @@ def _rescore(query: str, name: str | None) -> float:
     return float(fuzz.token_set_ratio(query.lower(), name.lower()))
 
 
+_SEQUENCE_CHUNK = 50  # genes or proteins per FASTA download (sequences can be long)
+_HEADER_TAG = re.compile(r"\[(\w+)=([^\]]*)\]")
+
+
+def _fasta(text: str) -> list[tuple[str, str]]:
+    """FASTA text -> (header without ``>``, sequence) pairs, in file order."""
+    records: list[tuple[str, list[str]]] = []
+    for line in text.splitlines():
+        if line.startswith(">"):
+            records.append((line[1:].strip(), []))
+        elif records and line.strip():
+            records[-1][1].append(line.strip())
+    return [(header, "".join(parts)) for header, parts in records]
+
+
+def _zip_text(content: bytes, name: str) -> str:
+    """One data file of an NCBI Datasets download, or "" when the zip has none."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as z:
+            path = f"ncbi_dataset/data/{name}"
+            return z.read(path).decode() if path in z.namelist() else ""
+    except zipfile.BadZipFile as exc:
+        raise InvalidResponse("NCBI download is not a zip archive") from exc
+
+
 _NAME_KINDS = (
     ("homotypic_synonyms", "homotypic synonym"),
     ("heterotypic_synonyms", "heterotypic synonym"),
@@ -347,6 +375,7 @@ class DatasetsV2Backend(ApiBackend):
         vocab.LIST_ORTHOLOGS,
         vocab.MAP_TO_GENE,
         vocab.DESCRIBE_TAXON_NAMES,
+        vocab.DESCRIBE_PROTEIN,
     )
     async def run(self, batch: Batch) -> list[Any]:
         """Every API capability, through the routing the local backend shares."""
@@ -894,6 +923,7 @@ class DatasetsV2Backend(ApiBackend):
         a genuinely per-gene endpoint, are fetched together.
         """
         want_products = "products" in groups
+        want_sequences = "sequences" in groups
         gids = [str(q.get(vocab.GENE_ID, "") or "").strip() for q in queries]
         summaries = await self.lookup(
             gids, self._gene_reports, chunk_size=_GENE_ID_CHUNK, source="NCBI report"
@@ -913,11 +943,26 @@ class DatasetsV2Backend(ApiBackend):
                 not_found_is_miss=False,
             )
 
+        sequences = None
+        if want_sequences:
+            sequences = await self.lookup(
+                sorted(summaries.payloads),
+                self._gene_sequences,
+                chunk_size=_SEQUENCE_CHUNK,
+                source="NCBI gene sequences",
+                not_found_is_miss=False,
+            )
+
         def build(q: dict[str, Any], gene: dict[str, Any]) -> LookupRecord:
             gid = str(q.get(vocab.GENE_ID, "") or "").strip()
-            if products is not None and gid in products.failed:
-                return LookupRecord(query=q, error=products.failed[gid])
+            for part in (products, sequences):
+                if part is not None and gid in part.failed:
+                    return LookupRecord(query=q, error=part.failed[gid])
             values = self._gene_summary(gene)
+            if sequences is not None:
+                found = sequences.get(gid) if gid in sequences else {}
+                values[vocab.GENE_SEQUENCES] = found.get("genes", [])
+                values[vocab.GENE_PROTEIN_SEQUENCES] = found.get("proteins", [])
             if products is not None and gid in products:
                 rows = products.get(gid)
                 values[vocab.GENE_PRODUCTS] = rows
@@ -964,6 +1009,66 @@ class DatasetsV2Backend(ApiBackend):
                         }
                     )
         return out
+
+    async def _gene_sequences(self, gids: list[str]) -> dict[str, dict[str, list]]:
+        """Gene and protein FASTA for one chunk of gene ids, in one download, mapped back
+        by each header's ``[GeneID=…]``. Every requested id gets an entry (empty when
+        NCBI has no sequence for it)."""
+        resp = await self.http.get(
+            f"/gene/id/{','.join(gids)}/download",
+            params=[("include_annotation_type", "FASTA_GENE"),
+                    ("include_annotation_type", "FASTA_PROTEIN")],
+        )  # fmt: skip
+        resp.raise_for_status()
+        out: dict[str, dict[str, list]] = {g: {"genes": [], "proteins": []} for g in gids}
+        for file, kind in (("gene.fna", "genes"), ("protein.faa", "proteins")):
+            for header, sequence in _fasta(_zip_text(resp.content, file)):
+                tags = dict(_HEADER_TAG.findall(header))
+                if tags.get("GeneID") not in out:
+                    continue
+                first = header.split(" ", 1)[0]
+                if kind == "genes":
+                    row = {"location": first, "sequence": sequence}
+                else:
+                    row = {"accession": first, "isoform": tags.get("isoform"), "sequence": sequence}
+                out[tags["GeneID"]][kind].append(row)
+        return out
+
+    async def describe_protein(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
+        """RefSeq protein accessions -> sequence, name and organism, from chunked
+        ``protein/accession/{accs}/download`` requests mapped back by accession."""
+        accs = [str(q.get(vocab.REFSEQ_PROTEIN_ID, "") or "").strip() for q in queries]
+
+        async def request(chunk: list[str]) -> dict[str, dict[str, Any]]:
+            resp = await self.http.get(
+                f"/protein/accession/{','.join(quote(a, safe='') for a in chunk)}/download",
+                params={"include_annotation_type": "FASTA_PROTEIN"},
+            )
+            resp.raise_for_status()
+            out: dict[str, dict[str, Any]] = {}
+            for header, sequence in _fasta(_zip_text(resp.content, "protein.faa")):
+                accession, _, title = header.partition(" ")
+                if accession not in chunk:
+                    continue
+                name, organism = title, None
+                if title.endswith("]") and " [" in title:
+                    name, _, organism = title[:-1].rpartition(" [")
+                out[accession] = {
+                    vocab.PROTEIN_SEQUENCE: sequence,
+                    vocab.PROTEIN_NAME: name or None,
+                    vocab.PROTEIN_ORGANISM: organism,
+                }
+            return out
+
+        found = await self.lookup(
+            sorted({a for a in accs if a}), request, chunk_size=_SEQUENCE_CHUNK,
+            source="NCBI protein sequences",
+        )  # fmt: skip
+
+        def build(q: dict[str, Any], values: dict[str, Any]) -> LookupRecord:
+            return LookupRecord(query=q, found=True, values=dict(values))
+
+        return Batch("", queries).records(accs, found, build)
 
     async def map_to_gene(self, queries: list[dict[str, Any]]) -> list[LookupRecord]:
         """RefSeq protein accessions -> their NCBI gene, in chunked multi-accession
