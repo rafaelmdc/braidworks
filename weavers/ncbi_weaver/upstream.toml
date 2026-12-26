@@ -145,9 +145,9 @@ decided = "2026-12-23"
 [[call]]
 id = "GET /gene/id/{gene_ids}/download"
 summary = "Get a gene data package by GeneID"
-decision = "later"
-reason = "gene and protein sequences (FASTA), a #464 candidate; needs a sequence output"
-decided = "2026-12-23"
+decision = "add"
+reason = "gene and protein sequences (FASTA): the sequence gap competitors cover (gget, biomaRt, BioServices)"
+decided = "2026-12-26"
 
 [[call]]
 id = "POST /gene/download"
@@ -159,9 +159,9 @@ decided = "2026-12-23"
 [[call]]
 id = "GET /protein/accession/{accessions}/download"
 summary = "Get a prokaryote gene data package by RefSeq protein accession"
-decision = "later"
-reason = "protein sequences by RefSeq accession, with the gene sequence candidate in #464"
-decided = "2026-12-23"
+decision = "add"
+reason = "protein sequences by RefSeq accession, with the gene sequences"
+decided = "2026-12-26"
 
 [[call]]
 id = "POST /protein/accession/download"

@@ -8,7 +8,7 @@ literature. What was read, and where: [sources-checked.md](sources-checked.md).
 
 | Source | Calls | Used | Add | Later | Skip | Adds |
 | --- | --- | --- | --- | --- | --- | --- |
-| [NCBI](ncbi.md) | 111 | 10 | 3 | 34 | 64 | gene from a RefSeq accession; every name a taxon has had; *fields:* gene position, CheckM genome quality |
+| [NCBI](ncbi.md) | 111 | 10 | 5 | 32 | 64 | gene from a RefSeq accession; every name a taxon has had; gene and protein sequences; *fields:* gene position, CheckM genome quality |
 | [UniProt](uniprot.md) | 63 | 5 | 1 | 16 | 41 | an accession's status (merged, deleted) |
 | [PDBe](pdbe.md) | 197 | 8 | 1 | 71 | 117 | small molecules bound to a protein |
 | [AlphaFold DB](alphafold.md) | 10 | 1 | 1 | 7 | 1 | AlphaMissense variant-effect scores |
@@ -24,7 +24,7 @@ literature. What was read, and where: [sources-checked.md](sources-checked.md).
 | [Wikidata](wikidata.md) | 76 | 2 | 0 | 3 | 71 | *field:* a taxon's identifiers in other databases |
 | [Wikipedia](wikipedia.md) | 13 | 1 | 0 | 2 | 10 | none |
 | [AGORA2 / VMH](agora.md) | 11 | 2 | 1 | 4 | 4 | a microbe's carbon sources and fermentation products |
-| **Total** | **760** | **61** | **14** | **206** | **479** | 14 new calls, plus 6 fields and 1 parameter value from calls already made |
+| **Total** | **760** | **61** | **16** | **204** | **479** | 16 new calls, plus 6 fields and 1 parameter value from calls already made |
 
 Most skips are website support (diagrams, images, widgets), file downloads of reports we
 already read, single-entry forms of batched calls, and editing or curator tools.
@@ -43,8 +43,8 @@ already read, single-entry forms of batched calls, and editing or curator tools.
 | BioContextAI | STRING, Reactome | an MCP registry of 91 servers | provenance; the microbiome sources |
 
 Three gaps recur across competitors:
-1. **Sequences** (gget, biomaRt, BioServices). Decided *later* for NCBI and UniProt: a
-   sequence is a new kind of output.
+1. **Sequences** (gget, biomaRt, BioServices). UniProt already returns a protein's
+   sequence (`protein.sequence`); NCBI's gene and RefSeq protein sequences are now adds (#464).
 2. **Enrichment analysis** (ToolUniverse via Reactome, gget via Enrichr, STRING's own).
    Whether Braidworks runs analyses is #481.
 3. **Sources Braidworks does not have** (Ensembl, KEGG, ChEMBL). #480, checked against
