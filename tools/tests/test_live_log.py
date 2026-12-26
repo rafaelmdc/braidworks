@@ -96,3 +96,16 @@ class WatchVerdictTests(unittest.TestCase):
         self.assertEqual(rows["gtdb"]["finding_keys"], "known-answer:answer-failed shape:removed")
         self.assertEqual(rows["bacdive"]["verdict"], "healthy")
         self.assertEqual(rows["agora"]["verdict"], "")  # no API backend: no verdict
+
+
+class SubtestCountTests(unittest.TestCase):
+    def test_a_summary_with_subtests_is_read(self):
+        # NCBI's suite uses subtests: two-word counts broke the pattern, so it read 0 passed
+        line = "296 passed, 1 skipped, 10 subtests passed in 189.02s (0:03:09)"
+        log = "\n".join([
+            f"{P}make[1]: Entering directory '{ROOT}/weavers/ncbi_weaver'",
+            f"{P}{line}",
+            f"{P}make[1]: Leaving directory '{ROOT}/weavers/ncbi_weaver'",
+        ])  # fmt: skip
+        (row,) = live_log.parse(log, ["ncbi"])
+        self.assertEqual((row["result"], row["passed"], row["skipped"]), ("passed", 296, 1))

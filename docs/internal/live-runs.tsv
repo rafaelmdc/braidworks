@@ -151,7 +151,7 @@ run_date	run_id	commit	source	result	passed	failed	skipped	detail	verdict	findin
 2026-12-15	49428143261	790d86c	gmrepo	passed	74	0	0			
 2026-12-15	49428143261	790d86c	gtdb	passed	101	0	0			
 2026-12-15	49428143261	790d86c	mondo	passed	63	0	0			
-2026-12-15	49428143261	790d86c	ncbi	passed	0	0	0			
+2026-12-15	49428143261	790d86c	ncbi	passed	277	0	0			
 2026-12-15	49428143261	790d86c	pdbe	passed	68	0	0			
 2026-12-15	49428143261	790d86c	quickgo	passed	87	0	0			
 2026-12-15	49428143261	790d86c	reactome	passed	66	0	0			
@@ -167,7 +167,7 @@ run_date	run_id	commit	source	result	passed	failed	skipped	detail	verdict	findin
 2026-12-21	50817800702	810fac1	gmrepo	passed	79	0	0			
 2026-12-21	50817800702	810fac1	gtdb	passed	107	0	0		healthy	
 2026-12-21	50817800702	810fac1	mondo	passed	68	0	0		healthy	
-2026-12-21	50817800702	810fac1	ncbi	passed	0	0	0		healthy	
+2026-12-21	50817800702	810fac1	ncbi	passed	296	0	1		healthy	
 2026-12-21	50817800702	810fac1	pdbe	unavailable	70	0	1	upstream connectivity — green-light if expected: SIFTS error: ConnectError: All connection attempts failed	healthy	
 2026-12-21	50817800702	810fac1	quickgo	passed	96	0	0		healthy	
 2026-12-21	50817800702	810fac1	reactome	passed	69	0	0		healthy	
