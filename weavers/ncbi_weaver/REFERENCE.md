@@ -17,6 +17,8 @@ Exact source outputs, coverage and implementation constraints. Start with
 | `ncbi.resolve_gene` | `protein.query` | `gene` | `api` | `taxon` |
 | `ncbi.describe_gene` | `gene.ncbi.id` | `summary`, `products` | `api` | — |
 | `ncbi.list_orthologs` | `gene.ncbi.id` | `orthologs`; expands `gene.ncbi.id` | `api` | `taxon_filter` |
+| `ncbi.map_to_gene` | `refseq.protein.id` | `gene` | `api` | — |
+| `ncbi.describe_taxon_names` | `ncbi.taxon.id` | `names` | `api` | — |
 <!-- weaverkit:capabilities:end -->
 
 These are the current declared capabilities. Output groups select fields computed
