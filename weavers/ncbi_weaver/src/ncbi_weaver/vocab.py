@@ -53,6 +53,11 @@ GENE_DETAIL = "gene.detail"
 GENE_PRODUCT_COVERAGE = "gene.product.coverage"
 GENE_PRODUCTS = "gene.product.records"
 GENE_LOCATIONS = "gene.location.records"
+GENE_SEQUENCES = "gene.sequence.records"
+GENE_PROTEIN_SEQUENCES = "gene.protein.sequence.records"
+PROTEIN_SEQUENCE = "refseq.protein.sequence"
+PROTEIN_NAME = "refseq.protein.name"
+PROTEIN_ORGANISM = "refseq.protein.organism"
 REFSEQ_PROTEIN_ID = "refseq.protein.id"  # input to map_to_gene
 TAXON_NAMES = "ncbi.taxon.names"
 ORTHOLOG_COUNT = "gene.ortholog.count"
@@ -72,7 +77,7 @@ LINEAGE_OUTPUTS = frozenset({LINEAGE, SPECIES_ID})
 TAXID_CORE_OUTPUTS = frozenset({SCIENTIFIC_NAME, TAXON_RANK, PARENT_ID})
 
 WEAVER_ID = "ncbi"
-WEAVER_VERSION = "0.5.0"
+WEAVER_VERSION = "0.5.1"
 WEAVER_TITLE = "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -95,6 +100,7 @@ RESOLVE_GENE = "ncbi.resolve_gene"
 DESCRIBE_GENE = "ncbi.describe_gene"
 LIST_ORTHOLOGS = "ncbi.list_orthologs"
 MAP_TO_GENE = "ncbi.map_to_gene"
+DESCRIBE_PROTEIN = "ncbi.describe_protein"
 
 # NCBI Datasets v2 caps batch requests at 1000 taxons; the local backend handles
 # any size, so the stricter API limit governs the shared capability.
@@ -241,7 +247,9 @@ RESOLVE_GENE_OUTPUTS = frozenset({GENE_ID, GENE_SYMBOL, GENE_NAME, GENE_ORGANISM
 GENE_SUMMARY_GROUP = frozenset(
     {GENE_SYMBOL, GENE_NAME, GENE_TYPE, GENE_ORGANISM, GENE_DETAIL, GENE_LOCATIONS}
 )
+GENE_SEQUENCES_GROUP = frozenset({GENE_SEQUENCES, GENE_PROTEIN_SEQUENCES})
 MAP_TO_GENE_OUTPUTS = frozenset({GENE_ID, GENE_SYMBOL})
+PROTEIN_OUTPUTS = frozenset({PROTEIN_SEQUENCE, PROTEIN_NAME, PROTEIN_ORGANISM})
 TAXON_NAMES_OUTPUTS = frozenset({TAXON_NAMES})
 GENE_PRODUCTS_GROUP = frozenset({GENE_PRODUCTS, GENE_PRODUCT_COVERAGE})
 ORTHOLOG_OUTPUTS = frozenset({GENE_ID, ORTHOLOG_COUNT, ORTHOLOG_RECORDS})
@@ -283,12 +291,13 @@ def describe_gene_capability(*, backends: tuple[str, ...]) -> Capability:
     return Capability(
         id=DESCRIBE_GENE,
         consumes=frozenset({GENE_ID}),
-        produces=GENE_SUMMARY_GROUP | GENE_PRODUCTS_GROUP,
+        produces=GENE_SUMMARY_GROUP | GENE_PRODUCTS_GROUP | GENE_SEQUENCES_GROUP,
         output_groups=(
             OutputGroup(id="summary", outputs=GENE_SUMMARY_GROUP),
             OutputGroup(id="products", outputs=GENE_PRODUCTS_GROUP),
+            OutputGroup(id="sequences", outputs=GENE_SEQUENCES_GROUP),
         ),
-        lists=frozenset({GENE_LOCATIONS}),
+        lists=frozenset({GENE_LOCATIONS, GENE_SEQUENCES, GENE_PROTEIN_SEQUENCES}),
         backends=backends,
         max_batch_size=MAX_BATCH_SIZE,
     )
@@ -337,6 +346,19 @@ def map_to_gene_capability(*, backends: tuple[str, ...]) -> Capability:
     )
 
 
+def describe_protein_capability(*, backends: tuple[str, ...]) -> Capability:
+    """``ncbi.describe_protein``: a RefSeq protein accession -> its sequence, name and
+    organism. API-only: ``protein/accession/{accs}/download`` (FASTA in a zip)."""
+    return Capability(
+        id=DESCRIBE_PROTEIN,
+        consumes=frozenset({REFSEQ_PROTEIN_ID}),
+        produces=PROTEIN_OUTPUTS,
+        output_groups=(OutputGroup(id="sequence", outputs=PROTEIN_OUTPUTS),),
+        backends=backends,
+        max_batch_size=MAX_BATCH_SIZE,
+    )
+
+
 def describe_taxon_names_capability(*, backends: tuple[str, ...]) -> Capability:
     """``ncbi.describe_taxon_names``: a taxid -> every name NCBI records for it.
 
@@ -361,6 +383,8 @@ TYPE_DESCRIPTIONS = {
     "gene.detail": "Full record of this gene — symbol, description, type, chromosomes, synonyms, xrefs.",
     "gene.location.records": "Where this gene lies in each annotated assembly — sequence, chromosome, start, end, strand.",
     "gene.name": "The full name of this gene.",
+    "gene.protein.sequence.records": "The protein sequences this gene makes — RefSeq accession, isoform, amino acids.",
+    "gene.sequence.records": "This gene's nucleotide sequence in each annotated assembly — location and bases.",
     "gene.ncbi.id": "NCBI Gene id for one gene.",
     "gene.organism": "The source organism of this gene.",
     "gene.ortholog.count": "How many orthologs this gene has across organisms.",
@@ -399,6 +423,9 @@ TYPE_DESCRIPTIONS = {
     "organism.scientific_name": "An organism's canonical scientific name — joins clade-keyed datasets.",
     "protein.query": "The text you start from — a gene symbol, protein name, or accession.",
     "refseq.protein.id": "NCBI RefSeq protein accession (NP_/XP_) for one protein.",
+    "refseq.protein.name": "The name NCBI gives one RefSeq protein.",
+    "refseq.protein.organism": "The source organism of one RefSeq protein.",
+    "refseq.protein.sequence": "The amino-acid sequence of one RefSeq protein.",
 }
 
 
@@ -470,6 +497,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
         capabilities.append(list_orthologs_capability(backends=("api",)))
         capabilities.append(map_to_gene_capability(backends=("api",)))
         capabilities.append(describe_taxon_names_capability(backends=("api",)))
+        capabilities.append(describe_protein_capability(backends=("api",)))
     return WeaverManifest(
         weaver_id=WEAVER_ID,
         version=WEAVER_VERSION,
