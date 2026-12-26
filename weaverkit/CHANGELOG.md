@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Add gene and protein sequences to NCBI (#464) (#596)
 - Add gene positions, CheckM genome quality, gene from a RefSeq protein and a taxon's names to NCBI (#464) (#594)
 
 ## 0.46.1 (2026-12-25)
