@@ -9,6 +9,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 | Capability | Input types | Output groups / expandable keys | Backends | Parameters |
 |---|---|---|---|---|
 | `list_structures` | `protein.uniprot.accession` | `summary`, `full`; expands `pdb.id` | `api` | — |
+| `list_ligands` | `protein.uniprot.accession` | `ligands` | `api` | — |
 | `describe_structure` | `pdb.id` | `detail`, `quality`, `entities`, `assemblies`, `ligands`, `mappings`, `residues`, `coordinates` | `api` | — |
 <!-- weaverkit:capabilities:end -->
 

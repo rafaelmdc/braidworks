@@ -10,7 +10,7 @@ db_name = "pdbe"
 weaver_id = "pdbe"
 kind = "lookup"
 title = "PDB experimental structures via PDBe (accession -> structures)"
-version = "0.2.7"
+version = "0.2.8"
 license = "CC0-1.0"
 citation = "https://doi.org/10.1093/nar/gkz990"
 bibtex = '''
@@ -97,6 +97,19 @@ set_outputs = ["pdb.id"]
   [[capability.group]]
   id = "full"
   outputs = ["structure.pdb.records"]
+
+# list_ligands (#466): a protein -> every small molecule seen bound to it in PDB
+# structures (GET /uniprot/ligands/{accession}; one accession per call, no POST form).
+[[capability]]
+id = "list_ligands"
+consumes = ["protein.uniprot.accession"]
+lists = ["protein.ligand.ids", "protein.ligand.records"]
+max_batch_size = 100
+chunk_size = 1
+
+  [[capability.group]]
+  id = "ligands"
+  outputs = ["protein.ligand.ids", "protein.ligand.records"]
 
 # The consumer of the fan dimension: one PDB id -> that structure's detail (PDBe
 # /pdb/entry/summary/{id}). Consumes pdb.id (what list_structures produces), so a

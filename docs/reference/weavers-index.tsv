@@ -43,6 +43,7 @@ ncbi	ncbi.map_to_gene	resolver	optional	api	refseq.protein.id	gene.ncbi.id;gene.
 ncbi	ncbi.describe_protein	resolver	optional	api	refseq.protein.id	refseq.protein.sequence;refseq.protein.name;refseq.protein.organism	
 ncbi	ncbi.describe_taxon_names	resolver	optional	api	ncbi.taxon.id	ncbi.taxon.names	
 pdbe	list_structures	lookup	none	api	protein.uniprot.accession	pdb.id;structure.pdb.ids;structure.pdb.count;structure.pdb.records	
+pdbe	list_ligands	lookup	none	api	protein.uniprot.accession	protein.ligand.ids;protein.ligand.records	
 pdbe	describe_structure	lookup	none	api	pdb.id	structure.pdb.title;structure.pdb.method;structure.pdb.release_date;structure.pdb.detail;structure.pdb.quality;structure.pdb.entities;structure.pdb.assemblies;structure.pdb.ligands;structure.pdb.mappings;structure.pdb.residues;structure.pdb.coordinates	
 quickgo	list_go_terms	lookup	none	api	protein.uniprot.accession	go.molecular_function;go.biological_process;go.cellular_component;go.term;go.count;go.records;go.annotation.records;go.annotation.coverage	
 quickgo	describe_go_term	lookup	none	api	go.term	go.term.name;go.term.aspect;go.term.definition;go.term.detail;go.term.relations;go.term.hierarchy	

@@ -948,9 +948,9 @@ decided = "2026-12-25"
 [[call]]
 id = "GET /uniprot/ligands/{uniprot_accession}"
 summary = "Get interacting small molecules for a UniProt accession"
-decision = "add"
-reason = "the small molecules bound to a protein across its structures (PDBe-KB); what drug and binding-site work starts from"
-decided = "2026-12-25"
+decision = "used"
+capability = "list_ligands"
+decided = "2026-12-26"
 
 [[call]]
 id = "GET /uniprot/interface_residues/{uniprot_accession}"
