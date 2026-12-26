@@ -15,7 +15,7 @@ db_name = "uniprot"
 weaver_id = "uniprot"
 kind = "lookup"
 title = "UniProt protein identity, exact sequence/annotation description and ID mapping"
-version = "0.2.21"
+version = "0.2.22"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkac1052"
 bibtex = '''
@@ -129,10 +129,12 @@ always_computed_groups = ["identity"]
 id = "describe_protein"
 consumes = ["protein.uniprot.accession"]
 max_batch_size = 25
+# An inactive accession (merged, demerged, deleted) answers its status and replacements (#465).
+lists = ["protein.uniprot.replaced_by"]
 always_computed_groups = ["identity"]
   [[capability.group]]
   id = "identity"
-  outputs = ["protein.uniprot.accession", "protein.name", "protein.gene", "protein.organism", "protein.reviewed", "ncbi.taxon.id", "protein.function", "protein.length"]
+  outputs = ["protein.uniprot.accession", "protein.name", "protein.gene", "protein.organism", "protein.reviewed", "ncbi.taxon.id", "protein.function", "protein.length", "protein.uniprot.status", "protein.uniprot.replaced_by"]
   [[capability.group]]
   id = "sequence"
   outputs = ["protein.sequence"]

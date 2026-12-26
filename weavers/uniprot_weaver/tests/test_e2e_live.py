@@ -228,3 +228,20 @@ async def test_live_describe_preserves_annotations_and_release():
         for comment in records["comments"]
         for text in comment.get("texts", [])
     )
+
+
+async def test_live_merged_accession_names_its_replacement():
+    """#465: Q8NHW0 was merged into Q8WZ73; describe_protein must say so."""
+    out = await build_uniprot_weaver().execute_batch(
+        "describe_protein",
+        [StrandSet.from_strands(a, [Strand("protein.uniprot.accession", a)]) for a in
+         ("Q8NHW0", "P04637")],
+        requested_outputs=frozenset({"protein.uniprot.status", "protein.uniprot.replaced_by"}),
+        backend="api",
+    )  # fmt: skip
+    for result in out:
+        skip_if_transient(result)
+    merged, active = ({s.type_id: s.value for s in r.strands} for r in out)
+    assert merged["protein.uniprot.status"] == "merged"
+    assert list(merged["protein.uniprot.replaced_by"]) == ["Q8WZ73"]
+    assert active["protein.uniprot.status"] == "active"

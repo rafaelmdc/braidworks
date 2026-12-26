@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "uniprot"
-WEAVER_VERSION = "0.2.21"
+WEAVER_VERSION = "0.2.22"
 WEAVER_TITLE = "UniProt protein identity, exact sequence/annotation description and ID mapping"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -55,6 +55,8 @@ TYPE_DESCRIPTIONS = {
     "protein.organism": "The organism this protein comes from.",
     "protein.query": "The text you start from — a gene symbol, protein name, or accession.",
     "protein.reviewed": "Whether this entry is reviewed (Swiss-Prot) or not (TrEMBL).",
+    "protein.uniprot.replaced_by": "The current UniProt accessions an inactive accession was merged or demerged into.",
+    "protein.uniprot.status": "Whether this UniProt accession is active, or was merged, demerged or deleted.",
     "protein.sequence": "Canonical UniProtKB entry amino-acid sequence; produced by describe_protein.",
     "protein.uniprot.accession": "UniProt accession for one protein — the main protein join key.",
     "protein.uniprot.mapping.count": "How many ids this protein mapped to.",
@@ -198,6 +200,8 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         "protein.reviewed",
                         "protein.sequence",
                         "protein.uniprot.accession",
+                        "protein.uniprot.replaced_by",
+                        "protein.uniprot.status",
                     }
                 ),
                 output_groups=(
@@ -213,6 +217,8 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                                 "protein.organism",
                                 "protein.reviewed",
                                 "protein.uniprot.accession",
+                                "protein.uniprot.replaced_by",
+                                "protein.uniprot.status",
                             }
                         ),
                     ),
@@ -224,6 +230,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 backends=backends,
                 max_batch_size=25,
                 always_computed_groups=frozenset({"identity"}),
+                lists=frozenset({"protein.uniprot.replaced_by"}),
             ),
             Capability(
                 id="map_to_accession",
