@@ -16,6 +16,8 @@ from uniprot_weaver.backends.validation import InvalidResponse, _object, _rows
 
 SEQUENCE = "protein.sequence"
 ANNOTATIONS = "protein.annotation.records"
+STATUS = "protein.uniprot.status"
+REPLACED_BY = "protein.uniprot.replaced_by"
 _CHUNK = 25
 _MAX_PAGES = 10
 
@@ -89,6 +91,19 @@ def describe_values(
     return values
 
 
+def inactive_values(entry: dict[str, Any]) -> tuple[dict[str, Any], tuple[str, ...]]:
+    """An inactive entry (merged, demerged, deleted): its status and replacements, and
+    a warning saying so. It has no name, organism or sequence to describe."""
+    acc = entry["primaryAccession"]
+    reason = _object(entry.get("inactiveReason") or {}, "inactiveReason")
+    status = str(reason.get("inactiveReasonType") or "inactive").lower()
+    targets = [t for t in reason.get("mergeDemergeTo") or [] if isinstance(t, str)]
+    into = {"merged": " into ", "demerged": " into "}.get(status, " to ")
+    note = status + (into + ", ".join(targets) if targets else "")
+    values = {"protein.uniprot.accession": acc, STATUS: status, REPLACED_BY: targets}
+    return values, (f"UniProt: {acc} is no longer an entry: {note}",)
+
+
 async def describe_batch(
     backend: ApiBackend,
     batch: Batch,
@@ -139,10 +154,14 @@ async def describe_batch(
                 if acc in out:
                     raise InvalidResponse("UniProt description repeats a primary accession")
                 try:
+                    if entry.get("entryType") == "Inactive":
+                        out[acc] = inactive_values(entry)
+                        continue
                     validate_entry(entry)
-                    out[acc] = describe_values(
+                    values = describe_values(
                         entry, groups, release, identity=extract_identity(entry)
                     )
+                    out[acc] = ({**values, STATUS: "active"}, ())
                 except InvalidResponse as exc:  # this accession alone
                     out[acc] = InvalidResponse(format_exc(exc))
         return out
@@ -154,7 +173,9 @@ async def describe_batch(
     ids = batch.keys("protein.uniprot.accession", normalize=key)
     found = await backend.lookup(ids, request, chunk_size=_CHUNK, source="UniProt description")
     return batch.records(
-        ids, found, lambda query, values: LookupRecord(query, True, deepcopy(values))
+        ids,
+        found,
+        lambda query, answer: LookupRecord(query, True, deepcopy(answer[0]), warnings=answer[1]),
     )
 
 

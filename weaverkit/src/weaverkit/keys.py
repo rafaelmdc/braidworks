@@ -234,6 +234,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "protein.annotation.records": "Structured UniProtKB comments/features/references and observed evidence/release metadata.",
     "protein.length": "This protein's length in amino acids.",
     "protein.reviewed": "Whether this entry is reviewed (Swiss-Prot) or not (TrEMBL).",
+    "protein.uniprot.status": "Whether this UniProt accession is active, or was merged, demerged or deleted.",
+    "protein.uniprot.replaced_by": "The current UniProt accessions an inactive accession was merged or demerged into.",
     # UniProt ID-mapping outputs (uniprot_weaver map_to/from_accession)
     "protein.uniprot.mapping.count": "How many ids this protein mapped to.",
     "protein.uniprot.mapping.records": "The ids this protein mapped to — id plus reviewed/db.",

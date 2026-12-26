@@ -197,6 +197,8 @@ Descriptive payload fields; nothing joins on them.
 | `protein.sequence` | Canonical UniProtKB entry amino-acid sequence; produced by describe_protein. | — | `uniprot:describe_protein` | — |
 | `protein.uniprot.mapping.count` | How many ids this protein mapped to. | — | `uniprot:map_to_accession`, `uniprot:map_from_accession` | — |
 | `protein.uniprot.mapping.records` | The ids this protein mapped to — id plus reviewed/db. | — | `uniprot:map_to_accession`, `uniprot:map_from_accession` | — |
+| `protein.uniprot.replaced_by` | The current UniProt accessions an inactive accession was merged or demerged into. | — | `uniprot:describe_protein` | — |
+| `protein.uniprot.status` | Whether this UniProt accession is active, or was merged, demerged or deleted. | — | `uniprot:describe_protein` | — |
 | `reaction.reactome.detail` | Source reaction participants, literature, curation and inference assertions. | — | `reactome:describe_reaction` | — |
 | `reaction.vmh.record` | VMH reaction annotation and observed model membership with database provenance. | — | `agora:describe_reaction` | — |
 | `refseq.protein.name` | The name NCBI gives one RefSeq protein. | — | `ncbi:ncbi.describe_protein` | — |

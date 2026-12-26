@@ -257,9 +257,9 @@ decided = "2026-12-25"
 [[call]]
 id = "GET /unisave/{accession}/status"
 summary = "Get status information a single accession."
-decision = "add"
-reason = "whether an accession was merged, demerged or deleted; UniProtKB dropped many unreviewed entries in 2025, so accessions in older tables need it"
-decided = "2026-12-25"
+decision = "skip"
+reason = "one accession per call; the batched uniprotkb search already returns inactive entries with their reason and replacements, which describe_protein now reports"
+decided = "2026-12-26"
 
 [[call]]
 id = "GET /unisave/{accession}/diff"
