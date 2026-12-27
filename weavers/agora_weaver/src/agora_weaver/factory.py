@@ -20,6 +20,7 @@ from braidworks.core import BaseWeaver
 from braidworks.core.lifecycle import reject_unknown_options
 
 from agora_weaver.backends.local import AgoraLocalBackend
+from agora_weaver.backends.metabolism import AgoraMetabolismBackend
 from agora_weaver.setup import (
     DEFAULT_INDIVIDUAL_SBML_BASE,
     auto_consented,
@@ -63,7 +64,10 @@ def build_agora_weaver(
                 sbml_cache_dir=sbml_cache_dir,
                 auto_download_models=auto_download_models,
                 model_download_base_url=model_download_base_url,
-            )
+            ),
+            # Carbon sources and fermentation products (#479): a dataset of its own,
+            # built by `braidworks setup agora`.
+            "metabolism": AgoraMetabolismBackend(),
         }
     )
 
@@ -98,9 +102,14 @@ def _ensure_reaction_db(db_path: str | Path | None, *, auto_setup: bool, refresh
 
 def build_agora_weaver_fixture() -> BaseWeaver:
     """Fixture-backed weaver for ``verify --strict`` — bundled crosswalk + tiny reaction DB, no network."""
-    from agora_weaver.fixture import fixture_reaction_db_path
+    from agora_weaver.fixture import fixture_metabolism_db_path, fixture_reaction_db_path
 
-    return AgoraWeaver({"local": AgoraLocalBackend(fixture_reaction_db_path())})
+    return AgoraWeaver(
+        {
+            "local": AgoraLocalBackend(fixture_reaction_db_path()),
+            "metabolism": AgoraMetabolismBackend(fixture_metabolism_db_path()),
+        }
+    )
 
 
 def build_agora_weaver_configured(**config: Any) -> BaseWeaver:

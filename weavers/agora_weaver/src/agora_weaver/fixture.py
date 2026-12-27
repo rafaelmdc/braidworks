@@ -63,3 +63,30 @@ def fixture_reaction_db_path() -> Path:
     stamp(target, REACTIONS, release=dataset.CROSSWALK_RELEASE)
     _FIXTURE_DB = target
     return target
+
+
+_FIXTURE_METABOLISM: Path | None = None
+# One VMH carbon-source / fermentation row set for the fixture reconstruction.
+_FIXTURE_METABOLISM_ROWS = [
+    {"microbe": _FIXTURE_RECON, "sourcetype": "Fermentation", "metabolite": "lac_L",
+     "metaboliteName": "L-lactate"},
+    {"microbe": _FIXTURE_RECON, "sourcetype": "Carbon sources", "metabolite": "glc_D",
+     "metaboliteName": "D-glucose"},
+]  # fmt: skip
+
+
+def fixture_metabolism_db_path() -> Path:
+    """Build (once per process) the tiny metabolism SQLite and return its path."""
+    global _FIXTURE_METABOLISM
+    if _FIXTURE_METABOLISM is not None and _FIXTURE_METABOLISM.exists():
+        return _FIXTURE_METABOLISM
+    from braidworks.core.localdata import stamp
+
+    from .local_data import METABOLISM
+    from .metabolism import write_db
+
+    target = Path(tempfile.mkdtemp(prefix="agora_weaver-fixture-")) / "metabolism.sqlite"
+    write_db(target, _FIXTURE_METABOLISM_ROWS)
+    stamp(target, METABOLISM, release="fixture")
+    _FIXTURE_METABOLISM = target
+    return target

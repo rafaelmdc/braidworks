@@ -108,6 +108,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "wikidata.localized": "Localized label/description with requested and actual language plus explicit English fallback.",
     "microbe.agora.reconstruction": "One release-qualified model's source taxid/genome associations.",
     "microbe.agora.reconstructions": "Every reconstruction record for this organism from the bundled crosswalk.",
+    "microbe.agora.fermentation_products": "What a microbe's fermentation produces, per VMH — metabolite id and name.",
+    "microbe.agora.carbon_sources": "The carbon sources a microbe uses, per VMH — metabolite id and name.",
     "microbe.agora.coverage": "AGORA crosswalk release and lookup scope.",
     "microbe.agora.genome_listing": "Exact model-to-assembly source associations from the pinned crosswalk.",
     "microbe.agora.reaction_listing": "Processed-model reaction repertoire with full fan and database source identity.",
