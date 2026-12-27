@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Close the capability audit's gaps for GTDB, BacDive, GMrepo, MONDO, Wikidata and AGORA (#603)
 - Add the reactions a protein takes part in to Reactome (#469) (#601)
 - Map GO terms up to a standard GO slim in QuickGO (#468) (#600)
 - Add AlphaMissense scores per residue to AlphaFold (#467) (#599)
