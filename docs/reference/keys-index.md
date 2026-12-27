@@ -49,7 +49,7 @@ Registered bridge keys — what links weavers together.
 | `protein.ensembl.id` | Ensembl protein id for one protein. | `ENSEMBL` · `biolink:Protein` | `uniprot:map_from_accession` | `uniprot:map_to_accession` |
 | `protein.interpro.id` | An InterPro entry id. | `interpro` · `biolink:ProteinFamily` | — | — |
 | `protein.pfam.id` | A Pfam family id. | `PFAM` · `biolink:ProteinFamily` | — | — |
-| `protein.uniprot.accession` | UniProt accession for one protein — the main protein join key. | `UniProtKB` · `biolink:Protein` | `quickgo:list_gene_products`, `uniprot:resolve_protein`, `uniprot:describe_protein`, `uniprot:map_to_accession` | `alphafold:describe_model`, `alphafold:list_models`, `pdbe:list_structures`, `pdbe:list_ligands`, `quickgo:list_go_terms`, `reactome:list_pathways`, `string:list_interactions`, `uniprot:describe_protein`, `uniprot:map_from_accession` |
+| `protein.uniprot.accession` | UniProt accession for one protein — the main protein join key. | `UniProtKB` · `biolink:Protein` | `quickgo:list_gene_products`, `uniprot:resolve_protein`, `uniprot:describe_protein`, `uniprot:map_to_accession` | `alphafold:describe_model`, `alphafold:describe_missense`, `alphafold:list_models`, `pdbe:list_structures`, `pdbe:list_ligands`, `quickgo:list_go_terms`, `reactome:list_pathways`, `string:list_interactions`, `uniprot:describe_protein`, `uniprot:map_from_accession` |
 | `reaction.reactome.id` | Reactome reaction-like event stable identifier; produced by recursive pathway listing and consumed by describe_reaction. | `REACT` · `biolink:MolecularActivity` | `reactome:list_reactions` | `reactome:describe_reaction` |
 | `reaction.rhea.id` | A Rhea reaction id. | `RHEA` · `biolink:MolecularActivity` | — | — |
 | `reaction.vmh.id` | Observed VMH reaction abbreviation; produced by AGORA list_reactions and consumed by describe_reaction. | `vmh.reaction` · `biolink:MolecularActivity` | `agora:list_reactions` | `agora:describe_reaction` |
@@ -183,6 +183,8 @@ Descriptive payload fields; nothing joins on them.
 | `pathway.reactome.reactions` | Recursive reaction-like event listing: every reaction, its count and source. | — | `reactome:list_reactions` | — |
 | `pathway.reactome.records` | This protein's Reactome pathways — stable id, name, in-disease flag. | — | `reactome:list_pathways` | — |
 | `pathway.reactome.species` | The species of one Reactome pathway. | — | `reactome:describe_pathway` | — |
+| `protein.alphamissense.detail` | Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table. | — | `alphafold:describe_missense` | — |
+| `protein.alphamissense.residues` | AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1). | — | `alphafold:describe_missense` | — |
 | `protein.annotation.records` | Structured UniProtKB comments/features/references and observed evidence/release metadata. | — | `uniprot:describe_protein` | — |
 | `protein.function` | What this protein does — UniProt's curated summary. | — | `uniprot:resolve_protein`, `uniprot:describe_protein` | — |
 | `protein.gene` | The gene that codes for this protein. | — | `uniprot:resolve_protein`, `uniprot:describe_protein` | — |

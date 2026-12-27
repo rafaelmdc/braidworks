@@ -9,6 +9,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 | Capability | Input types | Output groups / expandable keys | Backends | Parameters |
 |---|---|---|---|---|
 | `describe_model` | `protein.uniprot.accession` | `model`, `confidence`, `full` | `api`, `archive` | — |
+| `describe_missense` | `protein.uniprot.accession` | `missense` | `api` | — |
 | `list_models` | `protein.uniprot.accession` | `models`; expands `structure.alphafold.model_id` | `api`, `archive` | — |
 | `describe_prediction` | `structure.alphafold.model_id` | `model`, `confidence`, `full` | `api`, `archive` | — |
 <!-- weaverkit:capabilities:end -->

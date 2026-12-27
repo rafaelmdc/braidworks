@@ -124,3 +124,21 @@ async def test_live_model_list_drills_to_source_entry():
         values = {s.type_id: s.value for s in result.strands}
         assert values["structure.alphafold.entry_id"] == "AF-P04637-F1"
         assert identity.endswith(f"@v{values['structure.alphafold.version']}")
+
+
+async def test_live_describe_missense():
+    """#467: AlphaMissense scores for p53, one per residue."""
+    from alphafold_weaver import build_alphafold_weaver
+    from braidworks.core import Strand, StrandSet, WeaveStatus, skip_if_transient
+
+    (result,) = await build_alphafold_weaver().execute_batch(
+        "describe_missense",
+        [StrandSet.from_strands("e", [Strand("protein.uniprot.accession", "P04637")])],
+        requested_outputs=frozenset({"protein.alphamissense.residues"}),
+        backend="api",
+    )
+    skip_if_transient(result)
+    assert result.status is WeaveStatus.OK
+    rows = list({s.type_id: s.value for s in result.strands}["protein.alphamissense.residues"])
+    assert len(rows) == 393 and rows[0]["residue"] == "M"
+    assert all(0 <= r["mean_score"] <= 1 for r in rows)
