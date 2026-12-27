@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-gtdb"
-version = "0.3.5"
+version = "0.3.6"
 description = "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"

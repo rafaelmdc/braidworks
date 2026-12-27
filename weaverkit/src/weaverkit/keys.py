@@ -81,6 +81,7 @@ OUTPUT_KEYS: dict[str, str] = {
     "gtdb.genome.history": "Observed GTDB genome-specific history, distinct from species/tree assertions.",
     "structure.pdb.entities": "Observed PDBe entities detail with provider identity and availability.",
     "structure.pdb.assemblies": "Observed PDBe assemblies detail with provider identity and availability.",
+    "gtdb.taxon.releases": "GTDB names like this taxon used by earlier releases but not the current one — name, first and last release.",
     "go.slim.ids": "The GO slim terms a GO term falls under — broad terms that summarise it.",
     "protein.alphamissense.residues": "AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1).",
     "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table.",

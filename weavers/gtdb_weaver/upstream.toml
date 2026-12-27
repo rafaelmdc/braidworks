@@ -49,9 +49,9 @@ capability = "describe_gtdb_taxonomy"
 [[call]]
 id = "GET /taxon/{taxon}/previous-releases"
 summary = "Search for a taxon by name across previous releases, returning the releases they were present in."
-decision = "add"
-reason = "a taxon's names in earlier GTDB releases; GTDB renames taxa between releases, so names in older papers need it"
-decided = "2026-12-23"
+decision = "used"
+capability = "describe_gtdb_name_history"
+decided = "2026-12-27"
 
 [[call]]
 id = "GET /taxon/{taxon}/previous-releases/paginated"

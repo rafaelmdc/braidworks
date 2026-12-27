@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "gtdb"
-WEAVER_VERSION = "0.3.5"
+WEAVER_VERSION = "0.3.6"
 WEAVER_TITLE = "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -40,6 +40,7 @@ TYPE_DESCRIPTIONS = {
     "gtdb.genome.synonyms": "Observed GTDB genome-specific synonyms, distinct from species/tree assertions.",
     "gtdb.lineage": "This organism's GTDB genome-based, rank-normalized lineage — an ordered list of {rank, name} from domain to species.",
     "gtdb.taxon.id": "GTDB genome-based taxonomy id for one organism.",
+    "gtdb.taxon.releases": "GTDB names like this taxon used by earlier releases but not the current one — name, first and last release.",
     "gtdb.tree.rootpath": "This organism's path from the root of the GTDB reference tree to its species-representative leaf — an ordered list of [node_id, cumulative_depth]. Two paths give a patristic distance via their deepest shared node (gtdb_weaver.cophenetic).",
     "ncbi.taxon.id": "NCBI Taxonomy id for one organism — the main organism join key.",
     "organism.scientific_name": "An organism's canonical scientific name — joins clade-keyed datasets.",
@@ -94,6 +95,17 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 backends=backends,
                 max_batch_size=50,
                 consumes_any=True,
+            ),
+            Capability(
+                id="describe_gtdb_name_history",
+                consumes=frozenset({"gtdb.taxon.id"}),
+                produces=frozenset({"gtdb.taxon.releases"}),
+                output_groups=(
+                    OutputGroup(id="releases", outputs=frozenset({"gtdb.taxon.releases"})),
+                ),
+                backends=tuple(b for b in ("api",) if b in backends),
+                max_batch_size=50,
+                lists=frozenset({"gtdb.taxon.releases"}),
             ),
             Capability(
                 id="describe_gtdb_tree_placement",

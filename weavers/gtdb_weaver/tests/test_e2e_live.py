@@ -150,3 +150,20 @@ async def test_live_genome_quality_and_release_history():
         )
         assert len(history) > 1
         assert "synonyms" in values["gtdb.genome.synonyms"]
+
+
+async def test_live_name_history_of_a_retired_phylum():
+    """#471: Firmicutes was GTDB's phylum name until R207 (Bacillota since R214)."""
+    from braidworks.core import skip_if_transient
+
+    (result,) = await build_gtdb_weaver(enable_api=True).execute_batch(
+        "describe_gtdb_name_history",
+        [StrandSet.from_strands("e", [Strand("gtdb.taxon.id", "p__Firmicutes")])],
+        requested_outputs=frozenset({"gtdb.taxon.releases"}),
+        backend="api",
+    )
+    skip_if_transient(result)
+    assert result.status is WeaveStatus.OK
+    rows = list({s.type_id: s.value for s in result.strands}["gtdb.taxon.releases"])
+    firmicutes = [r for r in rows if r["taxon"] == "p__Firmicutes"]
+    assert firmicutes and firmicutes[0]["last_seen"] == "R207"
