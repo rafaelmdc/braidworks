@@ -116,6 +116,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "ncbi.taxon.history": "Requested/current taxid, merge chain, deletion and dump history availability.",
     "microbe.bacdive.strain": "One exact BacDive strain's taxonomy, source traits and observed collection/genome references.",
     "microbe.bacdive.identifier_evidence": "Raw collection/genome reference evidence and unparsed tokens; no guessed aliases or accession versions.",
+    "microbe.bacdive.isolation_categories": "Where a strain was isolated, as BacDive's category paths (e.g. Host > Mollusca).",
+    "microbe.bacdive.antibiotic_resistance": "A strain's antibiotic resistance tests — substance, resistant or sensitive, concentration.",
     "microbe.bacdive.strain_coverage": "Strain listing scope: input, source endpoint and what the listing covers.",
     "gtdb.genome.representative": "Selected species representative accession with source/release provenance; not necessarily the input strain.",
     "microbe.abundance.run_listing": "Acquired GMrepo runs and exact metadata filters with retained-scope coverage.",

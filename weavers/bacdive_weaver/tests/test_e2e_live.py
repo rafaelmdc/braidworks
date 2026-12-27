@@ -108,3 +108,30 @@ async def test_live_collection_and_genome_mapping_are_many_to_many():
         assert "GCA_000243275" in reverse.values["genome.accession"]
     finally:
         await backend.aclose()
+
+
+async def test_live_16s_accession_and_strain_ecology():
+    """#472: a 16S accession finds its strain; the strain says where it was isolated."""
+    weaver = build_bacdive_weaver()
+    (mapped,) = await weaver.execute_batch(
+        "map_to_strain",
+        [StrandSet.from_strands("e", [Strand("nucleotide.insdc.accession", "AB681963")])],
+        requested_outputs=frozenset({"microbe.bacdive.strain_id"}),
+        backend="api",
+    )
+    skip_if_transient(mapped)
+    assert list({s.type_id: s.value for s in mapped.strands}["microbe.bacdive.strain_id"]) == [
+        17297
+    ]
+
+    (strain,) = await weaver.execute_batch(
+        "describe_strain",
+        [StrandSet.from_strands("s", [Strand("microbe.bacdive.strain_id", 17297)])],
+        requested_outputs=frozenset({"microbe.bacdive.isolation_categories"}),
+        backend="api",
+    )
+    skip_if_transient(strain)
+    paths = list(
+        {s.type_id: s.value for s in strain.strands}["microbe.bacdive.isolation_categories"]
+    )
+    assert ["Host Body-Site", "Gastrointestinal tract", "Stomach"] in paths

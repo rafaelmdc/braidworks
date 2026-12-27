@@ -285,10 +285,13 @@ class BacdiveApiBackend(ApiBackend):
 
     @handles("map_to_strain")
     async def map_to_strain(self, batch: Batch) -> list[LookupRecord]:
-        """A culture collection number or genome accession -> the BacDive strains listed
-        under it (multiplicity kept)."""
+        """A culture collection number, genome accession or 16S rRNA accession -> the
+        BacDive strains listed under it (multiplicity kept)."""
 
         def key(query: dict[str, Any]) -> Any:
+            if query.get("nucleotide.insdc.accession") is not None:
+                value = str(query["nucleotide.insdc.accession"]).strip().upper()
+                return ("sequence_16s", value) if value else ""
             if query.get("culture.collection.id") is not None:
                 value = collection_id(query["culture.collection.id"])
                 return ("culturecollectionno", value) if value else ""
@@ -503,9 +506,46 @@ def _type_strain_record(query: dict[str, Any], type_strain: dict[str, Any]) -> L
     )
 
 
+def _isolation_categories(record: dict[str, Any]) -> list[list[str]]:
+    """BacDive's isolation source categories (``#Host`` > ``#Mollusca`` …) as paths."""
+    section = record.get("Isolation, sampling and environmental information") or {}
+    rows = _as_list(section.get("isolation source categories")) if isinstance(section, dict) else []
+    paths = []
+    for row in rows:
+        if isinstance(row, dict):
+            path = [str(row[k]).lstrip("#") for k in sorted(row) if k.startswith("Cat") and row[k]]
+            if path:
+                paths.append(path)
+    return paths
+
+
+def _yes(value: Any) -> bool | None:
+    return {"yes": True, "no": False}.get(str(value).strip().lower()) if value is not None else None
+
+
+def _antibiotic_resistance(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """BacDive's antibiotic resistance tests, one row per substance, sorted by name."""
+    section = record.get("Physiology and metabolism") or {}
+    rows = _as_list(section.get("antibiotic resistance")) if isinstance(section, dict) else []
+    out = [
+        {
+            "substance": row.get("metabolite"),
+            "resistant": _yes(row.get("is resistant")),
+            "sensitive": _yes(row.get("is sensitive")),
+            "concentration": row.get("resistance conc."),
+            "reference": row.get("@ref"),
+        }
+        for row in rows
+        if isinstance(row, dict) and row.get("metabolite")
+    ]
+    return sorted(out, key=lambda r: (str(r["substance"]).lower(), str(r["reference"])))
+
+
 def _strain_record(query: dict[str, Any], record: dict[str, Any]) -> LookupRecord:
     identifier = _strain_id(query.get("microbe.bacdive.strain_id"))
     values, conflicts = _trait_projection(record)
+    values["microbe.bacdive.isolation_categories"] = _isolation_categories(record)
+    values["microbe.bacdive.antibiotic_resistance"] = _antibiotic_resistance(record)
     values["microbe.trait.records"] = {
         "scope": "exact_strain",
         "strain_id": identifier,
