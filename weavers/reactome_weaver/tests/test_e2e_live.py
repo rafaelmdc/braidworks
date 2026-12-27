@@ -157,3 +157,27 @@ async def test_live_recursive_reactions_and_source_evidence():
         detail = reaction.values["reaction.reactome.detail"]
         assert detail["type"] == "Reaction" and detail["is_inferred"] is False
         assert detail["literature"] or detail["summation"]
+
+
+async def test_live_list_protein_reactions_then_describe_one():
+    """#469: p53's reactions, and one of them drilled into."""
+    weaver = build_reactome_weaver()
+    (listed,) = await weaver.execute_batch(
+        "list_protein_reactions",
+        [StrandSet.from_strands("e", [Strand("protein.uniprot.accession", "P04637")])],
+        requested_outputs=frozenset({"reaction.reactome.id"}),
+        backend="api",
+    )
+    skip_if_transient(listed)
+    assert listed.status is WeaveStatus.OK
+    ids = list({s.type_id: s.value for s in listed.strands}["reaction.reactome.id"])
+    assert len(ids) > 100 and ids == sorted(ids) and "R-HSA-139913" in ids
+
+    (described,) = await weaver.execute_batch(
+        "describe_reaction",
+        [StrandSet.from_strands("r", [Strand("reaction.reactome.id", "R-HSA-139913")])],
+        requested_outputs=frozenset({"reaction.reactome.detail"}),
+        backend="api",
+    )
+    skip_if_transient(described)
+    assert described.status is WeaveStatus.OK

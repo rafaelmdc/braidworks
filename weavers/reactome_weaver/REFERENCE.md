@@ -10,6 +10,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 |---|---|---|---|---|
 | `list_pathways` | `protein.uniprot.accession` | `summary`, `full`; expands `pathway.reactome.id` | `api` | — |
 | `describe_pathway` | `pathway.reactome.id` | `detail`, `hierarchy`, `participants`, `evidence` | `api` | — |
+| `list_protein_reactions` | `protein.uniprot.accession` | `reactions`; expands `reaction.reactome.id` | `api` | — |
 | `list_reactions` | `pathway.reactome.id` | `reactions`; expands `reaction.reactome.id` | `api` | — |
 | `describe_reaction` | `reaction.reactome.id` | `detail` | `api` | — |
 <!-- weaverkit:capabilities:end -->

@@ -202,9 +202,9 @@ capability = "list_pathways"
 [[call]]
 id = "GET /ContentService/data/mapping/{resource}/{identifier}/reactions"
 summary = "The reactions where an identifier can be mapped to"
-decision = "add"
-reason = "the reactions a protein takes part in; links protein.uniprot.accession straight to reaction.reactome.id, which describe_reaction reads"
-decided = "2026-12-25"
+decision = "used"
+capability = "list_protein_reactions"
+decided = "2026-12-27"
 
 [[call]]
 id = "GET /ContentService/data/orthology/{id}/species/{speciesId}"

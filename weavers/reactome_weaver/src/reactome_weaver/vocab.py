@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "reactome"
-WEAVER_VERSION = "0.2.8"
+WEAVER_VERSION = "0.2.9"
 WEAVER_TITLE = "Reactome pathways (accession -> pathways)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -47,6 +47,7 @@ TYPE_DESCRIPTIONS = {
     "protein.uniprot.accession": "UniProt accession for one protein — the main protein join key.",
     "reaction.reactome.detail": "Source reaction participants, literature, curation and inference assertions.",
     "reaction.reactome.id": "Reactome reaction-like event stable identifier; produced by recursive pathway listing and consumed by describe_reaction.",
+    "reaction.reactome.records": "Every Reactome reaction a protein takes part in — id, name, class, species, disease flag.",
 }
 
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
@@ -78,7 +79,7 @@ REQUEST_POLICIES = {
 
 # Ids per request for a capability whose endpoint differs from its backend's
 # policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
-CHUNK_SIZES = {"list_pathways": 1, "list_reactions": 1}
+CHUNK_SIZES = {"list_pathways": 1, "list_protein_reactions": 1, "list_reactions": 1}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
@@ -155,6 +156,21 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 ),
                 backends=backends,
                 max_batch_size=1000,
+            ),
+            Capability(
+                id="list_protein_reactions",
+                consumes=frozenset({"protein.uniprot.accession"}),
+                produces=frozenset({"reaction.reactome.id", "reaction.reactome.records"}),
+                output_groups=(
+                    OutputGroup(
+                        id="reactions",
+                        outputs=frozenset({"reaction.reactome.id", "reaction.reactome.records"}),
+                    ),
+                ),
+                backends=backends,
+                max_batch_size=25,
+                set_outputs=frozenset({"reaction.reactome.id"}),
+                lists=frozenset({"reaction.reactome.records"}),
             ),
             Capability(
                 id="list_reactions",
