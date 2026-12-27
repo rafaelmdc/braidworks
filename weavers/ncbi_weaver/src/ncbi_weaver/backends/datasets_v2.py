@@ -1046,18 +1046,28 @@ class DatasetsV2Backend(ApiBackend):
             )
             resp.raise_for_status()
             out: dict[str, dict[str, Any]] = {}
+            # NCBI answers under the versioned accession (NP_000537 -> NP_000537.3): match
+            # each asked id exactly, or by its unversioned form when it gave no version.
+            asked: dict[str, list[str]] = {}
+            for a in chunk:
+                asked.setdefault(a.upper(), []).append(a)
+                if "." not in a:
+                    asked.setdefault(a.upper() + ".", []).append(a)
             for header, sequence in _fasta(_zip_text(resp.content, "protein.faa")):
                 accession, _, title = header.partition(" ")
-                if accession not in chunk:
+                base = accession.upper().split(".")[0] + "."
+                matches = asked.get(accession.upper(), []) + asked.get(base, [])
+                if not matches:
                     continue
                 name, organism = title, None
                 if title.endswith("]") and " [" in title:
                     name, _, organism = title[:-1].rpartition(" [")
-                out[accession] = {
-                    vocab.PROTEIN_SEQUENCE: sequence,
-                    vocab.PROTEIN_NAME: name or None,
-                    vocab.PROTEIN_ORGANISM: organism,
-                }
+                for query in matches:
+                    out[query] = {
+                        vocab.PROTEIN_SEQUENCE: sequence,
+                        vocab.PROTEIN_NAME: name or None,
+                        vocab.PROTEIN_ORGANISM: organism,
+                    }
             return out
 
         found = await self.lookup(
@@ -1119,8 +1129,10 @@ class DatasetsV2Backend(ApiBackend):
             ):
                 for r in body.get("reports") or []:
                     taxon = r.get("taxonomy") or {}
-                    if str(taxon.get("tax_id")) in chunk:
-                        out[str(taxon["tax_id"])] = taxon
+                    # Map back by the echoed query: an old taxid answers under its current one.
+                    for asked in r.get("query") or [taxon.get("tax_id")]:
+                        if str(asked) in chunk:
+                            out[str(asked)] = taxon
             return out
 
         found = await self.lookup(

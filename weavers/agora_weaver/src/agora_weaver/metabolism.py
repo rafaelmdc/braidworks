@@ -46,7 +46,7 @@ def crawl(
     """Every row of both source types, page by page until VMH's count (or a short page)."""
     rows: list[dict[str, Any]] = []
     for sourcetype in SOURCE_TYPES:
-        page = 1
+        page, got, count = 1, 0, None
         while True:
             body = get({"sourcetype": sourcetype, "page": page, "page_size": page_size})
             results = body.get("results") if isinstance(body, dict) else None
@@ -55,11 +55,15 @@ def crawl(
                     f"VMH fermentation page {page} of {sourcetype!r} has no results"
                 )
             rows.extend(results)
+            got += len(results)
             count = body.get("count")
             done = page * page_size >= count if isinstance(count, int) else False
             if done or len(results) < page_size:
                 break
             page += 1
+        if isinstance(count, int) and got != count:
+            # e.g. VMH capping the page size below what was asked: never build a partial table
+            raise InvalidResponse(f"VMH {sourcetype!r}: got {got} of {count} rows")
     return rows
 
 

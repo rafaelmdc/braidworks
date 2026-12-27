@@ -145,7 +145,15 @@ def from_definition(
     calls = []
     for op_id, summary, _ in _operations(definition):
         if op_id in used:
-            calls.append(UpstreamCall(op_id, summary, "used", capability=used[op_id]))
+            before = kept.get(op_id)
+            if before is not None and before.decision == "used":
+                # a person's used decision: keep its date and reason, and any capability
+                # the recording did not see, adding the ones it derived
+                names = [c.strip() for c in f"{before.capability},{used[op_id]}".split(",")]
+                capability = ", ".join(dict.fromkeys(n for n in names if n))
+                calls.append(replace(before, summary=summary, capability=capability))
+            else:
+                calls.append(UpstreamCall(op_id, summary, "used", capability=used[op_id]))
         elif op_id in kept and (kept[op_id].decision != "used" or kept[op_id].decided):
             # a person's decision, a used one the recording missed included (it has a date);
             # a generated used that is no longer derived is decided again
@@ -193,6 +201,16 @@ def stale(index: UpstreamIndex, *, today: date) -> bool:
         return (today - date.fromisoformat(index.checked)).days > STALE_AFTER_DAYS
     except ValueError:
         return True
+
+
+def removed_calls(definition: Mapping[str, Any], index: UpstreamIndex) -> list[str]:
+    """Calls we use that the provider's definition no longer offers (hand-listed calls
+    were never in it, so they are not counted)."""
+    offered = {op_id for op_id, _, _ in _operations(definition)}
+    return [
+        c.id for c in index.calls
+        if c.decision == "used" and not c.listed and c.id not in offered
+    ]  # fmt: skip
 
 
 def new_calls(definition: Mapping[str, Any], index: UpstreamIndex) -> list[str]:

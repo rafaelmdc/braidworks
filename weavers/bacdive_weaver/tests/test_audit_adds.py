@@ -99,3 +99,20 @@ async def test_a_single_resistance_object_and_missing_sections_are_read():
     assert [r["substance"] for r in strain.values["microbe.bacdive.antibiotic_resistance"]] == [
         "0129"
     ]
+
+
+async def test_categories_past_nine_keep_their_order_and_versions_are_dropped():
+    record = deepcopy(_TYPE_STRAIN)
+    record["Isolation, sampling and environmental information"] = {
+        "isolation source categories": [{f"Cat{i}": f"#L{i}" for i in (1, 2, 10)}]
+    }
+    (strain,), _ = await _fetch(
+        "describe_strain", [{"microbe.bacdive.strain_id": 2}], frozenset({"ecology"}),
+        lambda request: {"results": {"2": record}},
+    )  # fmt: skip
+    assert strain.values["microbe.bacdive.isolation_categories"] == [["L1", "L2", "L10"]]
+    _, calls = await _fetch(
+        "map_to_strain", [{"nucleotide.insdc.accession": "AB681963.1"}], frozenset({"strains"}),
+        lambda request: {"count": 0, "next": None, "results": []},
+    )  # fmt: skip
+    assert calls == ["/v2/sequence_16s/AB681963"]

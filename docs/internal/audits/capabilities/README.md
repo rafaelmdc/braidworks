@@ -6,25 +6,25 @@ literature. What was read, and where: [sources-checked.md](sources-checked.md).
 
 ## Per source
 
-| Source | Calls | Used | Add | Later | Skip | Adds |
+| Source | Calls | Used | Add | Later | Skip | Adds (now built) |
 | --- | --- | --- | --- | --- | --- | --- |
-| [NCBI](ncbi.md) | 111 | 10 | 5 | 32 | 64 | gene from a RefSeq accession; every name a taxon has had; gene and protein sequences; *fields:* gene position, CheckM genome quality |
-| [UniProt](uniprot.md) | 63 | 5 | 1 | 16 | 41 | an accession's status (merged, deleted) |
-| [PDBe](pdbe.md) | 197 | 8 | 1 | 71 | 117 | small molecules bound to a protein |
-| [AlphaFold DB](alphafold.md) | 10 | 1 | 1 | 7 | 1 | AlphaMissense variant-effect scores |
-| [QuickGO](quickgo.md) | 47 | 5 | 1 | 27 | 14 | GO slims |
-| [Reactome](reactome.md) | 126 | 5 | 1 | 16 | 104 | the reactions a protein takes part in |
+| [NCBI](ncbi.md) | 111 | 14 | 0 | 32 | 65 | gene from a RefSeq accession; every name a taxon has had; gene and protein sequences; *fields:* gene position, CheckM genome quality |
+| [UniProt](uniprot.md) | 63 | 5 | 0 | 16 | 42 | an accession's status (merged, deleted) |
+| [PDBe](pdbe.md) | 197 | 9 | 0 | 71 | 117 | small molecules bound to a protein |
+| [AlphaFold DB](alphafold.md) | 10 | 2 | 0 | 7 | 1 | AlphaMissense variant-effect scores |
+| [QuickGO](quickgo.md) | 48 | 7 | 0 | 27 | 14 | GO slims |
+| [Reactome](reactome.md) | 126 | 6 | 0 | 16 | 104 | the reactions a protein takes part in |
 | [STRING](string.md) | 20 | 2 | 0 | 10 | 8 | *parameter:* the regulatory network type |
-| [GTDB](gtdb.md) | 43 | 4 | 1 | 8 | 30 | a taxon's names in earlier releases |
-| [BacDive](bacdive.md) | 10 | 4 | 1 | 0 | 5 | strains for a 16S accession; *fields:* isolation source, antibiotic resistance |
+| [GTDB](gtdb.md) | 43 | 5 | 0 | 8 | 30 | a taxon's names in earlier releases |
+| [BacDive](bacdive.md) | 10 | 5 | 0 | 0 | 5 | strains for a 16S accession; *fields:* isolation source, antibiotic resistance |
 | [Disbiome](disbiome.md) | 6 | 4 | 0 | 0 | 2 | none |
 | [GMrepo](gmrepo.md) | 14 | 5 | 0 | 5 | 4 | a phenotype's taxa, from data already crawled (both GMrepo calls for it answer empty) |
 | [FAPROTAX](faprotax.md) | 2 | 1 | 0 | 0 | 1 | none |
-| [MONDO](mondo.md) | 11 | 2 | 1 | 3 | 5 | whether a disease is rare |
+| [MONDO](mondo.md) | 11 | 2 | 0 | 1 | 8 | whether a disease is rare |
 | [Wikidata](wikidata.md) | 76 | 2 | 0 | 3 | 71 | *field:* a taxon's identifiers in other databases |
 | [Wikipedia](wikipedia.md) | 13 | 1 | 0 | 2 | 10 | none |
-| [AGORA2 / VMH](agora.md) | 11 | 2 | 1 | 4 | 4 | a microbe's carbon sources and fermentation products |
-| **Total** | **760** | **61** | **14** | **204** | **481** | 14 new calls, plus 6 fields and 1 parameter value from calls already made |
+| [AGORA2 / VMH](agora.md) | 11 | 3 | 0 | 4 | 4 | a microbe's carbon sources and fermentation products |
+| **Total** | **761** | **73** | **0** | **202** | **486** | every add built (#594–#603); counts read from each `upstream.toml` |
 
 Most skips are website support (diagrams, images, widgets), file downloads of reports we
 already read, single-entry forms of batched calls, and editing or curator tools.
@@ -52,4 +52,4 @@ Three gaps recur across competitors:
 
 ## What comes next
 
-Each source's add list is on its issue (#464–#479). Building them is the rest of P1.18.
+Each source's add list was on its issue (#464–#479); all are built and merged (#594–#603). Once built, an add's calls count as *used*, so the Add column is now 0.

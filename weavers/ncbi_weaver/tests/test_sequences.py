@@ -112,3 +112,12 @@ async def test_protein_sequences_by_refseq_accession_in_one_download():
     assert p53[vocab.PROTEIN_ORGANISM] == "Homo sapiens"
     assert _values(out[2])[vocab.PROTEIN_NAME] == "glutamyl-tRNA reductase, partial"
     assert len([c for c in calls if c[0].endswith("/download")]) == 1
+
+
+async def test_protein_accession_matches_without_version_or_case():
+    out, _ = await _run(
+        vocab.DESCRIBE_PROTEIN, vocab.REFSEQ_PROTEIN_ID, ["NP_000537", "np_000537.3"],
+        vocab.PROTEIN_OUTPUTS,
+    )  # fmt: skip
+    assert [r.status for r in out] == [WeaveStatus.OK, WeaveStatus.OK]
+    assert all(_values(r)[vocab.PROTEIN_SEQUENCE] == "MEEPQSDPSVEPPLSQETF" for r in out)

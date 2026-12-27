@@ -290,7 +290,8 @@ class BacdiveApiBackend(ApiBackend):
 
         def key(query: dict[str, Any]) -> Any:
             if query.get("nucleotide.insdc.accession") is not None:
-                value = str(query["nucleotide.insdc.accession"]).strip().upper()
+                # BacDive lists 16S accessions without a version (AB681963, not AB681963.1)
+                value = str(query["nucleotide.insdc.accession"]).strip().upper().split(".")[0]
                 return ("sequence_16s", value) if value else ""
             if query.get("culture.collection.id") is not None:
                 value = collection_id(query["culture.collection.id"])
@@ -513,7 +514,11 @@ def _isolation_categories(record: dict[str, Any]) -> list[list[str]]:
     paths = []
     for row in rows:
         if isinstance(row, dict):
-            path = [str(row[k]).lstrip("#") for k in sorted(row) if k.startswith("Cat") and row[k]]
+            keys = sorted(
+                (k for k in row if k.startswith("Cat") and k[3:].isdigit()),
+                key=lambda k: int(k[3:]),
+            )
+            path = [str(row[k]).lstrip("#") for k in keys if row[k]]
             if path:
                 paths.append(path)
     return paths

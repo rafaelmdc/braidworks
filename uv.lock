@@ -244,7 +244,7 @@ provides-extras = ["pandas", "mcp"]
 
 [[package]]
 name = "braidworks-agora"
-version = "0.4.5"
+version = "0.4.6"
 source = { editable = "weavers/agora_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -270,7 +270,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-alphafold"
-version = "0.3.5"
+version = "0.3.6"
 source = { editable = "weavers/alphafold_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -326,7 +326,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-bacdive"
-version = "0.2.10"
+version = "0.2.11"
 source = { editable = "weavers/bacdive_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -472,7 +472,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-gmrepo"
-version = "0.4.3"
+version = "0.4.4"
 source = { editable = "weavers/gmrepo_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -546,7 +546,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.5.1"
+version = "0.5.2"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -652,7 +652,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-string"
-version = "0.3.7"
+version = "0.3.8"
 source = { editable = "weavers/string_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -3003,7 +3003,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.46.1"
+version = "0.46.2"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

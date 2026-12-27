@@ -153,7 +153,7 @@ decided = "2026-12-26"
 id = "POST /gene/download"
 summary = "Get a gene data package"
 decision = "skip"
-reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+reason = "the POST form of `GET /gene/id/{gene_ids}/download`, which describe_gene uses for sequences"
 decided = "2026-12-23"
 
 [[call]]
@@ -167,7 +167,7 @@ decided = "2026-12-26"
 id = "POST /protein/accession/download"
 summary = "Get a prokaryote gene data package by RefSeq protein accession"
 decision = "skip"
-reason = "a zipped data package of files; Braidworks returns fields, and reads the same records through the report calls"
+reason = "the POST form of `GET /protein/accession/{accessions}/download`, which describe_protein uses"
 decided = "2026-12-23"
 
 [[call]]
