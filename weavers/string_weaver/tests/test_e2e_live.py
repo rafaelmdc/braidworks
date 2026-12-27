@@ -108,3 +108,20 @@ async def test_live_physical_scope_with_score_and_species():
             r["score"] >= 0.7 and r["taxon_id"] == 9606
             for r in values["protein.interaction.records"]
         )
+
+
+async def test_live_regulatory_network():
+    """#470: TP53's regulatory network has signed, directed edges."""
+    (result,) = await build_string_weaver().execute_batch(
+        "list_interactions",
+        [StrandSet.from_strands("e", [Strand("protein.uniprot.accession", "P04637")])],
+        requested_outputs=frozenset({"protein.interaction.records"}),
+        backend="api",
+        params={"network_type": "regulatory"},
+    )
+    skip_if_transient(result)
+    assert result.status is WeaveStatus.OK
+    records = list({s.type_id: s.value for s in result.strands}["protein.interaction.records"])
+    assert {r["direction"] for r in records} == {"regulates", "regulated by"}
+    assert {"positive", "negative"} <= {r["sign"] for r in records}
+    assert any(r["partner"] == "MDM2" for r in records)

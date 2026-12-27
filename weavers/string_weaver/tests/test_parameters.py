@@ -55,7 +55,7 @@ async def test_scope_applies_to_both_bulk_stages_and_retains_units():
         {"required_score": 1001},
         {"required_score": True},
         {"species": 0},
-        {"network_type": "regulatory"},
+        {"network_type": "coexpression"},  # regulatory became valid in #470
     ],
 )
 async def test_invalid_scope_performs_no_requests(params):

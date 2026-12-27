@@ -652,7 +652,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-string"
-version = "0.3.6"
+version = "0.3.7"
 source = { editable = "weavers/string_weaver" }
 dependencies = [
     { name = "braidworks-core" },
