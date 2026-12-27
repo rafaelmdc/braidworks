@@ -122,6 +122,7 @@ OUTPUT_KEYS: dict[str, str] = {
     "gtdb.genome.representative": "Selected species representative accession with source/release provenance; not necessarily the input strain.",
     "microbe.abundance.run_listing": "Acquired GMrepo runs and exact metadata filters with retained-scope coverage.",
     "microbe.abundance.run": "One acquired GMrepo sequencing run, metadata and taxonomic profile evidence.",
+    "microbe.abundance.taxon_listing": "The taxa found in one phenotype's gut metagenomes — prevalence and abundance, most prevalent first.",
     "microbe.abundance.phenotype_listing": "Observed source MeSH phenotype identities for a taxon.",
     "microbe.abundance.run_metadata": "Observed bounded GMrepo run listing metadata with selection and profile acquisition coverage.",
     "microbe.ecology.evidence": "Ordered FAPROTAX rule operations, references and attributes; putative affiliation evidence.",

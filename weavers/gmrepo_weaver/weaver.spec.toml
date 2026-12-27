@@ -21,7 +21,7 @@ db_name = "gmrepo"
 weaver_id = "gmrepo"
 kind = "lookup"
 title = "GMrepo gut-metagenome abundances (taxid -> prevalence + median relative abundance, global and per-phenotype)"
-version = "0.4.2"
+version = "0.4.3"
 license = "Open"
 citation = "https://doi.org/10.1093/nar/gkz764"
 bibtex = '''
@@ -197,6 +197,23 @@ consumes = ["metagenome.run_id"]
   [[capability.group]]
   id = "run"
   outputs = ["microbe.abundance.run"]
+
+# gmrepo.list_taxa (#474): a phenotype -> the taxa found in its gut metagenomes, with
+# prevalence and abundance: the crawled associations read by phenotype. (GMrepo's own
+# getAssociatedSpeciesByMeshID / ...GeneraByMeshID answer an empty body.)
+[[capability]]
+id = "gmrepo.list_taxa"
+consumes = ["disease.mesh.id"]
+set_outputs = ["ncbi.taxon.id"]
+  [[capability.group]]
+  id = "taxa"
+  outputs = ["ncbi.taxon.id", "microbe.abundance.taxon_listing"]
+
+  [[capability.parameter]]
+  name = "rank"
+  type = "string"
+  enum = ["species", "genus"]
+  description = "Keep only species or only genera; omitted keeps both"
 
 [[capability]]
 id = "gmrepo.list_phenotypes"

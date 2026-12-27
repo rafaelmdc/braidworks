@@ -18,13 +18,13 @@ literature. What was read, and where: [sources-checked.md](sources-checked.md).
 | [GTDB](gtdb.md) | 43 | 4 | 1 | 8 | 30 | a taxon's names in earlier releases |
 | [BacDive](bacdive.md) | 10 | 4 | 1 | 0 | 5 | strains for a 16S accession; *fields:* isolation source, antibiotic resistance |
 | [Disbiome](disbiome.md) | 6 | 4 | 0 | 0 | 2 | none |
-| [GMrepo](gmrepo.md) | 14 | 5 | 2 | 5 | 2 | a phenotype's marker species and genera |
+| [GMrepo](gmrepo.md) | 14 | 5 | 0 | 5 | 4 | a phenotype's taxa, from data already crawled (both GMrepo calls for it answer empty) |
 | [FAPROTAX](faprotax.md) | 2 | 1 | 0 | 0 | 1 | none |
 | [MONDO](mondo.md) | 11 | 2 | 1 | 3 | 5 | whether a disease is rare |
 | [Wikidata](wikidata.md) | 76 | 2 | 0 | 3 | 71 | *field:* a taxon's identifiers in other databases |
 | [Wikipedia](wikipedia.md) | 13 | 1 | 0 | 2 | 10 | none |
 | [AGORA2 / VMH](agora.md) | 11 | 2 | 1 | 4 | 4 | a microbe's carbon sources and fermentation products |
-| **Total** | **760** | **61** | **16** | **204** | **479** | 16 new calls, plus 6 fields and 1 parameter value from calls already made |
+| **Total** | **760** | **61** | **14** | **204** | **481** | 14 new calls, plus 6 fields and 1 parameter value from calls already made |
 
 Most skips are website support (diagrams, images, widgets), file downloads of reports we
 already read, single-entry forms of batched calls, and editing or curator tools.

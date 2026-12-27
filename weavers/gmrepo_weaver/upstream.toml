@@ -43,17 +43,17 @@ listed = "by hand"
 [[call]]
 id = "POST /api/getAssociatedSpeciesByMeshID"
 summary = "the species associated with a phenotype (marker taxa)"
-decision = "add"
-reason = "a disease's marker species, GMrepo's main use; links disease.mesh.id to ncbi.taxon.id"
-decided = "2026-12-25"
+decision = "skip"
+reason = "answers an empty body for every phenotype tried (health, ulcerative colitis, colorectal cancer; 2026-12-27); gmrepo.list_taxa reads the crawled associations by phenotype instead"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]
 id = "POST /api/getAssociatedGeneraByMeshID"
 summary = "the genera associated with a phenotype"
-decision = "add"
-reason = "a disease's marker genera, with the species"
-decided = "2026-12-25"
+decision = "skip"
+reason = "answers an empty body for every phenotype tried (health, ulcerative colitis, colorectal cancer; 2026-12-27); gmrepo.list_taxa reads the crawled associations by phenotype instead"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]

@@ -73,6 +73,35 @@ class GmrepoLocalBackend(LocalBackend):
     def entities(self, batch: Batch, con: sqlite3.Connection) -> list[LookupRecord]:
         return self._entity_queries(con, batch.capability_id, batch.queries, batch.params)
 
+    @handles("gmrepo.list_taxa")
+    def list_taxa(self, batch: Batch, con: sqlite3.Connection) -> list[LookupRecord]:
+        """A phenotype -> the taxa seen in its gut metagenomes (the crawled associations,
+        read by phenotype), most prevalent first; ``rank`` keeps species or genera."""
+        rank = batch.params.get("rank")
+        out = []
+        for query in batch.queries:
+            mesh = str(query.get("disease.mesh.id") or "").strip()
+            sql = (
+                "SELECT a.ncbi_taxon_id, o.name, a.rank, a.samples, a.prevalence_percentage, "
+                "a.abundance_mean, a.abundance_median, a.abundance_sd FROM association a "
+                "LEFT JOIN overview o ON o.ncbi_taxon_id = a.ncbi_taxon_id AND o.rank = a.rank "
+                "WHERE a.mesh_id = ?" + (" AND a.rank = ?" if rank else "")
+            )
+            rows = [dict(row) for row in con.execute(sql, (mesh, rank) if rank else (mesh,))]
+            rows.sort(key=lambda r: (-(r["prevalence_percentage"] or 0.0), r["ncbi_taxon_id"]))
+            if not rows:
+                out.append(LookupRecord(query=query, found=False))
+                continue
+            values = {
+                "ncbi.taxon.id": list(dict.fromkeys(r["ncbi_taxon_id"] for r in rows)),
+                "microbe.abundance.taxon_listing": {
+                    "records": rows,
+                    "scope": "retained source associations of the crawled taxa, not every taxon GMrepo holds",
+                },
+            }
+            out.append(LookupRecord(query=query, found=True, values=values))
+        return out
+
     @handles(_PROFILES_CAPABILITY)
     def sample_profiles(self, batch: Batch, con: sqlite3.Connection) -> list[LookupRecord]:
         if "metadata" in batch.groups:

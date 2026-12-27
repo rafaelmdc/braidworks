@@ -50,7 +50,9 @@ page exposes server details):
 
 > The page https://gmrepo.humangut.info/api returns a Django debug error page
 > (TemplateDoesNotExist: index.html), which shows the server's file paths and software versions.
-> Django's `DEBUG` setting appears to be on in production. The API calls themselves work.
+> Django's `DEBUG` setting appears to be on in production. Separately,
+> `getAssociatedSpeciesByMeshID/` and `getAssociatedGeneraByMeshID/` answer an empty body
+> for every phenotype we tried (e.g. D006262, D003093), while the other calls work.
 
 QuickGO, through EMBL-EBI's support page:
 
