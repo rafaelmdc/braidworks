@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Map GO terms up to a standard GO slim in QuickGO (#468) (#600)
 - Add AlphaMissense scores per residue to AlphaFold (#467) (#599)
 - Add the small molecules bound to a protein to PDBe (#466) (#598)
 - Say when a UniProt accession was merged, demerged or deleted (#465) (#597)
