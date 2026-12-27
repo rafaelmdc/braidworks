@@ -123,6 +123,8 @@ def _from_regulatory(body: Any, identifiers: list[str]) -> Any:
             ("source", "target", "regulates"),
             ("target", "source", "regulated by"),
         )
+        if raw.get("source_string_id") == raw.get("target_string_id"):
+            continue  # a protein regulating itself has no partner
         for this, other, direction in sides:
             if raw.get(f"{this}_string_id") not in identifiers:
                 continue
@@ -183,8 +185,11 @@ def _extract(payload: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         # The fan dimension: every partner (max_expansion bounds fan-out).
         "string.id": list(dict.fromkeys(row["string_id"] for row in records)),
-        "protein.interaction.partners": [row["partner"] for row in records],
-        "protein.interaction.count": len(records),
+        # One name per partner: a regulatory partner on both sides has two records.
+        "protein.interaction.partners": list(
+            {row["string_id"]: row["partner"] for row in records}.values()
+        ),
+        "protein.interaction.count": len({row["string_id"] for row in records}),
         "protein.interaction.records": records,
     }
 

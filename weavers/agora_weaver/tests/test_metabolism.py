@@ -69,3 +69,15 @@ async def test_a_microbes_carbon_sources_and_fermentation_products(tmp_path):
     assert other_release.error and "AGORA2-v2.01" in other_release.error
     assert unknown.found is False and unknown.error is None
     json.dumps(known.values)
+
+
+def test_a_crawl_that_gets_fewer_rows_than_vmh_counts_fails():
+    import pytest
+    from braidworks.core import InvalidResponse
+
+    def get(params):  # VMH caps the page below what was asked: 2 of 3 rows, then nothing
+        rows = ROWS["Fermentation"] if params["sourcetype"] == "Fermentation" else []
+        return {"count": len(rows), "results": rows[:2] if params["page"] == 1 else []}
+
+    with pytest.raises(InvalidResponse, match="2 of 3"):
+        crawl(get, page_size=1000)

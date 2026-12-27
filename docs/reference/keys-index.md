@@ -192,7 +192,7 @@ Descriptive payload fields; nothing joins on them.
 | `pathway.reactome.reactions` | Recursive reaction-like event listing: every reaction, its count and source. | — | `reactome:list_reactions` | — |
 | `pathway.reactome.records` | This protein's Reactome pathways — stable id, name, in-disease flag. | — | `reactome:list_pathways` | — |
 | `pathway.reactome.species` | The species of one Reactome pathway. | — | `reactome:describe_pathway` | — |
-| `protein.alphamissense.detail` | Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table. | — | `alphafold:describe_missense` | — |
+| `protein.alphamissense.detail` | Which AlphaFold model the AlphaMissense scores belong to, and where its full substitution table is. | — | `alphafold:describe_missense` | — |
 | `protein.alphamissense.residues` | AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1). | — | `alphafold:describe_missense` | — |
 | `protein.annotation.records` | Structured UniProtKB comments/features/references and observed evidence/release metadata. | — | `uniprot:describe_protein` | — |
 | `protein.function` | What this protein does — UniProt's curated summary. | — | `uniprot:resolve_protein`, `uniprot:describe_protein` | — |

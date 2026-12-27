@@ -37,6 +37,10 @@ mondo_weaver.register(factory)  # makes "mondo" buildable
 
 ## Source provenance and ontology validation
 
+**Rebuild a database made before 0.3.4** (`braidworks setup mondo --refresh`). Schema 6
+adds each term's subsets (rare, nord_rare, clingen, obsoletion_candidate, …) for
+`describe_disease`'s `subsets` group; a schema 5 database is reported as not ready.
+
 The current schema retains the original OBO SHA-256, observed `data-version`, source descriptor
 and acquisition time. A missing/unknown release is represented as an explicitly
 unversioned content hash, rather than a fabricated release. Caller-supplied terms

@@ -17,7 +17,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "alphafold"
-WEAVER_VERSION = "0.3.5"
+WEAVER_VERSION = "0.3.6"
 WEAVER_TITLE = "AlphaFold predicted structure (accession -> model + confidence)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -32,7 +32,7 @@ PROVENANCE = Provenance(
 # What each consumed/produced type means — from the spec's [types] table, else
 # weaverkit's key registry. Lets users find fields by meaning.
 TYPE_DESCRIPTIONS = {
-    "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table.",
+    "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and where its full substitution table is.",
     "protein.alphamissense.residues": "AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1).",
     "protein.uniprot.accession": "UniProt accession for one protein — the main protein join key.",
     "structure.alphafold.confidence": "Observed PAE/pLDDT references with model version, coverage and metric semantics.",

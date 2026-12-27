@@ -29,7 +29,9 @@ def _backend(calls):
     def handler(request: httpx.Request) -> httpx.Response:
         calls.append((request.url.path, dict(request.url.params)))
         if request.url.path.endswith("/get_string_ids"):
-            return httpx.Response(200, content=json.dumps([{"queryItem": "P04637", "stringId": TP53}]))
+            return httpx.Response(
+                200, content=json.dumps([{"queryItem": "P04637", "stringId": TP53}])
+            )
         if request.url.path.endswith("/interaction_partners"):
             return httpx.Response(200, content=json.dumps(ROWS))
         return httpx.Response(404, content=b"{}")
@@ -72,3 +74,21 @@ async def test_regulatory_channels_are_kept():
     record, _ = await _fetch()
     mdm2 = [r for r in record.values["protein.interaction.records"] if r["partner"] == "MDM2"]
     assert mdm2[0]["channels"] == {"experimental": 0.85, "database": 0.8, "textmining": 0.927}
+
+
+async def test_partners_and_count_name_each_partner_once():
+    record, _ = await _fetch()
+    assert record.values["protein.interaction.partners"] == ["CDKN1A", "MDM2"]
+    assert record.values["protein.interaction.count"] == 2
+
+
+async def test_a_self_loop_is_not_a_partner():
+    loop = {"source_string_id": TP53, "target_string_id": TP53, "source_preferred_name": "TP53",
+            "target_preferred_name": "TP53", "ncbiTaxonId": "9606", "sign": "pos",
+            "combined_score": 0.9}  # fmt: skip
+    ROWS.append(loop)
+    try:
+        record, _ = await _fetch()
+    finally:
+        ROWS.remove(loop)
+    assert "TP53" not in record.values["protein.interaction.partners"]

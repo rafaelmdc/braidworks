@@ -69,6 +69,7 @@ NAMES = {
         "group_name": "primates",
     },
 }
+OLD = {"1000001": "853"}  # a merged taxid and the one it now answers under
 BY_ACCESSION = {"NP_000537.3": TP53, "NM_000546.6": TP53}
 
 
@@ -93,7 +94,9 @@ def _handler(calls):
             return httpx.Response(200, json={"reports": [ECOLI]})
         if path.startswith("/datasets/v2/taxonomy/taxon/") and path.endswith("/name_report"):
             ids = path.split("/taxonomy/taxon/")[1].split("/")[0].split(",")
-            reports = [{"taxonomy": NAMES[i]} for i in ids if i in NAMES]
+            # An old taxid answers under its current one, echoing what was asked.
+            reports = [{"taxonomy": NAMES[OLD.get(i, i)], "query": [i]}
+                       for i in ids if OLD.get(i, i) in NAMES]  # fmt: skip
             return httpx.Response(200, json={"reports": reports})
         return httpx.Response(404, json={})
 
@@ -173,3 +176,11 @@ async def test_describe_taxon_names_lists_every_name_form_in_one_request():
     assert human == [("Homo sapiens", "scientific name"), ("human", "common name"),
                      ("primates", "group name")]  # fmt: skip
     assert len([p for p in calls if p.endswith("/name_report")]) == 1
+
+
+async def test_taxon_names_map_back_by_the_echoed_query():
+    (record,), _ = await _run(
+        vocab.DESCRIBE_TAXON_NAMES, vocab.TAXON_ID, ["1000001"], {vocab.TAXON_NAMES}
+    )
+    assert record.status is WeaveStatus.OK
+    assert _values(record)[vocab.TAXON_NAMES][0]["name"] == "Faecalibacterium prausnitzii"

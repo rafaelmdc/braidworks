@@ -84,7 +84,7 @@ OUTPUT_KEYS: dict[str, str] = {
     "gtdb.taxon.releases": "GTDB names like this taxon used by earlier releases but not the current one — name, first and last release.",
     "go.slim.ids": "The GO slim terms a GO term falls under — broad terms that summarise it.",
     "protein.alphamissense.residues": "AlphaMissense per residue — position, amino acid, mean predicted pathogenicity (0–1).",
-    "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and the full substitution table.",
+    "protein.alphamissense.detail": "Which AlphaFold model the AlphaMissense scores belong to, and where its full substitution table is.",
     "protein.ligand.ids": "PDB chemical component ids of every small molecule seen bound to this protein.",
     "protein.ligand.records": "Every small molecule seen bound to this protein — id, name, PDB entries, role.",
     "structure.pdb.ligands": "Observed PDBe ligands detail with provider identity and availability.",

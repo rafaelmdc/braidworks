@@ -189,7 +189,9 @@ def test_a_spec_can_name_several_definitions_and_they_are_merged(monkeypatch):
 
 def test_a_used_decision_the_recording_missed_is_kept():
     # a call made only sometimes (polling a job that is usually done) may not be recorded
-    status = UpstreamCall("POST /virus", "s", "used", capability="ncbi.describe_gene", decided="2026-12-25")
+    status = UpstreamCall(
+        "POST /virus", "s", "used", capability="ncbi.describe_gene", decided="2026-12-25"
+    )
     previous = UpstreamIndex("2026-12-01", "u", (status,))
     again = from_definition(
         DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous
@@ -218,5 +220,56 @@ def test_a_generated_used_that_is_no_longer_derived_becomes_undecided():
     # no `decided` date: the generator wrote it, so it is re-derived, not kept
     stale = UpstreamCall("POST /virus", "s", "used", capability="ncbi.describe_gene")
     previous = UpstreamIndex("2026-12-01", "u", (stale,))
-    again = from_definition(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous)
+    again = from_definition(
+        DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 25), previous=previous
+    )
     assert next(c for c in again.calls if c.id == "POST /virus").decision == ""
+
+
+# --- P1.18 review: regeneration keeps a person's used decision; removals are noticed ----
+
+
+def test_regenerating_keeps_a_used_calls_date_reason_and_other_capabilities():
+    from dataclasses import replace as _replace
+
+    from weaverkit.upstream import from_definition as regenerate
+
+    first = regenerate(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 23))
+    gene = "GET /gene/id/{gene_ids}/dataset_report"
+    edited = UpstreamIndex(first.checked, first.source, tuple(
+        _replace(c, capability="ncbi.describe_gene, ncbi.map_to_gene", decided="2026-12-20")
+        if c.id == gene else c for c in first.calls))  # fmt: skip
+    again = regenerate(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 27), previous=edited)
+    call = {c.id: c for c in again.calls}[gene]
+    assert call.decision == "used" and call.decided == "2026-12-20"
+    assert call.capability == "ncbi.describe_gene, ncbi.map_to_gene"
+
+
+def test_calls_the_provider_removed_are_found():
+    from weaverkit.upstream import removed_calls
+
+    index = from_definition(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 23))
+    shrunk = {"paths": {k: v for k, v in DEFINITION["paths"].items() if "gene" not in k}}
+    assert removed_calls(shrunk, index) == ["GET /gene/id/{gene_ids}/dataset_report"]
+    hand = UpstreamIndex(
+        "2026-12-23",
+        "u",
+        index.calls + (UpstreamCall("POST /sparql", "", "used", capability="x", listed="by hand"),),
+    )
+    assert "POST /sparql" not in removed_calls(shrunk, hand)  # never in a definition
+
+
+def test_the_watch_flags_a_used_call_the_provider_removed(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from weaverkit.watch import run, signals
+
+    write(tmp_path / "upstream.toml",
+          from_definition(DEFINITION, ENDPOINTS, url="u", today=date(2026, 12, 23)))  # fmt: skip
+    shrunk = {"paths": {k: v for k, v in DEFINITION["paths"].items() if "gene" not in k}}
+    monkeypatch.setattr(run, "fetch_text", lambda url: __import__("json").dumps(shrunk))
+    monkeypatch.setattr(signals, "fetch_text", lambda url: __import__("json").dumps(shrunk))
+    result = run.SourceResult("ncbi", "api")
+    watch = SimpleNamespace(version_header="", version_url="", openapi_urls=("https://o",))
+    run.gather_signals(result, watch, ENDPOINTS, index_path=tmp_path / "upstream.toml")
+    assert result.removed_calls == ["GET /gene/id/{gene_ids}/dataset_report"]

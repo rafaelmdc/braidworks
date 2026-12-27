@@ -78,6 +78,8 @@ class GmrepoLocalBackend(LocalBackend):
         """A phenotype -> the taxa seen in its gut metagenomes (the crawled associations,
         read by phenotype), most prevalent first; ``rank`` keeps species or genera."""
         rank = batch.params.get("rank")
+        taxa = _acquisition(con).get("taxa", {})
+        failed = sum(1 for scope in taxa.values() if scope and scope.get("status") == "failed")
         out = []
         for query in batch.queries:
             mesh = str(query.get("disease.mesh.id") or "").strip()
@@ -92,14 +94,21 @@ class GmrepoLocalBackend(LocalBackend):
             if not rows:
                 out.append(LookupRecord(query=query, found=False))
                 continue
+            ids = list(dict.fromkeys(r["ncbi_taxon_id"] for r in rows))
+            warnings: tuple[str, ...] = ()
+            if failed:
+                # A taxon whose crawl failed is unknown here, not absent from the phenotype.
+                noun = "taxon" if failed == 1 else "taxa"
+                note = f"GMrepo: {failed} {noun} could not be acquired at setup"
+                warnings = (note + ", so this list may be missing some",)
             values = {
-                "ncbi.taxon.id": list(dict.fromkeys(r["ncbi_taxon_id"] for r in rows)),
+                "ncbi.taxon.id": Listing(ids, total=None, complete=False) if failed else ids,
                 "microbe.abundance.taxon_listing": {
                     "records": rows,
                     "scope": "retained source associations of the crawled taxa, not every taxon GMrepo holds",
                 },
             }
-            out.append(LookupRecord(query=query, found=True, values=values))
+            out.append(LookupRecord(query=query, found=True, values=values, warnings=warnings))
         return out
 
     @handles(_PROFILES_CAPABILITY)
