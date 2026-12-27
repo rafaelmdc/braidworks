@@ -11,7 +11,7 @@ db_name = "agora"
 weaver_id = "agora"
 kind = "lookup"
 title = "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
-version = "0.4.4"
+version = "0.4.5"
 license = "CC-BY-NC-4.0"
 citation = "https://doi.org/10.1038/s41587-022-01628-0"
 bibtex = '''
@@ -31,7 +31,7 @@ bibtex = '''
 attribution = "AGORA2 / Virtual Metabolic Human (VMH), Heinken et al., Nat Biotechnol 2023 (data CC BY-NC 4.0)"
 source_url = "https://www.vmh.life"
 fingerprint_source = "AGORA2 release tag for the bundled crosswalk (v2.01); reaction DB: content hash of the parsed SBML archive"
-backends = ["local"]
+backends = ["local", "metabolism"]
 # Real excerpts. (1) The bundled crosswalk row (from AGORA2 Supplementary Table S1):
 # ncbi_taxid -> reconstruction id (MicrobeID) + source RefSeq assembly (GCF).
 # (2) A reaction from that model's SBML (id 'R_<VMH abbreviation>'), with the EC, KEGG and
@@ -56,6 +56,7 @@ ncbi_taxid	microbe_id	gcf
 # One organism (by taxid) -> its AGORA2 reconstruction(s) + optional reaction repertoire.
 [[capability]]
 id = "describe_metabolic_reconstruction"
+backends = ["local"]
 consumes = ["ncbi.taxon.id"]
 max_batch_size = 50
 
@@ -76,6 +77,7 @@ max_batch_size = 50
 
 [[capability]]
 id = "list_reconstructions"
+backends = ["local"]
 consumes = ["ncbi.taxon.id", "genome.accession"]
 consumes_any = true
 max_batch_size = 50
@@ -86,8 +88,23 @@ lists = ["microbe.agora.reconstructions"]
   id = "reconstructions"
   outputs = ["microbe.agora.reconstruction_id", "microbe.agora.reconstructions", "microbe.agora.coverage"]
 
+# describe_metabolism (#479): what a microbe consumes and produces — its carbon sources
+# and fermentation products, from VMH's getFermentationHandler, crawled at setup into a
+# dataset of its own (the `metabolism` backend), so the reactions DB is not rebuilt.
+[[capability]]
+id = "describe_metabolism"
+consumes = ["microbe.agora.reconstruction_id"]
+backends = ["metabolism"]
+max_batch_size = 50
+lists = ["microbe.agora.fermentation_products", "microbe.agora.carbon_sources"]
+
+  [[capability.group]]
+  id = "metabolism"
+  outputs = ["microbe.agora.fermentation_products", "microbe.agora.carbon_sources"]
+
 [[capability]]
 id = "describe_reconstruction"
+backends = ["local"]
 consumes = ["microbe.agora.reconstruction_id"]
 max_batch_size = 50
 
@@ -130,6 +147,7 @@ expect = { "microbe.agora.reconstruction_id" = ["AGORA2-v2.01:Abiotrophia_defect
 
 [[capability]]
 id = "list_genomes"
+backends = ["local"]
 consumes = ["microbe.agora.reconstruction_id"]
 set_outputs = ["genome.accession"]
   [[capability.group]]
@@ -138,6 +156,7 @@ set_outputs = ["genome.accession"]
 
 [[capability]]
 id = "list_reactions"
+backends = ["local"]
 consumes = ["microbe.agora.reconstruction_id"]
 set_outputs = ["reaction.vmh.id"]
   [[capability.group]]
@@ -146,6 +165,7 @@ set_outputs = ["reaction.vmh.id"]
 
 [[capability]]
 id = "describe_reaction"
+backends = ["local"]
 consumes = ["reaction.vmh.id"]
   [[capability.group]]
   id = "reaction"

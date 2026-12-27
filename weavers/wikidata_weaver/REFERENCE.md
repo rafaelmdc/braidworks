@@ -10,7 +10,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 |---|---|---|---|---|
 | `resolve_taxon` | `organism.scientific_name` | `core`, `names` | `api` | `expected_rank` |
 | `map_from_taxid` | `ncbi.taxon.id` | `core`, `names` | `api` | — |
-| `describe_taxon` | `wikidata.qid` | `core`, `localized` | `api` | `language` |
+| `describe_taxon` | `wikidata.qid` | `core`, `localized`, `xrefs` | `api` | `language` |
 <!-- weaverkit:capabilities:end -->
 
 These are the current declared capabilities. Output groups select fields computed

@@ -9,7 +9,7 @@ db_name = "bacdive"
 weaver_id = "bacdive"
 kind = "lookup"
 title = "BacDive type-strain phenotypes (scientific name -> microbe traits)"
-version = "0.2.9"
+version = "0.2.10"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkab961"
 bibtex = '''
@@ -112,6 +112,7 @@ set_outputs = ["microbe.bacdive.strain_id"]
 id = "describe_strain"
 consumes = ["microbe.bacdive.strain_id"]
 max_batch_size = 100
+lists = ["microbe.bacdive.isolation_categories", "microbe.bacdive.antibiotic_resistance"]
 
   [[capability.group]]
   id = "identity"
@@ -132,6 +133,11 @@ max_batch_size = 100
   [[capability.group]]
   id = "evidence"
   outputs = ["microbe.trait.records"]
+
+  # Where a strain was isolated, and what it resists (#472).
+  [[capability.group]]
+  id = "ecology"
+  outputs = ["microbe.bacdive.isolation_categories", "microbe.bacdive.antibiotic_resistance"]
 
 # Golden runs against the deterministic fixture (bacdive_weaver.fixture, an
 # httpx.MockTransport serving canned taxon + fetch responses for the type strain
@@ -154,7 +160,8 @@ expect = { "microbe.trait.gram_stain" = "negative" }
 
 [[capability]]
 id = "map_to_strain"
-consumes = ["culture.collection.id", "genome.accession"]
+# A 16S rRNA accession (nucleotide.insdc.accession) uses /sequence_16s/{acc} (#472).
+consumes = ["culture.collection.id", "genome.accession", "nucleotide.insdc.accession"]
 consumes_any = true
 max_batch_size = 100
 set_outputs = ["microbe.bacdive.strain_id"]

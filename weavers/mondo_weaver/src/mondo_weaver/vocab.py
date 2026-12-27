@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "mondo"
-WEAVER_VERSION = "0.3.3"
+WEAVER_VERSION = "0.3.4"
 WEAVER_TITLE = (
     "MONDO disease ontology (MeSH/MedDRA id or disease name -> unified MONDO id + is-a ancestors)"
 )
@@ -36,6 +36,7 @@ TYPE_DESCRIPTIONS = {
     "disease.meddra.id": "A MedDRA id for a disease (e.g. 10009888) — an entry point for disease-ontology lookups; produced by MedDRA-coded microbe–disease datasets (Disbiome).",
     "disease.mesh.id": "A MeSH descriptor id for a disease (e.g. D003093) — an entry point for disease-ontology lookups; produced by MeSH-coded microbe–disease datasets.",
     "disease.mondo.id": "MONDO Disease Ontology id for one disease — the unified disease join key that harmonizes MeSH / MedDRA / DOID / OMIM identities.",
+    "disease.mondo.rare": "Whether MONDO tags this disease as rare.",
     "disease.name": "A disease name (e.g. 'ulcerative colitis') — a free-text entry point that resolves to a disease ontology term via label/synonym matching.",
     "disease.ontology.ancestors": "This disease's full is-a ancestor lineage in MONDO (up to the root), a list of {mondo_id, name} — the disease-hierarchy feature / similarity basis.",
     "disease.ontology.definition": "Observed MONDO definition text; absent definitions remain unknown.",
@@ -45,16 +46,31 @@ TYPE_DESCRIPTIONS = {
     "disease.ontology.mapping.records": "Observed MONDO mapping relations and source evidence.",
     "disease.ontology.name": "The MONDO term name for this disease.",
     "disease.ontology.parents": "This disease's direct is-a parents in MONDO — a list of {mondo_id, name}.",
+    "disease.ontology.subsets": "The MONDO subsets a disease is tagged with — rare, nord_rare, clingen, obsoletion_candidate, …",
 }
 
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    "disease.meddra.id": TypeStandard(prefix="MEDDRA", category="biolink:Disease", text=False),
-    "disease.mesh.id": TypeStandard(prefix="MESH", category="biolink:Disease", text=False),
-    "disease.mondo.id": TypeStandard(prefix="MONDO", category="biolink:Disease", text=False),
-    "disease.name": TypeStandard(prefix="", category="", text=True),
+    "disease.meddra.id": TypeStandard(
+        prefix="MEDDRA", category="biolink:Disease", text=False, reason=""
+    ),
+    "disease.mesh.id": TypeStandard(
+        prefix="MESH", category="biolink:Disease", text=False, reason=""
+    ),
+    "disease.mondo.id": TypeStandard(
+        prefix="MONDO", category="biolink:Disease", text=False, reason=""
+    ),
+    "disease.name": TypeStandard(prefix="", category="", text=True, reason=""),
 }
+
+# How each API backend's provider wants to be asked: add [backend.<name>]
+# to the spec (rate, max_in_flight, chunk_size, policy_url) and regenerate.
+REQUEST_POLICIES: dict = {}
+
+# Ids per request for a capability whose endpoint differs from its backend's
+# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
+CHUNK_SIZES = {}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
@@ -171,6 +187,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 consumes=frozenset({"disease.mondo.id"}),
                 produces=frozenset(
                     {
+                        "disease.mondo.rare",
                         "disease.ontology.ancestors",
                         "disease.ontology.definition",
                         "disease.ontology.depth",
@@ -178,6 +195,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         "disease.ontology.history",
                         "disease.ontology.name",
                         "disease.ontology.parents",
+                        "disease.ontology.subsets",
                     }
                 ),
                 output_groups=(
@@ -186,6 +204,10 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         id="definition", outputs=frozenset({"disease.ontology.definition"})
                     ),
                     OutputGroup(id="history", outputs=frozenset({"disease.ontology.history"})),
+                    OutputGroup(
+                        id="subsets",
+                        outputs=frozenset({"disease.mondo.rare", "disease.ontology.subsets"}),
+                    ),
                     OutputGroup(
                         id="term",
                         outputs=frozenset({"disease.ontology.depth", "disease.ontology.parents"}),
@@ -197,6 +219,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 ),
                 backends=backends,
                 always_computed_groups=frozenset({"identity"}),
+                lists=frozenset({"disease.ontology.subsets"}),
             ),
         ),
     )

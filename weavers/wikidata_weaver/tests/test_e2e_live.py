@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 
 import pytest
-from braidworks.core import Strand, StrandSet, WeaveStatus
+from braidworks.core import Strand, StrandSet, WeaveStatus, skip_if_transient
 from wikidata_weaver import build_wikidata_weaver
 
 RUN_LIVE = os.environ.get("BRAIDWORKS_RUN_LIVE", "").strip().lower() in {"1", "true", "yes", "on"}
@@ -71,3 +71,17 @@ async def test_live_taxid_maps_to_known_brown_bear_qid():
         assert result.status is WeaveStatus.OK
         values = {s.type_id: s.value for s in result.strands}
         assert values["wikidata.qid"] == "Q36341"
+
+
+async def test_live_taxon_xrefs():
+    """#477: F. prausnitzii's ids in NCBI Taxonomy and GBIF, from its Wikidata item."""
+    (result,) = await build_wikidata_weaver().execute_batch(
+        "describe_taxon",
+        [StrandSet.from_strands("e", [Strand("wikidata.qid", "Q3738296")])],
+        requested_outputs=frozenset({"wikidata.taxon.xrefs"}),
+        backend="api",
+    )
+    skip_if_transient(result)
+    assert result.status is WeaveStatus.OK
+    xrefs = {s.type_id: s.value for s in result.strands}["wikidata.taxon.xrefs"]
+    assert "853" in xrefs["ncbitaxon"] and xrefs.get("gbif")

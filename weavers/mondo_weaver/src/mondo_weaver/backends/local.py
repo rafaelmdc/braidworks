@@ -246,6 +246,15 @@ class MondoLocalBackend(LocalBackend):
                     "source_sha256": meta["source_sha256"],
                     "interpretation": "observed source history; consider targets are suggestions, not automatic replacements",
                 }
+        if "subsets" in groups:
+            tags = [
+                row[0]
+                for row in con.execute(
+                    "SELECT subset FROM subset WHERE mondo_id = ? ORDER BY subset", (mondo_id,)
+                )
+            ]
+            values["disease.ontology.subsets"] = tags
+            values["disease.mondo.rare"] = "rare" in tags
         if "mappings" in groups:
             meta = dict(con.execute("SELECT key, value FROM meta"))
             mapping_source = json.loads(meta["mapping_source"])

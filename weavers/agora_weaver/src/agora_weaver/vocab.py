@@ -16,7 +16,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "agora"
-WEAVER_VERSION = "0.4.4"
+WEAVER_VERSION = "0.4.5"
 WEAVER_TITLE = (
     "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)"
 )
@@ -35,7 +35,9 @@ PROVENANCE = Provenance(
 TYPE_DESCRIPTIONS = {
     "genome.accession": "NCBI genome assembly accession (GCF_/GCA_) — the genome join key.",
     "microbe.agora.artifact": "Observed local SBML structural status; release verification and remote availability remain explicit.",
+    "microbe.agora.carbon_sources": "The carbon sources a microbe uses, per VMH — metabolite id and name.",
     "microbe.agora.coverage": "AGORA crosswalk release and lookup scope.",
+    "microbe.agora.fermentation_products": "What a microbe's fermentation produces, per VMH — metabolite id and name.",
     "microbe.agora.genome_listing": "Exact model-to-assembly source associations from the pinned crosswalk.",
     "microbe.agora.reaction_listing": "Processed-model reaction repertoire with full fan and database source identity.",
     "microbe.agora.reconstruction": "One release-qualified model's source taxid/genome associations.",
@@ -69,6 +71,14 @@ TYPE_STANDARDS = {
     ),
 }
 
+# How each API backend's provider wants to be asked: add [backend.<name>]
+# to the spec (rate, max_in_flight, chunk_size, policy_url) and regenerate.
+REQUEST_POLICIES: dict = {}
+
+# Ids per request for a capability whose endpoint differs from its backend's
+# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
+CHUNK_SIZES = {}
+
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
     """Declare every capability for the wired-in backends."""
@@ -99,7 +109,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     ),
                     OutputGroup(id="model", outputs=frozenset({"microbe.metabolism.sbml"})),
                 ),
-                backends=backends,
+                backends=tuple(b for b in ("local",) if b in backends),
                 max_batch_size=50,
             ),
             Capability(
@@ -124,11 +134,31 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         ),
                     ),
                 ),
-                backends=backends,
+                backends=tuple(b for b in ("local",) if b in backends),
                 max_batch_size=50,
                 set_outputs=frozenset({"microbe.agora.reconstruction_id"}),
                 consumes_any=True,
                 lists=frozenset({"microbe.agora.reconstructions"}),
+            ),
+            Capability(
+                id="describe_metabolism",
+                consumes=frozenset({"microbe.agora.reconstruction_id"}),
+                produces=frozenset(
+                    {"microbe.agora.carbon_sources", "microbe.agora.fermentation_products"}
+                ),
+                output_groups=(
+                    OutputGroup(
+                        id="metabolism",
+                        outputs=frozenset(
+                            {"microbe.agora.carbon_sources", "microbe.agora.fermentation_products"}
+                        ),
+                    ),
+                ),
+                backends=tuple(b for b in ("metabolism",) if b in backends),
+                max_batch_size=50,
+                lists=frozenset(
+                    {"microbe.agora.carbon_sources", "microbe.agora.fermentation_products"}
+                ),
             ),
             Capability(
                 id="describe_reconstruction",
@@ -149,7 +179,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     ),
                     OutputGroup(id="model", outputs=frozenset({"microbe.metabolism.sbml"})),
                 ),
-                backends=backends,
+                backends=tuple(b for b in ("local",) if b in backends),
                 max_batch_size=50,
             ),
             Capability(
@@ -162,7 +192,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         outputs=frozenset({"genome.accession", "microbe.agora.genome_listing"}),
                     ),
                 ),
-                backends=backends,
+                backends=tuple(b for b in ("local",) if b in backends),
                 set_outputs=frozenset({"genome.accession"}),
             ),
             Capability(
@@ -175,7 +205,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         outputs=frozenset({"microbe.agora.reaction_listing", "reaction.vmh.id"}),
                     ),
                 ),
-                backends=backends,
+                backends=tuple(b for b in ("local",) if b in backends),
                 set_outputs=frozenset({"reaction.vmh.id"}),
             ),
             Capability(
@@ -185,7 +215,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                 output_groups=(
                     OutputGroup(id="reaction", outputs=frozenset({"reaction.vmh.record"})),
                 ),
-                backends=backends,
+                backends=tuple(b for b in ("local",) if b in backends),
             ),
         ),
     )

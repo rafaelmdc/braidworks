@@ -12,6 +12,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 | `gmrepo.sample_profiles` | `disease.mesh.id` | `profiles`, `metadata` | `local` | — |
 | `gmrepo.list_runs` | `disease.mesh.id` | `runs`; expands `metagenome.run_id` | `local` | `country`, `sex`, `project_id`, `QCStatus` |
 | `gmrepo.describe_run` | `metagenome.run_id` | `run` | `local` | — |
+| `gmrepo.list_taxa` | `disease.mesh.id` | `taxa`; expands `ncbi.taxon.id` | `local` | `rank` |
 | `gmrepo.list_phenotypes` | `ncbi.taxon.id` | `phenotypes`; expands `disease.mesh.id` | `local` | — |
 <!-- weaverkit:capabilities:end -->
 

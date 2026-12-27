@@ -17,7 +17,7 @@ from braidworks.core import (
 )
 
 WEAVER_ID = "gmrepo"
-WEAVER_VERSION = "0.4.2"
+WEAVER_VERSION = "0.4.3"
 WEAVER_TITLE = "GMrepo gut-metagenome abundances (taxid -> prevalence + median relative abundance, global and per-phenotype)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -46,6 +46,7 @@ TYPE_DESCRIPTIONS = {
     "microbe.abundance.run_listing": "Acquired GMrepo runs and exact metadata filters with retained-scope coverage.",
     "microbe.abundance.run_metadata": "Observed bounded GMrepo run listing metadata with selection and profile acquisition coverage.",
     "microbe.abundance.sample_profiles": "Per-run taxonomic profiles for a phenotype (GMrepo) — the sample × taxon relative-abundance matrix (run_id, ncbi_taxon_id, rank, relative_abundance) that feeds compositional co-occurrence inference (SparCC/SPIEC-EASI).",
+    "microbe.abundance.taxon_listing": "The taxa found in one phenotype's gut metagenomes — prevalence and abundance, most prevalent first.",
     "ncbi.taxon.id": "NCBI Taxonomy id for one organism — the main organism join key.",
 }
 
@@ -170,6 +171,31 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                     OutputGroup(id="run", outputs=frozenset({"microbe.abundance.run"})),
                 ),
                 backends=backends,
+            ),
+            Capability(
+                id="gmrepo.list_taxa",
+                consumes=frozenset({"disease.mesh.id"}),
+                produces=frozenset({"microbe.abundance.taxon_listing", "ncbi.taxon.id"}),
+                output_groups=(
+                    OutputGroup(
+                        id="taxa",
+                        outputs=frozenset({"microbe.abundance.taxon_listing", "ncbi.taxon.id"}),
+                    ),
+                ),
+                backends=backends,
+                set_outputs=frozenset({"ncbi.taxon.id"}),
+                parameters=(
+                    Parameter(
+                        name="rank",
+                        type="string",
+                        enum=(
+                            "species",
+                            "genus",
+                        ),
+                        default=None,
+                        description="Keep only species or only genera; omitted keeps both",
+                    ),
+                ),
             ),
             Capability(
                 id="gmrepo.list_phenotypes",

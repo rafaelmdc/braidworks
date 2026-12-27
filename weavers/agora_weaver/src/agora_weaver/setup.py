@@ -218,6 +218,7 @@ def ensure_agora_db(
         raise BackendConfigurationError(_consent_message(db_path))
     done = setup(
         AgoraLocalData(),
+        name="reactions",
         file=db_path,
         urls={"sbml": sbml_url} if sbml_url != DEFAULT_SBML_URL else None,
         accept_existing=sbml_url == DEFAULT_SBML_URL,

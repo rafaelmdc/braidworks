@@ -15,9 +15,10 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from typing import Any
+from urllib.parse import quote
 
 import httpx
-from braidworks.core import ApiBackend, Batch, LookupRecord, handles
+from braidworks.core import ApiBackend, Batch, InvalidResponse, LookupRecord, handles
 from braidworks.core.source_identity import remote_fingerprint
 
 from gtdb_weaver import taxonomy
@@ -27,6 +28,33 @@ from gtdb_weaver.vocab import REQUEST_POLICIES
 # Base URL of the GTDB API (the api.gtdb.ecogenomic.org host has a broken cert).
 BASE_URL = "https://gtdb-api.ecogenomic.org"
 _TAXONOMY = ("describe_gtdb_taxonomy",)
+
+
+def _previous_releases(body: Any) -> list[dict[str, Any]]:
+    """GTDB's previous-releases rows -> {taxon, first_seen, last_seen}, by first release."""
+    if not isinstance(body, list):
+        raise InvalidResponse("GTDB previous releases must be a list")
+    rows = []
+    for row in body:
+        if not isinstance(row, dict) or not isinstance(row.get("taxon"), str):
+            raise InvalidResponse("GTDB previous release must name its taxon")
+        rows.append(
+            {
+                "taxon": row["taxon"],
+                "first_seen": row.get("firstSeen"),
+                "last_seen": row.get("lastSeen"),
+            }
+        )
+    return sorted(rows, key=lambda r: (_release_key(r["first_seen"]), r["taxon"]))
+
+
+def _release_key(release: Any) -> tuple[float, str]:
+    """``R86.2`` -> (86.2, ...), so releases sort by number, not as text."""
+    text = str(release or "")
+    try:
+        return (float(text.lstrip("R")), text)
+    except ValueError:
+        return (float("inf"), text)
 
 
 class GtdbApiBackend(ApiBackend):
@@ -65,6 +93,25 @@ class GtdbApiBackend(ApiBackend):
         )
         return batch.records(
             names, found, lambda query, values: LookupRecord(query, True, deepcopy(values))
+        )
+
+    @handles("describe_gtdb_name_history")
+    async def describe_gtdb_name_history(self, batch: Batch) -> list[LookupRecord]:
+        """GTDB names like this taxon that earlier releases used and the current one does
+        not (``GET /taxon/{taxon}/previous-releases``, one taxon per call). None is a miss:
+        GTDB answers the same empty list for a taxon it does not know."""
+
+        async def request(taxa: list[str]) -> dict[str, list[dict[str, Any]]]:
+            (taxon,) = taxa
+            response = await self.http.get(f"/taxon/{quote(taxon, safe='')}/previous-releases")
+            response.raise_for_status()
+            rows = _previous_releases(response.json())
+            return {taxon: rows} if rows else {}
+
+        ids = batch.keys("gtdb.taxon.id")
+        found = await self.lookup(ids, request, source="GTDB taxon history")
+        return batch.records(
+            ids, found, lambda q, rows: LookupRecord(q, True, {"gtdb.taxon.releases": rows})
         )
 
     @handles("describe_genome")

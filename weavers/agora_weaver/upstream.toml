@@ -29,10 +29,10 @@ listed = "by hand"
 
 [[call]]
 id = "GET /api/public/getFermentationHandler"
-summary = "a microbe's carbon sources and fermentation products"
-decision = "add"
-reason = "what a microbe consumes and produces, a core microbiome question; one call per reconstruction"
-decided = "2026-12-25"
+summary = "a microbe's carbon sources and fermentation products, crawled at setup by source type"
+decision = "used"
+capability = "describe_metabolism"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]

@@ -77,13 +77,15 @@ def test_setup_needs_only_the_archive(tmp_path):
     from agora_weaver.local_data import local_data
     from braidworks.core.localdata import setup
 
-    (dataset_,) = local_data().datasets()
+    # AGORA also has a small metabolism dataset (#479); the reactions one needs only the archive.
+    dataset_ = next(d for d in local_data().datasets() if d.name == "reactions")
     assert [i.name for i in dataset_.inputs] == ["sbml"]
     archive = tmp_path / "models.zip"
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("a.xml", _GOOD)
     done = setup(
         local_data(),
+        name="reactions",
         path=tmp_path / "data",
         files={"sbml": archive},
         accept_licence=True,

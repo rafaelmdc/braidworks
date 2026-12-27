@@ -10,6 +10,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 |---|---|---|---|---|
 | `describe_metabolic_reconstruction` | `ncbi.taxon.id` | `core`, `reactions`, `model` | `local` | — |
 | `list_reconstructions` | `ncbi.taxon.id` or `genome.accession` | `reconstructions`; expands `microbe.agora.reconstruction_id` | `local` | — |
+| `describe_metabolism` | `microbe.agora.reconstruction_id` | `metabolism` | `metabolism` | — |
 | `describe_reconstruction` | `microbe.agora.reconstruction_id` | `identity`, `artifact`, `reactions`, `model` | `local` | — |
 | `list_genomes` | `microbe.agora.reconstruction_id` | `genomes`; expands `genome.accession` | `local` | — |
 | `list_reactions` | `microbe.agora.reconstruction_id` | `reactions`; expands `reaction.vmh.id` | `local` | — |

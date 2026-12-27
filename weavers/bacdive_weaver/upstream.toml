@@ -36,9 +36,9 @@ listed = "by hand"
 [[call]]
 id = "GET /v2/sequence_16s/{seq_acc_num}"
 summary = "BacDive ids for a 16S sequence accession"
-decision = "add"
-reason = "a strain from its 16S rRNA sequence accession; links nucleotide.insdc.accession, a key that exists, to BacDive strains"
-decided = "2026-12-25"
+decision = "used"
+capability = "map_to_strain"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]

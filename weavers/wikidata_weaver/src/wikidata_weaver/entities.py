@@ -5,6 +5,33 @@ from typing import Any
 
 from braidworks.core import LookupRecord
 
+# Wikidata properties holding a taxon's id in another database, by that database's
+# Bioregistry prefix (Bioregistry's own wikidata.property mappings). IUCN (P627) has none.
+XREF_PROPERTIES = {
+    "P685": "ncbitaxon",
+    "P846": "gbif",
+    "P3151": "inaturalist.taxon",
+    "P830": "eolife",
+    "P815": "itis",
+}
+
+
+def taxon_xrefs(claims: dict) -> dict[str, list[str]]:
+    """A taxon's ids in other databases: value claims not deprecated, per prefix."""
+    out: dict[str, list[str]] = {}
+    for prop, prefix in XREF_PROPERTIES.items():
+        ids = []
+        for claim in claims.get(prop) or []:
+            if not isinstance(claim, dict) or claim.get("rank") == "deprecated":
+                continue
+            snak = claim.get("mainsnak") or {}
+            value = (snak.get("datavalue") or {}).get("value")
+            if snak.get("snaktype") == "value" and isinstance(value, str) and value:
+                ids.append(value)
+        if ids:
+            out[prefix] = sorted(set(ids))
+    return dict(sorted(out.items()))
+
 
 class InvalidEntityResponse(ValueError):
     """A source shape or identifier correlation cannot establish an exact entity."""
@@ -79,6 +106,7 @@ def entity_records(body: Any, ids: list[str], language: str) -> dict[str, Lookup
                 "scientific_names": sorted(set(scientific_names)),
                 "source_claims": {key: fields["claims"].get(key, []) for key in ["P225", "P685"]},
             },
+            "wikidata.taxon.xrefs": taxon_xrefs(fields["claims"]),
             "wikidata.localized": {
                 "label": label,
                 "description": description,

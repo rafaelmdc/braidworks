@@ -11,7 +11,7 @@ Supplied by the user at the start of a braid.
 | Key | Description | Standard | Produced by | Consumed by |
 | --- | --- | --- | --- | --- |
 | `disease.meddra.id` | A MedDRA id for a disease (e.g. 10009888) — an entry point for disease-ontology lookups; produced by MedDRA-coded microbe–disease datasets (Disbiome). | `MEDDRA` · `biolink:Disease` | `disbiome:disbiome.list_diseases` | `disbiome:disbiome.list_taxa`, `mondo:mondo.lookup_by_meddra` |
-| `disease.mesh.id` | A MeSH descriptor id for a disease (e.g. D003093) — an entry point for disease-ontology lookups; produced by MeSH-coded microbe–disease datasets. | `MESH` · `biolink:Disease` | `gmrepo:gmrepo.list_phenotypes` | `gmrepo:gmrepo.sample_profiles`, `gmrepo:gmrepo.list_runs`, `mondo:mondo.lookup_by_mesh` |
+| `disease.mesh.id` | A MeSH descriptor id for a disease (e.g. D003093) — an entry point for disease-ontology lookups; produced by MeSH-coded microbe–disease datasets. | `MESH` · `biolink:Disease` | `gmrepo:gmrepo.list_phenotypes` | `gmrepo:gmrepo.sample_profiles`, `gmrepo:gmrepo.list_runs`, `gmrepo:gmrepo.list_taxa`, `mondo:mondo.lookup_by_mesh` |
 | `disease.name` | A disease name (e.g. 'ulcerative colitis') — a free-text entry point that resolves to a disease ontology term via label/synonym matching. | text | — | `mondo:mondo.lookup_by_name` |
 | `organism.name` | The text you start from — an organism name, scientific or common, that NCBI resolves (use organism.scientific_name when you already have the exact scientific name). | text | — | `ncbi:ncbi.resolve_name` |
 | `protein.query` | The text you start from — a gene symbol, protein name, or accession. | text | — | `ncbi:ncbi.resolve_gene`, `uniprot:resolve_protein` |
@@ -33,15 +33,15 @@ Registered bridge keys — what links weavers together.
 | `gene.symbol` | A gene's official symbol, e.g. TP53 — joins gene databases. | text | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene`, `ncbi:ncbi.map_to_gene` | `uniprot:map_to_accession` |
 | `genome.accession` | NCBI genome assembly accession (GCF_/GCA_) — the genome join key. | `ncbi.assembly` · `biolink:Genome` | `agora:list_genomes`, `bacdive:map_from_strain`, `ncbi:ncbi.list_genomes` | `agora:list_reconstructions`, `bacdive:map_to_strain`, `gtdb:describe_genome`, `ncbi:ncbi.describe_genome` |
 | `go.term` | A Gene Ontology term id. | `GO` | `quickgo:list_go_terms` | `quickgo:map_to_go_slim`, `quickgo:describe_go_term`, `quickgo:list_gene_products` |
-| `gtdb.taxon.id` | GTDB genome-based taxonomy id for one organism. | `gtdb` · `biolink:OrganismTaxon` | `gtdb:describe_gtdb_taxonomy` | — |
+| `gtdb.taxon.id` | GTDB genome-based taxonomy id for one organism. | `gtdb` · `biolink:OrganismTaxon` | `gtdb:describe_gtdb_taxonomy` | `gtdb:describe_gtdb_name_history` |
 | `metagenome.run_id` | Observed sequencing run accession; produced and consumed by GMrepo run workflows. | `insdc.run` | `gmrepo:gmrepo.list_runs` | `gmrepo:gmrepo.describe_run` |
-| `microbe.agora.reconstruction_id` | Release-qualified AGORA reconstruction ID; list_reconstructions produces and describe_reconstruction consumes it. | no prefix | `agora:list_reconstructions` | `agora:describe_reconstruction`, `agora:list_genomes`, `agora:list_reactions` |
+| `microbe.agora.reconstruction_id` | Release-qualified AGORA reconstruction ID; list_reconstructions produces and describe_reconstruction consumes it. | no prefix | `agora:list_reconstructions` | `agora:describe_metabolism`, `agora:describe_reconstruction`, `agora:list_genomes`, `agora:list_reactions` |
 | `microbe.bacdive.strain_id` | BacDive strain record integer ID; list_strains produces and describe_strain consumes it. | `bacdive` · `biolink:OrganismTaxon` | `bacdive:list_strains`, `bacdive:map_to_strain` | `bacdive:describe_strain`, `bacdive:map_from_strain` |
-| `ncbi.taxon.id` | NCBI Taxonomy id for one organism — the main organism join key. | `NCBITaxon` · `biolink:OrganismTaxon` | `disbiome:disbiome.list_taxa`, `ncbi:ncbi.resolve_name`, `ncbi:ncbi.list_children`, `uniprot:resolve_protein`, `uniprot:describe_protein` | `agora:describe_metabolic_reconstruction`, `agora:list_reconstructions`, `disbiome:disbiome.list_diseases`, `example:describe_traits`, `gmrepo:gmrepo.list_abundances`, `gmrepo:gmrepo.list_phenotypes`, `gtdb:describe_gtdb_taxonomy`, `gtdb:describe_gtdb_tree_placement`, `ncbi:ncbi.describe_taxon`, `ncbi:ncbi.describe_taxon_history`, `ncbi:ncbi.list_children`, `ncbi:ncbi.list_genomes`, `ncbi:ncbi.describe_taxon_names`, `wikidata:map_from_taxid` |
+| `ncbi.taxon.id` | NCBI Taxonomy id for one organism — the main organism join key. | `NCBITaxon` · `biolink:OrganismTaxon` | `disbiome:disbiome.list_taxa`, `gmrepo:gmrepo.list_taxa`, `ncbi:ncbi.resolve_name`, `ncbi:ncbi.list_children`, `uniprot:resolve_protein`, `uniprot:describe_protein` | `agora:describe_metabolic_reconstruction`, `agora:list_reconstructions`, `disbiome:disbiome.list_diseases`, `example:describe_traits`, `gmrepo:gmrepo.list_abundances`, `gmrepo:gmrepo.list_phenotypes`, `gtdb:describe_gtdb_taxonomy`, `gtdb:describe_gtdb_tree_placement`, `ncbi:ncbi.describe_taxon`, `ncbi:ncbi.describe_taxon_history`, `ncbi:ncbi.list_children`, `ncbi:ncbi.list_genomes`, `ncbi:ncbi.describe_taxon_names`, `wikidata:map_from_taxid` |
 | `ncbi.taxon.lineage` | An organism's ranked lineage, from species up to root. | — | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | `faprotax:describe_ecology` |
 | `ncbi.taxon.rank` | An organism's taxonomic rank, e.g. species or genus. | text | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | — |
 | `ncbi.taxon.species_id` | The species-rank taxid for an organism (a strain/subspecies climbs to its species) — the join key for species-level datasets. | `NCBITaxon` · `biolink:OrganismTaxon` | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | `disbiome:disbiome.list_diseases` |
-| `nucleotide.insdc.accession` | INSDC nucleotide accession (GenBank/EMBL/DDBJ). | `insdc` · `biolink:NucleicAcidEntity` | — | `uniprot:map_to_accession` |
+| `nucleotide.insdc.accession` | INSDC nucleotide accession (GenBank/EMBL/DDBJ). | `insdc` · `biolink:NucleicAcidEntity` | — | `bacdive:map_to_strain`, `uniprot:map_to_accession` |
 | `organism.scientific_name` | An organism's canonical scientific name — joins clade-keyed datasets. | text | `ncbi:ncbi.resolve_name`, `ncbi:ncbi.describe_taxon` | `bacdive:describe_traits`, `bacdive:list_strains`, `gtdb:describe_gtdb_taxonomy`, `gtdb:describe_gtdb_tree_placement`, `wikidata:resolve_taxon` |
 | `pathway.kegg.id` | A KEGG pathway id. | `KEGG.PATHWAY` · `biolink:Pathway` | `uniprot:map_from_accession` | — |
 | `pathway.reactome.id` | A Reactome pathway id. | `REACT` · `biolink:Pathway` | `reactome:list_pathways`, `uniprot:map_from_accession` | `reactome:describe_pathway`, `reactome:list_reactions` |
@@ -67,6 +67,7 @@ Descriptive payload fields; nothing joins on them.
 | --- | --- | --- | --- | --- |
 | `chembl.id` | This protein's ChEMBL target id. | `CHEMBL.TARGET` · `biolink:Protein` | `uniprot:map_from_accession` | — |
 | `disease.disbiome.record` | One provider disease identity with retained source records. | — | `disbiome:disbiome.describe_disease` | — |
+| `disease.mondo.rare` | Whether MONDO tags this disease as rare. | — | `mondo:describe_disease` | — |
 | `disease.ontology.ancestors` | This disease's full is-a ancestor lineage in MONDO (up to the root), a list of {mondo_id, name} — the disease-hierarchy feature / similarity basis. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name`, `mondo:describe_disease` | — |
 | `disease.ontology.definition` | Observed MONDO definition text; absent definitions remain unknown. | — | `mondo:describe_disease` | — |
 | `disease.ontology.depth` | This disease's minimum is-a distance to a MONDO root (how specific the term is). | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name`, `mondo:describe_disease` | — |
@@ -75,6 +76,7 @@ Descriptive payload fields; nothing joins on them.
 | `disease.ontology.mapping.records` | Observed MONDO mapping relations and source evidence. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name` | — |
 | `disease.ontology.name` | The MONDO term name for this disease. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name`, `mondo:describe_disease` | — |
 | `disease.ontology.parents` | This disease's direct is-a parents in MONDO — a list of {mondo_id, name}. | — | `mondo:mondo.lookup_by_mesh`, `mondo:mondo.lookup_by_meddra`, `mondo:mondo.lookup_by_name`, `mondo:describe_disease` | — |
+| `disease.ontology.subsets` | The MONDO subsets a disease is tagged with — rare, nord_rare, clingen, obsoletion_candidate, … | — | `mondo:describe_disease` | — |
 | `drugbank.id` | DrugBank ids of the drugs that target this protein. | `DRUGBANK` · `biolink:Drug` | `uniprot:map_from_accession` | — |
 | `eggnog.group` | This protein's eggNOG orthologous-group id. | no prefix · `biolink:GeneFamily` | `uniprot:map_from_accession` | — |
 | `gene.detail` | Full record of this gene — symbol, description, type, chromosomes, synonyms, xrefs. | — | `ncbi:ncbi.describe_gene` | — |
@@ -120,6 +122,7 @@ Descriptive payload fields; nothing joins on them.
 | `gtdb.genome.representative` | Selected species representative accession with source/release provenance; not necessarily the input strain. | — | `gtdb:describe_gtdb_taxonomy` | — |
 | `gtdb.genome.synonyms` | Observed GTDB genome-specific synonyms, distinct from species/tree assertions. | — | `gtdb:describe_genome` | — |
 | `gtdb.lineage` | This organism's GTDB genome-based, rank-normalized lineage — an ordered list of {rank, name} from domain to species. | — | `gtdb:describe_gtdb_taxonomy` | — |
+| `gtdb.taxon.releases` | GTDB names like this taxon used by earlier releases but not the current one — name, first and last release. | — | `gtdb:describe_gtdb_name_history` | — |
 | `gtdb.tree.rootpath` | This organism's path from the root of the GTDB reference tree to its species-representative leaf — an ordered list of [node_id, cumulative_depth]. Two paths give a patristic distance via their deepest shared node (gtdb_weaver.cophenetic). | — | `gtdb:describe_gtdb_tree_placement` | — |
 | `microbe.abundance.association_count` | How many GMrepo phenotype-association rows mention this microbe (a phenotype can have several). | — | `gmrepo:gmrepo.list_abundances` | — |
 | `microbe.abundance.associations` | This microbe's per-phenotype abundance signal — mesh_id, phenotype, sample count, prevalence %, and median relative abundance (GMrepo). | — | `gmrepo:gmrepo.list_abundances` | — |
@@ -133,13 +136,18 @@ Descriptive payload fields; nothing joins on them.
 | `microbe.abundance.run_listing` | Acquired GMrepo runs and exact metadata filters with retained-scope coverage. | — | `gmrepo:gmrepo.list_runs` | — |
 | `microbe.abundance.run_metadata` | Observed bounded GMrepo run listing metadata with selection and profile acquisition coverage. | — | `gmrepo:gmrepo.sample_profiles` | — |
 | `microbe.abundance.sample_profiles` | Per-run taxonomic profiles for a phenotype (GMrepo) — the sample × taxon relative-abundance matrix (run_id, ncbi_taxon_id, rank, relative_abundance) that feeds compositional co-occurrence inference (SparCC/SPIEC-EASI). | — | `gmrepo:gmrepo.sample_profiles` | — |
+| `microbe.abundance.taxon_listing` | The taxa found in one phenotype's gut metagenomes — prevalence and abundance, most prevalent first. | — | `gmrepo:gmrepo.list_taxa` | — |
 | `microbe.agora.artifact` | Observed local SBML structural status; release verification and remote availability remain explicit. | — | `agora:describe_reconstruction` | — |
+| `microbe.agora.carbon_sources` | The carbon sources a microbe uses, per VMH — metabolite id and name. | — | `agora:describe_metabolism` | — |
 | `microbe.agora.coverage` | AGORA crosswalk release and lookup scope. | — | `agora:list_reconstructions` | — |
+| `microbe.agora.fermentation_products` | What a microbe's fermentation produces, per VMH — metabolite id and name. | — | `agora:describe_metabolism` | — |
 | `microbe.agora.genome_listing` | Exact model-to-assembly source associations from the pinned crosswalk. | — | `agora:list_genomes` | — |
 | `microbe.agora.reaction_listing` | Processed-model reaction repertoire with full fan and database source identity. | — | `agora:list_reactions` | — |
 | `microbe.agora.reconstruction` | One release-qualified model's source taxid/genome associations. | — | `agora:describe_reconstruction` | — |
 | `microbe.agora.reconstructions` | Every reconstruction record for this organism from the bundled crosswalk. | — | `agora:list_reconstructions` | — |
+| `microbe.bacdive.antibiotic_resistance` | A strain's antibiotic resistance tests — substance, resistant or sensitive, concentration. | — | `bacdive:describe_strain` | — |
 | `microbe.bacdive.identifier_evidence` | Raw collection/genome reference evidence and unparsed tokens; no guessed aliases or accession versions. | — | `bacdive:map_from_strain` | — |
+| `microbe.bacdive.isolation_categories` | Where a strain was isolated, as BacDive's category paths (e.g. Host > Mollusca). | — | `bacdive:describe_strain` | — |
 | `microbe.bacdive.strain` | One exact BacDive strain's taxonomy, source traits and observed collection/genome references. | — | `bacdive:describe_strain` | — |
 | `microbe.bacdive.strain_coverage` | Strain listing scope: input, source endpoint and what the listing covers. | — | `bacdive:list_strains`, `bacdive:map_to_strain` | — |
 | `microbe.disease.associations` | This microbe's disease links — disease, elevated/reduced, method, sample, host. | — | `disbiome:disbiome.list_diseases` | — |
@@ -236,6 +244,7 @@ Descriptive payload fields; nothing joins on them.
 | `wikidata.identity` | Requested/current QID, observed redirect and scientific-name source claims. | — | `wikidata:describe_taxon` | — |
 | `wikidata.localized` | Localized label/description with requested and actual language plus explicit English fallback. | — | `wikidata:describe_taxon` | — |
 | `wikidata.sitelinks` | Language/site links associated with a Wikidata taxon item. | — | `wikidata:resolve_taxon`, `wikidata:map_from_taxid`, `wikidata:describe_taxon` | — |
+| `wikidata.taxon.xrefs` | A taxon's ids in other databases (NCBI Taxonomy, GBIF, iNaturalist, EOL, ITIS), keyed by Bioregistry prefix. | — | `wikidata:describe_taxon` | — |
 | `wikipedia.pageviews` | English-Wikipedia pageview subtotal; compare only matching measurement scopes. | — | `wikipedia:describe_pageviews` | — |
 | `wikipedia.pageviews.measurement` | Pageview period, project, access, agent and observed/requested monthly-bin coverage. | — | `wikipedia:describe_pageviews` | — |
 | `wikipedia.pageviews.series` | Ordered observed monthly bins; absent months are not measured zero. | — | `wikipedia:describe_pageviews` | — |

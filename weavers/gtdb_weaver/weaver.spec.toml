@@ -10,7 +10,7 @@ db_name = "gtdb"
 weaver_id = "gtdb"
 kind = "lookup"
 title = "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage)"
-version = "0.3.5"
+version = "0.3.6"
 license = "CC-BY-SA-4.0"
 citation = "https://doi.org/10.1093/nar/gkab776"
 bibtex = '''
@@ -79,6 +79,20 @@ max_batch_size = 50
   [[capability.group]]
   id = "representative"
   outputs = ["gtdb.genome.representative"]
+
+# describe_gtdb_name_history (#471): GTDB names like this taxon that earlier releases used
+# and the current one no longer does (splits and renamings), with the first and last
+# release each was seen in. API-only: GET /taxon/{taxon}/previous-releases.
+[[capability]]
+id = "describe_gtdb_name_history"
+consumes = ["gtdb.taxon.id"]
+backends = ["api"]
+max_batch_size = 50
+lists = ["gtdb.taxon.releases"]
+
+  [[capability.group]]
+  id = "releases"
+  outputs = ["gtdb.taxon.releases"]
 
 # One organism (taxid OR name) -> its path on the GTDB reference tree, from the root to
 # its species-representative leaf, as [node_id, cumulative_depth] steps. A per-entity,

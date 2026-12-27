@@ -66,3 +66,19 @@ async def test_live_downloads_real_model(tmp_path: Path):
     path = Path(models[0]["path"])
     assert path.exists() and path.stat().st_size > 100_000  # a real SBML is MBs
     assert path.read_text(errors="ignore").lstrip().startswith("<?xml")
+
+
+@pytest.mark.skipif(
+    not os.environ.get("BRAIDWORKS_RUN_LIVE"),
+    reason="live E2E; set BRAIDWORKS_RUN_LIVE=1 (one small call to VMH)",
+)
+def test_live_vmh_fermentation_shape():
+    """#479: one filtered call to VMH's fermentation handler still has the crawled shape."""
+    from agora_weaver.metabolism import _get
+
+    body = _get({"microbe": "Faecalibacterium_prausnitzii_A2_165", "page_size": 100})
+    rows = body["results"]
+    assert isinstance(body["count"], int) and rows
+    assert {"microbe", "sourcetype", "metabolite", "metaboliteName"} <= set(rows[0])
+    assert {"Fermentation", "Carbon sources"} == {r["sourcetype"] for r in rows}
+    assert "but" in {r["metabolite"] for r in rows if r["sourcetype"] == "Fermentation"}
