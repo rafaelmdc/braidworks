@@ -205,3 +205,19 @@ async def test_live_hierarchy_and_reverse_products():
         assert reverse.values["protein.uniprot.accession"]
         assert reverse.values["go.reverse.coverage"]["complete"] is False
         assert reverse.warnings
+
+
+async def test_live_map_to_go_slim():
+    """#468: apoptotic process and cytosol map up to the generic slim."""
+    out = await build_quickgo_weaver().execute_batch(
+        "map_to_go_slim",
+        [StrandSet.from_strands(t, [Strand("go.term", t)]) for t in ("GO:0006915", "GO:0005829")],
+        requested_outputs=frozenset({"go.slim.ids"}),
+        backend="api",
+    )
+    for result in out:
+        skip_if_transient(result)
+        assert result.status is WeaveStatus.OK
+    apoptosis, cytosol = (list({s.type_id: s.value for s in r.strands}["go.slim.ids"]) for r in out)
+    assert "GO:0012501" in apoptosis  # programmed cell death
+    assert cytosol == ["GO:0005829"]  # cytosol is itself in goslim_generic

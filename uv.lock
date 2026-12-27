@@ -600,7 +600,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-quickgo"
-version = "0.3.9"
+version = "0.3.10"
 source = { editable = "weavers/quickgo_weaver" }
 dependencies = [
     { name = "braidworks-core" },

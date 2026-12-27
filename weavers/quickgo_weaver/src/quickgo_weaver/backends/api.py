@@ -177,6 +177,22 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return values
 
 
+_DEFAULT_SLIM = "goslim_generic"
+
+
+def _slim_terms(body: Any) -> dict[str, list[str]]:
+    """QuickGO's predefined GO slim sets -> each slim's name and its GO ids."""
+    sets = body.get("goSlimSets") if isinstance(body, dict) else None
+    if not isinstance(sets, list):
+        raise InvalidResponse("QuickGO presets must hold goSlimSets")
+    out: dict[str, list[str]] = {}
+    for entry in sets:
+        if isinstance(entry, dict) and isinstance(entry.get("name"), str):
+            ids = [a.get("id") for a in entry.get("associations") or [] if isinstance(a, dict)]
+            out[entry["name"]] = sorted({i for i in ids if isinstance(i, str)})
+    return out
+
+
 class QuickgoApiBackend(ApiBackend):
     """QuickGO REST backend. Always configured — the API is free, no key."""
 
@@ -347,6 +363,41 @@ class QuickgoApiBackend(ApiBackend):
         )
 
     # --- describe_go_term -------------------------------------------------------------
+
+    @handles("map_to_go_slim")
+    async def map_to_go_slim(self, batch: Batch) -> list[LookupRecord]:
+        """GO terms -> the terms of a standard GO slim they fall under (``slim``, default
+        ``goslim_generic``), via chunked ``/ontology/go/slim`` requests. The slim's terms
+        come from QuickGO's predefined slim sets (``/internal/presets``)."""
+        slim = str(batch.params.get("slim") or _DEFAULT_SLIM)
+        resp = await self.http.get("/internal/presets", params={"fields": "goSlimSets"})
+        resp.raise_for_status()
+        slim_ids = _slim_terms(resp.json()).get(slim)
+        ids = batch.keys("go.term")
+        if not slim_ids:
+            message = f"QuickGO has no GO slim named {slim!r}"
+            return [LookupRecord(query=q, error=message) for q in batch.queries]
+
+        async def request(chunk: list[str]) -> dict[str, list[str]]:
+            resp = await self.http.get(
+                "/ontology/go/slim",
+                params={"slimsFromIds": ",".join(chunk), "slimsToIds": ",".join(slim_ids)},
+            )
+            resp.raise_for_status()
+            body = resp.json()
+            if not isinstance(body, dict) or not isinstance(body.get("results", []), list):
+                raise InvalidResponse("QuickGO slim response must hold a results list")
+            out: dict[str, list[str]] = {}
+            for row in body.get("results") or []:
+                term, targets = row.get("slimsFromId"), row.get("slimsToIds")
+                if term in chunk and isinstance(targets, list) and targets:
+                    out[term] = sorted(set(targets))
+            return out
+
+        found = await self.lookup(ids, request, source="QuickGO API")
+        return batch.records(
+            ids, found, lambda q, slims: LookupRecord(q, True, {"go.slim.ids": slims})
+        )
 
     @handles("describe_go_term")
     async def describe_go_term(self, batch: Batch) -> list[LookupRecord]:

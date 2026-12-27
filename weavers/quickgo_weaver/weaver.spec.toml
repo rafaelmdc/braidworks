@@ -10,7 +10,7 @@ db_name = "quickgo"
 weaver_id = "quickgo"
 kind = "lookup"
 title = "Gene Ontology annotations (accession -> GO terms by aspect)"
-version = "0.3.9"
+version = "0.3.10"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/bioinformatics/btp536"
 bibtex = '''
@@ -223,6 +223,25 @@ lists = [
   type = "string"
   enum = ["molecular_function", "biological_process", "cellular_component"]
   description = "GO aspect filter"
+
+# map_to_go_slim (#468): GO terms -> the terms of a standard GO slim they fall under, so
+# a protein's many specific terms summarise into a few broad ones. /ontology/go/slim, with
+# the slim's terms from QuickGO's predefined sets (/internal/presets).
+[[capability]]
+id = "map_to_go_slim"
+consumes = ["go.term"]
+max_batch_size = 1000
+lists = ["go.slim.ids"]
+
+  [[capability.group]]
+  id = "slim"
+  outputs = ["go.slim.ids"]
+
+  [[capability.parameter]]
+  name = "slim"
+  type = "string"
+  default = "goslim_generic"
+  description = "Which GO slim: goslim_generic, goslim_agr, goslim_prokaryote_ribbon, goslim_metagenomics, … (QuickGO's predefined sets)."
 
 # The consumer of the fan dimension: one GO id -> that term's detail (QuickGO
 # /ontology/go/terms/{id}). Consumes go.term (what list_go_terms produces), so a

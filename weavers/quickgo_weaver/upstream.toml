@@ -162,9 +162,9 @@ decided = "2026-12-25"
 [[call]]
 id = "GET /ontology/go/slim"
 summary = "Gets slimming information for the provided slim-set, where the slims can be reached only via the provided relationships"
-decision = "add"
-reason = "maps a protein's GO terms to a GO slim (a short, broad term set); how annotation results are usually summarised"
-decided = "2026-12-25"
+decision = "used"
+capability = "map_to_go_slim"
+decided = "2026-12-27"
 
 [[call]]
 id = "GET /ontology/go/terms"
@@ -332,4 +332,11 @@ summary = "the annotation data's version"
 decision = "skip"
 reason = "the data's version and metadata"
 decided = "2026-12-25"
+listed = "by hand"
+
+[[call]]
+id = "GET /internal/presets?fields=goSlimSets"
+summary = "QuickGO's predefined GO slim sets (the terms of each slim)"
+decision = "used"
+capability = "map_to_go_slim"
 listed = "by hand"
