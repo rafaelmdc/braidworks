@@ -101,8 +101,52 @@ def _validate_rows(body: Any, path: str, identifiers: list[str]) -> list[dict[st
     return body
 
 
+_SIGNS = {"pos": "positive", "neg": "negative"}
+_REGULATORY_CHANNELS = {
+    "experimental_score": "escore",
+    "database_score": "dscore",
+    "textmining_score": "tscore",
+}
+
+
+def _from_regulatory(body: Any, identifiers: list[str]) -> Any:
+    """STRING's regulatory edges (directed: source -> target, with a sign) -> rows in the
+    shape of the other networks, one per side the queried protein is on, keeping the
+    direction ("regulates" / "regulated by") and the sign."""
+    if not isinstance(body, list):
+        return body  # _validate_rows reports it
+    rows = []
+    for raw in body:
+        if not isinstance(raw, dict):
+            raise InvalidResponse("STRING regulatory edge must be an object")
+        sides = (
+            ("source", "target", "regulates"),
+            ("target", "source", "regulated by"),
+        )
+        for this, other, direction in sides:
+            if raw.get(f"{this}_string_id") not in identifiers:
+                continue
+            row = {
+                "stringId_A": raw[f"{this}_string_id"],
+                "stringId_B": raw.get(f"{other}_string_id"),
+                "preferredName_A": raw.get(f"{this}_preferred_name"),
+                "preferredName_B": raw.get(f"{other}_preferred_name"),
+                "ncbiTaxonId": raw.get("ncbiTaxonId"),
+                "score": raw.get("combined_score"),
+                "direction": direction,
+                "sign": _SIGNS.get(str(raw.get("sign"))),
+            }
+            for source_field, channel in _REGULATORY_CHANNELS.items():
+                if raw.get(source_field) is not None:
+                    row[channel] = raw[source_field]
+            rows.append(row)
+    return rows
+
+
 def _edge(raw: dict[str, Any]) -> dict[str, Any]:
+    regulatory = {k: raw[k] for k in ("direction", "sign") if "direction" in raw}
     return {
+        **regulatory,
         "partner": raw["preferredName_B"],
         "string_id": raw["stringId_B"],
         "source_id": raw["stringId_A"],
@@ -118,9 +162,9 @@ _PARTNER_LISTS = ("string.id", "protein.interaction.partners", "protein.interact
 
 def _extract(payload: list[dict[str, Any]]) -> dict[str, Any]:
     # Collapse logical source/target edges; keep all distinct observed evidence.
-    by_edge: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
+    by_edge: dict[tuple[str, str, str | None], dict[str, dict[str, Any]]] = {}
     for raw in payload:
-        by_edge.setdefault((raw["stringId_A"], raw["stringId_B"]), {})[
+        by_edge.setdefault((raw["stringId_A"], raw["stringId_B"], raw.get("direction")), {})[
             json.dumps(raw, sort_keys=True)
         ] = raw
     records = []
@@ -198,7 +242,7 @@ class StringApiBackend(ApiBackend):
             and (isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= 1000)
             or species is not None
             and (isinstance(species, bool) or not isinstance(species, int) or species < 1)
-            or network_type not in {"functional", "physical"}
+            or network_type not in {"functional", "physical", "regulatory"}
         ):
             return [
                 batch.error(q, "Invalid STRING score/network/species scope") for q in batch.queries
@@ -319,4 +363,7 @@ class StringApiBackend(ApiBackend):
         params = {"identifiers": identifiers, "caller_identity": "braidworks", **extra}
         resp = await self.http.get(path, params=params)
         resp.raise_for_status()
-        return _validate_rows(resp.json(), path, identifiers.split("\r"))
+        body = resp.json()
+        if path.endswith("interaction_partners") and extra.get("network_type") == "regulatory":
+            body = _from_regulatory(body, identifiers.split("\r"))
+        return _validate_rows(body, path, identifiers.split("\r"))

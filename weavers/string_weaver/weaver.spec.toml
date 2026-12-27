@@ -10,7 +10,7 @@ db_name = "string"
 weaver_id = "string"
 kind = "lookup"
 title = "STRING protein-protein interactions (accession -> partners + scores)"
-version = "0.3.6"
+version = "0.3.7"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/nar/gkac1000"
 bibtex = '''
@@ -85,9 +85,9 @@ set_outputs = ["string.id"]
   [[capability.parameter]]
   name = "network_type"
   type = "string"
-  enum = ["functional", "physical"]
+  enum = ["functional", "physical", "regulatory"]
   default = "functional"
-  description = "Functional association or physical interaction network"
+  description = "Functional association, physical interaction, or directed regulatory network (with sign)"
 
   [[capability.parameter]]
   name = "max_partners"

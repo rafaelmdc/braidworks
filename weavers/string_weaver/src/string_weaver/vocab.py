@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "string"
-WEAVER_VERSION = "0.3.6"
+WEAVER_VERSION = "0.3.7"
 WEAVER_TITLE = "STRING protein-protein interactions (accession -> partners + scores)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -125,9 +125,10 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         enum=(
                             "functional",
                             "physical",
+                            "regulatory",
                         ),
                         default="functional",
-                        description="Functional association or physical interaction network",
+                        description="Functional association, physical interaction, or directed regulatory network (with sign)",
                     ),
                     Parameter(
                         name="max_partners",
