@@ -9,6 +9,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 | Capability | Input types | Output groups / expandable keys | Backends | Parameters |
 |---|---|---|---|---|
 | `describe_gtdb_taxonomy` | `ncbi.taxon.id` or `organism.scientific_name` | `core`, `lineage`, `representative` | `local`, `api` | — |
+| `describe_gtdb_name_history` | `gtdb.taxon.id` | `releases` | `api` | — |
 | `describe_gtdb_tree_placement` | `ncbi.taxon.id` or `organism.scientific_name` | `core` | `local` | — |
 | `describe_genome` | `genome.accession` | `identity`, `quality`, `synonyms`, `history` | `api` | — |
 <!-- weaverkit:capabilities:end -->

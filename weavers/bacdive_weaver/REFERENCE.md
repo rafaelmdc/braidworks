@@ -10,8 +10,8 @@ Exact source outputs, coverage and implementation constraints. Start with
 |---|---|---|---|---|
 | `describe_traits` | `organism.scientific_name` | `morphology`, `physiology`, `growth`, `evidence` | `api` | — |
 | `list_strains` | `organism.scientific_name` | `strains`; expands `microbe.bacdive.strain_id` | `api` | — |
-| `describe_strain` | `microbe.bacdive.strain_id` | `identity`, `morphology`, `physiology`, `growth`, `evidence` | `api` | — |
-| `map_to_strain` | `culture.collection.id` or `genome.accession` | `strains`; expands `microbe.bacdive.strain_id` | `api` | — |
+| `describe_strain` | `microbe.bacdive.strain_id` | `identity`, `morphology`, `physiology`, `growth`, `evidence`, `ecology` | `api` | — |
+| `map_to_strain` | `culture.collection.id` or `genome.accession` or `nucleotide.insdc.accession` | `strains`; expands `microbe.bacdive.strain_id` | `api` | — |
 | `map_from_strain` | `microbe.bacdive.strain_id` | `identifiers`; expands `culture.collection.id`, `genome.accession` | `api` | — |
 <!-- weaverkit:capabilities:end -->
 

@@ -11,7 +11,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 | `mondo.lookup_by_mesh` | `disease.mesh.id` | `identity`, `term`, `ancestors` | `local` | — |
 | `mondo.lookup_by_meddra` | `disease.meddra.id` | `identity`, `term`, `ancestors` | `local` | — |
 | `mondo.lookup_by_name` | `disease.name` | `identity`, `term`, `ancestors` | `local` | — |
-| `describe_disease` | `disease.mondo.id` | `identity`, `definition`, `history`, `term`, `ancestors`, `mappings` | `local` | — |
+| `describe_disease` | `disease.mondo.id` | `identity`, `definition`, `history`, `subsets`, `term`, `ancestors`, `mappings` | `local` | — |
 <!-- weaverkit:capabilities:end -->
 
 These are the current declared capabilities. Output groups select fields computed
