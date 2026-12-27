@@ -96,6 +96,7 @@ OUTPUT_KEYS: dict[str, str] = {
     "go.term.hierarchy": "Source paths, ancestors, directional replacements and term history.",
     "pathway.reactome.evidence": "Observed Reactome curation, literature and inference assertions.",
     "pathway.reactome.reactions": "Recursive reaction-like event listing: every reaction, its count and source.",
+    "reaction.reactome.records": "Every Reactome reaction a protein takes part in — id, name, class, species, disease flag.",
     "reaction.reactome.detail": "Source reaction participants, literature, curation and inference assertions.",
     "disease.ontology.definition": "Observed MONDO definition text; absent definitions remain unknown.",
     "disease.ontology.history": "MONDO current/obsolete status with observed replacement/consider targets and source release identity.",

@@ -626,7 +626,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-reactome"
-version = "0.2.8"
+version = "0.2.9"
 source = { editable = "weavers/reactome_weaver" }
 dependencies = [
     { name = "braidworks-core" },

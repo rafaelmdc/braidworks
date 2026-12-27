@@ -52,6 +52,7 @@ quickgo	describe_go_term	lookup	none	api	go.term	go.term.name;go.term.aspect;go.
 quickgo	list_gene_products	lookup	none	api	go.term	protein.uniprot.accession;go.reverse.annotations;go.reverse.coverage	
 reactome	list_pathways	lookup	none	api	protein.uniprot.accession	pathway.reactome.id;pathway.reactome.names;pathway.reactome.count;pathway.reactome.records	
 reactome	describe_pathway	lookup	none	api	pathway.reactome.id	pathway.reactome.display_name;pathway.reactome.species;pathway.reactome.in_disease;pathway.reactome.detail;pathway.reactome.hierarchy;pathway.reactome.participants;pathway.reactome.evidence	
+reactome	list_protein_reactions	lookup	none	api	protein.uniprot.accession	reaction.reactome.id;reaction.reactome.records	
 reactome	list_reactions	lookup	none	api	pathway.reactome.id	reaction.reactome.id;pathway.reactome.reactions	
 reactome	describe_reaction	lookup	none	api	reaction.reactome.id	reaction.reactome.detail	
 string	list_interactions	lookup	none	api	protein.uniprot.accession	string.id;protein.interaction.partners;protein.interaction.count;protein.interaction.coverage;protein.interaction.records	

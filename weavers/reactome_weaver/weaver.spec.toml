@@ -10,7 +10,7 @@ db_name = "reactome"
 weaver_id = "reactome"
 kind = "lookup"
 title = "Reactome pathways (accession -> pathways)"
-version = "0.2.8"
+version = "0.2.9"
 license = "CC0-1.0"
 citation = "https://doi.org/10.1093/nar/gkab1028"
 bibtex = '''
@@ -115,6 +115,21 @@ max_batch_size = 1000  # the backend sends its chunks together (#550)
   [[capability.group]]
   id = "evidence"
   outputs = ["pathway.reactome.evidence"]
+
+# list_protein_reactions (#469): a protein -> every reaction it takes part in, each
+# drillable (reaction.reactome.id is what describe_reaction consumes). One accession per
+# request: /data/mapping/UniProt/{accession}/reactions.
+[[capability]]
+id = "list_protein_reactions"
+consumes = ["protein.uniprot.accession"]
+set_outputs = ["reaction.reactome.id"]
+lists = ["reaction.reactome.records"]
+max_batch_size = 25
+chunk_size = 1  # one accession per request
+
+  [[capability.group]]
+  id = "reactions"
+  outputs = ["reaction.reactome.id", "reaction.reactome.records"]
 
 [[capability]]
 id = "list_reactions"

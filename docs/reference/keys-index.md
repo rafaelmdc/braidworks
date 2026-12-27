@@ -49,8 +49,8 @@ Registered bridge keys — what links weavers together.
 | `protein.ensembl.id` | Ensembl protein id for one protein. | `ENSEMBL` · `biolink:Protein` | `uniprot:map_from_accession` | `uniprot:map_to_accession` |
 | `protein.interpro.id` | An InterPro entry id. | `interpro` · `biolink:ProteinFamily` | — | — |
 | `protein.pfam.id` | A Pfam family id. | `PFAM` · `biolink:ProteinFamily` | — | — |
-| `protein.uniprot.accession` | UniProt accession for one protein — the main protein join key. | `UniProtKB` · `biolink:Protein` | `quickgo:list_gene_products`, `uniprot:resolve_protein`, `uniprot:describe_protein`, `uniprot:map_to_accession` | `alphafold:describe_model`, `alphafold:describe_missense`, `alphafold:list_models`, `pdbe:list_structures`, `pdbe:list_ligands`, `quickgo:list_go_terms`, `reactome:list_pathways`, `string:list_interactions`, `uniprot:describe_protein`, `uniprot:map_from_accession` |
-| `reaction.reactome.id` | Reactome reaction-like event stable identifier; produced by recursive pathway listing and consumed by describe_reaction. | `REACT` · `biolink:MolecularActivity` | `reactome:list_reactions` | `reactome:describe_reaction` |
+| `protein.uniprot.accession` | UniProt accession for one protein — the main protein join key. | `UniProtKB` · `biolink:Protein` | `quickgo:list_gene_products`, `uniprot:resolve_protein`, `uniprot:describe_protein`, `uniprot:map_to_accession` | `alphafold:describe_model`, `alphafold:describe_missense`, `alphafold:list_models`, `pdbe:list_structures`, `pdbe:list_ligands`, `quickgo:list_go_terms`, `reactome:list_pathways`, `reactome:list_protein_reactions`, `string:list_interactions`, `uniprot:describe_protein`, `uniprot:map_from_accession` |
+| `reaction.reactome.id` | Reactome reaction-like event stable identifier; produced by recursive pathway listing and consumed by describe_reaction. | `REACT` · `biolink:MolecularActivity` | `reactome:list_protein_reactions`, `reactome:list_reactions` | `reactome:describe_reaction` |
 | `reaction.rhea.id` | A Rhea reaction id. | `RHEA` · `biolink:MolecularActivity` | — | — |
 | `reaction.vmh.id` | Observed VMH reaction abbreviation; produced by AGORA list_reactions and consumed by describe_reaction. | `vmh.reaction` · `biolink:MolecularActivity` | `agora:list_reactions` | `agora:describe_reaction` |
 | `refseq.protein.id` | NCBI RefSeq protein accession (NP_/XP_) for one protein. | `refseq` · `biolink:Protein` | `uniprot:map_from_accession` | `ncbi:ncbi.map_to_gene`, `ncbi:ncbi.describe_protein`, `uniprot:map_to_accession` |
@@ -205,6 +205,7 @@ Descriptive payload fields; nothing joins on them.
 | `protein.uniprot.replaced_by` | The current UniProt accessions an inactive accession was merged or demerged into. | — | `uniprot:describe_protein` | — |
 | `protein.uniprot.status` | Whether this UniProt accession is active, or was merged, demerged or deleted. | — | `uniprot:describe_protein` | — |
 | `reaction.reactome.detail` | Source reaction participants, literature, curation and inference assertions. | — | `reactome:describe_reaction` | — |
+| `reaction.reactome.records` | Every Reactome reaction a protein takes part in — id, name, class, species, disease flag. | — | `reactome:list_protein_reactions` | — |
 | `reaction.vmh.record` | VMH reaction annotation and observed model membership with database provenance. | — | `agora:describe_reaction` | — |
 | `refseq.protein.name` | The name NCBI gives one RefSeq protein. | — | `ncbi:ncbi.describe_protein` | — |
 | `refseq.protein.organism` | The source organism of one RefSeq protein. | — | `ncbi:ncbi.describe_protein` | — |

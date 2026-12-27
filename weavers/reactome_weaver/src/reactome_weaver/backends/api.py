@@ -81,6 +81,28 @@ def _extract(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _reactions(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Reaction rows -> distinct reactions by stable id, in id order."""
+    by_id: dict[str, dict[str, Any]] = {}
+    for raw in rows:
+        by_id.setdefault(
+            raw["stId"],
+            {
+                "st_id": raw["stId"],
+                "name": raw.get("displayName"),
+                "class": raw.get("schemaClass"),
+                "species": raw.get("speciesName"),
+                "in_disease": raw.get("isInDisease"),
+                "is_inferred": raw.get("isInferred"),
+            },
+        )
+    records = [by_id[k] for k in sorted(by_id)]
+    return {
+        "reaction.reactome.id": [r["st_id"] for r in records],
+        "reaction.reactome.records": records,
+    }
+
+
 def _hierarchy(obj: dict[str, Any]) -> dict[str, Any]:
     events = obj.get("hasEvent")
     if events is not None:
@@ -258,6 +280,22 @@ class ReactomeApiBackend(ApiBackend):
         ids = batch.keys("protein.uniprot.accession")
         found = await self.lookup(ids, request, source="Reactome API")
         return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _extract(rows)))
+
+    @handles("list_protein_reactions")
+    async def list_protein_reactions(self, batch: Batch) -> list[LookupRecord]:
+        """Every reaction a protein takes part in (``/data/mapping/UniProt/{acc}/reactions``),
+        one accession per request; each reaction id is drillable via describe_reaction."""
+
+        async def request(accessions: list[str]) -> dict[str, list[dict[str, Any]]]:
+            (accession,) = accessions
+            resp = await self.http.get(f"/data/mapping/UniProt/{accession}/reactions")
+            resp.raise_for_status()
+            rows = _validated_rows(resp.json())
+            return {accession: rows} if rows else {}
+
+        ids = batch.keys("protein.uniprot.accession")
+        found = await self.lookup(ids, request, source="Reactome API")
+        return batch.records(ids, found, lambda q, rows: LookupRecord(q, True, _reactions(rows)))
 
     @handles("describe_pathway")
     async def describe_pathway(self, batch: Batch) -> list[LookupRecord]:
