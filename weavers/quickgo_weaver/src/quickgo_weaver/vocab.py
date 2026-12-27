@@ -18,7 +18,7 @@ from braidworks.core import (
 from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "quickgo"
-WEAVER_VERSION = "0.3.9"
+WEAVER_VERSION = "0.3.10"
 WEAVER_TITLE = "Gene Ontology annotations (accession -> GO terms by aspect)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -42,6 +42,7 @@ TYPE_DESCRIPTIONS = {
     "go.records": "Deduplicated GO term inventory — GO id, name, aspect.",
     "go.reverse.annotations": "Observed exact-term reverse annotations, including negative evidence.",
     "go.reverse.coverage": "Bounded reverse annotation query pagination: pages retrieved, cap and why it stopped.",
+    "go.slim.ids": "The GO slim terms a GO term falls under — broad terms that summarise it.",
     "go.term": "A Gene Ontology term id.",
     "go.term.aspect": "This GO term's aspect — molecular_function, biological_process, or cellular_component.",
     "go.term.definition": "What this GO term means.",
@@ -55,6 +56,7 @@ TYPE_DESCRIPTIONS = {
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
+    "go.slim.ids": TypeStandard(prefix="GO", category="", text=False),
     "go.term": TypeStandard(prefix="GO", category="", text=False),
     "protein.uniprot.accession": TypeStandard(
         prefix="UniProtKB", category="biolink:Protein", text=False
@@ -170,6 +172,24 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         ),
                         default=None,
                         description="GO aspect filter",
+                    ),
+                ),
+            ),
+            Capability(
+                id="map_to_go_slim",
+                consumes=frozenset({"go.term"}),
+                produces=frozenset({"go.slim.ids"}),
+                output_groups=(OutputGroup(id="slim", outputs=frozenset({"go.slim.ids"})),),
+                backends=backends,
+                max_batch_size=1000,
+                lists=frozenset({"go.slim.ids"}),
+                parameters=(
+                    Parameter(
+                        name="slim",
+                        type="string",
+                        enum=(),
+                        default="goslim_generic",
+                        description="Which GO slim: goslim_generic, goslim_agr, goslim_prokaryote_ribbon, goslim_metagenomics, … (QuickGO's predefined sets).",
                     ),
                 ),
             ),

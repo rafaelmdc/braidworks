@@ -9,6 +9,7 @@ Exact source outputs, coverage and implementation constraints. Start with
 | Capability | Input types | Output groups / expandable keys | Backends | Parameters |
 |---|---|---|---|---|
 | `list_go_terms` | `protein.uniprot.accession` | `aspects`, `summary`, `full`, `annotations`, `coverage`; expands `go.term` | `api` | `evidence_code`, `evidence_usage`, `qualifier`, `aspect` |
+| `map_to_go_slim` | `go.term` | `slim` | `api` | `slim` |
 | `describe_go_term` | `go.term` | `detail`, `relations`, `hierarchy` | `api` | — |
 | `list_gene_products` | `go.term` | `products`; expands `protein.uniprot.accession` | `api` | `taxon_id`, `evidence_code`, `evidence_usage` |
 <!-- weaverkit:capabilities:end -->

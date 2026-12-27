@@ -32,7 +32,7 @@ Registered bridge keys — what links weavers together.
 | `gene.ncbi.id` | NCBI Gene id for one gene. | `NCBIGene` · `biolink:Gene` | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.list_orthologs`, `ncbi:ncbi.map_to_gene`, `uniprot:map_from_accession` | `ncbi:ncbi.describe_gene`, `ncbi:ncbi.list_orthologs`, `uniprot:map_to_accession` |
 | `gene.symbol` | A gene's official symbol, e.g. TP53 — joins gene databases. | text | `ncbi:ncbi.resolve_gene`, `ncbi:ncbi.describe_gene`, `ncbi:ncbi.map_to_gene` | `uniprot:map_to_accession` |
 | `genome.accession` | NCBI genome assembly accession (GCF_/GCA_) — the genome join key. | `ncbi.assembly` · `biolink:Genome` | `agora:list_genomes`, `bacdive:map_from_strain`, `ncbi:ncbi.list_genomes` | `agora:list_reconstructions`, `bacdive:map_to_strain`, `gtdb:describe_genome`, `ncbi:ncbi.describe_genome` |
-| `go.term` | A Gene Ontology term id. | `GO` | `quickgo:list_go_terms` | `quickgo:describe_go_term`, `quickgo:list_gene_products` |
+| `go.term` | A Gene Ontology term id. | `GO` | `quickgo:list_go_terms` | `quickgo:map_to_go_slim`, `quickgo:describe_go_term`, `quickgo:list_gene_products` |
 | `gtdb.taxon.id` | GTDB genome-based taxonomy id for one organism. | `gtdb` · `biolink:OrganismTaxon` | `gtdb:describe_gtdb_taxonomy` | — |
 | `metagenome.run_id` | Observed sequencing run accession; produced and consumed by GMrepo run workflows. | `insdc.run` | `gmrepo:gmrepo.list_runs` | `gmrepo:gmrepo.describe_run` |
 | `microbe.agora.reconstruction_id` | Release-qualified AGORA reconstruction ID; list_reconstructions produces and describe_reconstruction consumes it. | no prefix | `agora:list_reconstructions` | `agora:describe_reconstruction`, `agora:list_genomes`, `agora:list_reactions` |
@@ -107,6 +107,7 @@ Descriptive payload fields; nothing joins on them.
 | `go.records` | Deduplicated GO term inventory — GO id, name, aspect. | — | `quickgo:list_go_terms` | — |
 | `go.reverse.annotations` | Observed exact-term reverse annotations, including negative evidence. | — | `quickgo:list_gene_products` | — |
 | `go.reverse.coverage` | Bounded reverse annotation query pagination: pages retrieved, cap and why it stopped. | — | `quickgo:list_gene_products` | — |
+| `go.slim.ids` | The GO slim terms a GO term falls under — broad terms that summarise it. | `GO` | `quickgo:map_to_go_slim` | — |
 | `go.term.aspect` | This GO term's aspect — molecular_function, biological_process, or cellular_component. | — | `quickgo:describe_go_term` | — |
 | `go.term.definition` | What this GO term means. | — | `quickgo:describe_go_term` | — |
 | `go.term.detail` | Full detail of this GO term — name, aspect, definition, synonyms. | — | `quickgo:describe_go_term` | — |
