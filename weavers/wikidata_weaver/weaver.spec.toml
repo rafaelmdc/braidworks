@@ -6,7 +6,7 @@ db_name = "wikidata"
 weaver_id = "wikidata"
 kind = "resolver"
 title = "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)"
-version = "0.1.16"
+version = "0.1.17"
 license = "CC0-1.0"
 source_url = "https://www.wikidata.org/"
 citation = "Wikidata, the free knowledge base. https://www.wikidata.org/"
@@ -122,6 +122,11 @@ max_batch_size = 50
   [[capability.group]]
   id = "localized"
   outputs = ["wikidata.localized"]
+
+  # A taxon's ids in other databases, keyed by Bioregistry prefix (#477).
+  [[capability.group]]
+  id = "xrefs"
+  outputs = ["wikidata.taxon.xrefs"]
 
   [[capability.parameter]]
   name = "language"

@@ -12,13 +12,13 @@ from braidworks.core import (
     OutputGroup,
     Parameter,
     Provenance,
+    RequestPolicy,
     TypeStandard,
     WeaverManifest,
 )
-from braidworks.core.request_policy import RequestPolicy
 
 WEAVER_ID = "wikidata"
-WEAVER_VERSION = "0.1.16"
+WEAVER_VERSION = "0.1.17"
 WEAVER_TITLE = "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)"
 
 # Source/license/citation for automatic references — mirrors weaver.spec.toml.
@@ -39,16 +39,19 @@ TYPE_DESCRIPTIONS = {
     "wikidata.localized": "Localized label/description with requested and actual language plus explicit English fallback.",
     "wikidata.qid": "Wikidata item id (Qxxxx) for one taxon — joins Wikidata/Wikipedia datasets.",
     "wikidata.sitelinks": "Language/site links associated with a Wikidata taxon item.",
+    "wikidata.taxon.xrefs": "A taxon's ids in other databases (NCBI Taxonomy, GBIF, iNaturalist, EOL, ITIS), keyed by Bioregistry prefix.",
     "wikipedia.title": "English Wikipedia article title for one taxon — the pageviews join key.",
 }
 
 # Each type's identifier standard (CURIE prefix, Biolink class) — from weaverkit's
 # key table or the spec's [keys]. Lets results be written as CURIEs.
 TYPE_STANDARDS = {
-    "ncbi.taxon.id": TypeStandard(prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False),
-    "organism.scientific_name": TypeStandard(prefix="", category="", text=True),
-    "wikidata.qid": TypeStandard(prefix="WIKIDATA", category="", text=False),
-    "wikipedia.title": TypeStandard(prefix="", category="", text=True),
+    "ncbi.taxon.id": TypeStandard(
+        prefix="NCBITaxon", category="biolink:OrganismTaxon", text=False, reason=""
+    ),
+    "organism.scientific_name": TypeStandard(prefix="", category="", text=True, reason=""),
+    "wikidata.qid": TypeStandard(prefix="WIKIDATA", category="", text=False, reason=""),
+    "wikipedia.title": TypeStandard(prefix="", category="", text=True, reason=""),
 }
 
 # How each API backend's provider wants to be asked — from [backend.<name>]
@@ -66,6 +69,10 @@ REQUEST_POLICIES = {
         retry_budget=90.0,
     ),
 }
+
+# Ids per request for a capability whose endpoint differs from its backend's
+# policy ([[capability]] chunk_size); ApiBackend uses it for that capability.
+CHUNK_SIZES = {}
 
 
 def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
@@ -141,6 +148,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         "wikidata.identity",
                         "wikidata.localized",
                         "wikidata.sitelinks",
+                        "wikidata.taxon.xrefs",
                         "wikipedia.title",
                     }
                 ),
@@ -152,6 +160,7 @@ def build_manifest(*, backends: tuple[str, ...]) -> WeaverManifest:
                         ),
                     ),
                     OutputGroup(id="localized", outputs=frozenset({"wikidata.localized"})),
+                    OutputGroup(id="xrefs", outputs=frozenset({"wikidata.taxon.xrefs"})),
                 ),
                 backends=tuple(b for b in ("api",) if b in backends),
                 max_batch_size=50,

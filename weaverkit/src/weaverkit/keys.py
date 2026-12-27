@@ -104,6 +104,7 @@ OUTPUT_KEYS: dict[str, str] = {
     "disease.mondo.rare": "Whether MONDO tags this disease as rare.",
     "disease.ontology.history": "MONDO current/obsolete status with observed replacement/consider targets and source release identity.",
     "wikidata.identity": "Requested/current QID, observed redirect and scientific-name source claims.",
+    "wikidata.taxon.xrefs": "A taxon's ids in other databases (NCBI Taxonomy, GBIF, iNaturalist, EOL, ITIS), keyed by Bioregistry prefix.",
     "wikidata.localized": "Localized label/description with requested and actual language plus explicit English fallback.",
     "microbe.agora.reconstruction": "One release-qualified model's source taxid/genome associations.",
     "microbe.agora.reconstructions": "Every reconstruction record for this organism from the bundled crosswalk.",
