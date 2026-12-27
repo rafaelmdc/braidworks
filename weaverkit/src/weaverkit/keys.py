@@ -100,6 +100,8 @@ OUTPUT_KEYS: dict[str, str] = {
     "reaction.reactome.records": "Every Reactome reaction a protein takes part in — id, name, class, species, disease flag.",
     "reaction.reactome.detail": "Source reaction participants, literature, curation and inference assertions.",
     "disease.ontology.definition": "Observed MONDO definition text; absent definitions remain unknown.",
+    "disease.ontology.subsets": "The MONDO subsets a disease is tagged with — rare, nord_rare, clingen, obsoletion_candidate, …",
+    "disease.mondo.rare": "Whether MONDO tags this disease as rare.",
     "disease.ontology.history": "MONDO current/obsolete status with observed replacement/consider targets and source release identity.",
     "wikidata.identity": "Requested/current QID, observed redirect and scientific-name source claims.",
     "wikidata.localized": "Localized label/description with requested and actual language plus explicit English fallback.",

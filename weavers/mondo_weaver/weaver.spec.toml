@@ -17,7 +17,7 @@ db_name = "mondo"
 weaver_id = "mondo"
 kind = "lookup"
 title = "MONDO disease ontology (MeSH/MedDRA id or disease name -> unified MONDO id + is-a ancestors)"
-version = "0.3.3"
+version = "0.3.4"
 license = "CC-BY-4.0"
 citation = "https://doi.org/10.1093/genetics/iyaf215"
 bibtex = '''
@@ -120,6 +120,7 @@ always_computed_groups = ["identity"]
 [[capability]]
 id = "describe_disease"
 consumes = ["disease.mondo.id"]
+lists = ["disease.ontology.subsets"]
 always_computed_groups = ["identity"]
 
   [[capability.group]]
@@ -133,6 +134,11 @@ always_computed_groups = ["identity"]
   [[capability.group]]
   id = "history"
   outputs = ["disease.ontology.history"]
+
+  # Whether a disease is rare, and every MONDO subset it is tagged with (#476).
+  [[capability.group]]
+  id = "subsets"
+  outputs = ["disease.ontology.subsets", "disease.mondo.rare"]
 
   [[capability.group]]
   id = "term"

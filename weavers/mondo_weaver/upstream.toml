@@ -31,17 +31,17 @@ listed = "by hand"
 [[call]]
 id = "FILE mondo-rare (OBO, OWL, JSON, nodes, edges)"
 summary = "the rare-disease subset"
-decision = "add"
-reason = "whether a disease is rare; the OBO file's subset tags carry it, so it needs no new download"
-decided = "2026-12-25"
+decision = "skip"
+reason = "the rare subset is tagged in mondo.obo, which describe_disease now reads (subsets group); no separate file needed"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]
 id = "FILE mondo-clingen (OBO, OWL, JSON, nodes, edges)"
 summary = "the ClinGen subset"
-decision = "later"
-reason = "ClinGen-curated diseases; with subsets"
-decided = "2026-12-25"
+decision = "skip"
+reason = "the clingen subset is tagged in mondo.obo; describe_disease's subsets group reports it"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]
@@ -63,9 +63,9 @@ listed = "by hand"
 [[call]]
 id = "FILE mondo_obsoletioncandidates.tsv"
 summary = "terms that may be obsoleted"
-decision = "later"
-reason = "warn when a disease may be obsoleted"
-decided = "2026-12-25"
+decision = "skip"
+reason = "obsoletion_candidate is a subset tag in mondo.obo; describe_disease's subsets group reports it"
+decided = "2026-12-27"
 listed = "by hand"
 
 [[call]]

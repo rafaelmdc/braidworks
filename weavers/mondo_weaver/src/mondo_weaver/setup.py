@@ -83,6 +83,7 @@ class _Term:
         "obsolete",
         "parents",
         "replaced_by",
+        "subsets",
         "synonyms",
         "xref_evidence",
         "xrefs",
@@ -99,6 +100,7 @@ class _Term:
         self.xrefs: list[tuple[str, str, bool]] = []  # (source_tag, id, is_equivalent)
         self.xref_evidence: list[tuple[str, str, str, str]] = []
         self.synonyms: list[str] = []  # EXACT synonym strings only
+        self.subsets: list[str] = []  # MONDO subset tags (rare, clingen, …)
 
 
 def _parse_obo(lines: Iterator[str]) -> tuple[str | None, list[_Term]]:
@@ -144,6 +146,10 @@ def _parse_obo(lines: Iterator[str]) -> tuple[str | None, list[_Term]]:
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*:[^\s]+", target):
                 raise ValueError("MONDO history target must be a source identifier")
             getattr(current, key).append(target)
+        elif key == "subset":
+            tag = value.split()[0] if value.split() else ""
+            if tag and tag not in current.subsets:
+                current.subsets.append(tag)
         elif key == "is_a":
             match = _MONDO_RE.search(value)
             if match:
@@ -260,6 +266,7 @@ def write_db(
                 "xrefs": sorted(t.xrefs),
                 "xref_evidence": sorted(t.xref_evidence),
                 "synonyms": sorted(t.synonyms),
+                "subsets": sorted(t.subsets),
             }
             for t in sorted(terms, key=lambda t: t.mondo_id)
         ]
@@ -328,6 +335,11 @@ def write_db(
             for syn in t.synonyms:
                 name_rows.append((normalize_name(syn), t.mondo_id, 1))
         con.executemany("INSERT INTO name VALUES (?, ?, ?)", name_rows)
+        con.execute("CREATE TABLE subset (mondo_id TEXT NOT NULL, subset TEXT NOT NULL)")
+        con.executemany(
+            "INSERT INTO subset VALUES (?, ?)",
+            [(t.mondo_id, tag) for t in terms for tag in sorted(t.subsets)],
+        )
         con.executemany(
             "INSERT INTO isa VALUES (?, ?)",
             [(t.mondo_id, p) for t in terms for p in t.parents if p in valid_ids],
@@ -349,6 +361,7 @@ def write_db(
                     )
         con.executemany("INSERT INTO xref VALUES (?, ?, ?, ?, ?, ?)", sorted(xref_rows))
         con.execute("CREATE INDEX ix_isa_child ON isa(child)")
+        con.execute("CREATE INDEX ix_subset_term ON subset(mondo_id)")
         con.execute("CREATE INDEX ix_xref_lookup ON xref(source, xref_id)")
         con.execute("CREATE INDEX ix_name_lookup ON name(norm)")
         n_edges = con.execute("SELECT COUNT(*) FROM isa").fetchone()[0]
@@ -356,7 +369,7 @@ def write_db(
         con.executemany(
             "INSERT INTO meta VALUES (?, ?)",
             [
-                ("schema_version", "5"),
+                ("schema_version", "6"),
                 ("build_id", uuid.uuid4().hex),
                 ("data_version", version),
                 ("release_known", str(known_version).lower()),
@@ -386,7 +399,7 @@ def db_is_valid(path: Path) -> bool:
     try:
         meta = dict(con.execute("SELECT key, value FROM meta"))
         if (
-            meta.get("schema_version") != "5"
+            meta.get("schema_version") != "6"
             or not re.fullmatch(r"[0-9a-f]{64}", meta.get("source_sha256", ""))
             or meta.get("data_version", "").lower() in {"", "unknown", "latest"}
         ):
