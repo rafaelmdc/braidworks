@@ -243,6 +243,8 @@ def test_implementation_worklist_generated(tmp_path):
         assert f"src/{spec.package}/backends/{b}.py" in text
     assert "--strict" in text
     assert "make test" in text
+    # a published source joins the core set or [all], and so the catalogue (#488)
+    assert "braidworks-meta/pyproject.toml" in text and "make index" in text
 
 
 def test_contributing_doc_generated(tmp_path):
