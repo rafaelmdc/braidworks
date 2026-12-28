@@ -69,7 +69,8 @@ class CaseStudyNotebookTests(unittest.TestCase):
             with self.subTest(notebook=path.name):
                 notebook = json.loads(path.read_text())
                 code = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
-                self.assertTrue(_code(code[0]).startswith('%pip install -q "braidworks[pandas]"'))
+                # braidworks with the pandas extra; a notebook using an add-on adds `all` (#488)
+                self.assertRegex(_code(code[0]), r'^%pip install -q "braidworks\[(all,)?pandas\]"')
                 self.assertIn(
                     f"notebooks/case-studies/{path.name}", "".join(notebook["cells"][0]["source"])
                 )

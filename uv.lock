@@ -186,7 +186,7 @@ wheels = [
 
 [[package]]
 name = "braidworks"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "braidworks-meta" }
 dependencies = [
     { name = "braidworks-alphafold" },
@@ -354,7 +354,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.65.1"
+version = "0.65.2"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -3005,7 +3005,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.47.2"
+version = "0.47.3"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

@@ -145,7 +145,7 @@ def test_long_lists_and_review_are_capped():
 def test_sources_also_lists_what_can_be_added(monkeypatch):
     from braidworks.core import sources as manage
 
-    monkeypatch.setattr(manage, "_installed_versions", lambda: {"uniprot": "1.0"})
+    monkeypatch.setattr(manage, "_installed_versions", lambda: {"braidworks-uniprot": "1.0"})
     out = _call("sources", {})
     available = {s["name"]: s for s in out["available"]}
     assert "uniprot" not in available and "pdbe" in available

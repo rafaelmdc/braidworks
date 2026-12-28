@@ -27,6 +27,21 @@ def _requirement_names(requirements: list[str]) -> set[str]:
     return {re.split(r"[<>=!~\[; ]", r, maxsplit=1)[0].strip().lower() for r in requirements}
 
 
+def _needs_setup(spec: Any, providers: dict[str, str]) -> bool:
+    """A source needs `braidworks setup` when it has no API to answer from and a dataset
+    that does not ship with the package (FAPROTAX's rules do; NCBI answers from its API)."""
+    if "api" in spec.backends:
+        return False
+    from importlib import import_module
+
+    for target in providers.values():
+        module, _, attr = target.partition(":")
+        provider = getattr(import_module(module), attr)()
+        if any(not d.bundled for d in provider.datasets()):
+            return True
+    return False
+
+
 def build_catalogue(root: str | Path) -> list[dict[str, Any]]:
     """One entry per published source, sorted by name."""
     root = Path(root)
@@ -41,6 +56,7 @@ def build_catalogue(root: str | Path) -> list[dict[str, Any]]:
             continue
         package = project["project"]["name"]
         entry_points = project["project"].get("entry-points", {})
+        local = "braidworks.local_data" in entry_points
         entries.append(
             {
                 "name": name,
@@ -50,7 +66,8 @@ def build_catalogue(root: str | Path) -> list[dict[str, Any]]:
                 "attribution": spec.attribution,
                 "citation": spec.citation,
                 "source_url": spec.source_url,
-                "local_data": "braidworks.local_data" in entry_points,
+                "local_data": local,
+                "needs_setup": local and _needs_setup(spec, entry_points["braidworks.local_data"]),
                 "core": package.lower() in core,
             }
         )

@@ -955,7 +955,7 @@ def create_app(
     import json as _json
 
     try:
-        from fastapi import FastAPI
+        from fastapi import FastAPI, Request
         from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
         from pydantic import BaseModel, Field
     except ImportError as exc:  # pragma: no cover - exercised only without the extra
@@ -1058,9 +1058,11 @@ def create_app(
         rows = [{**s.to_json(), "terms": s.terms} for s in manage.catalogue()]
         return {"sources": rows, "manage_allowed": allow_setup}
 
-    def _change_sources(action: str, req: SourceRequest):
+    def _change_sources(action: str, req: SourceRequest, request: Request):
         from braidworks.core import sources as manage
 
+        if allow_setup and (refused := _elsewhere(request)) is not None:
+            return refused
         if not allow_setup:
             verb = "add" if action == "add" else "remove"
             return JSONResponse(
@@ -1088,12 +1090,12 @@ def create_app(
         return {"ok": True, **change.to_json()}
 
     @app.post("/api/sources/add")
-    def api_sources_add(req: SourceRequest):
-        return _change_sources("add", req)
+    def api_sources_add(req: SourceRequest, request: Request):
+        return _change_sources("add", req, request)
 
     @app.post("/api/sources/remove")
-    def api_sources_remove(req: SourceRequest):
-        return _change_sources("remove", req)
+    def api_sources_remove(req: SourceRequest, request: Request):
+        return _change_sources("remove", req, request)
 
     @app.post("/api/plan")
     def api_plan(req: PlanRequest):
@@ -1210,8 +1212,29 @@ def create_app(
     def api_local_data():
         return {"datasets": local_data_rows(), "setup_allowed": allow_setup}
 
+    def _elsewhere(request: Request) -> JSONResponse | None:
+        """Refuse a change to this installation unless it comes from this machine's own
+        page: the Host must be a loopback name (a DNS-rebinding page has another) and an
+        Origin, when sent, a loopback page (another site's page is not)."""
+        from urllib.parse import urlsplit
+
+        host = urlsplit("//" + request.headers.get("host", "")).hostname or ""
+        origin = request.headers.get("origin")
+        origin_host = urlsplit(origin).hostname if origin else None
+        if host in LOOPBACK_HOSTS and (origin is None or origin_host in LOOPBACK_HOSTS):
+            return None
+        return JSONResponse(
+            {
+                "ok": False,
+                "error": "changes to this installation are taken only from this machine's own page",
+            },
+            status_code=403,
+        )
+
     @app.post("/api/local-data/setup")
-    def api_local_data_setup(req: SetupRequest):
+    def api_local_data_setup(req: SetupRequest, request: Request):
+        if allow_setup and (refused := _elsewhere(request)) is not None:
+            return refused
         if not allow_setup:
             return JSONResponse(
                 {

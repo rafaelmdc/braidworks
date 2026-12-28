@@ -13,12 +13,12 @@ recording_registry = _recording_fixture
 
 @pytest.fixture
 def fake(monkeypatch):
-    versions = {"uniprot": "1.0"}
+    versions = {"braidworks-uniprot": "1.0"}
     calls = []
 
     def run(command):
         calls.append(command)
-        name = command[-1].removeprefix("braidworks-")
+        name = command[-1]
         if "install" in command:
             versions[name] = "1.0"
         else:
@@ -86,3 +86,32 @@ def test_the_sources_view_has_the_published_sources_panel(monkeypatch, recording
     html = client_for(monkeypatch, registry).get("/sources").text
     assert 'id="srcmanage"' in html and 'fetch("/api/sources")' in html
     assert "loadSources();" in html
+
+
+# --- P1.19 review: only this machine's own pages may change the installation -------
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"host": "evil.example:8765"},  # DNS rebinding: a page on another name
+        {"host": "127.0.0.1:8765", "origin": "http://evil.example"},  # another site's page
+    ],
+)
+def test_changes_from_elsewhere_are_refused(monkeypatch, recording_registry, fake, headers):
+    registry, _ = recording_registry
+    client = client_for(monkeypatch, registry)
+    for path, body in [("/api/sources/add", {"name": "gmrepo"}),
+                       ("/api/local-data/setup", {"source": "gmrepo"})]:  # fmt: skip
+        refused = client.post(path, json=body, headers=headers)
+        assert refused.status_code == 403, path
+        assert "this machine" in refused.json()["error"]
+    assert fake == []
+
+
+def test_the_pages_own_origin_is_allowed(monkeypatch, recording_registry, fake):
+    registry, _ = recording_registry
+    client = client_for(monkeypatch, registry)
+    ok = client.post("/api/sources/add", json={"name": "gmrepo"},
+                     headers={"host": "localhost:8765", "origin": "http://localhost:8765"})  # fmt: skip
+    assert ok.status_code == 200 and ok.json()["state"] == "added"
