@@ -1,0 +1,2270 @@
+[
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": "JSONDecodeError: Unterminated string starting at: line 1 column 73586 (char 73585)"
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": "JSONDecodeError: Expecting ',' delimiter: line 1 column 30939 (char 30938)"
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "gget",
+  "case": "uniprot_name",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "truncate_list",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "null",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "content_type",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "reactome_pathways",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "malformed",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "content_type",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "bioservices",
+  "case": "quickgo_annotations",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "drop",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "rename",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "retype",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "nest",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "null",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "braidworks",
+  "case": "gtdb_taxonomy",
+  "kind": "status",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "drop",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "drop",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "drop",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "rename",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "rename",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "rename",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "retype",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "retype",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "retype",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "truncate_list",
+  "outcome": "unaffected",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "nest",
+  "outcome": "silent",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "nest",
+  "outcome": "wrong",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "nest",
+  "outcome": "wrong",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "null",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "null",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "null",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "malformed",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "content_type",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ },
+ {
+  "tool": "tooluniverse",
+  "case": "gtdb_taxonomy",
+  "kind": "status",
+  "outcome": "reported",
+  "raised": null
+ }
+]

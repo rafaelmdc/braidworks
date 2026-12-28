@@ -19,6 +19,8 @@ A fault changes the replayed response for URLs matching its ``target`` pattern:
   ``rename`` and ``unwrap`` are changed schemas whose JSON is still valid.
 - ``later_pages_fail``: requests whose ``param`` is past the first page get a 500,
   so a list is cut part-way through.
+- ``mutate`` (the fuzz benchmark, #530): the ``nth`` response matching ``target`` is
+  broken by ``fuzz_mutate.mutate_response`` of ``kind``, seeded with ``seed``.
 
 Standard library only, plus whichever of requests/httpx is installed, so the same file
 runs in each tool's own environment.
@@ -43,6 +45,7 @@ STATE: dict[str, Any] = {
     "requests": [],
     "unrecorded": [],
     "faulted": 0,
+    "seen": {},  # target -> responses it matched so far (for ``mutate``'s ``nth``)
 }
 
 
@@ -118,6 +121,23 @@ def apply_fault(
     if not fault or not re.search(fault["target"], url):
         return status, headers, body
     kind = fault["type"]
+    if kind == "mutate":
+        seen = STATE.setdefault("seen", {})
+        index = seen.get(fault["target"], 0)
+        seen[fault["target"]] = index + 1
+        if index != fault.get("nth", 0):
+            return status, headers, body
+        import random
+
+        import fuzz_mutate
+
+        STATE["faulted"] += 1
+        content_type = headers.get("content-type", "application/json")
+        new_status, new_type, text = fuzz_mutate.mutate_response(
+            status, content_type, body.decode("utf-8", errors="replace"), fault["kind"],
+            random.Random(fault["seed"]),
+        )  # fmt: skip
+        return new_status, {**headers, "content-type": new_type}, text.encode()
     if kind == "later_pages_fail":
         index = _page_index(url, fault["param"])
         if index is None or index <= fault.get("first", 1):

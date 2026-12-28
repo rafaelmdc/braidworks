@@ -328,7 +328,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-bacdive"
-version = "0.2.11"
+version = "0.2.12"
 source = { editable = "weavers/bacdive_weaver" }
 dependencies = [
     { name = "braidworks-core" },
@@ -354,7 +354,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.65.2"
+version = "0.65.3"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -548,7 +548,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.5.2"
+version = "0.5.3"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },

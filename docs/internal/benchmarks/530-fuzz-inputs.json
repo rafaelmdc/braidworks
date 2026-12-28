@@ -1,0 +1,6482 @@
+[
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Selenomonas sputigenha'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Methanobrevibactersmithii'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Ftusarium'",
+  "clean": "Fusarium",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Blastoonas'",
+  "clean": "Blastomonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Terrahaemopxilus'",
+  "clean": "Terrahaemophilus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'qp21'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Sutterella snaguinus'",
+  "clean": "Sutterella sanguinus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Clotridium scindens'",
+  "clean": "Clostridium scindens",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Sphingobium manoikuyae'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Amaricoccug'",
+  "clean": "Amaricoccus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Intestiinmonas'",
+  "clean": "Intestinimonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Staphylococcus epidermidi'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Pseudoalteromoans'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Bifidobacterium thermacidophilum poricnum'",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Jonquetellaa nthropi'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Micrcviridae'",
+  "clean": "Microviridae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Aspnergillus'",
+  "clean": "Aspergillus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Ramularia collo-cygn'",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Parsautterella excrementihominis'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Bacteroidesbarnesiae'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Methanobacteriacaee'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Comaomnas'",
+  "clean": "Comamonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Burkholderiaceaze'",
+  "clean": "Burkholderiaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Neissriaceae'",
+  "clean": "Neisseriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Alaistipes'",
+  "clean": "Alistipes",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Bacteroides intestnialis'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Methylobncterium'",
+  "clean": "Methylobacterium",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Sphingomons changbaiensis'",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Coprococcus eutacts'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "typo",
+  "input": "'Fusobactexrium periodonticum'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'selenomonas sputigena'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'methanobrevibacter smithii'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'fusarium'",
+  "clean": "Fusarium",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'bLASTOMONAS'",
+  "clean": "Blastomonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'TERRAHAEMOPHILUS'",
+  "clean": "Terrahaemophilus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'gp21'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'SUTTERELLA SANGUINUS'",
+  "clean": "Sutterella sanguinus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'cLOSTRIDIUM SCINDENS'",
+  "clean": "Clostridium scindens",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'sPHINGOBIUM YANOIKUYAE'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'amaricoccus'",
+  "clean": "Amaricoccus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'intestinimonas'",
+  "clean": "Intestinimonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'STAPHYLOCOCCUS EPIDERMIDIS'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'pseudoalteromonas'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'bifidobacterium thermacidophilum porcinum'",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'JONQUETELLA ANTHROPI'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'microviridae'",
+  "clean": "Microviridae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'aSPERGILLUS'",
+  "clean": "Aspergillus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'ramularia collo-cygni'",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'pARASUTTERELLA EXCREMENTIHOMINIS'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'BACTEROIDES BARNESIAE'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'METHANOBACTERIACEAE'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'cOMAMONAS'",
+  "clean": "Comamonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'burkholderiaceae'",
+  "clean": "Burkholderiaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'nEISSERIACEAE'",
+  "clean": "Neisseriaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'alistipes'",
+  "clean": "Alistipes",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'BACTEROIDES INTESTINALIS'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'mETHYLOBACTERIUM'",
+  "clean": "Methylobacterium",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'SPHINGOMONAS CHANGBAIENSIS'",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'COPROCOCCUS EUTACTUS'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "case",
+  "input": "'fUSOBACTERIUM PERIODONTICUM'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Selenomonas  sputigena'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Methanobrevibacter smithii'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'\\tFusarium\\n'",
+  "clean": "Fusarium",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Blastomonas  '",
+  "clean": "Blastomonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Terrahaemophilus '",
+  "clean": "Terrahaemophilus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'\\tGp21\\n'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Sutterella sanguinus '",
+  "clean": "Sutterella sanguinus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Clostridium scindens '",
+  "clean": "Clostridium scindens",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Sphingobium yanoikuyae '",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Amaricoccus '",
+  "clean": "Amaricoccus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Intestinimonas'",
+  "clean": "Intestinimonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Staphylococcus  epidermidis'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Pseudoalteromonas '",
+  "clean": "Pseudoalteromonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Bifidobacterium thermacidophilum porcinum '",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Jonquetella anthropi '",
+  "clean": "Jonquetella anthropi",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Microviridae'",
+  "clean": "Microviridae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Aspergillus '",
+  "clean": "Aspergillus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Ramularia collo-cygni '",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Parasutterella  excrementihominis'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'\\tBacteroides barnesiae\\n'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Methanobacteriaceae'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Comamonas'",
+  "clean": "Comamonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Burkholderiaceae'",
+  "clean": "Burkholderiaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Neisseriaceae '",
+  "clean": "Neisseriaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Alistipes '",
+  "clean": "Alistipes",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Bacteroides  intestinalis'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Methylobacterium '",
+  "clean": "Methylobacterium",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "'Sphingomonas changbaiensis '",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Coprococcus eutactus'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "whitespace",
+  "input": "' Fusobacterium periodonticum'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Selenomonas sp\\u200butigena'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Methanobrevibacter s\\u2060mithii'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Fusariu\\u200dm'",
+  "clean": "Fusarium",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Blast\\u2060omonas'",
+  "clean": "Blastomonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Terrahaemop\\u200bhilus'",
+  "clean": "Terrahaemophilus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Gp2\\u200d1'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Suttere\\u2060lla sanguinus'",
+  "clean": "Sutterella sanguinus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Clostri\\xa0dium scindens'",
+  "clean": "Clostridium scindens",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Sphingobium yanoikuyae\\u200d'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Amaric\\u200boccus'",
+  "clean": "Amaricoccus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Intest\\xa0inimonas'",
+  "clean": "Intestinimonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'\\u2060Staphylococcus epidermidis'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Pseudoalte\\ufeffromonas'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Bifidobacterium thermacidophil\\u2060um porcinum'",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Jonquetel\\ufeffla anthropi'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Microv\\ufeffiridae'",
+  "clean": "Microviridae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Aspergillu\\u200ds'",
+  "clean": "Aspergillus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Ramular\\u200dia collo-cygni'",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Parasutterella excrementihominis\\u200d'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Bacteroides b\\u200barnesiae'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'\\u200bMethanobacteriaceae'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Coma\\xa0monas'",
+  "clean": "Comamonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Burk\\u200bholderiaceae'",
+  "clean": "Burkholderiaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Neisseriace\\u200bae'",
+  "clean": "Neisseriaceae",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Ali\\u200dstipes'",
+  "clean": "Alistipes",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Bacteroide\\ufeffs intestinalis'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Meth\\u2060ylobacterium'",
+  "clean": "Methylobacterium",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Sphingomonas changbaiensis\\xa0'",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Copro\\ufeffcoccus eutactus'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "invisible",
+  "input": "'Fusobac\\xa0terium periodonticum'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Selenom\u043enas sputigena'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Methan\u043ebrevibacter smithii'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Fus\u0430rium'",
+  "clean": "Fusarium",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Blastomon\u0430s'",
+  "clean": "Blastomonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'\u03a4errahaemophilus'",
+  "clean": "Terrahaemophilus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'G\u044021'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Sutt\u0435rella sanguinus'",
+  "clean": "Sutterella sanguinus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Clostridium sc\u0456ndens'",
+  "clean": "Clostridium scindens",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Sphingobium yanoikuya\u0435'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Amar\u0456coccus'",
+  "clean": "Amaricoccus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Int\u0435stinimonas'",
+  "clean": "Intestinimonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Staphyloc\u043eccus epidermidis'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'\u03a1seudoalteromonas'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Bifidobacterium thermacido\u0440hilum porcinum'",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Jonquetella anthro\u0440i'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Micr\u043eviridae'",
+  "clean": "Microviridae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Asp\u0435rgillus'",
+  "clean": "Aspergillus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Ramular\u0456a collo-cygni'",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Par\u0430sutterella excrementihominis'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Ba\u0441teroides barnesiae'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Methanobacteriacea\u0435'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Comam\u043enas'",
+  "clean": "Comamonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Burkholderi\u0430ceae'",
+  "clean": "Burkholderiaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Neisseriac\u0435ae'",
+  "clean": "Neisseriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Alistip\u0435s'",
+  "clean": "Alistipes",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'B\u0430cteroides intestinalis'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'M\u0435thylobacterium'",
+  "clean": "Methylobacterium",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Sphingomonas changbaiens\u0456s'",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Coprococ\u0441us eutactus'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "lookalike",
+  "input": "'Fusobacterium per\u0456odonticum'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Selenomonas sputigena\"",
+  "clean": "Selenomonas sputigena",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Methanobrevibacter smithii.0'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Fusarium (1)'",
+  "clean": "Fusarium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Blastomonas (1)'",
+  "clean": "Blastomonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Terrahaemophilus (1)'",
+  "clean": "Terrahaemophilus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Gp21.0'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Sutterella sanguinus\"",
+  "clean": "Sutterella sanguinus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Clostridium scindens (1)'",
+  "clean": "Clostridium scindens",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Sphingobium yanoikuyae (1)'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Amaricoccus (1)'",
+  "clean": "Amaricoccus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Intestinimonas\"",
+  "clean": "Intestinimonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Staphylococcus epidermidis\"",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Pseudoalteromonas (1)'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Bifidobacterium thermacidophilum porcinum\"",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Jonquetella anthropi (1)'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Microviridae (1)'",
+  "clean": "Microviridae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Aspergillus (1)'",
+  "clean": "Aspergillus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Ramularia collo-cygni\"",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Parasutterella excrementihominis (1)'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Bacteroides barnesiae (1)'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Methanobacteriaceae\"",
+  "clean": "Methanobacteriaceae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Comamonas.0'",
+  "clean": "Comamonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Burkholderiaceae\"",
+  "clean": "Burkholderiaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Neisseriaceae (1)'",
+  "clean": "Neisseriaceae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Alistipes (1)'",
+  "clean": "Alistipes",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Bacteroides intestinalis (1)'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "\"'Methylobacterium\"",
+  "clean": "Methylobacterium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Sphingomonas changbaiensis.0'",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Coprococcus eutactus (1)'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "excel",
+  "input": "'Fusobacterium periodonticum.0'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Se'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Methanobrevibacter smit'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Fusari'",
+  "clean": "Fusarium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Blas'",
+  "clean": "Blastomonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Terra'",
+  "clean": "Terrahaemophilus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'G'",
+  "clean": "Gp21",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'S'",
+  "clean": "Sutterella sanguinus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Clostridium scin'",
+  "clean": "Clostridium scindens",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Sphingobium ya'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Am'",
+  "clean": "Amaricoccus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Intestinimo'",
+  "clean": "Intestinimonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Staphy'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Pse'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Bi'",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Jonquetella anthrop'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Mic'",
+  "clean": "Microviridae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Aspe'",
+  "clean": "Aspergillus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Ramularia collo-c'",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Parasutterella excrementihomin'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Bacteroides ba'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Methanobacteria'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Coma'",
+  "clean": "Comamonas",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Burkholde'",
+  "clean": "Burkholderiaceae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Neisseriac'",
+  "clean": "Neisseriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Alis'",
+  "clean": "Alistipes",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Bactero'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Methyl'",
+  "clean": "Methylobacterium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Sphingomonas '",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Co'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "truncate",
+  "input": "'Fusobacterium periodontic'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Selenomonas sputigena,'",
+  "clean": "Selenomonas sputigena",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'(Methanobrevibacter smithii)'",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Fusarium\"'",
+  "clean": "Fusarium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Blastomonas.'",
+  "clean": "Blastomonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Terrahaemophilus;'",
+  "clean": "Terrahaemophilus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'(Gp21)'",
+  "clean": "Gp21",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Sutterella sanguinus.'",
+  "clean": "Sutterella sanguinus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Clostridium scindens;'",
+  "clean": "Clostridium scindens",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Sphingobium yanoikuyae.'",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'(Amaricoccus)'",
+  "clean": "Amaricoccus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Intestinimonas\"'",
+  "clean": "Intestinimonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Staphylococcus epidermidis;'",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Pseudoalteromonas.'",
+  "clean": "Pseudoalteromonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Bifidobacterium thermacidophilum porcinum.'",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Jonquetella anthropi\"'",
+  "clean": "Jonquetella anthropi",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Microviridae\"'",
+  "clean": "Microviridae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'(Aspergillus)'",
+  "clean": "Aspergillus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Ramularia collo-cygni\"'",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Parasutterella excrementihominis\"'",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Bacteroides barnesiae;'",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Methanobacteriaceae\"'",
+  "clean": "Methanobacteriaceae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Comamonas.'",
+  "clean": "Comamonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'(Burkholderiaceae)'",
+  "clean": "Burkholderiaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Neisseriaceae;'",
+  "clean": "Neisseriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Alistipes\"'",
+  "clean": "Alistipes",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'(Bacteroides intestinalis)'",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Methylobacterium\"'",
+  "clean": "Methylobacterium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Sphingomonas changbaiensis.'",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'Coprococcus eutactus,'",
+  "clean": "Coprococcus eutactus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "punctuation",
+  "input": "'\"Fusobacterium periodonticum\"'",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "Selenomonas sputigena",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "Methanobrevibacter smithii",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "Fusarium",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "Blastomonas",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "Terrahaemophilus",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "Gp21",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Sutterella sanguinus']",
+  "clean": "Sutterella sanguinus",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "Clostridium scindens",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Sphingobium yanoikuyae']",
+  "clean": "Sphingobium yanoikuyae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "Amaricoccus",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "Intestinimonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Staphylococcus epidermidis']",
+  "clean": "Staphylococcus epidermidis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "Pseudoalteromonas",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Bifidobacterium thermacidophilum porcinum']",
+  "clean": "Bifidobacterium thermacidophilum porcinum",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Jonquetella anthropi']",
+  "clean": "Jonquetella anthropi",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Microviridae']",
+  "clean": "Microviridae",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "Aspergillus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "['Ramularia collo-cygni']",
+  "clean": "Ramularia collo-cygni",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "Parasutterella excrementihominis",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "Bacteroides barnesiae",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "Methanobacteriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "{'value': 'Comamonas'}",
+  "clean": "Comamonas",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "{'value': 'Burkholderiaceae'}",
+  "clean": "Burkholderiaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "Neisseriaceae",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "Alistipes",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "Bacteroides intestinalis",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "{'value': 'Methylobacterium'}",
+  "clean": "Methylobacterium",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "Sphingomonas changbaiensis",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "Coprococcus eutactus",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "organisms",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "Fusobacterium periodonticum",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'MAaCH5'",
+  "clean": "MARCH5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'2Mar'",
+  "clean": "2-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'UNBPL'",
+  "clean": "NUBPL",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'1-Se'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'DDX5'",
+  "clean": "DDX50",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'APXT'",
+  "clean": "APTX",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'AQPf9'",
+  "clean": "AQP9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'8-Ma'",
+  "clean": "8-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'1-yec'",
+  "clean": "1-Dec",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'ALG1n'",
+  "clean": "ALG13",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'fIRX6'",
+  "clean": "IRX6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'1-ar'",
+  "clean": "1-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'1-ep'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'lZUFSP'",
+  "clean": "ZUFSP",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'L33'",
+  "clean": "IL33",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'RGDI'",
+  "clean": "ROGDI",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'SECISB2P'",
+  "clean": "SECISBP2",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'3-ar'",
+  "clean": "3-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'o6-Sep'",
+  "clean": "6-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'F13Ap1'",
+  "clean": "F13A1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'VdARS'",
+  "clean": "VARS",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'o-Sep'",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'FAM716B'",
+  "clean": "FAM176B",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'9-Se'",
+  "clean": "9-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'12f-Sep'",
+  "clean": "12-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'HIST1H2BdK'",
+  "clean": "HIST1H2BK",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'vANKRD43'",
+  "clean": "ANKRD43",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'PIKCG'",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'GOPH3'",
+  "clean": "GOLPH3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "typo",
+  "input": "'CLUdAP1'",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'march5'",
+  "clean": "MARCH5",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'2-mAR'",
+  "clean": "2-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'nubpl'",
+  "clean": "NUBPL",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'1-sEP'",
+  "clean": "1-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'ddx50'",
+  "clean": "DDX50",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'aptx'",
+  "clean": "APTX",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'aqp9'",
+  "clean": "AQP9",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'8-mAR'",
+  "clean": "8-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'1-DEC'",
+  "clean": "1-Dec",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'alg13'",
+  "clean": "ALG13",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'irx6'",
+  "clean": "IRX6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'1-MAR'",
+  "clean": "1-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'1-SEP'",
+  "clean": "1-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'zufsp'",
+  "clean": "ZUFSP",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'il33'",
+  "clean": "IL33",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'rogdi'",
+  "clean": "ROGDI",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'secisbp2'",
+  "clean": "SECISBP2",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'3-mar'",
+  "clean": "3-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'6-sEP'",
+  "clean": "6-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'f13a1'",
+  "clean": "F13A1",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'vars'",
+  "clean": "VARS",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'4-sEP'",
+  "clean": "4-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'fam176b'",
+  "clean": "FAM176B",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'9-sep'",
+  "clean": "9-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'12-sep'",
+  "clean": "12-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'hist1h2bk'",
+  "clean": "HIST1H2BK",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'ankrd43'",
+  "clean": "ANKRD43",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'pik3cg'",
+  "clean": "PIK3CG",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'golph3'",
+  "clean": "GOLPH3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "case",
+  "input": "'cluap1'",
+  "clean": "CLUAP1",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tMARCH5\\n'",
+  "clean": "MARCH5",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'2-Mar  '",
+  "clean": "2-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tNUBPL\\n'",
+  "clean": "NUBPL",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' 1-Sep'",
+  "clean": "1-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tDDX50\\n'",
+  "clean": "DDX50",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' APTX'",
+  "clean": "APTX",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'AQP9 '",
+  "clean": "AQP9",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'8-Mar  '",
+  "clean": "8-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\t1-Dec\\n'",
+  "clean": "1-Dec",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'ALG13 '",
+  "clean": "ALG13",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'IRX6 '",
+  "clean": "IRX6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\t1-Mar\\n'",
+  "clean": "1-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'1-Sep '",
+  "clean": "1-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tZUFSP\\n'",
+  "clean": "ZUFSP",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tIL33\\n'",
+  "clean": "IL33",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'ROGDI '",
+  "clean": "ROGDI",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' SECISBP2'",
+  "clean": "SECISBP2",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\t3-Mar\\n'",
+  "clean": "3-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' 6-Sep'",
+  "clean": "6-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' F13A1'",
+  "clean": "F13A1",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'VARS  '",
+  "clean": "VARS",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' 4-Sep'",
+  "clean": "4-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'FAM176B '",
+  "clean": "FAM176B",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "' 9-Sep'",
+  "clean": "9-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'12-Sep  '",
+  "clean": "12-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'HIST1H2BK '",
+  "clean": "HIST1H2BK",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'ANKRD43  '",
+  "clean": "ANKRD43",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tPIK3CG\\n'",
+  "clean": "PIK3CG",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'\\tGOLPH3\\n'",
+  "clean": "GOLPH3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "whitespace",
+  "input": "'CLUAP1 '",
+  "clean": "CLUAP1",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'\\u200dMARCH5'",
+  "clean": "MARCH5",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'2-M\\u200bar'",
+  "clean": "2-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'NUBPL\\ufeff'",
+  "clean": "NUBPL",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'1-Sep\\u200d'",
+  "clean": "1-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'D\\u2060DX50'",
+  "clean": "DDX50",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'APT\\u2060X'",
+  "clean": "APTX",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'A\\u200bQP9'",
+  "clean": "AQP9",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'8-Mar\\xa0'",
+  "clean": "8-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'1-\\u200dDec'",
+  "clean": "1-Dec",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'A\\u200dLG13'",
+  "clean": "ALG13",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'IRX6\\u200b'",
+  "clean": "IRX6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'1\\u200b-Mar'",
+  "clean": "1-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'1-Se\\u200dp'",
+  "clean": "1-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'ZUF\\u200dSP'",
+  "clean": "ZUFSP",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'IL3\\u200b3'",
+  "clean": "IL33",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'ROGDI\\u200d'",
+  "clean": "ROGDI",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'SECI\\ufeffSBP2'",
+  "clean": "SECISBP2",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'\\xa03-Mar'",
+  "clean": "3-Mar",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'6-S\\u200bep'",
+  "clean": "6-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'F13A1\\ufeff'",
+  "clean": "F13A1",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'V\\u200dARS'",
+  "clean": "VARS",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'4-S\\xa0ep'",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'FAM1\\u200d76B'",
+  "clean": "FAM176B",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'9-Sep\\xa0'",
+  "clean": "9-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'\\xa012-Sep'",
+  "clean": "12-Sep",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'HIST1\\u200dH2BK'",
+  "clean": "HIST1H2BK",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'ANKRD\\ufeff43'",
+  "clean": "ANKRD43",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'PIK\\xa03CG'",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'GOL\\u200bPH3'",
+  "clean": "GOLPH3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "invisible",
+  "input": "'CL\\xa0UAP1'",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'M\u0391RCH5'",
+  "clean": "MARCH5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'2-M\u0430r'",
+  "clean": "2-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'NUB\u03a1L'",
+  "clean": "NUBPL",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'1-Se\u0440'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'DDX50\u0435'",
+  "clean": "DDX50",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'AP\u03a4X'",
+  "clean": "APTX",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'AQ\u03a19'",
+  "clean": "AQP9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'8-M\u0430r'",
+  "clean": "8-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'1-De\u0441'",
+  "clean": "1-Dec",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'\u0391LG13'",
+  "clean": "ALG13",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'IRX6\u0435'",
+  "clean": "IRX6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'1-M\u0430r'",
+  "clean": "1-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'1-S\u0435p'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'ZUFS\u03a1'",
+  "clean": "ZUFSP",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'IL33\u0435'",
+  "clean": "IL33",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'R\u039fGDI'",
+  "clean": "ROGDI",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'SECISB\u03a12'",
+  "clean": "SECISBP2",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'3-M\u0430r'",
+  "clean": "3-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'6-Se\u0440'",
+  "clean": "6-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'F13\u03911'",
+  "clean": "F13A1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'V\u0391RS'",
+  "clean": "VARS",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'4-S\u0435p'",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'F\u0391M176B'",
+  "clean": "FAM176B",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'9-S\u0435p'",
+  "clean": "9-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'12-Se\u0440'",
+  "clean": "12-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'HIST1H2\u0392K'",
+  "clean": "HIST1H2BK",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'\u0391NKRD43'",
+  "clean": "ANKRD43",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'\u03a1IK3CG'",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'GOL\u03a1H3'",
+  "clean": "GOLPH3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "lookalike",
+  "input": "'CLU\u0391P1'",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'5-Mar'",
+  "clean": "MARCH5",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'2-Mar\"",
+  "clean": "2-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'NUBPL.0'",
+  "clean": "NUBPL",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'1-Sep\"",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'DDX50.0'",
+  "clean": "DDX50",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'APTX (1)'",
+  "clean": "APTX",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'AQP9 (1)'",
+  "clean": "AQP9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'8-Mar (1)'",
+  "clean": "8-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'1-Dec.0'",
+  "clean": "1-Dec",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'ALG13\"",
+  "clean": "ALG13",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'IRX6.0'",
+  "clean": "IRX6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'1-Mar (1)'",
+  "clean": "1-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'1-Sep (1)'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'ZUFSP.0'",
+  "clean": "ZUFSP",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'IL33.0'",
+  "clean": "IL33",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'ROGDI (1)'",
+  "clean": "ROGDI",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'SECISBP2 (1)'",
+  "clean": "SECISBP2",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'3-Mar\"",
+  "clean": "3-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'6-Sep (1)'",
+  "clean": "6-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'F13A1.0'",
+  "clean": "F13A1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'VARS\"",
+  "clean": "VARS",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'4-Sep.0'",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'FAM176B\"",
+  "clean": "FAM176B",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'9-Sep.0'",
+  "clean": "9-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "\"'12-Sep\"",
+  "clean": "12-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'HIST1H2BK (1)'",
+  "clean": "HIST1H2BK",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'ANKRD43 (1)'",
+  "clean": "ANKRD43",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'PIK3CG.0'",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'GOLPH3 (1)'",
+  "clean": "GOLPH3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "excel",
+  "input": "'CLUAP1 (1)'",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'MARC'",
+  "clean": "MARCH5",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'2'",
+  "clean": "2-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'NU'",
+  "clean": "NUBPL",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'1-Se'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'D'",
+  "clean": "DDX50",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "APTX",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "AQP9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'8-'",
+  "clean": "8-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'1'",
+  "clean": "1-Dec",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'ALG1'",
+  "clean": "ALG13",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'I'",
+  "clean": "IRX6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'1-Ma'",
+  "clean": "1-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'1-'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'ZU'",
+  "clean": "ZUFSP",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'IL'",
+  "clean": "IL33",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'RO'",
+  "clean": "ROGDI",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'SECISB'",
+  "clean": "SECISBP2",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'3-M'",
+  "clean": "3-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'6'",
+  "clean": "6-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'F1'",
+  "clean": "F13A1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'VA'",
+  "clean": "VARS",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'4-Se'",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'F'",
+  "clean": "FAM176B",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'9-'",
+  "clean": "9-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'12-S'",
+  "clean": "12-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'HI'",
+  "clean": "HIST1H2BK",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'ANKR'",
+  "clean": "ANKRD43",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'PIK'",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'GOLP'",
+  "clean": "GOLPH3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "truncate",
+  "input": "'CLUAP'",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'MARCH5;'",
+  "clean": "MARCH5",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'2-Mar;'",
+  "clean": "2-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'(NUBPL)'",
+  "clean": "NUBPL",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'1-Sep,'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'(DDX50)'",
+  "clean": "DDX50",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"APTX\"'",
+  "clean": "APTX",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'AQP9;'",
+  "clean": "AQP9",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'8-Mar,'",
+  "clean": "8-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'1-Dec;'",
+  "clean": "1-Dec",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'ALG13;'",
+  "clean": "ALG13",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"IRX6\"'",
+  "clean": "IRX6",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"1-Mar\"'",
+  "clean": "1-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'1-Sep.'",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"ZUFSP\"'",
+  "clean": "ZUFSP",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"IL33\"'",
+  "clean": "IL33",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'ROGDI;'",
+  "clean": "ROGDI",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'SECISBP2,'",
+  "clean": "SECISBP2",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'3-Mar;'",
+  "clean": "3-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'6-Sep.'",
+  "clean": "6-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'F13A1;'",
+  "clean": "F13A1",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"VARS\"'",
+  "clean": "VARS",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'\"4-Sep\"'",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'FAM176B,'",
+  "clean": "FAM176B",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'9-Sep;'",
+  "clean": "9-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'12-Sep;'",
+  "clean": "12-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'HIST1H2BK,'",
+  "clean": "HIST1H2BK",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'(ANKRD43)'",
+  "clean": "ANKRD43",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'PIK3CG,'",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'(GOLPH3)'",
+  "clean": "GOLPH3",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "punctuation",
+  "input": "'CLUAP1,'",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "{'value': 'MARCH5'}",
+  "clean": "MARCH5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['2-Mar']",
+  "clean": "2-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "NUBPL",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['DDX50']",
+  "clean": "DDX50",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "APTX",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "AQP9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "8-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "1-Dec",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['ALG13']",
+  "clean": "ALG13",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "IRX6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "1-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "1-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "ZUFSP",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "{'value': 'IL33'}",
+  "clean": "IL33",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['ROGDI']",
+  "clean": "ROGDI",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "SECISBP2",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "3-Mar",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "6-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "F13A1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "VARS",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['4-Sep']",
+  "clean": "4-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['FAM176B']",
+  "clean": "FAM176B",
+  "outcome": "review",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "{'value': '9-Sep'}",
+  "clean": "9-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "['12-Sep']",
+  "clean": "12-Sep",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "HIST1H2BK",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "ANKRD43",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "PIK3CG",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "GOLPH3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "genes",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "CLUAP1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A0eA0C5B5G6'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A0A1B0GrW7'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'tA0JNW5'",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'AbJP26'",
+  "clean": "A0JP26",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A0Pb11'",
+  "clean": "A0PK11",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'AA4S6'",
+  "clean": "A1A4S6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A15A19'",
+  "clean": "A1A519",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A1Lz90'",
+  "clean": "A1L190",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'1L3X0'",
+  "clean": "A1L3X0",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A1283'",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A2Ay2Y4'",
+  "clean": "A2A2Y4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'2RU14'",
+  "clean": "A2RU14",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A2RU6B'",
+  "clean": "A2RUB6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A2RU4'",
+  "clean": "A2RUC4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A4DB15'",
+  "clean": "A4D1B5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'AG4XA9'",
+  "clean": "A4GXA9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A5D8n7'",
+  "clean": "A5D8V7",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'AtPLL7'",
+  "clean": "A5PLL7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A6BM27'",
+  "clean": "A6BM72",
+  "outcome": "different",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A6H8bY1'",
+  "clean": "A6H8Y1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'6NCS4'",
+  "clean": "A6NCS4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'ANER3'",
+  "clean": "A6NER3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'j6NFY7'",
+  "clean": "A6NFY7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'Ap6NGG8'",
+  "clean": "A6NGG8",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A6No61'",
+  "clean": "A6NI61",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'6NKB5'",
+  "clean": "A6NKB5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A6NNBw'",
+  "clean": "A6NNB3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A7uE2V4'",
+  "clean": "A7E2V4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A7fCY6'",
+  "clean": "A7MCY6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "typo",
+  "input": "'A7D48'",
+  "clean": "A7MD48",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a0a0c5b5g6'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a0a1b0gtw7'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a0jnw5'",
+  "clean": "A0JNW5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a0jp26'",
+  "clean": "A0JP26",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a0pk11'",
+  "clean": "A0PK11",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a1a4s6'",
+  "clean": "A1A4S6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a1a519'",
+  "clean": "A1A519",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a1l190'",
+  "clean": "A1L190",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a1l3x0'",
+  "clean": "A1L3X0",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a1x283'",
+  "clean": "A1X283",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a2a2y4'",
+  "clean": "A2A2Y4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a2ru14'",
+  "clean": "A2RU14",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a2rub6'",
+  "clean": "A2RUB6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a2ruc4'",
+  "clean": "A2RUC4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a4d1b5'",
+  "clean": "A4D1B5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a4gxa9'",
+  "clean": "A4GXA9",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a5d8v7'",
+  "clean": "A5D8V7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a5pll7'",
+  "clean": "A5PLL7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6bm72'",
+  "clean": "A6BM72",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6h8y1'",
+  "clean": "A6H8Y1",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6ncs4'",
+  "clean": "A6NCS4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6ner3'",
+  "clean": "A6NER3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6nfy7'",
+  "clean": "A6NFY7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6ngg8'",
+  "clean": "A6NGG8",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6ni61'",
+  "clean": "A6NI61",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6nkb5'",
+  "clean": "A6NKB5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a6nnb3'",
+  "clean": "A6NNB3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a7e2v4'",
+  "clean": "A7E2V4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a7mcy6'",
+  "clean": "A7MCY6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "case",
+  "input": "'a7md48'",
+  "clean": "A7MD48",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A0A0C5B5G6'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A0A1B0GTW7'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A0JNW5  '",
+  "clean": "A0JNW5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA0JP26\\n'",
+  "clean": "A0JP26",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A0PK11'",
+  "clean": "A0PK11",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA1A4S6\\n'",
+  "clean": "A1A4S6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A1A519'",
+  "clean": "A1A519",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A1L190  '",
+  "clean": "A1L190",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A1L3X0 '",
+  "clean": "A1L3X0",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A1X283  '",
+  "clean": "A1X283",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A2A2Y4  '",
+  "clean": "A2A2Y4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A2RU14 '",
+  "clean": "A2RU14",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA2RUB6\\n'",
+  "clean": "A2RUB6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A2RUC4'",
+  "clean": "A2RUC4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A4D1B5'",
+  "clean": "A4D1B5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A4GXA9  '",
+  "clean": "A4GXA9",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A5D8V7'",
+  "clean": "A5D8V7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A5PLL7'",
+  "clean": "A5PLL7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A6BM72'",
+  "clean": "A6BM72",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A6H8Y1 '",
+  "clean": "A6H8Y1",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A6NCS4 '",
+  "clean": "A6NCS4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA6NER3\\n'",
+  "clean": "A6NER3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA6NFY7\\n'",
+  "clean": "A6NFY7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA6NGG8\\n'",
+  "clean": "A6NGG8",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA6NI61\\n'",
+  "clean": "A6NI61",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA6NKB5\\n'",
+  "clean": "A6NKB5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "' A6NNB3'",
+  "clean": "A6NNB3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'\\tA7E2V4\\n'",
+  "clean": "A7E2V4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A7MCY6 '",
+  "clean": "A7MCY6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "whitespace",
+  "input": "'A7MD48 '",
+  "clean": "A7MD48",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A0A0\\xa0C5B5G6'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A0A1\\u200dB0GTW7'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A\\xa00JNW5'",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A0J\\u2060P26'",
+  "clean": "A0JP26",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A0PK11\\u200b'",
+  "clean": "A0PK11",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A1\\u2060A4S6'",
+  "clean": "A1A4S6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'\\ufeffA1A519'",
+  "clean": "A1A519",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A1L\\u2060190'",
+  "clean": "A1L190",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A1L3\\ufeffX0'",
+  "clean": "A1L3X0",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A1X2\\xa083'",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A2\\ufeffA2Y4'",
+  "clean": "A2A2Y4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'\\xa0A2RU14'",
+  "clean": "A2RU14",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A\\u20602RUB6'",
+  "clean": "A2RUB6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'\\u200bA2RUC4'",
+  "clean": "A2RUC4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A4D1B\\u200d5'",
+  "clean": "A4D1B5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A4GXA9\\u200d'",
+  "clean": "A4GXA9",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A5D8V7\\xa0'",
+  "clean": "A5D8V7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A5\\u200bPLL7'",
+  "clean": "A5PLL7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A6B\\u200dM72'",
+  "clean": "A6BM72",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A6H8Y1\\u200b'",
+  "clean": "A6H8Y1",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A\\u200d6NCS4'",
+  "clean": "A6NCS4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A\\u200d6NER3'",
+  "clean": "A6NER3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A6N\\u2060FY7'",
+  "clean": "A6NFY7",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'\\u2060A6NGG8'",
+  "clean": "A6NGG8",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A6NI\\ufeff61'",
+  "clean": "A6NI61",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A6N\\ufeffKB5'",
+  "clean": "A6NKB5",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'\\ufeffA6NNB3'",
+  "clean": "A6NNB3",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A7E2\\ufeffV4'",
+  "clean": "A7E2V4",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A7MC\\u200dY6'",
+  "clean": "A7MCY6",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "invisible",
+  "input": "'A7MD4\\u20608'",
+  "clean": "A7MD48",
+  "outcome": "same",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A0\u03910C5B5G6'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A0A1B0G\u03a4W7'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03910JNW5'",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03910JP26'",
+  "clean": "A0JP26",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03910PK11'",
+  "clean": "A0PK11",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A1\u03914S6'",
+  "clean": "A1A4S6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A1\u0391519'",
+  "clean": "A1A519",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03911L190'",
+  "clean": "A1L190",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03911L3X0'",
+  "clean": "A1L3X0",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03911X283'",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03912A2Y4'",
+  "clean": "A2A2Y4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03912RU14'",
+  "clean": "A2RU14",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A2RU\u03926'",
+  "clean": "A2RUB6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03912RUC4'",
+  "clean": "A2RUC4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A4D1\u03925'",
+  "clean": "A4D1B5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03914GXA9'",
+  "clean": "A4GXA9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03915D8V7'",
+  "clean": "A5D8V7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A5\u03a1LL7'",
+  "clean": "A5PLL7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A6\u0392M72'",
+  "clean": "A6BM72",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03916H8Y1'",
+  "clean": "A6H8Y1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03916NCS4'",
+  "clean": "A6NCS4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A6N\u0395R3'",
+  "clean": "A6NER3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03916NFY7'",
+  "clean": "A6NFY7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03916NGG8'",
+  "clean": "A6NGG8",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03916NI61'",
+  "clean": "A6NI61",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03916NKB5'",
+  "clean": "A6NKB5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A6NN\u03923'",
+  "clean": "A6NNB3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'A7\u03952V4'",
+  "clean": "A7E2V4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03917MCY6'",
+  "clean": "A7MCY6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "lookalike",
+  "input": "'\u03917MD48'",
+  "clean": "A7MD48",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A0A0C5B5G6.0'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A0A1B0GTW7\"",
+  "clean": "A0A1B0GTW7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A0JNW5 (1)'",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A0JP26\"",
+  "clean": "A0JP26",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A0PK11 (1)'",
+  "clean": "A0PK11",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A1A4S6 (1)'",
+  "clean": "A1A4S6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A1A519\"",
+  "clean": "A1A519",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A1L190\"",
+  "clean": "A1L190",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A1L3X0.0'",
+  "clean": "A1L3X0",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A1X283.0'",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A2A2Y4 (1)'",
+  "clean": "A2A2Y4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A2RU14 (1)'",
+  "clean": "A2RU14",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A2RUB6.0'",
+  "clean": "A2RUB6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A2RUC4.0'",
+  "clean": "A2RUC4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A4D1B5 (1)'",
+  "clean": "A4D1B5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A4GXA9\"",
+  "clean": "A4GXA9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A5D8V7 (1)'",
+  "clean": "A5D8V7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A5PLL7.0'",
+  "clean": "A5PLL7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A6BM72 (1)'",
+  "clean": "A6BM72",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A6H8Y1\"",
+  "clean": "A6H8Y1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A6NCS4\"",
+  "clean": "A6NCS4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A6NER3\"",
+  "clean": "A6NER3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A6NFY7 (1)'",
+  "clean": "A6NFY7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A6NGG8 (1)'",
+  "clean": "A6NGG8",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A6NI61 (1)'",
+  "clean": "A6NI61",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A6NKB5 (1)'",
+  "clean": "A6NKB5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "\"'A6NNB3\"",
+  "clean": "A6NNB3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A7E2V4 (1)'",
+  "clean": "A7E2V4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A7MCY6 (1)'",
+  "clean": "A7MCY6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "excel",
+  "input": "'A7MD48.0'",
+  "clean": "A7MD48",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A0A0C5'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A0A1B'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A0JN'",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A0'",
+  "clean": "A0JP26",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A0PK1'",
+  "clean": "A0PK11",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A1A4'",
+  "clean": "A1A4S6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "A1A519",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A1L1'",
+  "clean": "A1L190",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A1L3X'",
+  "clean": "A1L3X0",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A1X28'",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A2A'",
+  "clean": "A2A2Y4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A2RU1'",
+  "clean": "A2RU14",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "A2RUB6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A2RUC'",
+  "clean": "A2RUC4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A4D1B'",
+  "clean": "A4D1B5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A4'",
+  "clean": "A4GXA9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A5D8'",
+  "clean": "A5D8V7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "A5PLL7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6'",
+  "clean": "A6BM72",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6'",
+  "clean": "A6H8Y1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6NC'",
+  "clean": "A6NCS4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6NER'",
+  "clean": "A6NER3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6N'",
+  "clean": "A6NFY7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "A6NGG8",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6NI'",
+  "clean": "A6NI61",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6NK'",
+  "clean": "A6NKB5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A6NNB'",
+  "clean": "A6NNB3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A7E'",
+  "clean": "A7E2V4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A7MC'",
+  "clean": "A7MCY6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "truncate",
+  "input": "'A'",
+  "clean": "A7MD48",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A0A0C5B5G6.'",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'\"A0A1B0GTW7\"'",
+  "clean": "A0A1B0GTW7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'(A0JNW5)'",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A0JP26,'",
+  "clean": "A0JP26",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'\"A0PK11\"'",
+  "clean": "A0PK11",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A1A4S6;'",
+  "clean": "A1A4S6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'(A1A519)'",
+  "clean": "A1A519",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'(A1L190)'",
+  "clean": "A1L190",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A1L3X0.'",
+  "clean": "A1L3X0",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'\"A1X283\"'",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A2A2Y4,'",
+  "clean": "A2A2Y4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A2RU14;'",
+  "clean": "A2RU14",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'(A2RUB6)'",
+  "clean": "A2RUB6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A2RUC4,'",
+  "clean": "A2RUC4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A4D1B5,'",
+  "clean": "A4D1B5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A4GXA9,'",
+  "clean": "A4GXA9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A5D8V7;'",
+  "clean": "A5D8V7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'\"A5PLL7\"'",
+  "clean": "A5PLL7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6BM72.'",
+  "clean": "A6BM72",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'(A6H8Y1)'",
+  "clean": "A6H8Y1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6NCS4.'",
+  "clean": "A6NCS4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6NER3,'",
+  "clean": "A6NER3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6NFY7.'",
+  "clean": "A6NFY7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6NGG8.'",
+  "clean": "A6NGG8",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6NI61.'",
+  "clean": "A6NI61",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A6NKB5;'",
+  "clean": "A6NKB5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'\"A6NNB3\"'",
+  "clean": "A6NNB3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A7E2V4.'",
+  "clean": "A7E2V4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A7MCY6.'",
+  "clean": "A7MCY6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "punctuation",
+  "input": "'A7MD48.'",
+  "clean": "A7MD48",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "A0A0C5B5G6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "['A0A1B0GTW7']",
+  "clean": "A0A1B0GTW7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A0JNW5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A0JP26",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A0PK11",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "A1A4S6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "{'value': 'A1A519'}",
+  "clean": "A1A519",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "A1L190",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "['A1L3X0']",
+  "clean": "A1L3X0",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "A1X283",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "A2A2Y4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "['A2RU14']",
+  "clean": "A2RU14",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A2RUB6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "A2RUC4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "{'value': 'A4D1B5'}",
+  "clean": "A4D1B5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "A4GXA9",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "A5D8V7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A5PLL7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "A6BM72",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "A6H8Y1",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A6NCS4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "A6NER3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "A6NFY7",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "{'value': 'A6NGG8'}",
+  "clean": "A6NGG8",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "True",
+  "clean": "A6NI61",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "['A6NKB5']",
+  "clean": "A6NKB5",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "3.5",
+  "clean": "A6NNB3",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "{'value': 'A7E2V4'}",
+  "clean": "A7E2V4",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "42",
+  "clean": "A7MCY6",
+  "outcome": "unresolved",
+  "invalid": false
+ },
+ {
+  "set": "accessions",
+  "kind": "wrong_type",
+  "input": "None",
+  "clean": "A7MD48",
+  "outcome": "unresolved",
+  "invalid": false
+ }
+]

@@ -79,3 +79,23 @@ def test_identifier_normalization_does_not_guess_aliases_or_versions():
     assert collection_id("DSM 002801") == "DSM 002801"
     assert collection_id("DSM2801") is None
     assert project_identifiers({})["genome.accession"] == []
+
+
+async def test_a_listing_shorter_than_its_count_says_so():
+    """#530: BacDive's listing states its count; fewer ids than that (a list cut short, a
+    lost next link) is an incomplete list, never a complete one."""
+    from braidworks import Listing
+
+    def handle(request):
+        return httpx.Response(200, json={"count": 3, "results": [7, 8], "next": None})
+
+    async with httpx.AsyncClient(
+        base_url="https://test/v2", transport=httpx.MockTransport(handle)
+    ) as client:
+        (record,) = await BacdiveApiBackend(client=client).fetch(
+            "list_strains", [{"organism.scientific_name": "Escherichia coli"}],
+            requested_outputs=frozenset(), groups_to_compute=frozenset({"strains"}),
+        )  # fmt: skip
+    ids = record.values["microbe.bacdive.strain_id"]
+    assert isinstance(ids, Listing) and list(ids) == [7, 8]
+    assert ids.complete is False and ids.total == 3
