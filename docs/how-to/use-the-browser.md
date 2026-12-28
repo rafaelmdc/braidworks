@@ -168,4 +168,16 @@ returns it and what needs it. Use the filter box and the domain buttons to narro
 grid, **By source** to show one row per source, and **Clear** to reset. The old address
 `/explore` opens this view.
 
+## Add or remove a source
+
+**Published sources**, at the top of **Sources**, lists every source Braidworks can
+install: the core set and the add-ons, each with its licence and attribution rule.
+**Add** installs one into the environment the server runs in, the same as
+`braidworks sources add`, and **Remove** uninstalls it; the page then reloads with the
+new set. A restricted licence (AGORA2's CC BY-NC 4.0) needs its box ticked first. A
+source with local data still needs **Local data** › **Set up** afterwards.
+
+A server reachable from other machines (`--host` other than localhost) installs
+nothing: the panel shows the command to run on it instead.
+
 For integrations that call the server over HTTP, use [the endpoint reference](../reference/browser.md).

@@ -942,8 +942,9 @@ def create_app(
 ):
     """Build the FastAPI app. Raises a clear error if the ``[serve]`` extra is missing.
 
-    ``allow_setup`` lets the page download and build local data; :func:`serve` turns it
-    off when the server is reachable from other machines.
+    ``allow_setup`` lets the page download and build local data and add or remove
+    published sources; :func:`serve` turns it off when the server is reachable from other
+    machines.
 
     ``data_dir`` (default: the current directory) bounds every cache/run file path the
     browser supplies; see :func:`confine_path`. ``registry`` fixes the sources (the
@@ -994,6 +995,10 @@ def create_app(
         dataset: str | None = None
         accept_licence: bool = False
 
+    class SourceRequest(BaseModel):
+        name: str
+        accept_licence: bool = False
+
     class ReportRequest(BaseModel):
         token: str
 
@@ -1028,17 +1033,67 @@ def create_app(
     # "/explore" (the old network graph's address) now opens the Sources view.
     from weaverkit._lookup_ui import render_lookup_page
 
-    _page = render_lookup_page(_registry(), examples=examples, notice=notice)
+    # The page embeds the installed sources, so adding or removing one renders it again.
+    page = {"html": render_lookup_page(_registry(), examples=examples, notice=notice)}
+
+    def _rerender() -> None:
+        if registry is None:
+            page["html"] = render_lookup_page(_registry(), examples=examples, notice=notice)
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
-        return _page
+        return page["html"]
 
     @app.get("/sources", response_class=HTMLResponse)
     @app.get("/saved", response_class=HTMLResponse)
     @app.get("/explore", response_class=HTMLResponse)
     def view_page() -> str:
-        return _page
+        return page["html"]
+
+    # ----- published sources (#488): list, add, remove ---------------------------------
+    @app.get("/api/sources")
+    def api_sources():
+        from braidworks.core import sources as manage
+
+        rows = [{**s.to_json(), "terms": s.terms} for s in manage.catalogue()]
+        return {"sources": rows, "manage_allowed": allow_setup}
+
+    def _change_sources(action: str, req: SourceRequest):
+        from braidworks.core import sources as manage
+
+        if not allow_setup:
+            verb = "add" if action == "add" else "remove"
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "error": "this server is reachable from other machines, so it does not "
+                    f"install packages; run `braidworks sources {verb} {req.name}` on it instead",
+                },
+                status_code=403,
+            )
+        try:
+            if action == "add":
+                change = manage.add(req.name, accept_licence=req.accept_licence)
+            else:
+                change = manage.remove(req.name)
+        except manage.LicenceNotAccepted as exc:
+            return JSONResponse(
+                {"ok": False, "error": str(exc), "needs_acceptance": True}, status_code=400
+            )
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        except RuntimeError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
+        _rerender()
+        return {"ok": True, **change.to_json()}
+
+    @app.post("/api/sources/add")
+    def api_sources_add(req: SourceRequest):
+        return _change_sources("add", req)
+
+    @app.post("/api/sources/remove")
+    def api_sources_remove(req: SourceRequest):
+        return _change_sources("remove", req)
 
     @app.post("/api/plan")
     def api_plan(req: PlanRequest):

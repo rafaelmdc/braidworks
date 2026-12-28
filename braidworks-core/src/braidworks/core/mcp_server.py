@@ -255,13 +255,30 @@ def build_server(
 
     @server.tool(
         name="sources",
-        description="List the installed sources with their version and whether they are ready.",
+        description=(
+            "List the installed sources with their version and whether they are ready, and "
+            "the published sources that can be added (with the command a person runs to add one)."
+        ),
     )
     async def list_sources() -> dict[str, Any]:
         def run() -> dict[str, Any]:
+            from braidworks.core import sources as manage
+
             with session() as s:
                 found = s.sources()
+            available = [
+                {
+                    "name": x.name,
+                    "title": x.title,
+                    "terms": x.terms,
+                    "local_data": x.local_data,
+                    "add": f"braidworks sources add {x.name}"
+                    + (" --accept-licence" if x.needs_acceptance else ""),
+                }
+                for x in manage.available()
+            ]
             return {
+                "available": available,
                 "sources": [
                     {
                         "id": x["source"],
@@ -271,7 +288,7 @@ def build_server(
                         "needs_setup": x.get("needs_setup", []),
                     }
                     for x in found
-                ]
+                ],
             }
 
         return await answer(run)
