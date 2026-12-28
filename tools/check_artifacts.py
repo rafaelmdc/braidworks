@@ -245,14 +245,17 @@ print(json.dumps({"meta_sources": len(plugins), "browser": "OK"}))
 def check_meta_install(
     root: Path, artifacts: Path, python: str, scratch: Path, env: dict[str, str]
 ) -> None:
-    """`pip install braidworks` alone must bring core, the browser and every public source."""
+    """`pip install braidworks` alone must bring core, the browser and the core set of
+    sources; `braidworks[all]` adds the add-ons, so every public source (#488)."""
     meta = tomllib.loads((root / "braidworks-meta/pyproject.toml").read_text())["project"]
     wheel = artifacts / f"braidworks-{meta['version']}-py3-none-any.whl"
-    sources = sorted(
+    every = sorted(
         tomllib.loads(path.read_text())["project"]["name"]
         for path in (root / "weavers").glob("*/pyproject.toml")
         if path.parent.name != "example_weaver"
     )
+    named = {re.split(r"[<>=!~\[; ]", r, maxsplit=1)[0] for r in meta["dependencies"]}
+    sources = [name for name in every if name in named]
     venv = scratch / "meta-venv"
     run(["uv", "venv", "--python", python, str(venv)], cwd=scratch, env=env)
     bin_python = venv / "bin/python"
@@ -275,6 +278,14 @@ def check_meta_install(
     run([str(bin_python), "-c", META_SMOKE, json.dumps(sources)], cwd=scratch, env=env)
     run([str(venv / "bin/braidworks"), "get", "--help"], cwd=scratch, env=env)
     run([str(bin_python), "-c", OFFLINE_DEMO], cwd=scratch, env=env)
+    # The add-ons: `braidworks[all]` brings every public source.
+    run(
+        ["uv", "pip", "install", "--python", str(bin_python), "--find-links", str(artifacts),
+         f"braidworks[all]=={meta['version']}"],
+        cwd=scratch,
+        env=env,
+    )  # fmt: skip
+    run([str(bin_python), "-c", META_SMOKE, json.dumps(every)], cwd=scratch, env=env)
 
 
 OFFLINE_DEMO = """

@@ -1,0 +1,180 @@
+{
+  "sources": [
+    {
+      "name": "agora",
+      "package": "braidworks-agora",
+      "title": "AGORA2 metabolic reconstructions (NCBI taxid -> reconstruction + reaction repertoire)",
+      "licence": "CC-BY-NC-4.0",
+      "attribution": "AGORA2 / Virtual Metabolic Human (VMH), Heinken et al., Nat Biotechnol 2023 (data CC BY-NC 4.0)",
+      "citation": "https://doi.org/10.1038/s41587-022-01628-0",
+      "source_url": "https://www.vmh.life",
+      "local_data": true,
+      "core": false
+    },
+    {
+      "name": "alphafold",
+      "package": "braidworks-alphafold",
+      "title": "AlphaFold predicted structure (accession -> model + confidence)",
+      "licence": "CC-BY-4.0",
+      "attribution": "AlphaFold DB (Google DeepMind & EMBL-EBI)",
+      "citation": "https://doi.org/10.1093/nar/gkab1061",
+      "source_url": "https://alphafold.ebi.ac.uk",
+      "local_data": true,
+      "core": true
+    },
+    {
+      "name": "bacdive",
+      "package": "braidworks-bacdive",
+      "title": "BacDive type-strain phenotypes (scientific name -> microbe traits)",
+      "licence": "CC-BY-4.0",
+      "attribution": "BacDive (DSMZ)",
+      "citation": "https://doi.org/10.1093/nar/gkab961",
+      "source_url": "https://bacdive.dsmz.de",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "disbiome",
+      "package": "braidworks-disbiome",
+      "title": "Disbiome microbe–disease associations (taxid -> diseases + direction)",
+      "licence": "Open",
+      "attribution": "Disbiome (Janssens et al., 2018)",
+      "citation": "https://doi.org/10.1186/s12866-018-1197-5",
+      "source_url": "https://disbiome.ugent.be",
+      "local_data": true,
+      "core": true
+    },
+    {
+      "name": "faprotax",
+      "package": "braidworks-faprotax",
+      "title": "FAPROTAX ecological function (organism lineage -> functional groups)",
+      "licence": "Open",
+      "attribution": "FAPROTAX (Louca, Parfrey & Doebeli 2016); DB (c) Stilianos Louca",
+      "citation": "https://doi.org/10.1126/science.aaf4507",
+      "source_url": "https://pages.uoregon.edu/slouca/LoucaLab/archive/FAPROTAX/",
+      "local_data": true,
+      "core": true
+    },
+    {
+      "name": "gmrepo",
+      "package": "braidworks-gmrepo",
+      "title": "GMrepo gut-metagenome abundances (taxid -> prevalence + median relative abundance, global and per-phenotype)",
+      "licence": "Open",
+      "attribution": "GMrepo (Wu et al., NAR 2020)",
+      "citation": "https://doi.org/10.1093/nar/gkz764",
+      "source_url": "https://gmrepo.humangut.info",
+      "local_data": true,
+      "core": false
+    },
+    {
+      "name": "gtdb",
+      "package": "braidworks-gtdb",
+      "title": "GTDB genome-based taxonomy (NCBI taxid / name -> GTDB species + lineage)",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": "GTDB (Genome Taxonomy Database), Parks et al.",
+      "citation": "https://doi.org/10.1093/nar/gkab776",
+      "source_url": "https://gtdb.ecogenomic.org",
+      "local_data": true,
+      "core": true
+    },
+    {
+      "name": "mondo",
+      "package": "braidworks-mondo",
+      "title": "MONDO disease ontology (MeSH/MedDRA id or disease name -> unified MONDO id + is-a ancestors)",
+      "licence": "CC-BY-4.0",
+      "attribution": "Mondo Disease Ontology (Vasilevsky et al., Monarch Initiative)",
+      "citation": "https://doi.org/10.1093/genetics/iyaf215",
+      "source_url": "https://mondo.monarchinitiative.org",
+      "local_data": true,
+      "core": true
+    },
+    {
+      "name": "ncbi",
+      "package": "braidworks-ncbi",
+      "title": "NCBI Taxonomy resolver (name/taxid -> taxonomy + lineage)",
+      "licence": "Public Domain",
+      "attribution": "NCBI Taxonomy",
+      "citation": "https://doi.org/10.1093/nar/gkag1211",
+      "source_url": "https://www.ncbi.nlm.nih.gov/taxonomy",
+      "local_data": true,
+      "core": true
+    },
+    {
+      "name": "pdbe",
+      "package": "braidworks-pdbe",
+      "title": "PDB experimental structures via PDBe (accession -> structures)",
+      "licence": "CC0-1.0",
+      "attribution": "wwPDB / EMBL-EBI PDBe",
+      "citation": "https://doi.org/10.1093/nar/gkz990",
+      "source_url": "https://www.ebi.ac.uk/pdbe",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "quickgo",
+      "package": "braidworks-quickgo",
+      "title": "Gene Ontology annotations (accession -> GO terms by aspect)",
+      "licence": "CC-BY-4.0",
+      "attribution": "Gene Ontology / EMBL-EBI QuickGO",
+      "citation": "https://doi.org/10.1093/bioinformatics/btp536",
+      "source_url": "https://www.ebi.ac.uk/QuickGO",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "reactome",
+      "package": "braidworks-reactome",
+      "title": "Reactome pathways (accession -> pathways)",
+      "licence": "CC0-1.0",
+      "attribution": "Reactome",
+      "citation": "https://doi.org/10.1093/nar/gkab1028",
+      "source_url": "https://reactome.org",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "string",
+      "package": "braidworks-string",
+      "title": "STRING protein-protein interactions (accession -> partners + scores)",
+      "licence": "CC-BY-4.0",
+      "attribution": "STRING (Szklarczyk et al.)",
+      "citation": "https://doi.org/10.1093/nar/gkac1000",
+      "source_url": "https://string-db.org",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "uniprot",
+      "package": "braidworks-uniprot",
+      "title": "UniProt protein identity, exact sequence/annotation description and ID mapping",
+      "licence": "CC-BY-4.0",
+      "attribution": "UniProt Consortium",
+      "citation": "https://doi.org/10.1093/nar/gkac1052",
+      "source_url": "https://www.uniprot.org",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "wikidata",
+      "package": "braidworks-wikidata",
+      "title": "Wikidata taxon names (scientific name -> QID, vernacular names, enwiki title)",
+      "licence": "CC0-1.0",
+      "attribution": "Wikidata contributors (CC0)",
+      "citation": "Wikidata, the free knowledge base. https://www.wikidata.org/",
+      "source_url": "https://www.wikidata.org/",
+      "local_data": false,
+      "core": true
+    },
+    {
+      "name": "wikipedia",
+      "package": "braidworks-wikipedia",
+      "title": "Wikipedia pageviews (enwiki article title -> recent pageview count)",
+      "licence": "CC0-1.0",
+      "attribution": "Wikimedia Foundation",
+      "citation": "Wikimedia REST API — pageviews. https://wikimedia.org/api/rest_v1/",
+      "source_url": "https://wikimedia.org/api/rest_v1/",
+      "local_data": true,
+      "core": true
+    }
+  ]
+}

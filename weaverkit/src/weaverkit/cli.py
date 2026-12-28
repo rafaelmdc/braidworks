@@ -460,6 +460,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
 def cmd_index(args: argparse.Namespace) -> int:
     rows = write_index(args.root, args.out)
     write_key_index(args.root, args.keys_out)
+    if (Path(args.root) / "braidworks-meta").is_dir():  # the repository: refresh core's catalogue
+        from weaverkit.catalogue import write_catalogue
+
+        write_catalogue(args.root)
     weavers = sorted({r.weaver for r in rows})
     unmet = sum(1 for r in rows if r.unmet_inputs)
     print(

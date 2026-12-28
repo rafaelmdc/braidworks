@@ -20,18 +20,18 @@ Exact options for every `braidworks` command, rendered from its `--help`. For st
 | [`setup`](setup.md) | set up, list or verify sources' local data (the same way for every source). |
 | [`mcp`](mcp.md) | run Braidworks as an MCP server for AI agents (stdio). |
 | [`demo`](demo.md) | run example queries offline, on samples bundled with the sources. |
+| [`sources`](sources.md) | list, add or remove published sources. |
 | [`doctor`](doctor.md) | check the installation and suggest fixes. |
 | [`references`](references.md) | print source citations for installed weavers. |
 
 ```text
 usage: braidworks [-h]
-                  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,setup,mcp,demo,doctor,references}
-                  ...
+                  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,setup,mcp,demo,sources,doctor,references} ...
 
 Query and inspect the Braidworks weaver network from the shell.
 
 positional arguments:
-  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,setup,mcp,demo,doctor,references}
+  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,setup,mcp,demo,sources,doctor,references}
     get (weave)         look up --want for IDs (or --have TYPE=VALUE / --in-file), routing across
                         sources.
     runs                list saved runs or inspect a run's status/review choices.
@@ -47,6 +47,7 @@ positional arguments:
                         source).
     mcp                 run Braidworks as an MCP server for AI agents (stdio).
     demo                run example queries offline, on samples bundled with the sources.
+    sources             list, add or remove published sources.
     doctor              check the installation and suggest fixes.
     references          print source citations for installed weavers.
 

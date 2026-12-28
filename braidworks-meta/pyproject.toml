@@ -1,22 +1,22 @@
 [project]
 name = "braidworks"
-version = "0.1.6"
-description = "Braidworks with every public source and the browser: pip install braidworks."
+version = "0.2.0"
+description = "Braidworks with its core set of sources and the browser: pip install braidworks."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-# Installs no code of its own: core, the toolkit with the browser server, and every
-# source package except the teaching example (braidworks-example).
+# Installs no code of its own: core, the toolkit with the browser server, and the core
+# set of sources: every source that works right after install, with no large download
+# and no noncommercial licence (#488). The add-ons are in `braidworks[all]`, or one at a
+# time with `braidworks sources add <name>`.
 dependencies = [
-    "braidworks-core[excel]>=0.41.0",
+    "braidworks-core[excel]>=0.65.0",
     "weaverkit[serve]>=0.17.4",
-    "braidworks-agora>=0.3.1",
     "braidworks-alphafold>=0.2.1",
     "braidworks-bacdive>=0.2.1",
     "braidworks-disbiome>=0.4.2",
     "braidworks-faprotax>=0.1.7",
-    "braidworks-gmrepo>=0.3.2",
     "braidworks-gtdb>=0.2.13",
     "braidworks-mondo>=0.2.11",
     "braidworks-ncbi>=0.3.1",
@@ -30,6 +30,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# The add-ons: AGORA2 (CC BY-NC 4.0, a 2 GB download) and GMrepo (a long crawl at setup).
+all = ["braidworks-agora>=0.3.1", "braidworks-gmrepo>=0.3.2"]
 pandas = ["braidworks-core[pandas]>=0.41.0"]
 mcp = ["braidworks-core[mcp]>=0.45.0"]
 
