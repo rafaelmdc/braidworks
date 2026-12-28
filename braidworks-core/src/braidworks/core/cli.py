@@ -1745,7 +1745,8 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    sub = parser.add_subparsers(dest="command", required=True)
+    # A short metavar: the full list of commands wraps differently across Python versions.
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     # get (alias: weave)
     w = _subparser(
