@@ -57,6 +57,7 @@ T = TypeVar("T")
 def _is_blank(value: Any) -> bool:
     return (
         value is None
+        or type(value).__name__ in ("NAType", "NaTType")  # pandas' missing values
         or (isinstance(value, float) and math.isnan(value))
         or (isinstance(value, str) and not value.strip())
     )
@@ -74,8 +75,19 @@ def _text(value: Any) -> str:
     return " ".join(text.split())
 
 
+def _kept(row: Mapping[str, Any]) -> dict[str, str]:
+    """A table row, cleaned; a fully blank row keeps its place as an empty value of its
+    first column, which comes back unresolved instead of vanishing (#530)."""
+    cells = _clean(row)
+    if cells or not row:
+        return cells
+    return {_text(next(iter(row))): ""}
+
+
 def _clean(row: Mapping[str, Any]) -> dict[str, str]:
-    return {_text(k): _text(v) for k, v in row.items() if not _is_blank(v)}
+    """A row's non-blank cells, cleaned; a cell of only invisible text is blank too."""
+    cells = {_text(k): _text(v) for k, v in row.items() if not _is_blank(v)}
+    return {k: v for k, v in cells.items() if v}
 
 
 def _input_rows(
@@ -111,7 +123,7 @@ def _input_rows(
     if isinstance(ids, (str, int)):
         ids = [ids]
     if hasattr(ids, "to_dict") and hasattr(ids, "columns"):  # a pandas DataFrame
-        return [_clean(row) for row in ids.to_dict(orient="records")], True
+        return [_kept(row) for row in ids.to_dict(orient="records")], True
     if isinstance(ids, Mapping):
         values = list(ids.values())
         if all(isinstance(v, (str, int, float)) or v is None for v in values):
@@ -121,10 +133,10 @@ def _input_rows(
         if len(lengths) > 1:
             raise ValueError("every column in ids={type: [values]} needs the same length")
         count = lengths.pop() if lengths else 0
-        return [_clean({k: c[i] for k, c in columns.items()}) for i in range(count)], True
+        return [_kept({k: c[i] for k, c in columns.items()}) for i in range(count)], True
     items = list(ids)
     if items and all(isinstance(item, Mapping) for item in items):
-        return [_clean(item) for item in items], True
+        return [_kept(item) for item in items], True
     if have is None:
         return [], False
     # Every item keeps its place as a row: a blank becomes an empty input, which sources

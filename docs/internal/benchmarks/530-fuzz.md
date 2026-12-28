@@ -5,12 +5,18 @@ seeded random ones: inputs mangled the ways people and spreadsheets mangle them,
 upstream responses broken at random. The rule under test is that failures are values:
 no input or response raises out of `bw.get`, and no answer changes without a signal.
 
-**Result.** Braidworks never crashed and never gave a wrong answer:
+**Result.** No crash, and no answer that changed without a signal once the fixes below
+were in:
 
-| Test | Runs | Crashes | Silent or wrong answers left |
+| Test | Valid runs | Crashes | Silent or wrong answers left |
 | --- | --- | --- | --- |
 | Messy inputs through `bw.get` | 810 | 0 | 0 |
-| Broken upstream responses | 675 | 0 | 1, which no tool can detect |
+| Broken upstream responses | 651 | 0 | 1, which no tool can detect |
+
+One judgement call sits under the inputs figure: an input mangled into a *different
+valid* identifier (a typo landing on another real accession) gets that identifier's
+answer. That is counted as a fair answer to a different question, and all 8 such cases
+are listed below.
 
 On #433's four questions, under the same breaks:
 
@@ -48,10 +54,12 @@ outcome is compared with the unmutated input's.
 | --- | --- | --- | --- | --- |
 | UniProt accessions | 87 | 0 | 180 | 3 |
 | Gene symbols | 35 | 79 | 154 | 2 |
-| Organism names | 81 | 124 | 58 | 7 |
-| **All (810)** | 203 | 203 | 392 | 12 |
+| Organism names | 81 | 128 | 58 | 3 |
+| **All (810)** | 203 | 207 | 392 | 8 |
 
-No crashes, no errors and no dropped inputs.
+No crashes, no errors and no dropped inputs. *Unresolved* includes inputs whose clean
+form never resolved either (`Gp21` is one): the comparison is with the clean input's
+outcome, and "same" needs the clean input resolved.
 
 | Mutation | Same | Review | Unresolved | Different |
 | --- | --- | --- | --- | --- |
@@ -63,16 +71,15 @@ No crashes, no errors and no dropped inputs.
 | punctuation | 0 | 39 | 51 | 0 |
 | typo | 0 | 12 | 74 | 4 |
 | truncation | 0 | 31 | 55 | 4 |
-| wrong type | 1 | 18 | 67 | 4 |
+| wrong type | 1 | 22 | 67 | 0 |
 
-Each of the 12 different answers is a fair answer to a different question:
+The 8 different answers are typos and truncations that land on another real name or
+accession: `DDX50` → `DDX5`, `ALG13` → `ALG1`, `Comamonas` → `Coma`,
+`Methanobacteriaceae` → `Methanobacteria`, `Sphingomonas changbaiensis` → `Sphingomonas`,
+and three accessions (`A6BM72` → `A6BM27`, two with one changed letter).
 
-- typos and truncations that land on another real name or accession (`DDX50` → `DDX5`,
-  `Comamonas` → `Coma`, `A6BM72` → `A6BM27`);
-- the number `42` given as an organism name, which NCBI reads as taxon 42.
-
-The 8 unresolved invisible-character cases are non-breaking spaces inside a word
-(`4-S ep`), which make a different symbol.
+Of the 8 unresolved invisible-character cases, 7 are non-breaking spaces inside a word
+(`4-S ep`), which make a different symbol; the eighth is `Gp21`, unresolved clean too.
 
 **Found and fixed** (each with a test that failed first):
 
@@ -84,10 +91,19 @@ The 8 unresolved invisible-character cases are non-breaking spaces inside a word
 2. **Inputs vanished.** `None`, an empty string and similar values were dropped from a
    list without a row, and the rows after them were renumbered. Every item now comes back
    as a row in its own place. A blank becomes an unresolved row; a number becomes text.
-3. **One symbol failed its neighbours.** A gene symbol with a look-alike letter (`NUBΡL`,
+3. **A number in a name column resolved silently.** `42` given as an organism name came
+   back resolved to NCBI taxon 42 (NCBI's API reads a number as a taxid); a stray strain
+   number would have become an unrelated organism. Such a match now goes to review, with
+   a note that the input is a number.
+4. **A blank reached the sources.** After fix 2, an empty input was sent to each source,
+   and some answered it with an error (BacDive, Wikidata) or echoed it back as found
+   (UniProt). An input with nothing in it now reaches no source: it is a plain miss,
+   in a list, a DataFrame, a dict of columns or a list of dicts. Files still skip blank
+   lines, as before.
+5. **One symbol failed its neighbours.** A gene symbol with a look-alike letter (`NUBΡL`,
    with a Greek Ρ) made NCBI answer the whole batched request with a 500. Its neighbours'
    NCBI step then failed. NCBI symbols are ASCII, so such a symbol is now a miss
-   without a request.
+   without a request, with a note saying why.
 
 **Filed:** in that failure, TP53 fell back to a UniProt route that ignored `taxon=9606`.
 It came back *resolved*, to a non-human p53 gene. The look-alike fix removes that trigger,
@@ -129,9 +145,27 @@ No crashes and no wrong answers.
 - **Unaffected** means the answer was complete: the break hit a field the source does
   not read, or a response it did not need.
 - **Invalid** means the break made the source ask for something never recorded, such as a
-  changed next-page link. Those runs are excluded.
+  changed next-page link. Those 24 runs are excluded, leaving 651 valid ones.
 - **The silent one is AlphaFold.** Its model list was cut short, and AlphaFold's answer
   states no count, so no client can notice.
+
+By kind of break:
+
+| Break | Reported | Silent | Unaffected | Invalid |
+| --- | --- | --- | --- | --- |
+| drop a field | 8 | 0 | 67 | 0 |
+| rename a field | 10 | 0 | 63 | 2 |
+| retype a field | 21 | 0 | 51 | 3 |
+| cut a list | 16 | 1 | 57 | 1 |
+| change nesting | 21 | 0 | 51 | 3 |
+| null a field | 9 | 0 | 65 | 1 |
+| malformed JSON | 62 | 0 | 7 | 6 |
+| HTML in place of JSON | 21 | 0 | 50 | 4 |
+| odd status code | 44 | 0 | 27 | 4 |
+
+Most field breaks are unaffected because they hit a field the query does not read. An
+odd status that a source retries (429 or a 5xx) is unaffected when the retry gets the
+recorded answer, since only one response is broken.
 
 **Found and fixed:** BacDive's strain listing states its `count`, but a list cut short,
 or a lost or renamed `next` link, gave fewer strains with no signal (5 silent runs).
@@ -157,6 +191,12 @@ Braidworks is held to "no exception out of `bw.get`", and it raised none.
 
 ## Caveats
 
+- **Reproducing a run.** The recordings (about 15 MB) are not committed. Record them
+  again with the `--record` commands at the top of `tools/benchmark_fuzz.py`; a later
+  recording sees today's upstream, so its numbers can differ. A query's place in the
+  response run, and so its seed, comes from the order of the specs' goldens, so a run is
+  exactly repeatable only at the same commit with the same recordings. These figures
+  are from the code merged after #614, run against recordings made on 2026-12-28.
 - Thirty inputs per set and three breaks per kind and query: enough to find the failure
   classes above, not to estimate rates finely. Raise `PER_SET` and `PER_KIND` for that.
 - A replay only covers requests the recording made. A break that leads a source to ask

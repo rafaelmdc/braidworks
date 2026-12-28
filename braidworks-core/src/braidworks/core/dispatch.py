@@ -21,7 +21,7 @@ from braidworks.core.exceptions import BackendUnavailable
 from braidworks.core.http_pacing import validate_request_pacing
 from braidworks.core.lifecycle import close_backends
 from braidworks.core.mapper import map_record
-from braidworks.core.result import WeaveResult
+from braidworks.core.result import WeaveResult, WeaveStatus
 from braidworks.core.runner import validate_batch_size
 from braidworks.core.weaver import BaseWeaver
 
@@ -105,21 +105,28 @@ class BackendDispatchWeaver(BaseWeaver):
         # Pre-resolve which output groups are triggered, so the backend keys its
         # fulfillment strategy off a declarative set (decisions.md B).
         groups_to_compute = cap.triggered_groups(requested_outputs)
-        records = await strategy.fetch(
-            capability_id,
-            queries,
-            requested_outputs=requested_outputs,
-            groups_to_compute=groups_to_compute,
-            params=effective_params,
+        # An input with nothing in it (a blank cell, a None in a list) reaches no source:
+        # some answer it with an error, one echoed it back as found (#530). A plain miss.
+        sent = [i for i, q in enumerate(queries) if not _blank(q)]
+        records = (
+            await strategy.fetch(
+                capability_id,
+                [queries[i] for i in sent],
+                requested_outputs=requested_outputs,
+                groups_to_compute=groups_to_compute,
+                params=effective_params,
+            )
+            if sent
+            else []
         )
         validate_batch_size(
-            len(queries),
+            len(sent),
             len(records),
             context=f"{self.MANIFEST.weaver_id}.{capability_id} [{backend}] backend",
         )
         mapper = type(self).MAPPER
-        return [
-            mapper(
+        mapped = {
+            i: mapper(
                 r,
                 capability=cap,
                 requested_outputs=requested_outputs,
@@ -127,5 +134,17 @@ class BackendDispatchWeaver(BaseWeaver):
                 weaver_version=self.MANIFEST.version,
                 weaver_id=self.MANIFEST.weaver_id,
             )
-            for r in records
-        ]
+            for i, r in zip(sent, records, strict=True)
+        }
+        return [
+            mapped[i] if i in mapped
+            else WeaveResult(capability_id=capability_id, weaver_version=self.MANIFEST.version,
+                             backend_used=backend, computed_groups=frozenset(),
+                             status=WeaveStatus.NO_MATCH)
+            for i in range(len(queries))
+        ]  # fmt: skip
+
+
+def _blank(query: dict[str, Any]) -> bool:
+    """Every consumed input is missing or empty."""
+    return all(v is None or (isinstance(v, str) and not v.strip()) for v in query.values())

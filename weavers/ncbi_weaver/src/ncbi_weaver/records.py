@@ -8,6 +8,7 @@ dispatch and mappers like every other source (#552).
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from braidworks.core import Candidate, MatchStatus, ResolverRecord, UnsupportedCapability
@@ -85,6 +86,22 @@ def taxon_record(match: TaxonMatch, query: dict[str, Any]) -> ResolverRecord:
     )
 
 
+def _number_as_name(match: TaxonMatch, value: Any) -> TaxonMatch:
+    """A number given as an organism name is read by NCBI as a taxid: a stray strain
+    number in a name column would resolve to an unrelated organism. Found or not, such
+    a match is offered for review with a note, never resolved silently (#530)."""
+    if not str(value or "").strip().isdigit() or match.taxid is None:
+        return match
+    note = (
+        f"{str(value).strip()!r} is a number, read as NCBI taxid {match.taxid}; check it is meant"
+    )
+    status = (
+        TaxonMatchStatus.FUZZY_UNIQUE if match.status is TaxonMatchStatus.RESOLVED else match.status
+    )
+    return replace(match, status=status, requires_review=True,
+                   warnings=[*match.warnings, note])  # fmt: skip
+
+
 async def answer(
     backend: Any,
     capability_id: str,
@@ -99,6 +116,8 @@ async def answer(
         input_type = vocab.ORGANISM_NAME if capability_id == vocab.RESOLVE_NAME else vocab.TAXON_ID
         values = [query.get(input_type) for query in queries]
         matches = await backend.resolve(capability_id, values, need_lineage="lineage" in groups)
+        if capability_id == vocab.RESOLVE_NAME:
+            matches = [_number_as_name(m, v) for m, v in zip(matches, values, strict=True)]
         return [taxon_record(m, q) for m, q in zip(matches, queries, strict=True)]
     operation = _OPERATIONS.get(capability_id)
     method = getattr(backend, operation, None) if operation else None

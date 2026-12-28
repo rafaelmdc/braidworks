@@ -354,7 +354,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.65.3"
+version = "0.65.4"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -548,7 +548,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-ncbi"
-version = "0.5.3"
+version = "0.5.4"
 source = { editable = "weavers/ncbi_weaver" }
 dependencies = [
     { name = "braidworks-core" },
