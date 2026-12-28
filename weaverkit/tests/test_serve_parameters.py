@@ -89,7 +89,8 @@ def recording_registry():
 def client_for(monkeypatch, registry, data_dir=None):
     testclient = pytest.importorskip("fastapi.testclient")
     monkeypatch.setattr(serve, "discover_registry", lambda: SimpleNamespace(registry=registry))
-    return testclient.TestClient(serve.create_app(data_dir=data_dir))
+    # A loopback address, like a real local server's page (#488: changes need one).
+    return testclient.TestClient(serve.create_app(data_dir=data_dir), base_url="http://127.0.0.1")
 
 
 @pytest.mark.parametrize("expand,k,expected", [("top", 3, 1), ("top_k", 3, 3), ("all", 3, 5)])

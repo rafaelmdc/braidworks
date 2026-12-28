@@ -9,6 +9,7 @@
       "citation": "https://doi.org/10.1038/s41587-022-01628-0",
       "source_url": "https://www.vmh.life",
       "local_data": true,
+      "needs_setup": true,
       "core": false
     },
     {
@@ -20,6 +21,7 @@
       "citation": "https://doi.org/10.1093/nar/gkab1061",
       "source_url": "https://alphafold.ebi.ac.uk",
       "local_data": true,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -31,6 +33,7 @@
       "citation": "https://doi.org/10.1093/nar/gkab961",
       "source_url": "https://bacdive.dsmz.de",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -42,6 +45,7 @@
       "citation": "https://doi.org/10.1186/s12866-018-1197-5",
       "source_url": "https://disbiome.ugent.be",
       "local_data": true,
+      "needs_setup": true,
       "core": true
     },
     {
@@ -53,6 +57,7 @@
       "citation": "https://doi.org/10.1126/science.aaf4507",
       "source_url": "https://pages.uoregon.edu/slouca/LoucaLab/archive/FAPROTAX/",
       "local_data": true,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -64,6 +69,7 @@
       "citation": "https://doi.org/10.1093/nar/gkz764",
       "source_url": "https://gmrepo.humangut.info",
       "local_data": true,
+      "needs_setup": true,
       "core": false
     },
     {
@@ -75,6 +81,7 @@
       "citation": "https://doi.org/10.1093/nar/gkab776",
       "source_url": "https://gtdb.ecogenomic.org",
       "local_data": true,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -86,6 +93,7 @@
       "citation": "https://doi.org/10.1093/genetics/iyaf215",
       "source_url": "https://mondo.monarchinitiative.org",
       "local_data": true,
+      "needs_setup": true,
       "core": true
     },
     {
@@ -97,6 +105,7 @@
       "citation": "https://doi.org/10.1093/nar/gkag1211",
       "source_url": "https://www.ncbi.nlm.nih.gov/taxonomy",
       "local_data": true,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -108,6 +117,7 @@
       "citation": "https://doi.org/10.1093/nar/gkz990",
       "source_url": "https://www.ebi.ac.uk/pdbe",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -119,6 +129,7 @@
       "citation": "https://doi.org/10.1093/bioinformatics/btp536",
       "source_url": "https://www.ebi.ac.uk/QuickGO",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -130,6 +141,7 @@
       "citation": "https://doi.org/10.1093/nar/gkab1028",
       "source_url": "https://reactome.org",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -141,6 +153,7 @@
       "citation": "https://doi.org/10.1093/nar/gkac1000",
       "source_url": "https://string-db.org",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -152,6 +165,7 @@
       "citation": "https://doi.org/10.1093/nar/gkac1052",
       "source_url": "https://www.uniprot.org",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -163,6 +177,7 @@
       "citation": "Wikidata, the free knowledge base. https://www.wikidata.org/",
       "source_url": "https://www.wikidata.org/",
       "local_data": false,
+      "needs_setup": false,
       "core": true
     },
     {
@@ -174,6 +189,7 @@
       "citation": "Wikimedia REST API — pageviews. https://wikimedia.org/api/rest_v1/",
       "source_url": "https://wikimedia.org/api/rest_v1/",
       "local_data": true,
+      "needs_setup": false,
       "core": true
     }
   ]

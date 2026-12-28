@@ -1,6 +1,6 @@
 [project]
 name = "braidworks"
-version = "0.2.0"
+version = "0.2.1"
 description = "Braidworks with its core set of sources and the browser: pip install braidworks."
 readme = "README.md"
 license = "MIT"

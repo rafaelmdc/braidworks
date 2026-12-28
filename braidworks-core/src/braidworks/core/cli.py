@@ -1059,9 +1059,13 @@ def _cmd_sources(args: argparse.Namespace) -> int:
             data = ", local data" if row.local_data else ""
             print(f"{row.name:<10} {state:<18} {kind:<7} {row.licence}{data}  {row.title}")
         return 0
+    if not args.name.strip():
+        _err(f"error: name the source to {args.action}: braidworks sources {args.action} NAME")
+        return 2
     try:
         if args.action == "add":
-            source = next((s for s in manage.catalogue() if s.name == args.name.lower()), None)
+            key = args.name.strip().lower()
+            source = next((s for s in manage.catalogue() if s.name == key), None)
             if source is not None and not source.version:
                 print(source.terms)
             change = manage.add(args.name, accept_licence=args.accept_licence)

@@ -1,6 +1,8 @@
 # braidworks
 
-Installs Braidworks with every public source and the browser interface:
+Installs Braidworks with its core set of sources and the browser interface. The
+add-ons, AGORA2 (CC BY-NC 4.0, a 2 GB download) and GMrepo (a long crawl at setup), come
+with `pip install "braidworks[all]"`, or one at a time with `braidworks sources add NAME`:
 
 ```bash
 pip install braidworks          # or: uv tool install braidworks

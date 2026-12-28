@@ -15,6 +15,7 @@ from __future__ import annotations
 import difflib
 import importlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -42,7 +43,8 @@ class Source:
     attribution: str = ""
     citation: str = ""
     source_url: str = ""
-    local_data: bool = False
+    local_data: bool = False  # can answer from a local copy
+    needs_setup: bool = False  # answers nothing useful until `braidworks setup <name>`
     core: bool = False
     version: str = ""  # the installed version; empty when not installed
 
@@ -89,17 +91,20 @@ def catalogue() -> list[Source]:
     """Every published source Braidworks knows about, by name."""
     text = resources.files("braidworks.core").joinpath("sources.json").read_text("utf-8")
     versions = _installed_versions()
+    # Installed means the catalogue's own package is installed: another package that
+    # registers the same entry-point name is not this source.
     return [
-        Source(**entry, version=versions.get(entry["name"], ""))
+        Source(**entry, version=versions.get(entry["package"].lower(), ""))
         for entry in json.loads(text)["sources"]
     ]
 
 
 def _installed_versions() -> dict[str, str]:
-    """Each installed source's name (its weaver entry point) and package version."""
+    """Each installed package that provides a weaver, by name, with its version."""
     found = {}
     for ep in entry_points(group=ENTRY_POINT_GROUP):
-        found[ep.name] = ep.dist.version if ep.dist is not None else ""
+        if ep.dist is not None:
+            found[ep.dist.name.lower()] = ep.dist.version
     return found
 
 
@@ -129,8 +134,13 @@ def _command(action: str, package: str) -> list[str]:
     made_by_uv = cfg.is_file() and any(
         line.split("=")[0].strip() == "uv" for line in cfg.read_text().splitlines()
     )
-    uv = shutil.which("uv") if made_by_uv else None
-    if uv:
+    if made_by_uv:  # uv environments have no pip
+        uv = shutil.which("uv") or os.environ.get("UV")
+        if not uv:
+            raise RuntimeError(
+                "this environment was made by uv, which is not on PATH: install uv "
+                "(https://docs.astral.sh/uv/) or add it to PATH, then try again"
+            )
         return [uv, "pip", action, "--python", sys.executable, package]
     yes = ["-y"] if action == "uninstall" else []
     return [sys.executable, "-m", "pip", action, *yes, package]
@@ -160,7 +170,9 @@ def add(name: str, *, accept_licence: bool = False, runner: Runner | None = None
     _execute(command, runner)
     reload()
     note = (
-        f"run `braidworks setup {source.name}` to build its local data" if source.local_data else ""
+        f"run `braidworks setup {source.name}` to build its local data"
+        if source.needs_setup
+        else ""
     )
     return Change(source.name, "added", tuple(command), note)
 

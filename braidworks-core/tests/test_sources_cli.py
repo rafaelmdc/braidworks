@@ -9,7 +9,7 @@ from braidworks.core import sources as manage
 
 
 def _fake(monkeypatch, installed=("uniprot",)):
-    versions = {n: "1.0" for n in installed}
+    versions = {f"braidworks-{n}": "1.0" for n in installed}
     monkeypatch.setattr(manage, "_installed_versions", lambda: dict(versions))
     calls = []
     monkeypatch.setattr(manage, "_run", lambda command: calls.append(command) or 0)
@@ -52,3 +52,11 @@ def test_remove(monkeypatch, capsys):
     calls = _fake(monkeypatch)
     assert cli.main(["sources", "remove", "uniprot"]) == 0
     assert "removed uniprot" in capsys.readouterr().out and calls[0][-1] == "braidworks-uniprot"
+
+
+def test_add_needs_a_name_and_tolerates_spaces(monkeypatch, capsys):
+    _fake(monkeypatch)
+    assert cli.main(["sources", "add"]) == 2
+    assert "name the source" in capsys.readouterr().err
+    assert cli.main(["sources", "add", " Agora "]) == 2
+    assert "CC-BY-NC-4.0" in capsys.readouterr().err

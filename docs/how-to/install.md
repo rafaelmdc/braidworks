@@ -71,6 +71,13 @@ otherwise. It prints the licence and attribution rule first; a restricted licenc
 be accepted (`--accept-licence`, or `accept_licence=True`). A source that needs local
 data still needs `braidworks setup <name>` afterwards.
 
+The catalogue ships with core, so a newly published source appears after a core
+release. A weaver from outside the catalogue still works when installed with pip, and
+`bw.sources()` lists it, but `braidworks sources` does not manage it. In a uv *project*
+(`uv sync`) or a `uv tool` environment, an add lasts until the next `uv sync` or tool
+upgrade; add the package to the project's dependencies (`uv add braidworks-gmrepo`) to
+keep it.
+
 ## Start the browser
 
 <!-- run: skip: serves until stopped; the browser app has its own tests -->

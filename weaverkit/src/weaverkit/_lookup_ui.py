@@ -429,7 +429,7 @@ button.keypill:hover { border-color: var(--ink); }
     <div style="display:grid; gap:12px">
       <details class="card" id="srcmanage" hidden style="padding:12px 16px">
         <summary style="cursor:pointer; font-weight:600">Published sources <span class="note" id="smsum"></span></summary>
-        <p class="note" style="margin:8px 0">Add a published source to this installation, or remove one, the same as <code>braidworks sources add</code>. The core set comes with <code>pip install braidworks</code>; add-ons need a large download or have a restricted licence.</p>
+        <p class="note" style="margin:8px 0">Add a published source to this installation, or remove one, the same as <code>braidworks sources add</code>. The core set comes with <code>pip install braidworks</code>; add-ons need a large download, a long setup, or have a restricted licence.</p>
         <div style="overflow-x:auto"><table class="ldtable" style="width:100%; border-collapse:collapse; font-size:13.5px"><tbody id="smrows"></tbody></table></div>
       </details>
       <details class="card" id="localdata" hidden style="padding:12px 16px">
