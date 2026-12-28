@@ -134,7 +134,11 @@ note on QuickGO) is not counted as reporting a fault.
 
 ```bash
 uv venv bench/venv
-VIRTUAL_ENV=bench/venv uv pip install gget==0.30.8 bioservices==1.16.1 tooluniverse==1.6.2
+# ToolUniverse 1.6.2 needs xmltodict>=1.0 and BioServices 1.16.1 pins <0.15 (checked
+# 2026-12-28, #530): install with xmltodict 1.x overriding BioServices' pin.
+echo "xmltodict>=1.0.0" > bench/override.txt
+VIRTUAL_ENV=bench/venv uv pip install --override bench/override.txt \
+    gget==0.30.8 bioservices==1.16.1 tooluniverse==1.6.2
 UV_NO_SYNC=1 uv run python tools/benchmark_silent.py record --python bench/venv/bin/python \
     --cassettes bench/cassettes
 UV_NO_SYNC=1 uv run python tools/benchmark_silent.py run --python bench/venv/bin/python \

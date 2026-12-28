@@ -30,7 +30,15 @@ from typing import Any
 from urllib.parse import quote
 
 import httpx
-from braidworks.core import ApiBackend, Batch, Found, InvalidResponse, LookupRecord, handles
+from braidworks.core import (
+    ApiBackend,
+    Batch,
+    Found,
+    InvalidResponse,
+    Listing,
+    LookupRecord,
+    handles,
+)
 from braidworks.core.source_identity import remote_fingerprint
 
 from bacdive_weaver.identifiers import collection_id, genome_id, project_identifiers
@@ -275,7 +283,7 @@ class BacdiveApiBackend(ApiBackend):
                 query,
                 True,
                 {
-                    "microbe.bacdive.strain_id": list(ids),
+                    "microbe.bacdive.strain_id": ids if isinstance(ids, Listing) else list(ids),
                     "microbe.bacdive.strain_coverage": {
                         "scope": "observed provider binomial listing; type and non-type strains",
                     },
@@ -313,7 +321,7 @@ class BacdiveApiBackend(ApiBackend):
                 query,
                 True,
                 {
-                    "microbe.bacdive.strain_id": list(ids),
+                    "microbe.bacdive.strain_id": ids if isinstance(ids, Listing) else list(ids),
                     "microbe.bacdive.strain_coverage": {
                         "input": key(query)[1],
                         "source_endpoint": key(query)[0],
@@ -382,6 +390,7 @@ class BacdiveApiBackend(ApiBackend):
             return page
 
         identifiers: set[int] = set()
+        seen, count = 0, None
         async for page in self.paginate(
             path,
             next_page=lambda page: (page.body["next"], None) if page.body.get("next") else None,
@@ -390,6 +399,13 @@ class BacdiveApiBackend(ApiBackend):
             parse=parse,
         ):
             identifiers.update(_strain_id(identifier) for identifier in page["results"])
+            seen += len(page["results"])
+            if count is None and isinstance(page.get("count"), int):
+                count = page["count"]
+        if count is not None and seen < count:
+            # BacDive said how many there are and fewer arrived (a page cut short or a
+            # lost next link): an incomplete list, never a complete one (#530).
+            return Listing(sorted(identifiers), total=count, complete=False)
         return sorted(identifiers)
 
     async def _find_type_strain(self, genus: str, species: str | None) -> dict[str, Any] | None:

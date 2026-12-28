@@ -387,3 +387,17 @@ async def test_reads_every_page_of_gene_reports():
     assert [r.status for r in records] == [MatchStatus.RESOLVED, MatchStatus.RESOLVED]
     assert records[1].values[vocab.GENE_ID] == 672
     assert seen[0]["page_size"] == "1000" and seen[1]["page_token"] == "p2"
+
+
+async def test_a_symbol_with_lookalike_letters_is_a_miss_and_does_not_fail_its_batch():
+    """#530: NCBI answers a whole batch with 500 when one symbol has a Greek or Cyrillic
+    look-alike letter (NUBΡL), failing the good symbols beside it."""
+    calls: list[str] = []
+    sets = [StrandSet.from_strands(str(i), [Strand(vocab.PROTEIN_QUERY, s)])
+            for i, s in enumerate(["TP53", "NUB\u03a1L"])]  # fmt: skip
+    out = await _weaver(calls).execute_batch(
+        vocab.RESOLVE_GENE, sets, requested_outputs=vocab.RESOLVE_GENE_OUTPUTS, backend="api"
+    )
+    assert out[0].status is WeaveStatus.OK
+    assert out[1].status is WeaveStatus.NO_MATCH
+    assert all("%CE" not in p and "\u03a1" not in p for p in calls)

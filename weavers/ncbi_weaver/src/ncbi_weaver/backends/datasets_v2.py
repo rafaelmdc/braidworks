@@ -833,7 +833,9 @@ class DatasetsV2Backend(ApiBackend):
         """
         tx = (taxon or "9606").strip()
         symbols = [str(q.get(vocab.PROTEIN_QUERY, "") or "").strip() for q in queries]
-        lookups = {s: (date_symbol_candidates(s) or [s]) for s in symbols if s}
+        # NCBI gene symbols are ASCII. One with a look-alike letter (a Greek Ρ for P) is
+        # a miss without a request: NCBI answers a whole batch with 500 for it (#530).
+        lookups = {s: (date_symbol_candidates(s) or [s]) for s in symbols if s and s.isascii()}
         distinct = sorted({x for xs in lookups.values() for x in xs})
 
         async def request(chunk: list[str]) -> dict[str, dict[str, dict[str, Any]]]:

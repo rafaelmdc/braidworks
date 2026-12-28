@@ -15,6 +15,7 @@ import asyncio
 import atexit
 import math
 import threading
+import unicodedata
 import warnings
 from collections.abc import Callable, Coroutine, Iterable, Mapping
 from dataclasses import replace
@@ -61,8 +62,20 @@ def _is_blank(value: Any) -> bool:
     )
 
 
+def _text(value: Any) -> str:
+    """An input as text: invisible format characters (zero-width spaces and joiners, a
+    byte-order mark) removed and odd spaces (non-breaking, tabs) made ordinary, so a value
+    pasted from a web page or a spreadsheet matches what it shows (#530)."""
+    text = "".join(
+        " " if unicodedata.category(c) in ("Zs", "Cc") else c
+        for c in str(value)
+        if unicodedata.category(c) != "Cf"
+    )
+    return " ".join(text.split())
+
+
 def _clean(row: Mapping[str, Any]) -> dict[str, str]:
-    return {str(k).strip(): str(v).strip() for k, v in row.items() if not _is_blank(v)}
+    return {_text(k): _text(v) for k, v in row.items() if not _is_blank(v)}
 
 
 def _input_rows(
@@ -90,9 +103,9 @@ def _input_rows(
             table = read_table_rows(ids, sheet=sheet, columns=columns, input_type=have)
             for warning in table.warnings:
                 warnings.warn(warning, stacklevel=4)
-            return table.rows, bool(columns) or have is None
+            return [_clean(r) for r in table.rows], bool(columns) or have is None
         with open(ids, encoding="utf-8", newline="") as handle:
-            return read_input_rows(handle, input_type=have), have is None
+            return [_clean(r) for r in read_input_rows(handle, input_type=have)], have is None
     if sheet is not None or column is not None or columns is not None:
         raise TypeError("sheet=, column= and columns= only apply to a file (a pathlib.Path)")
     if isinstance(ids, (str, int)):
@@ -114,7 +127,9 @@ def _input_rows(
         return [_clean(item) for item in items], True
     if have is None:
         return [], False
-    return [{have: str(item).strip()} for item in items if not _is_blank(item)], False
+    # Every item keeps its place as a row: a blank becomes an empty input, which sources
+    # answer as a miss, so it comes back unresolved instead of disappearing (#530).
+    return [{have: "" if _is_blank(item) else _text(item)} for item in items], False
 
 
 def _strand_sets(rows: list[dict[str, str]]) -> list[StrandSet]:

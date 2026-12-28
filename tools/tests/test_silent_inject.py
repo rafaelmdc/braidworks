@@ -94,3 +94,27 @@ class Classify(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MutateFaultTests(unittest.TestCase):
+    """#530: a seeded random mutation of the n-th response a target matches."""
+
+    def setUp(self):
+        silent_inject.STATE["faulted"] = 0
+        silent_inject.STATE["seen"] = {}
+
+    def _call(self, fault, url="https://x/api/a"):
+        body = json.dumps({"results": [{"id": 1}, {"id": 2}]}).encode()
+        return silent_inject.apply_fault(
+            fault, url, 200, {"content-type": "application/json"}, body
+        )
+
+    def test_only_the_chosen_occurrence_is_mutated_the_same_way_every_time(self):
+        fault = {"type": "mutate", "kind": "status", "seed": 4, "nth": 1, "target": "x/api"}
+        first, second = self._call(fault), self._call(fault)
+        self.assertEqual(first[0], 200)
+        self.assertNotEqual(second[0], 200)
+        silent_inject.STATE["seen"] = {}
+        self._call(fault)
+        self.assertEqual(self._call(fault)[0], second[0])  # same seed, same mutation
+        self.assertEqual(silent_inject.STATE["faulted"], 2)
