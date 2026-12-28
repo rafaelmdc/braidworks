@@ -20,38 +20,37 @@ Exact options for every `braidworks` command, rendered from its `--help`. For st
 | [`setup`](setup.md) | set up, list or verify sources' local data (the same way for every source). |
 | [`mcp`](mcp.md) | run Braidworks as an MCP server for AI agents (stdio). |
 | [`demo`](demo.md) | run example queries offline, on samples bundled with the sources. |
+| [`sources`](sources.md) | list, add or remove published sources. |
 | [`doctor`](doctor.md) | check the installation and suggest fixes. |
 | [`references`](references.md) | print source citations for installed weavers. |
 
 ```text
-usage: braidworks [-h]
-                  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,setup,mcp,demo,doctor,references}
-                  ...
+usage: braidworks [-h] COMMAND ...
 
 Query and inspect the Braidworks weaver network from the shell.
 
 positional arguments:
-  {get,weave,runs,resume,run,weavers,keys,path,find,table,serve,setup,mcp,demo,doctor,references}
-    get (weave)         look up --want for IDs (or --have TYPE=VALUE / --in-file), routing across
-                        sources.
-    runs                list saved runs or inspect a run's status/review choices.
-    resume              continue a saved run with its original query settings.
-    run                 call ONE weaver capability directly (no routing).
-    weavers             list installed weavers and their capabilities.
-    keys                list strand types and who produces / consumes them.
-    path                show the route between types without running it.
-    find                search the installed fields by meaning; use a match with --want or --have.
-    table               extract one row per value of a requested field from a JSON result.
-    serve               open the browser interface to build and run queries.
-    setup               set up, list or verify sources' local data (the same way for every
-                        source).
-    mcp                 run Braidworks as an MCP server for AI agents (stdio).
-    demo                run example queries offline, on samples bundled with the sources.
-    doctor              check the installation and suggest fixes.
-    references          print source citations for installed weavers.
+  COMMAND
+    get (weave)  look up --want for IDs (or --have TYPE=VALUE / --in-file), routing across
+                 sources.
+    runs         list saved runs or inspect a run's status/review choices.
+    resume       continue a saved run with its original query settings.
+    run          call ONE weaver capability directly (no routing).
+    weavers      list installed weavers and their capabilities.
+    keys         list strand types and who produces / consumes them.
+    path         show the route between types without running it.
+    find         search the installed fields by meaning; use a match with --want or --have.
+    table        extract one row per value of a requested field from a JSON result.
+    serve        open the browser interface to build and run queries.
+    setup        set up, list or verify sources' local data (the same way for every source).
+    mcp          run Braidworks as an MCP server for AI agents (stdio).
+    demo         run example queries offline, on samples bundled with the sources.
+    sources      list, add or remove published sources.
+    doctor       check the installation and suggest fixes.
+    references   print source citations for installed weavers.
 
 options:
-  -h, --help            show this help message and exit
+  -h, --help     show this help message and exit
 
 examples:
   braidworks doctor                     check the installation

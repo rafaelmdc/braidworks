@@ -759,9 +759,69 @@ def path(have: str | Iterable[str], want: str | Iterable[str]) -> Braid:
     return _default_session().path(have, want)
 
 
-def sources() -> list[dict[str, Any]]:
-    """Each installed source with its version and readiness."""
-    return _default_session().sources()
+class _Sources:
+    """``bw.sources()`` lists each installed source with its version and readiness;
+    ``bw.sources.available()``, ``.add(name)`` and ``.remove(name)`` manage them (#488)."""
+
+    def __call__(self) -> list[dict[str, Any]]:
+        return _default_session().sources()
+
+    def catalogue(self) -> list[Any]:
+        """Every published source Braidworks knows about."""
+        from braidworks.core import sources as manage
+
+        return manage.catalogue()
+
+    def installed(self) -> list[Any]:
+        """Published sources installed here."""
+        from braidworks.core import sources as manage
+
+        return manage.installed()
+
+    def available(self) -> list[Any]:
+        """Published sources not installed yet."""
+        from braidworks.core import sources as manage
+
+        return manage.available()
+
+    def add(self, name: str, *, accept_licence: bool = False) -> Any:
+        """Install a published source; usable straight away. A restricted licence
+        (e.g. CC BY-NC) needs ``accept_licence=True``."""
+        from braidworks.core import sources as manage
+
+        return manage.add(name, accept_licence=accept_licence)
+
+    def remove(self, name: str) -> Any:
+        """Uninstall an installed source."""
+        from braidworks.core import sources as manage
+
+        return manage.remove(name)
+
+    def __repr__(self) -> str:
+        return (
+            "braidworks.sources: call it to list installed sources; .available(), .add(), .remove()"
+        )
+
+
+sources = _Sources()
+
+
+def _forget_default_session() -> None:
+    """After sources change, the next call builds a session over the new set."""
+    global _default
+    with _default_lock:
+        if _default is not None and not _default._closed:
+            _default.close()
+        _default = None
+
+
+def _register_reload() -> None:
+    from braidworks.core import sources as manage
+
+    manage.on_reload(_forget_default_session)
+
+
+_register_reload()
 
 
 def demo(name: str = "proteins") -> Result:

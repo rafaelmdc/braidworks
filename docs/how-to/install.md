@@ -32,6 +32,45 @@ Installing a local-data source does not acquire its database; see the
 [source catalogue](../reference/sources.md). AGORA's archive dependency may require a C compiler
 when a compatible wheel is unavailable.
 
+## The core set and add-ons
+
+`pip install braidworks` installs the **core set**: every source that works right after
+install, with no large download and no noncommercial licence. That is NCBI, UniProt,
+PDBe, AlphaFold DB, QuickGO, Reactome, STRING, GTDB, BacDive, Wikidata, Wikipedia,
+MONDO, Disbiome and FAPROTAX. The **add-ons** are AGORA2 (CC BY-NC 4.0, a 2 GB
+download) and GMrepo (a long crawl at setup). `pip install "braidworks[all]"` installs
+them too. A checkout's `uv sync --all-extras` already has every source.
+
+## Add or remove a source
+
+List what is installed and what can be added, then add or remove by name. Only
+published sources in Braidworks' catalogue can be added, so a typo cannot install an
+unrelated package:
+
+<!-- run: skip: installs packages into the current environment -->
+```bash
+braidworks sources list
+braidworks sources add gmrepo
+braidworks sources add agora --accept-licence   # CC BY-NC 4.0: noncommercial use
+braidworks sources remove gmrepo
+```
+
+The same from Python, where an added source is usable without restarting:
+
+<!-- run: skip: installs packages into the current environment -->
+```python
+import braidworks as bw
+
+bw.sources.available()          # published sources not installed yet
+bw.sources.add("gmrepo")        # then: braidworks setup gmrepo
+bw.sources()                    # installed sources and their readiness
+```
+
+`add` installs into the environment Braidworks runs in, with uv when uv made it and pip
+otherwise. It prints the licence and attribution rule first; a restricted licence must
+be accepted (`--accept-licence`, or `accept_licence=True`). A source that needs local
+data still needs `braidworks setup <name>` afterwards.
+
 ## Start the browser
 
 <!-- run: skip: serves until stopped; the browser app has its own tests -->
@@ -67,8 +106,9 @@ uv build --all-packages --out-dir /tmp/braidworks-artifacts
 ```
 
 Then, in a separate directory, install everything from the `braidworks` meta-package
-wheel. It contains no code: its requirements pull in core, the browser and every public
-source from the same directory, and third-party libraries from PyPI:
+wheel. It contains no code: its requirements pull in core, the browser and the core set
+of sources from the same directory (`braidworks[all]` adds the add-ons), and third-party
+libraries from PyPI:
 
 <!-- run: skip: CI's artifacts job builds and installs every package -->
 ```bash

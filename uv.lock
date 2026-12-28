@@ -186,16 +186,14 @@ wheels = [
 
 [[package]]
 name = "braidworks"
-version = "0.1.6"
+version = "0.2.0"
 source = { editable = "braidworks-meta" }
 dependencies = [
-    { name = "braidworks-agora" },
     { name = "braidworks-alphafold" },
     { name = "braidworks-bacdive" },
     { name = "braidworks-core", extra = ["excel"] },
     { name = "braidworks-disbiome" },
     { name = "braidworks-faprotax" },
-    { name = "braidworks-gmrepo" },
     { name = "braidworks-gtdb" },
     { name = "braidworks-mondo" },
     { name = "braidworks-ncbi" },
@@ -210,6 +208,10 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+all = [
+    { name = "braidworks-agora" },
+    { name = "braidworks-gmrepo" },
+]
 mcp = [
     { name = "braidworks-core", extra = ["mcp"] },
 ]
@@ -219,7 +221,7 @@ pandas = [
 
 [package.metadata]
 requires-dist = [
-    { name = "braidworks-agora", editable = "weavers/agora_weaver" },
+    { name = "braidworks-agora", marker = "extra == 'all'", editable = "weavers/agora_weaver" },
     { name = "braidworks-alphafold", editable = "weavers/alphafold_weaver" },
     { name = "braidworks-bacdive", editable = "weavers/bacdive_weaver" },
     { name = "braidworks-core", extras = ["excel"], editable = "braidworks-core" },
@@ -227,7 +229,7 @@ requires-dist = [
     { name = "braidworks-core", extras = ["pandas"], marker = "extra == 'pandas'", editable = "braidworks-core" },
     { name = "braidworks-disbiome", editable = "weavers/disbiome_weaver" },
     { name = "braidworks-faprotax", editable = "weavers/faprotax_weaver" },
-    { name = "braidworks-gmrepo", editable = "weavers/gmrepo_weaver" },
+    { name = "braidworks-gmrepo", marker = "extra == 'all'", editable = "weavers/gmrepo_weaver" },
     { name = "braidworks-gtdb", editable = "weavers/gtdb_weaver" },
     { name = "braidworks-mondo", editable = "weavers/mondo_weaver" },
     { name = "braidworks-ncbi", editable = "weavers/ncbi_weaver" },
@@ -240,7 +242,7 @@ requires-dist = [
     { name = "braidworks-wikipedia", editable = "weavers/wikipedia_weaver" },
     { name = "weaverkit", extras = ["serve"], editable = "weaverkit" },
 ]
-provides-extras = ["pandas", "mcp"]
+provides-extras = ["all", "pandas", "mcp"]
 
 [[package]]
 name = "braidworks-agora"
@@ -352,7 +354,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-core"
-version = "0.64.1"
+version = "0.65.0"
 source = { editable = "braidworks-core" }
 dependencies = [
     { name = "httpx" },
@@ -3003,7 +3005,7 @@ wheels = [
 
 [[package]]
 name = "weaverkit"
-version = "0.46.2"
+version = "0.47.0"
 source = { editable = "weaverkit" }
 dependencies = [
     { name = "braidworks-core" },

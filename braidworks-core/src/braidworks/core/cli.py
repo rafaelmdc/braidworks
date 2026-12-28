@@ -1044,6 +1044,39 @@ def _print_local_data(installed: set[str], *, offline: bool) -> None:
         print(f"  {mark} {f'{dataset.source}/{dataset.name}':<{width}}  {line}")
 
 
+def _cmd_sources(args: argparse.Namespace) -> int:
+    """List, add or remove published sources (#488)."""
+    from braidworks.core import sources as manage
+
+    if args.action == "list":
+        rows = manage.catalogue()
+        if args.format == "json":
+            print(json.dumps([r.to_json() for r in rows], indent=2))
+            return 0
+        for row in rows:
+            state = f"installed {row.version}" if row.version else "available"
+            kind = "core" if row.core else "add-on"
+            data = ", local data" if row.local_data else ""
+            print(f"{row.name:<10} {state:<18} {kind:<7} {row.licence}{data}  {row.title}")
+        return 0
+    try:
+        if args.action == "add":
+            source = next((s for s in manage.catalogue() if s.name == args.name.lower()), None)
+            if source is not None and not source.version:
+                print(source.terms)
+            change = manage.add(args.name, accept_licence=args.accept_licence)
+        else:
+            change = manage.remove(args.name)
+    except (ValueError, PermissionError, RuntimeError) as exc:
+        _err(f"error: {exc}")
+        return 2
+    print(f"{change.state} {change.source}" if change.state != "already installed"
+          else f"{change.source} is already installed")  # fmt: skip
+    if change.warning:
+        print(f"note: {change.warning}")
+    return 0
+
+
 def _cmd_doctor(args: argparse.Namespace) -> int:
     """Check the installation and say, in plain words, what to do next."""
     import platform
@@ -1712,7 +1745,8 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    sub = parser.add_subparsers(dest="command", required=True)
+    # A short metavar: the full list of commands wraps differently across Python versions.
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     # get (alias: weave)
     w = _subparser(
@@ -2091,6 +2125,28 @@ def build_parser() -> argparse.ArgumentParser:
     dm.add_argument("--port", type=int, default=8765, help="port for --serve (default: 8765).")
     dm.add_argument("--no-open", action="store_true", help="with --serve, do not open a browser.")
     dm.set_defaults(func=_cmd_demo)
+
+    # sources
+    so = _subparser(
+        sub,
+        "sources",
+        help="list, add or remove published sources.",
+        examples=(
+            "braidworks sources list",
+            "braidworks sources add gmrepo",
+            "braidworks sources add agora --accept-licence",
+            "braidworks sources remove gmrepo",
+        ),
+    )
+    so.add_argument("action", choices=["list", "add", "remove"])
+    so.add_argument("name", nargs="?", default="", help="the source to add or remove.")
+    so.add_argument("--format", choices=["human", "json"], default="human")
+    so.add_argument(
+        "--accept-licence",
+        action="store_true",
+        help="accept a restricted licence (e.g. CC BY-NC) when adding.",
+    )
+    so.set_defaults(func=_cmd_sources)
 
     # doctor
     dr = sub.add_parser("doctor", help="check the installation and suggest fixes.")

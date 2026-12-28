@@ -86,7 +86,8 @@ The route from `have` to `want` across the installed sources, without fetching.
 def sources() -> list[dict[str, Any]]
 ```
 
-Each installed source with its version and readiness.
+`bw.sources()` lists each installed source with its version and readiness;
+`bw.sources.available()`, `.add(name)` and `.remove(name)` manage them (#488).
 
 ### `bw.demo`
 
