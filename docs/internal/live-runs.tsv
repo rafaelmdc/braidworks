@@ -175,3 +175,19 @@ run_date	run_id	commit	source	result	passed	failed	skipped	detail	verdict	findin
 2026-12-21	50817800702	810fac1	uniprot	passed	148	0	0		healthy	
 2026-12-21	50817800702	810fac1	wikidata	passed	62	0	0		healthy	
 2026-12-21	50817800702	810fac1	wikipedia	passed	48	0	0		healthy	
+2026-12-28	52326025413	0cf6322	agora	passed	73	0	0		healthy	
+2026-12-28	52326025413	0cf6322	alphafold	passed	64	0	0		additive	shape:new-endpoint
+2026-12-28	52326025413	0cf6322	bacdive	passed	82	0	0		additive	shape:added shape:new-endpoint shape:widened
+2026-12-28	52326025413	0cf6322	disbiome	passed	55	0	0			
+2026-12-28	52326025413	0cf6322	faprotax	passed	38	0	0		healthy	
+2026-12-28	52326025413	0cf6322	gmrepo	passed	82	0	0			
+2026-12-28	52326025413	0cf6322	gtdb	passed	111	0	0		notice	api-definition:removed-operation shape:new-endpoint
+2026-12-28	52326025413	0cf6322	mondo	passed	69	0	0		healthy	
+2026-12-28	52326025413	0cf6322	ncbi	passed	307	0	1		additive	shape:new-endpoint
+2026-12-28	52326025413	0cf6322	pdbe	passed	75	0	0		additive	shape:new-endpoint
+2026-12-28	52326025413	0cf6322	quickgo	passed	100	0	0		additive	shape:new-endpoint
+2026-12-28	52326025413	0cf6322	reactome	passed	73	0	0		additive	shape:added shape:new-endpoint
+2026-12-28	52326025413	0cf6322	string	passed	74	0	0		additive	shape:added shape:widened
+2026-12-28	52326025413	0cf6322	uniprot	passed	153	0	0		additive	shape:added
+2026-12-28	52326025413	0cf6322	wikidata	passed	64	0	0		healthy	
+2026-12-28	52326025413	0cf6322	wikipedia	passed	48	0	0		healthy	
