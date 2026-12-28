@@ -28,6 +28,14 @@
   }
  },
  "api_definition": {
+  "GET /annotations/{qualifier}.json": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:qualifier": true,
+    "query:type": true
+   }
+  },
   "GET /prediction/{qualifier}": {
    "body": false,
    "deprecated": false,
@@ -39,8 +47,98 @@
   }
  },
  "endpoints": {
+  "describe_missense GET alphafold.ebi.ac.uk/api/annotations/{id}": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "accession": {
+      "type": "string"
+     },
+     "annotation": {
+      "items": {
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "string"
+        },
+        "regions": {
+         "items": {
+          "properties": {
+           "annotation_value": {
+            "type": "string"
+           },
+           "end": {
+            "type": "integer"
+           },
+           "start": {
+            "type": "integer"
+           },
+           "unit": {
+            "type": "null"
+           }
+          },
+          "required": [
+           "annotation_value",
+           "end",
+           "start",
+           "unit"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "residues": {
+         "items": {
+          "type": "integer"
+         },
+         "type": "array"
+        },
+        "source_name": {
+         "type": "string"
+        },
+        "source_url": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "description",
+        "evidence",
+        "regions",
+        "residues",
+        "source_name",
+        "source_url",
+        "type"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "id": {
+      "type": "string"
+     },
+     "sequence": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "accession",
+     "annotation",
+     "id",
+     "sequence"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
   "describe_model GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 12,
+   "samples": 17,
    "shape": {
     "items": {
      "properties": {
@@ -229,7 +327,7 @@
    ]
   },
   "describe_prediction GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 5,
+   "samples": 7,
    "shape": {
     "items": {
      "properties": {
@@ -420,7 +518,7 @@
    ]
   },
   "list_models GET alphafold.ebi.ac.uk/api/prediction/{id}": {
-   "samples": 5,
+   "samples": 7,
    "shape": {
     "items": {
      "properties": {
@@ -608,6 +706,6 @@
    ]
   }
  },
- "recorded": "2026-12-23",
+ "recorded": "2026-12-28",
  "version": 1
 }

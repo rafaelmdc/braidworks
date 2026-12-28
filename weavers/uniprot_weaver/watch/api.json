@@ -47,6 +47,27 @@
   }
  },
  "api_definition": {
+  "GET /idmapping/results/{jobId}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:jobId": true,
+    "query:pageRequest": true
+   }
+  },
+  "GET /idmapping/uniprotkb/results/{jobId}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:jobId": true,
+    "query:fields": false,
+    "query:includeIsoform": false,
+    "query:query": false,
+    "query:size": false,
+    "query:sort": false,
+    "query:subsequence": false
+   }
+  },
   "GET /uniprotkb/search": {
    "body": false,
    "deprecated": false,
@@ -57,11 +78,16 @@
     "query:size": false,
     "query:sort": false
    }
+  },
+  "POST /idmapping/run": {
+   "body": true,
+   "deprecated": false,
+   "parameters": {}
   }
  },
  "endpoints": {
   "describe_protein GET rest.uniprot.org/uniprotkb/search": {
-   "samples": 10,
+   "samples": 15,
    "shape": {
     "properties": {
      "results": {
@@ -820,6 +846,24 @@
          },
          "type": "array"
         },
+        "inactiveReason": {
+         "properties": {
+          "inactiveReasonType": {
+           "type": "string"
+          },
+          "mergeDemergeTo": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "inactiveReasonType",
+          "mergeDemergeTo"
+         ],
+         "type": "object"
+        },
         "keywords": {
          "items": {
           "properties": {
@@ -1193,14 +1237,9 @@
        },
        "required": [
         "annotationScore",
-        "comments",
         "entryType",
         "extraAttributes",
-        "genes",
-        "organism",
-        "primaryAccession",
-        "proteinDescription",
-        "sequence"
+        "primaryAccession"
        ],
        "type": "object"
       },
@@ -1217,7 +1256,7 @@
    ]
   },
   "map_from_accession GET rest.uniprot.org/idmapping/results/{id}": {
-   "samples": 4,
+   "samples": 6,
    "shape": {
     "properties": {
      "results": {
@@ -1249,7 +1288,7 @@
    ]
   },
   "map_from_accession POST rest.uniprot.org/idmapping/run": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "jobId": {
@@ -1266,7 +1305,7 @@
    ]
   },
   "map_to_accession GET rest.uniprot.org/idmapping/results/{id}": {
-   "samples": 28,
+   "samples": 40,
    "shape": {
     "properties": {
      "failedIds": {
@@ -1307,7 +1346,7 @@
    ]
   },
   "map_to_accession GET rest.uniprot.org/idmapping/uniprotkb/results/{id}": {
-   "samples": 28,
+   "samples": 40,
    "shape": {
     "properties": {
      "failedIds": {
@@ -2584,7 +2623,7 @@
    ]
   },
   "map_to_accession POST rest.uniprot.org/idmapping/run": {
-   "samples": 28,
+   "samples": 40,
    "shape": {
     "properties": {
      "jobId": {
@@ -2601,7 +2640,7 @@
    ]
   },
   "resolve_protein GET rest.uniprot.org/uniprotkb/search": {
-   "samples": 31,
+   "samples": 44,
    "shape": {
     "properties": {
      "results": {
@@ -2901,7 +2940,7 @@
    ]
   }
  },
- "recorded": "2026-12-23",
+ "recorded": "2026-12-28",
  "release": "2026_04",
  "version": 1
 }

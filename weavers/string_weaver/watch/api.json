@@ -16,7 +16,7 @@
  },
  "endpoints": {
   " GET version-12-5.string-db.org/api/json/version": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "items": {
      "properties": {
@@ -40,7 +40,7 @@
    ]
   },
   "list_interactions GET version-12-5.string-db.org/api/json/get_string_ids": {
-   "samples": 12,
+   "samples": 18,
    "shape": {
     "items": {
      "properties": {
@@ -84,7 +84,7 @@
    ]
   },
   "list_interactions GET version-12-5.string-db.org/api/json/interaction_partners": {
-   "samples": 7,
+   "samples": 11,
    "shape": {
     "items": {
      "properties": {
@@ -93,6 +93,12 @@
         "integer",
         "number"
        ]
+      },
+      "combined_score": {
+       "type": "number"
+      },
+      "database_score": {
+       "type": "number"
       },
       "dscore": {
        "type": [
@@ -106,6 +112,9 @@
         "number"
        ]
       },
+      "experimental_score": {
+       "type": "number"
+      },
       "fscore": {
        "type": [
         "integer",
@@ -113,7 +122,10 @@
        ]
       },
       "ncbiTaxonId": {
-       "type": "integer"
+       "type": [
+        "integer",
+        "string"
+       ]
       },
       "nscore": {
        "type": "integer"
@@ -133,11 +145,29 @@
       "score": {
        "type": "number"
       },
+      "sign": {
+       "type": "string"
+      },
+      "source_preferred_name": {
+       "type": "string"
+      },
+      "source_string_id": {
+       "type": "string"
+      },
       "stringId_A": {
        "type": "string"
       },
       "stringId_B": {
        "type": "string"
+      },
+      "target_preferred_name": {
+       "type": "string"
+      },
+      "target_string_id": {
+       "type": "string"
+      },
+      "textmining_score": {
+       "type": "number"
       },
       "tscore": {
        "type": [
@@ -147,19 +177,7 @@
       }
      },
      "required": [
-      "ascore",
-      "dscore",
-      "escore",
-      "fscore",
-      "ncbiTaxonId",
-      "nscore",
-      "preferredName_A",
-      "preferredName_B",
-      "pscore",
-      "score",
-      "stringId_A",
-      "stringId_B",
-      "tscore"
+      "ncbiTaxonId"
      ],
      "type": "object"
     },
@@ -170,7 +188,7 @@
    ]
   }
  },
- "recorded": "2026-12-23",
+ "recorded": "2026-12-28",
  "release": "12.5",
  "version": 1
 }
