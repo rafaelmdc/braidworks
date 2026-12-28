@@ -38,9 +38,11 @@ Two human gene symbols, and three kinds of field: experimental structures,
 Gene Ontology terms and Reactome pathways. This is the example from the
 Braidworks README, and it calls the live services.
 
-```{r readme, eval = live}
+```{r library}
 library(braidworks)
+```
 
+```{r readme, eval = live}
 res <- bw_get(
     c("TP53", "BRCA1"),
     have = "protein.query",
