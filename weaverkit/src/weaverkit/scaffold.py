@@ -494,6 +494,19 @@ def _implementation_md_source(spec: WeaverSpec) -> str:
         next_n += 1
 
     lines += [
+        f"## {next_n}. List it in the catalogue",
+        "",
+        (
+            "- [ ] add the package to `braidworks-meta/pyproject.toml`: `dependencies` if it "
+            "works right after install, `[all]` if it needs a large download or has a "
+            "restricted licence; then `make index` writes its entry in the source catalogue, "
+            f"so `braidworks sources add {spec.db_name}` finds it (#488)"
+        ),
+        "",
+    ]
+    next_n += 1
+
+    lines += [
         f"## {next_n}. Verify (definition of done)",
         "",
         "- [ ] `make test` — conformance + contract + golden all green",
