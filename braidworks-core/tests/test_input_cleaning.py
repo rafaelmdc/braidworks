@@ -57,3 +57,31 @@ def test_seeded_messy_lists_always_keep_one_row_per_item():
             text = row["protein.query"]
             assert _text(text) == text and text == text.strip()
             assert not any(c in text for c in "\u200b\ufeff\u2060\u00a0\t\n")
+
+
+def test_a_blank_table_row_keeps_its_place_and_blank_cells_look_alike():
+    rows, _ = _input_rows({"organism.name": ["E coli", None, "", "\u200b", "B sub"]}, None)
+    assert [s.source_row for s in _strand_sets(rows)] == [1, 2, 3, 4, 5]
+    # a cell of only invisible text is blank too; a blank row keeps its place, empty
+    assert rows[1] == rows[2] == rows[3] == {"organism.name": ""}
+    rows, _ = _input_rows([{"protein.query": "TP53"}, {"protein.query": None}], None)
+    assert [s.source_row for s in _strand_sets(rows)] == [1, 2]
+
+
+async def test_a_blank_row_comes_back_unresolved_not_missing():
+    import braidworks as bw
+    from braidworks.core import BraidRegistry
+    from tests.test_runtime import _StubBackend, _Weaver
+
+    registry = BraidRegistry()
+    registry.register(_Weaver({"local": _StubBackend()}))
+    with bw.Session(registry=registry) as s:
+        result = s.get({"organism.name": ["E. coli", None]}, want=["ncbi.taxon.id"])
+    assert [r["status"] for r in result.rows] == ["resolved", "unresolved"]
+    assert [r["row"] for r in result.rows] == [1, 2]
+
+
+def test_pandas_missing_values_are_blank():
+    pd = __import__("pytest").importorskip("pandas")
+    rows, _ = _input_rows(["P04637", pd.NA, pd.NaT], "protein.uniprot.accession")
+    assert [r["protein.uniprot.accession"] for r in rows] == ["P04637", "", ""]

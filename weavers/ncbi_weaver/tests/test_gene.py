@@ -401,3 +401,4 @@ async def test_a_symbol_with_lookalike_letters_is_a_miss_and_does_not_fail_its_b
     assert out[0].status is WeaveStatus.OK
     assert out[1].status is WeaveStatus.NO_MATCH
     assert all("%CE" not in p and "\u03a1" not in p for p in calls)
+    assert any("not an NCBI gene symbol" in w for w in out[1].warnings)  # says why

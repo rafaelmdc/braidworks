@@ -1948,7 +1948,7 @@
   "kind": "wrong_type",
   "input": "42",
   "clean": "Blastomonas",
-  "outcome": "different",
+  "outcome": "review",
   "invalid": false
  },
  {
@@ -1956,7 +1956,7 @@
   "kind": "wrong_type",
   "input": "42",
   "clean": "Terrahaemophilus",
-  "outcome": "different",
+  "outcome": "review",
   "invalid": false
  },
  {
@@ -1980,7 +1980,7 @@
   "kind": "wrong_type",
   "input": "42",
   "clean": "Clostridium scindens",
-  "outcome": "different",
+  "outcome": "review",
   "invalid": false
  },
  {
@@ -2076,7 +2076,7 @@
   "kind": "wrong_type",
   "input": "42",
   "clean": "Bacteroides barnesiae",
-  "outcome": "different",
+  "outcome": "review",
   "invalid": false
  },
  {

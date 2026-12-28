@@ -1,4 +1,4 @@
-"""Fuzz benchmark: messy inputs and broken upstream responses, from a seed (#530).
+r"""Fuzz benchmark: messy inputs and broken upstream responses, from a seed (#530).
 
     # record once against the real services (every request goes into a cassette):
     UV_NO_SYNC=1 uv run python tools/benchmark_fuzz.py inputs --record --cassettes bench/fuzz
@@ -6,9 +6,9 @@
     UV_NO_SYNC=1 uv run python tools/benchmark_fuzz.py competitors --record \
         --python bench/venv/bin/python --cassettes bench/fuzz/competitors
     # then replay offline, as often as wanted, from the same seed:
-    UV_NO_SYNC=1 uv run python tools/benchmark_fuzz.py inputs --cassettes bench/fuzz \\
+    UV_NO_SYNC=1 uv run python tools/benchmark_fuzz.py inputs --cassettes bench/fuzz \
         --out docs/internal/benchmarks/530-fuzz-inputs.json
-    UV_NO_SYNC=1 uv run python tools/benchmark_fuzz.py responses --cassettes bench/fuzz \\
+    UV_NO_SYNC=1 uv run python tools/benchmark_fuzz.py responses --cassettes bench/fuzz \
         --out docs/internal/benchmarks/530-fuzz-responses.json
     uv run python tools/benchmark_fuzz.py table docs/internal/benchmarks/530-fuzz-*.json
 

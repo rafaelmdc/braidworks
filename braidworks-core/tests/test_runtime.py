@@ -322,3 +322,25 @@ async def test_dispatch_rejects_backend_not_supported_by_capability():
     weaver = _Weaver({"local": NeverFetch(), "api": NeverFetch()})
     with pytest.raises(BackendUnavailable, match="not supported"):
         await weaver.execute_batch("resolve", [], requested_outputs=frozenset(), backend="api")
+
+
+async def test_a_blank_input_is_a_miss_the_backend_never_sees():
+    """#530 review: an empty input reaches no source (some answer it with an error, one
+    echoed it back as resolved); it is a plain miss, and the other inputs run as usual."""
+    seen = []
+
+    class RecordingBackend(_StubBackend):
+        async def fetch(self, capability_id, queries, **kwargs):
+            seen.extend(q["organism.name"] for q in queries)
+            return [LookupRecord(query=q, found=True, values={"ncbi.taxon.id": 562})
+                    for q in queries]  # fmt: skip
+
+    weaver = _Weaver({"local": RecordingBackend()})
+    inputs = [StrandSet.from_strands(str(i), [Strand("organism.name", v)])
+              for i, v in enumerate(["E. coli", "", "   "])]  # fmt: skip
+    out = await weaver.execute_batch(
+        "resolve", inputs, requested_outputs=frozenset({"ncbi.taxon.id"}), backend="local"
+    )
+    assert seen == ["E. coli"]
+    assert [r.status for r in out] == [WeaveStatus.OK, WeaveStatus.NO_MATCH, WeaveStatus.NO_MATCH]
+    assert not out[1].errors

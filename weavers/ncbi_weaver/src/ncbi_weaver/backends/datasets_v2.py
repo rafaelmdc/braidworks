@@ -896,7 +896,11 @@ class DatasetsV2Backend(ApiBackend):
                 g for g in ordered if str(g.get("symbol", "")).casefold() == symbol.casefold()
             ]
             if not ordered:
-                records.append(ResolverRecord(query=q, status=MatchStatus.NO_MATCH))
+                note: tuple[str, ...] = ()
+                if symbol and not symbol.isascii():
+                    reason = "it has non-ASCII letters (a look-alike Greek or Cyrillic letter?)"
+                    note = (f"{symbol!r} is not an NCBI gene symbol: {reason}",)
+                records.append(ResolverRecord(query=q, status=MatchStatus.NO_MATCH, warnings=note))
             elif len(official) == 1 and looked_up == [symbol]:
                 # The input is a current official symbol: HGNC/MGI symbols are unique in
                 # a species, so it wins over genes that list it only as an alias.
