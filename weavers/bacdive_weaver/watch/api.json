@@ -30,7 +30,7 @@
  },
  "endpoints": {
   "describe_strain GET api.bacdive.dsmz.de/v2/fetch/{id}": {
-   "samples": 4,
+   "samples": 7,
    "shape": {
     "properties": {
      "count": {
@@ -143,6 +143,21 @@
           "doi": {
            "type": "string"
           },
+          "enterobase link": {
+           "properties": {
+            "barcode": {
+             "type": "string"
+            },
+            "link": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "barcode",
+            "link"
+           ],
+           "type": "object"
+          },
           "keywords": {
            "items": {
             "type": "string"
@@ -246,6 +261,24 @@
             "properties": {
              "@ref": {
               "type": "integer"
+             },
+             "continent": {
+              "type": "string"
+             },
+             "country": {
+              "type": "string"
+             },
+             "geographic location": {
+              "type": "string"
+             },
+             "host species": {
+              "type": "string"
+             },
+             "isolation date": {
+              "type": "string"
+             },
+             "origin.country": {
+              "type": "string"
              },
              "sample type": {
               "type": "string"
@@ -537,8 +570,7 @@
             "keyword",
             "order",
             "phylum",
-            "species",
-            "synonyms"
+            "species"
            ],
            "type": "object"
           },
@@ -674,6 +706,308 @@
             "TDA Trp",
             "URE",
             "VP"
+           ],
+           "type": "object"
+          },
+          "API 20NE": {
+           "properties": {
+            "@ref": {
+             "type": "integer"
+            },
+            "ADH Arg": {
+             "type": "string"
+            },
+            "ADI": {
+             "type": "string"
+            },
+            "ARA": {
+             "type": "string"
+            },
+            "CAP": {
+             "type": "string"
+            },
+            "CIT": {
+             "type": "string"
+            },
+            "ESC": {
+             "type": "string"
+            },
+            "GEL": {
+             "type": "string"
+            },
+            "GLU_ Assim": {
+             "type": "string"
+            },
+            "GLU_ Ferm": {
+             "type": "string"
+            },
+            "GNT": {
+             "type": "string"
+            },
+            "MAL": {
+             "type": "string"
+            },
+            "MAN": {
+             "type": "string"
+            },
+            "MLT": {
+             "type": "string"
+            },
+            "MNE": {
+             "type": "string"
+            },
+            "NAG": {
+             "type": "string"
+            },
+            "NO3": {
+             "type": "string"
+            },
+            "OX": {
+             "type": "string"
+            },
+            "PAC": {
+             "type": "string"
+            },
+            "PNPG": {
+             "type": "string"
+            },
+            "TRP": {
+             "type": "string"
+            },
+            "URE": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "@ref",
+            "ADH Arg",
+            "ADI",
+            "ARA",
+            "CAP",
+            "CIT",
+            "ESC",
+            "GEL",
+            "GLU_ Assim",
+            "GLU_ Ferm",
+            "GNT",
+            "MAL",
+            "MAN",
+            "MLT",
+            "MNE",
+            "NAG",
+            "NO3",
+            "OX",
+            "PAC",
+            "PNPG",
+            "TRP",
+            "URE"
+           ],
+           "type": "object"
+          },
+          "API 50CHac": {
+           "properties": {
+            "2KG": {
+             "type": "string"
+            },
+            "5KG": {
+             "type": "string"
+            },
+            "@ref": {
+             "type": "integer"
+            },
+            "ADO": {
+             "type": "string"
+            },
+            "AMD": {
+             "type": "string"
+            },
+            "AMY": {
+             "type": "string"
+            },
+            "ARB": {
+             "type": "string"
+            },
+            "CEL": {
+             "type": "string"
+            },
+            "DARA": {
+             "type": "string"
+            },
+            "DARL": {
+             "type": "string"
+            },
+            "DFUC": {
+             "type": "string"
+            },
+            "DUL": {
+             "type": "string"
+            },
+            "DXYL": {
+             "type": "string"
+            },
+            "ERY": {
+             "type": "string"
+            },
+            "ESC": {
+             "type": "string"
+            },
+            "FRU": {
+             "type": "string"
+            },
+            "GAL": {
+             "type": "string"
+            },
+            "GEN": {
+             "type": "string"
+            },
+            "GLU": {
+             "type": "string"
+            },
+            "GLY": {
+             "type": "string"
+            },
+            "GLYG": {
+             "type": "string"
+            },
+            "GNT": {
+             "type": "string"
+            },
+            "INO": {
+             "type": "string"
+            },
+            "INU": {
+             "type": "string"
+            },
+            "LAC": {
+             "type": "string"
+            },
+            "LARA": {
+             "type": "string"
+            },
+            "LARL": {
+             "type": "string"
+            },
+            "LFUC": {
+             "type": "string"
+            },
+            "LXYL": {
+             "type": "string"
+            },
+            "LYX": {
+             "type": "string"
+            },
+            "MAL": {
+             "type": "string"
+            },
+            "MAN": {
+             "type": "string"
+            },
+            "MDG": {
+             "type": "string"
+            },
+            "MDM": {
+             "type": "string"
+            },
+            "MDX": {
+             "type": "string"
+            },
+            "MEL": {
+             "type": "string"
+            },
+            "MLZ": {
+             "type": "string"
+            },
+            "MNE": {
+             "type": "string"
+            },
+            "NAG": {
+             "type": "string"
+            },
+            "RAF": {
+             "type": "string"
+            },
+            "RHA": {
+             "type": "string"
+            },
+            "RIB": {
+             "type": "string"
+            },
+            "SAC": {
+             "type": "string"
+            },
+            "SAL": {
+             "type": "string"
+            },
+            "SBE": {
+             "type": "string"
+            },
+            "SOR": {
+             "type": "string"
+            },
+            "TAG": {
+             "type": "string"
+            },
+            "TRE": {
+             "type": "string"
+            },
+            "TUR": {
+             "type": "string"
+            },
+            "XLT": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "2KG",
+            "5KG",
+            "@ref",
+            "ADO",
+            "AMD",
+            "AMY",
+            "ARB",
+            "CEL",
+            "DARA",
+            "DARL",
+            "DFUC",
+            "DUL",
+            "DXYL",
+            "ERY",
+            "ESC",
+            "FRU",
+            "GAL",
+            "GEN",
+            "GLU",
+            "GLY",
+            "GLYG",
+            "GNT",
+            "INO",
+            "INU",
+            "LAC",
+            "LARA",
+            "LARL",
+            "LFUC",
+            "LXYL",
+            "LYX",
+            "MAL",
+            "MAN",
+            "MDG",
+            "MDM",
+            "MDX",
+            "MEL",
+            "MLZ",
+            "MNE",
+            "NAG",
+            "RAF",
+            "RHA",
+            "RIB",
+            "SAC",
+            "SAL",
+            "SBE",
+            "SOR",
+            "TAG",
+            "TRE",
+            "TUR",
+            "XLT"
            ],
            "type": "object"
           },
@@ -1223,6 +1557,84 @@
            },
            "type": "array"
           },
+          "fatty acid profile": {
+           "properties": {
+            "fatty acids": {
+             "items": {
+              "properties": {
+               "@ref": {
+                "type": "integer"
+               },
+               "ECL": {
+                "type": [
+                 "integer",
+                 "number"
+                ]
+               },
+               "fatty acid": {
+                "type": "string"
+               },
+               "percentage": {
+                "type": [
+                 "integer",
+                 "number"
+                ]
+               }
+              },
+              "required": [
+               "@ref",
+               "ECL",
+               "fatty acid",
+               "percentage"
+              ],
+              "type": "object"
+             },
+             "type": "array"
+            },
+            "method/protocol": {
+             "type": "string"
+            },
+            "type of FA analysis": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "fatty acids",
+            "method/protocol",
+            "type of FA analysis"
+           ],
+           "type": "object"
+          },
+          "halophily": {
+           "items": {
+            "properties": {
+             "@ref": {
+              "type": "integer"
+             },
+             "concentration": {
+              "type": "string"
+             },
+             "growth": {
+              "type": "string"
+             },
+             "salt": {
+              "type": "string"
+             },
+             "tested relation": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "@ref",
+             "concentration",
+             "growth",
+             "salt",
+             "tested relation"
+            ],
+            "type": "object"
+           },
+           "type": "array"
+          },
           "metabolite production": {
            "items": {
             "properties": {
@@ -1285,6 +1697,9 @@
               "type": "string"
              },
              "metabolite": {
+              "type": "string"
+             },
+             "methylred-test": {
               "type": "string"
              },
              "voges-proskauer-test": {
@@ -1384,7 +1799,6 @@
           "enzymes",
           "metabolite production",
           "metabolite utilization",
-          "observation",
           "oxygen tolerance"
          ],
          "type": "object"
@@ -1476,7 +1890,26 @@
             ],
             "type": "object"
            },
-           "type": "array"
+           "properties": {
+            "@ref": {
+             "type": "integer"
+            },
+            "GC-content": {
+             "type": "string"
+            },
+            "method": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "@ref",
+            "GC-content",
+            "method"
+           ],
+           "type": [
+            "array",
+            "object"
+           ]
           },
           "Genome sequences": {
            "items": {
@@ -1508,7 +1941,6 @@
             },
             "required": [
              "@ref",
-             "BV-BRC accession",
              "INSDC accession",
              "NCBI tax ID",
              "assembly level",
@@ -1559,7 +1991,7 @@
    ]
   },
   "describe_traits GET api.bacdive.dsmz.de/v2/fetch/{id}": {
-   "samples": 20,
+   "samples": 30,
    "shape": {
     "properties": {
      "count": {
@@ -5223,7 +5655,7 @@
    ]
   },
   "describe_traits GET api.bacdive.dsmz.de/v2/taxon/{id}/{id}": {
-   "samples": 84,
+   "samples": 126,
    "shape": {
     "properties": {
      "count": {
@@ -5261,7 +5693,7 @@
    ]
   },
   "list_strains GET api.bacdive.dsmz.de/v2/taxon/{id}/{id}": {
-   "samples": 42,
+   "samples": 63,
    "shape": {
     "properties": {
      "count": {
@@ -5299,7 +5731,7 @@
    ]
   },
   "map_from_strain GET api.bacdive.dsmz.de/v2/fetch/{id}": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "count": {
@@ -6193,7 +6625,7 @@
    ]
   },
   "map_to_strain GET api.bacdive.dsmz.de/v2/culturecollectionno/{id}": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "count": {
@@ -6225,7 +6657,39 @@
    ]
   },
   "map_to_strain GET api.bacdive.dsmz.de/v2/sequence_genome/{id}": {
-   "samples": 2,
+   "samples": 3,
+   "shape": {
+    "properties": {
+     "count": {
+      "type": "integer"
+     },
+     "next": {
+      "type": "null"
+     },
+     "previous": {
+      "type": "null"
+     },
+     "results": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "count",
+     "next",
+     "previous",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_to_strain GET api.bacdive.dsmz.de/v2/{id}/{id}": {
+   "samples": 1,
    "shape": {
     "properties": {
      "count": {
@@ -6257,6 +6721,6 @@
    ]
   }
  },
- "recorded": "2026-12-23",
+ "recorded": "2026-12-28",
  "version": 1
 }

@@ -21,9 +21,51 @@
    "passed": true
   }
  },
+ "api_definition": {
+  "GET /ontology/go/slim": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "query:relations": false,
+    "query:slimsFromIds": false,
+    "query:slimsToIds": true
+   }
+  },
+  "GET /ontology/go/terms/{ids}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:ids": true
+   }
+  },
+  "GET /ontology/go/terms/{ids}/ancestors": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:ids": true,
+    "query:relations": false
+   }
+  },
+  "GET /ontology/go/terms/{ids}/complete": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:ids": true
+   }
+  },
+  "GET /ontology/go/terms/{ids}/paths/{toIds}": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:ids": false,
+    "path:toIds": false,
+    "query:relations": false
+   }
+  }
+ },
  "endpoints": {
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}": {
-   "samples": 8,
+   "samples": 12,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -144,7 +186,7 @@
    ]
   },
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/ancestors": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -272,7 +314,7 @@
    ]
   },
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/complete": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -565,7 +607,7 @@
    ]
   },
   "describe_go_term GET www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{id}/paths/{id}": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -612,7 +654,7 @@
    ]
   },
   "list_gene_products GET www.ebi.ac.uk/QuickGO/services/annotation/search": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -762,7 +804,7 @@
    ]
   },
   "list_go_terms GET www.ebi.ac.uk/QuickGO/services/annotation/search": {
-   "samples": 42,
+   "samples": 63,
    "shape": {
     "properties": {
      "numberOfHits": {
@@ -949,8 +991,122 @@
    "statuses": [
     200
    ]
+  },
+  "map_to_go_slim GET www.ebi.ac.uk/QuickGO/services/internal/presets": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "goSlimSets": {
+      "items": {
+       "properties": {
+        "associations": {
+         "items": {
+          "properties": {
+           "aspect": {
+            "type": "string"
+           },
+           "associations": {
+            "type": "null"
+           },
+           "id": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "aspect",
+           "associations",
+           "id",
+           "name"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "role": {
+         "type": "string"
+        },
+        "shortLabel": {
+         "type": "string"
+        },
+        "taxIds": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "associations",
+        "id",
+        "name",
+        "role",
+        "shortLabel",
+        "taxIds"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "goSlimSets"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
+  },
+  "map_to_go_slim GET www.ebi.ac.uk/QuickGO/services/ontology/go/slim": {
+   "samples": 1,
+   "shape": {
+    "properties": {
+     "numberOfHits": {
+      "type": "integer"
+     },
+     "pageInfo": {
+      "type": "null"
+     },
+     "results": {
+      "items": {
+       "properties": {
+        "slimsFromId": {
+         "type": "string"
+        },
+        "slimsToIds": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "slimsFromId",
+        "slimsToIds"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "numberOfHits",
+     "pageInfo",
+     "results"
+    ],
+    "type": "object"
+   },
+   "statuses": [
+    200
+   ]
   }
  },
- "recorded": "2026-12-23",
+ "recorded": "2026-12-28",
  "version": 1
 }

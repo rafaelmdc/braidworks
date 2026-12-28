@@ -41,6 +41,17 @@
     "query:view": false
    }
   },
+  "GET /ContentService/data/mapping/{resource}/{identifier}/reactions": {
+   "body": false,
+   "deprecated": false,
+   "parameters": {
+    "path:identifier": true,
+    "path:resource": true,
+    "query:includeRef": false,
+    "query:species": false,
+    "query:view": false
+   }
+  },
   "GET /ContentService/data/participants/{id}": {
    "body": false,
    "deprecated": false,
@@ -70,13 +81,13 @@
  },
  "endpoints": {
   "describe_pathway GET reactome.org/ContentService/data/database/version": {
-   "samples": 2,
+   "samples": 3,
    "statuses": [
     200
    ]
   },
   "describe_pathway GET reactome.org/ContentService/data/participants/{id}": {
-   "samples": 4,
+   "samples": 6,
    "shape": {
     "items": {
      "properties": {
@@ -143,7 +154,7 @@
    ]
   },
   "describe_pathway POST reactome.org/ContentService/data/query/ids": {
-   "samples": 7,
+   "samples": 10,
    "shape": {
     "items": {
      "properties": {
@@ -789,7 +800,7 @@
    ]
   },
   "describe_reaction POST reactome.org/ContentService/data/query/ids": {
-   "samples": 2,
+   "samples": 4,
    "shape": {
     "items": {
      "properties": {
@@ -1073,6 +1084,9 @@
          "displayName": {
           "type": "string"
          },
+         "endCoordinate": {
+          "type": "integer"
+         },
          "inDisease": {
           "type": "boolean"
          },
@@ -1094,6 +1108,9 @@
           },
           "type": "array"
          },
+         "referenceType": {
+          "type": "string"
+         },
          "schemaClass": {
           "type": "string"
          },
@@ -1105,6 +1122,9 @@
          },
          "stIdVersion": {
           "type": "string"
+         },
+         "startCoordinate": {
+          "type": "integer"
          }
         },
         "required": [
@@ -1112,7 +1132,6 @@
          "dbId",
          "displayName",
          "inDisease",
-         "isChimeric",
          "maxDepth",
          "name",
          "producedByEvent",
@@ -1397,11 +1416,9 @@
       "literatureReference",
       "maxDepth",
       "name",
-      "orthologousEvent",
       "output",
       "precedingEvent",
       "regulatedBy",
-      "regulationReference",
       "releaseDate",
       "reviewStatus",
       "schemaClass",
@@ -1420,7 +1437,7 @@
    ]
   },
   "list_pathways GET reactome.org/ContentService/data/mapping/UniProt/{id}/pathways": {
-   "samples": 10,
+   "samples": 14,
    "shape": {
     "items": {
      "properties": {
@@ -1501,8 +1518,82 @@
     404
    ]
   },
+  "list_protein_reactions GET reactome.org/ContentService/data/mapping/UniProt/{id}/reactions": {
+   "samples": 1,
+   "shape": {
+    "items": {
+     "properties": {
+      "category": {
+       "type": "string"
+      },
+      "className": {
+       "type": "string"
+      },
+      "dbId": {
+       "type": "integer"
+      },
+      "displayName": {
+       "type": "string"
+      },
+      "isChimeric": {
+       "type": "boolean"
+      },
+      "isInDisease": {
+       "type": "boolean"
+      },
+      "isInferred": {
+       "type": "boolean"
+      },
+      "maxDepth": {
+       "type": "integer"
+      },
+      "name": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "releaseDate": {
+       "type": "string"
+      },
+      "schemaClass": {
+       "type": "string"
+      },
+      "speciesName": {
+       "type": "string"
+      },
+      "stId": {
+       "type": "string"
+      },
+      "stIdVersion": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "category",
+      "className",
+      "dbId",
+      "displayName",
+      "isInDisease",
+      "isInferred",
+      "maxDepth",
+      "name",
+      "releaseDate",
+      "schemaClass",
+      "speciesName",
+      "stId",
+      "stIdVersion"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statuses": [
+    200
+   ]
+  },
   "list_reactions GET reactome.org/ContentService/data/pathway/{id}/containedEvents": {
-   "samples": 2,
+   "samples": 3,
    "shape": {
     "items": {
      "properties": {
@@ -1753,7 +1844,7 @@
    ]
   }
  },
- "recorded": "2026-12-23",
+ "recorded": "2026-12-28",
  "release": "99",
  "version": 1
 }
