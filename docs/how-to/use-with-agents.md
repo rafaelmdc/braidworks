@@ -42,7 +42,7 @@ keeps it to local data (see [choose sources](choose-sources.md)).
 | `get` | Looks up `want` fields for a list of `inputs` of type `have`. Returns one row per input with its status, values (identifiers as CURIEs), missing fields and why, list sizes, items needing review with their candidates, errors grouped by message, and references. At most `max_rows` rows (default 100); `truncated` says when there are more. |
 | `find` | Finds field types by name or meaning, with the sources that provide them and the inputs they can be reached from. |
 | `path` | Shows the route from `have` to `want`, step by step, without fetching anything. |
-| `sources` | Lists the installed sources with their version and whether they are ready. |
+| `sources` | Lists the installed sources with their version and whether they are ready, and the published sources that can be added, each with the `braidworks sources add` command a person runs. The server never installs anything itself. |
 
 A request Braidworks cannot plan, such as an input type nothing accepts, comes back as a
 tool error with the same message the command line gives.

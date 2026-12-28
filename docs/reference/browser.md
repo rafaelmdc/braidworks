@@ -104,5 +104,16 @@ quote literal input values and preserve effective parameters and query policies.
 
 
 
+## Published sources
+
+| Endpoint | Body | Answer |
+| --- | --- | --- |
+| `GET /api/sources` | — | `{"sources": [...], "manage_allowed": bool}`: each catalogue entry with `name`, `package`, `title`, `licence`, `attribution`, `terms`, `local_data`, `core`, `needs_acceptance` and the installed `version` (empty when not installed) |
+| `POST /api/sources/add` | `{"name": NAME, "accept_licence": bool}` | the change (`state`, `command`, `warning`); 400 for a name outside the catalogue or an unaccepted restricted licence (`needs_acceptance: true`) |
+| `POST /api/sources/remove` | `{"name": NAME}` | the change; 400 when it is not installed |
+
+Both changes answer 403 on a server reachable from other machines (`manage_allowed`
+is then false), the same rule as local-data setup.
+
 For strict/tolerant plugin loading and worker ownership, see
 [discovery reference](discovery.md).

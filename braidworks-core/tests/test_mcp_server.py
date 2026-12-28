@@ -140,3 +140,14 @@ def test_long_lists_and_review_are_capped():
     assert len(out["review"]) == 20 and out["review_total"] == 30
     assert len(out["review"][0]["candidates"]) == 5 and out["review"][0]["candidates_total"] == 9
     assert out["review"][0]["row"] == 2
+
+
+def test_sources_also_lists_what_can_be_added(monkeypatch):
+    from braidworks.core import sources as manage
+
+    monkeypatch.setattr(manage, "_installed_versions", lambda: {"uniprot": "1.0"})
+    out = _call("sources", {})
+    available = {s["name"]: s for s in out["available"]}
+    assert "uniprot" not in available and "pdbe" in available
+    assert available["agora"]["add"] == "braidworks sources add agora --accept-licence"
+    assert "CC-BY-NC-4.0" in available["agora"]["terms"]
