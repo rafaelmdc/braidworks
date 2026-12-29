@@ -80,6 +80,9 @@ Common to all conditions:
   blocked, and that is a stated limit (the agent could search the web).
 - The same task text: "Build a weaver for <source> that turns <inputs> into
   <outputs>", plus a short paragraph on what a weaver is. Conditions only add to it.
+- Model: **`claude-opus-5-6`** for every run (owner, 2026-12-29: the same per-token
+  price as `claude-opus-5-5`, which the pilot used, so the newer model). The pilot's
+  per-run cost is a projection for it, not a measurement.
 - Agent: Claude Code run headless with one pinned model ID, the same tools and the
   same permission mode for every run.
 
