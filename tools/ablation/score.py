@@ -15,6 +15,8 @@ import json
 import re
 from pathlib import Path
 
+import process
+
 CURIE = re.compile(r"^([A-Za-z][A-Za-z0-9]*)_(\d+)$")
 LEAK = re.compile(r"weaverkit\s+verify|weaverkit\.conformance|check_manifest|verify --strict")
 
@@ -141,6 +143,7 @@ def score(answers: dict, observed, outputs: list[str], *, transcript=None, condi
         "list_precision": sum(precisions) / len(precisions) if precisions else None,
         "list_recall": sum(recalls) / len(recalls) if recalls else None,
         "leakage": leakage(transcript, condition),
+        "process": process.measure(transcript, per_pair),
         "per_pair": per_pair,
     }
 

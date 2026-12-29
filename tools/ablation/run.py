@@ -209,12 +209,19 @@ def main() -> None:
         help="probe and score an existing run again (after a harness fix); no agent call",
     )  # fmt: skip
     parser.add_argument(
+        "--step-in-of", metavar="RUN_ID",
+        help="this run restarts RUN_ID after an environment step-in (protocol #395)",
+    )  # fmt: skip
+    parser.add_argument("--step-in-reason", help="why the environment needed a step-in")
+    parser.add_argument(
         "--budget-usd",
         type=float,
         default=50.0,
         help="backstop cap on the reported (reference) cost",
     )
     args = parser.parse_args()
+    if bool(args.step_in_of) != bool(args.step_in_reason):
+        parser.error("--step-in-of and --step-in-reason go together")
     if args.rescore:
         rescore(args.rescore, args)
         return
@@ -237,6 +244,8 @@ def main() -> None:
     ro = {"/wheels": args.wheelhouse} if args.wheelhouse else None
     record = {"run_id": run_id, "condition": args.condition, "source": args.source,
               "model": args.model, "started": _now(), "workspace_manifest": manifest}  # fmt: skip
+    if args.step_in_of:
+        record["step_in"] = {"of": args.step_in_of, "reason": args.step_in_reason}
 
     sync = _sandboxed(["uv", "sync"], rw={"/work": work}, ro=ro)
     (run_dir / "setup.log").write_text(sync.stdout + sync.stderr)
