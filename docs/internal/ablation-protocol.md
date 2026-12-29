@@ -189,9 +189,31 @@ and precision and recall for list outputs.
 output, cache), wall time, number of test or verify runs before the first pass,
 step-ins, and whether the agent declared itself done.
 
-**Caught vs got through**: a mistake is *caught* if a check failed during the run and
-the agent then fixed it (seen in the transcript); it *got through* if it is still in
-the finished weaver and only the known answers find it.
+**Caught vs got through**, computed by `tools/ablation/process.py` from the transcript,
+with rules fixed 2026-12-29 (#413):
+
+- A *check* is a shell command that runs the weaver's tests (pytest, `make test`), its
+  live test (`test_e2e_live` or `BRAIDWORKS_RUN_LIVE`), or `weaverkit verify`. Reading or
+  searching files that mention them is not running them.
+- A check's outcome is read from what it printed, never its exit status: agents pipe
+  checks through `tail`, which hides the exit status. Tests fail when pytest's own
+  summary line counts a failure or an error and pass when it counts only passes;
+  `verify` passes on "is complete" or "conforms to" and fails on one of its problem
+  headers. A check that printed neither (a chained command that stopped before it) is
+  not counted.
+- A mistake is *caught* when a check fails and a later run of the same kind of check
+  passes: each streak of failures ended by a pass counts once.
+- A mistake *got through* when it is still in the finished weaver: each output field
+  wrong in at least one known-answer pair counts once; a weaver that does not install
+  or run counts as one. Honest misses are reported beside them.
+- *Caught share* = caught / (caught + got through), per run.
+- Also recorded: checks run per kind, runs to the first pass, whether the last run of
+  each kind passed, and *declared done* (the agent's last message contains `DONE`).
+
+`tools/ablation/collect.py` writes every scored run as one row of a table (all the
+measures above, the token breakdown, turns and step-ins); runs stopped by the
+environment are listed apart and never enter it. A restart after an environment step-in
+is run with `--step-in-of RUN_ID --step-in-reason TEXT`, which run.json records.
 
 **Analysis**: per-condition rates with bootstrap 95% intervals. A mixed-effects
 logistic model of pair-level correctness with condition as a fixed effect and source

@@ -2,7 +2,7 @@
 
 For [#411](https://github.com/rafaelmdc/braidworks/issues/411). This is the text to register on
 OSF before the first full run. The protocol it registers is
-[`ablation-protocol.md`](ablation-protocol.md) at commit `0d5171ac831de9cfa2f77cd53d120da6f0998027`. That protocol is the full design; this
+[`ablation-protocol.md`](ablation-protocol.md) as merged with this page's last change (#629). That protocol is the full design; this
 page states what is fixed and fingerprints every file the runs and the scoring depend on, so that
 none of them can change unnoticed after the runs.
 
@@ -28,7 +28,7 @@ one part at a time: A plain prompt; B spec and scaffold; C conformance checks an
 | Caps | 60 minutes wall time or 3 million counted tokens per run |
 | Human help | none for the code; environment step-ins only, logged, with a restart from an empty workspace |
 | Primary metric | silent-wrong rate: silent-wrong pairs / all known-answer pairs |
-| Secondary | correct rate; precision and recall for list outputs; caught vs got through; tokens and time |
+| Secondary | correct rate; precision and recall for list outputs; caught share, checks run and runs to the first pass per kind (rules: protocol, "Caught vs got through"); declared done; tokens (input, output, cache) and time |
 | Analysis | per-condition rates with bootstrap 95% intervals; mixed-effects logistic model of pair correctness, condition fixed, source random; planned contrasts A vs B, B vs C, C vs D; everything else labelled exploratory |
 | Scoring | one script for every condition, run IDs shuffled so the scorer does not see the condition |
 
@@ -57,7 +57,7 @@ reported.
 
 ## Tasks, condition texts and harness
 
-At commit `0d5171ac831de9cfa2f77cd53d120da6f0998027`.
+As merged with this page's last change (#629).
 
 | File | SHA-256 |
 |---|---|
@@ -76,9 +76,11 @@ At commit `0d5171ac831de9cfa2f77cd53d120da6f0998027`.
 | `tools/ablation/conditions/D.md` | `6120054459de4add83c578bed5c57e49d5ac7631336d62e059a854b687fdc43b` |
 | `tools/ablation/conditions/common.md` | `50e6f52ae5f821c3c049fba82f8976270301ac3cfddd22938321ba8d768329e5` |
 | `tools/ablation/make_workspace.py` | `dd2566d04acdf7d0c55e6b5dd2e9e432e587c81f8f95dedfa658ebc69cb31674` |
-| `tools/ablation/run.py` | `2880debd2b449448b2692c2a2db9c8dc9b05926edf01b00001de4c9d03ecee06` |
+| `tools/ablation/run.py` | `583af049644b49da9bf351522ef0017f064afcc70e093735522ebbabb6a2231a` |
 | `tools/ablation/probe.py` | `c99ad68e0eedcca72b57513f3137a0b1c87ff31db6ee9bada94f73f97ef1c8df` |
-| `tools/ablation/score.py` | `db62a01172ce3b140eff219bb312ea3fabb619148d690da3cb030ab2010da450` |
+| `tools/ablation/score.py` | `752cae63fdd2db9bdf605f86943eebcc005e2cdf67fa8bb309abbef20fc5b2a5` |
+| `tools/ablation/process.py` | `e1c1f246cdb52a7b6545eb0cbe468493644ca330485a03abd8706b9fc01c2273` |
+| `tools/ablation/collect.py` | `02818461259ea8c2ac724cbb194becffdd5f0ae002b85d8cf61d2ee6bc989a37` |
 | `tools/ablation/sandbox.py` | `0a62cd1bbd079a21f8be1196cb609d5f625169970bf6998f365858c957909493` |
 | `tools/ablation/shim.py` | `62808e7d365076a474f40155b5f8219484292617ed81df028001d5490e1d8994` |
 
