@@ -143,6 +143,66 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result["silent_wrong_rate"], 0.25)
 
 
+class TwoInputProbeTests(unittest.TestCase):
+    """The planner routes single-input capabilities only; a task with two inputs
+    (Ensembl: gene.name and gene.organism) is probed by calling its capability
+    directly (#414 deviation)."""
+
+    def test_a_two_input_capability_is_probed_directly(self):
+        import braidworks as bw
+        from braidworks.core.capability import Capability, OutputGroup
+        from braidworks.core.registry import BraidRegistry
+        from braidworks.core.result import CandidateResult, WeaveResult, WeaveStatus
+        from braidworks.core.strand import Strand
+        from tests.helpers import ScriptedWeaver
+
+        cap = Capability(
+            id="resolve_gene",
+            consumes=frozenset({"gene.name", "gene.organism"}),
+            produces=frozenset({"gene.ensembl.id"}),
+            output_groups=(OutputGroup(id="g", outputs=frozenset({"gene.ensembl.id"})),),
+            backends=("api",),
+        )
+
+        def run(ss, backend, requested):
+            name = ss.get("gene.name").value
+            organism = ss.get("gene.organism").value
+            base = ("resolve_gene", "1.0.0", backend, frozenset({"g"}))
+            if name == "MISS":
+                return WeaveResult(*base, status=WeaveStatus.NO_MATCH)
+            if name == "AMB":
+                return WeaveResult(*base, status=WeaveStatus.AMBIGUOUS, candidates=tuple(
+                    CandidateResult((Strand("gene.ensembl.id", g),), 0.5) for g in ("ENSG1", "ENSG2")
+                ))  # fmt: skip
+            gid = f"ENS_{name}_{organism.split()[0]}"
+            return WeaveResult(
+                *base, status=WeaveStatus.OK, strands=(Strand("gene.ensembl.id", gid),)
+            )
+
+        registry = BraidRegistry()
+        registry.register(ScriptedWeaver(run, capability=cap, weaver_id="ensembl"))
+        queries = {
+            "weaver": "ensembl",
+            "outputs": ["gene.ensembl.id"],
+            "inputs": [
+                {"gene.name": "TP53", "gene.organism": "Homo sapiens"},
+                {"gene.name": "MISS", "gene.organism": "Homo sapiens"},
+                {"gene.name": "AMB", "gene.organism": "Mus musculus"},
+            ],
+        }
+        with bw.Session(registry=registry) as session:
+            observed = probe.probe(queries, session=session)
+        self.assertEqual(
+            [(o["status"], o.get("values")) for o in observed],
+            [
+                ("resolved", {"gene.ensembl.id": "ENS_TP53_Homo"}),
+                ("unresolved", {"gene.ensembl.id": None}),
+                ("review", {"gene.ensembl.id": None}),
+            ],
+        )
+        self.assertIn("ENSG2", json.dumps(observed[2]["candidates"]))
+
+
 class RunnerTests(unittest.TestCase):
     def test_the_agent_is_stopped_at_the_token_cap(self):
         lines = [
