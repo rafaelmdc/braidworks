@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Compare CLI and Python JSON without the run clock (#627)
 - Quiet the warnings in every test run (#623)
 
 ## 0.65.5 (2026-12-29)
