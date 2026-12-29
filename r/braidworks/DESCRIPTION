@@ -2,7 +2,7 @@ Package: braidworks
 Title: Look Up Biological Identifiers Across Databases With Provenance
 Version: 0.99.0
 Authors@R:
-    person("Rafael", "Correia", email = "bananapt98@gmail.com",
+    person("Rafael", "Correia", email = "rafaelmdcorreia@gmail.com",
            role = c("aut", "cre"))
 Description: Takes identifiers you have (gene symbols, protein accessions,
     organism names) and the fields you want, finds a route through public
