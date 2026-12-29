@@ -25,18 +25,61 @@ def _plain(value):
         return str(value)
 
 
+_STATUS = {"ok": "resolved", "ambiguous": "review", "no_match": "unresolved", "error": "unresolved"}
+
+
+def _direct(session, weaver_id: str, item: dict, outputs: list[str]) -> dict:
+    """Call the weaver's capability that consumes exactly the inputs, bypassing routing.
+
+    The planner routes single-input capabilities only, so a task with two inputs (Ensembl:
+    gene.name and gene.organism) has no route even when its weaver does what the task
+    asks. Deviation recorded in the protocol (#414).
+    """
+    from braidworks.core.strand import Strand, StrandSet
+
+    weaver = session.registry.get_weaver(weaver_id)
+    caps = [c for c in weaver.MANIFEST.capabilities if c.consumes == frozenset(item)]
+    if not caps:
+        raise LookupError(f"{weaver_id} has no capability consuming exactly {sorted(item)}")
+    cap = caps[0]
+    strands = StrandSet.from_strands("probe", [Strand(k, v) for k, v in item.items()])
+    # the session's own event loop, so a weaver's clients stay on one loop across inputs
+    results = session._runner().run(
+        weaver.execute_batch(
+            cap.id, [strands], requested_outputs=frozenset(outputs), backend=cap.backends[0]
+        )
+    )
+    result = results[0]
+    status = _STATUS[result.status.value]
+    if result.status.value == "ok" and result.requires_review:
+        status = "review"
+    values = {key: None for key in outputs}
+    for strand in result.strands:
+        if strand.type_id in values:
+            values[strand.type_id] = _plain(strand.value)
+    candidates = [
+        {strand.type_id: _plain(strand.value) for strand in c.strands} for c in result.candidates
+    ]
+    return {"status": status, "values": values, "candidates": candidates, "routed": "direct"}
+
+
 def probe(queries: dict, session=None) -> list[dict]:
     """One observation per input: status, the output values, and review candidates."""
     import braidworks as bw
+    from braidworks.core.exceptions import NoPathError
 
     weaver, outputs = queries["weaver"], queries["outputs"]
+    owned = session if session is not None else bw.Session(sources=weaver)
     observed = []
     for item in queries["inputs"]:
         try:
-            if session is None:
-                result = bw.get([item], want=outputs, sources=weaver)
-            else:
-                result = session.get([item], want=outputs)
+            try:
+                result = owned.get([item], want=outputs)
+            except NoPathError:
+                if len(item) < 2:
+                    raise
+                observed.append(_direct(owned, weaver, item, outputs))
+                continue
             row = result.rows[0]
             candidates = [c["values"] for r in result.review for c in r.candidates]
             observed.append(
