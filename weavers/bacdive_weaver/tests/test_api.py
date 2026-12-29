@@ -219,17 +219,15 @@ def test_builders_share_default_budget_and_honor_explicit_budget():
     assert default != build_bacdive_weaver(max_strains_scanned=2).backend_fingerprint("api")
 
 
-async def test_genus_and_qualified_names_are_rejected_without_lookup():
+async def test_genus_and_unsearchable_names_say_why_without_lookup():
+    # #536: these were errors; BacDive simply has nothing to say about them. Each comes
+    # back as no value with the reason, and none reaches BacDive. (A subspecies is now
+    # looked up: tests/test_input_kinds.py.)
     calls = []
     backend = _backend({}, {}, calls=calls)
-    for name in [
-        "Escherichia",
-        "Escherichia coli subsp. coli",
-        "Escherichia sp.",
-        "Escherichia coli strain K12",
-    ]:
+    for name in ["Escherichia", "Escherichia sp.", "Escherichia coli strain K12"]:
         record = await _one(backend, name)
-        assert record.error and not record.found
+        assert not record.error and not record.found and record.warnings, name
     assert calls == []
 
 

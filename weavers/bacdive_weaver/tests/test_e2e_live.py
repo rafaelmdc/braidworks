@@ -135,3 +135,30 @@ async def test_live_16s_accession_and_strain_ecology():
         {s.type_id: s.value for s in strain.strands}["microbe.bacdive.isolation_categories"]
     )
     assert ["Host Body-Site", "Gastrointestinal tract", "Stomach"] in paths
+
+
+async def test_live_input_kinds():
+    """#536: a strain by collection number, a subspecies, a genus and a renamed species."""
+    weaver = build_bacdive_weaver(max_strains_scanned=2000)
+    names = [
+        "Bacteroides fragilis NCTC 9343",
+        "Lactobacillus delbrueckii subsp. bulgaricus",
+        "Escherichia",
+        "Ruminococcus torques",
+    ]
+    out = await weaver.execute_batch(
+        "describe_traits",
+        [StrandSet.from_strands(str(i), [Strand("organism.scientific_name", n)])
+         for i, n in enumerate(names)],
+        requested_outputs=frozenset({"microbe.trait.records"}),
+        backend="api",
+    )  # fmt: skip
+    for result in out:
+        skip_if_transient(result)
+    strain, subspecies, genus, renamed = out
+    assert strain.status is WeaveStatus.OK
+    assert subspecies.status is WeaveStatus.OK
+    assert genus.status is WeaveStatus.NO_MATCH and not genus.errors
+    assert any("genus" in w for w in genus.warnings)
+    assert renamed.status is WeaveStatus.OK
+    assert any("Mediterraneibacter torques" in w for w in renamed.warnings)

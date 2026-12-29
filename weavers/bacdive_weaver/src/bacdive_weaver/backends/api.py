@@ -24,6 +24,7 @@ read collects all observations through ``_as_list``.
 from __future__ import annotations
 
 import json
+import re
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any
@@ -195,6 +196,49 @@ def _split_name(name: str) -> tuple[str, str | None]:
 
 _BINOMIAL_ONLY = {"sp.", "spp.", "cf.", "aff."}
 
+# A culture-collection number: a collection's letters and a number ("DSM 1234",
+# "ATCC BAA-2647", "NCTC 9343", "NBRC 107345", "JCM 30199").
+_COLLECTION = re.compile(r"[A-Z]{2,8}[ :-]?(?:[A-Z]{1,4}-)?\d+[A-Za-z]?")
+
+
+class _NotApplicable(str):
+    """No value, and why: an input BacDive has no record for (#536)."""
+
+
+def _input_kind(name: str) -> tuple[str, Any]:
+    """What a scientific name asks BacDive for (#536): a species, a subspecies, a
+    strain by its collection number, or something BacDive does not describe."""
+    clean = " ".join(name.replace("[", "").replace("]", "").split())
+    tokens = clean.split()
+    lowered = clean.casefold()
+    if not tokens:
+        return "none", None
+    if tokens[0].casefold() == "candidatus":
+        return "na", _NotApplicable(
+            f"{name!r}: Candidatus taxa are uncultured; BacDive describes cultured strains"
+        )
+    if "incertae sedis" in lowered:
+        return "na", _NotApplicable(f"{name!r}: not a taxon (an unplaced group)")
+    if len(tokens) == 1:
+        return "na", _NotApplicable(
+            f"{name!r}: a genus or higher rank; BacDive describes strains, so ask about a species"
+        )
+    genus, epithet, rest = tokens[0], tokens[1], " ".join(tokens[2:])
+    if epithet.casefold() in _BINOMIAL_ONLY:
+        if rest and _COLLECTION.fullmatch(rest):
+            return "collection", (genus, rest)
+        return "na", _NotApplicable(f"{name!r}: no species named ({epithet})")
+    if not rest:
+        return "species", (genus, epithet)
+    if tokens[2].casefold() in ("subsp.", "subsp") and len(tokens) == 4:
+        return "subspecies", (genus, epithet, tokens[3])
+    if _COLLECTION.fullmatch(rest):
+        return "collection", (genus, rest)
+    return "na", _NotApplicable(
+        f"{name!r}: strain {rest!r}; BacDive finds strains by culture-collection number "
+        "(DSM, ATCC, NCTC, …), not by designation"
+    )
+
 
 class BacdiveApiBackend(ApiBackend):
     """BacDive v2 REST backend. Always configured — the v2 API is free, no key."""
@@ -241,22 +285,27 @@ class BacdiveApiBackend(ApiBackend):
 
         async def request(names: list[str]) -> dict[str, Any]:
             (name,) = names
-            genus, species = _split_name(name)
-            if not genus:
+            kind, detail = _input_kind(name)
+            if kind == "none":
                 return {}
-            if len(name.split()) != 2 or species.lower() in _BINOMIAL_ONLY:
-                return {
-                    name: InvalidResponse(
-                        "BacDive type-strain lookup requires an unqualified binomial species "
-                        "name; genus/subspecies/strain inputs are unsupported"
-                    )
-                }
-            type_strain = await self._find_type_strain(genus, species)
-            return {} if type_strain is None else {name: type_strain}
+            if kind == "na":
+                return {name: detail}
+            if kind == "collection":
+                return {name: await self._strain_by_collection(*detail)}
+            if kind == "subspecies":
+                strain = await self._find_type_strain(detail[0], detail[1], subspecies=detail[2])
+            else:
+                strain = await self._find_type_strain(*detail)
+            return {} if strain is None else {name: strain}
+
+        def build(query: dict[str, Any], strain: Any) -> LookupRecord:
+            if isinstance(strain, _NotApplicable):
+                return LookupRecord(query=query, found=False, warnings=(str(strain),))
+            return _type_strain_record(query, strain)
 
         names = batch.keys("organism.scientific_name")
         found = await self.lookup(names, request, chunk_size=1, source="BacDive API")
-        return batch.records(names, found, lambda query, strain: _type_strain_record(query, strain))
+        return batch.records(names, found, build)
 
     @handles("list_strains")
     async def list_strains(self, batch: Batch) -> list[LookupRecord]:
@@ -408,17 +457,49 @@ class BacdiveApiBackend(ApiBackend):
             return Listing(sorted(identifiers), total=count, complete=False)
         return sorted(identifiers)
 
-    async def _find_type_strain(self, genus: str, species: str | None) -> dict[str, Any] | None:
-        """Sort the complete ID listing before bounded detail scans; smallest type ID wins."""
-        ids = await self._strain_ids(genus, species)
+    async def _strain_by_collection(self, genus: str, number: str) -> Any:
+        """The strain a culture-collection number names (#536): the smallest id BacDive
+        lists under it, if its genus is the one asked; else no value, with the reason."""
+        ids = await self._ids_for_path(f"/culturecollectionno/{quote(number, safe='')}")
+        if not ids:
+            return _NotApplicable(f"BacDive has no strain under the collection number {number!r}")
+        records = await self._fetch_records([min(ids)])
+        record = records[min(ids)]
+        genera = {
+            str(row.get("genus") or "").casefold()
+            for row in _as_list(record["Name and taxonomic classification"])
+        }
+        if genus.casefold() not in genera:
+            return _NotApplicable(
+                f"the collection number {number!r} names a strain of another genus in BacDive"
+            )
+        return {
+            **record,
+            "_braidworks_strain_id": min(ids),
+            "_braidworks_scope": "culture_collection_strain",
+        }
+
+    async def _find_type_strain(
+        self, genus: str, species: str | None, *, subspecies: str | None = None
+    ) -> dict[str, Any] | None:
+        """Sort the complete ID listing before bounded detail scans; smallest type ID wins.
+        A subspecies is looked up under its own listing (#536); a record that names
+        another species but lists the requested one as an LPSN synonym is accepted, and
+        says so (#536)."""
+        if subspecies:
+            ids = await self._ids_for_path(f"/taxon/{genus}/{species}/{subspecies}")
+            expected = f"{genus} {species} subsp. {subspecies}".casefold()
+        else:
+            ids = await self._strain_ids(genus, species)
+            expected = f"{genus} {species}".casefold()
         budgeted = ids[: self._max_strains_scanned]
-        expected = f"{genus} {species}".casefold()
         # BacDive lists a species' subspecies under it ("Alistipes onderdonkii subsp.
         # vulgaris"). They belong to the species; the nominate subspecies' type strain
         # (subsp. onderdonkii) is the species' type strain (#406).
-        subspecies = f"{expected} subsp. "
-        nominate = f"{subspecies}{str(species).casefold()}"
+        subspecies_prefix = f"{expected} subsp. "
+        nominate = f"{subspecies_prefix}{str(species).casefold()}"
         nominate_type: dict[str, Any] | None = None
+        synonym_type: dict[str, Any] | None = None
         matched_any = False
         # One chunk at a time, in id order: the smallest matching type strain wins, so
         # the scan stops as soon as it is found.
@@ -431,8 +512,15 @@ class BacdiveApiBackend(ApiBackend):
                 names = {str(row.get("species") or "").strip().casefold() for row in taxonomy_rows}
                 if not names or "" in names:
                     raise InvalidResponse("BacDive record lacks matched species identity")
+                renamed = _renamed_from(taxonomy_rows, expected)
+                if renamed is not None:
+                    matched_any = True
+                    if _is_type_strain(record) and synonym_type is None:
+                        synonym_type = {**record, "_braidworks_strain_id": identifier,
+                                        "_braidworks_renamed": renamed}  # fmt: skip
+                    continue
                 if any(
-                    name != expected and not name.startswith(subspecies) for name in names
+                    name != expected and not name.startswith(subspecies_prefix) for name in names
                 ) or any(
                     row.get("genus") and str(row["genus"]).casefold() != genus.casefold()
                     for row in taxonomy_rows
@@ -452,6 +540,8 @@ class BacdiveApiBackend(ApiBackend):
                     nominate_type = {**record, "_braidworks_strain_id": identifier}
         if nominate_type is not None:
             return nominate_type
+        if synonym_type is not None:
+            return synonym_type
         if budgeted and not matched_any:
             # Not one listed record is this species: the listing is not about it.
             raise InvalidResponse("BacDive record species conflicts with requested binomial")
@@ -499,18 +589,33 @@ class BacdiveApiBackend(ApiBackend):
         return results
 
 
+def _renamed_from(taxonomy_rows: list[dict[str, Any]], expected: str) -> str | None:
+    """The record's species when it lists ``expected`` as an LPSN synonym, else None."""
+    for row in taxonomy_rows:
+        lpsn = row.get("LPSN") if isinstance(row, dict) else None
+        for entry in _as_list((lpsn or {}).get("synonyms")):
+            synonym = entry.get("synonym") if isinstance(entry, dict) else entry
+            if str(synonym or "").strip().casefold() == expected:
+                species = row.get("species") or (lpsn or {}).get("species")
+                return str(species) if species else None
+    return None
+
+
 def _type_strain_record(query: dict[str, Any], type_strain: dict[str, Any]) -> LookupRecord:
     values, conflicts = _trait_projection(type_strain)
+    renamed = type_strain.get("_braidworks_renamed")
+    scope = type_strain.get("_braidworks_scope", "type_strain_representative")
     values["microbe.trait.records"] = {
-        "scope": "type_strain_representative",
+        "scope": scope,
         "strain_id": type_strain["_braidworks_strain_id"],
         "matched_taxonomy": _canonical_evidence(type_strain["Name and taxonomic classification"]),
         "conflicts": conflicts,
         "source": {
             key: _canonical_evidence(value)
             for key, value in type_strain.items()
-            if key != "_braidworks_strain_id"
+            if not key.startswith("_braidworks_")
         },
+        **({"matched_as": renamed} if renamed else {}),
     }
     return LookupRecord(
         query=query,
@@ -519,8 +624,17 @@ def _type_strain_record(query: dict[str, Any], type_strain: dict[str, Any]) -> L
         warnings=tuple(
             f"Conflicting BacDive observations for {key}; scalar omitted: {observed}"
             for key, observed in conflicts.items()
-        ),
+        )
+        + _renamed_note(query, renamed),
     )
+
+
+def _renamed_note(query: dict[str, Any], renamed: str | None) -> tuple[str, ...]:
+    """Say which species answered when BacDive files the requested one under another."""
+    if not renamed:
+        return ()
+    asked = query.get("organism.scientific_name")
+    return (f"BacDive files {asked!r} as {renamed!r} (an LPSN synonym); answered for that",)
 
 
 def _isolation_categories(record: dict[str, Any]) -> list[list[str]]:
