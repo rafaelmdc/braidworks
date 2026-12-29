@@ -78,6 +78,23 @@ release. A weaver from outside the catalogue still works when installed with pip
 upgrade; add the package to the project's dependencies (`uv add braidworks-gmrepo`) to
 keep it.
 
+## From R
+
+The R client, `r/braidworks`, runs the same engine and returns a Bioconductor
+`DataFrame` with one row per input:
+
+<!-- run: skip: needs R -->
+```r
+remotes::install_github("rafaelmdc/braidworks", subdir = "r/braidworks")
+library(braidworks)
+res <- bw_get(c("TP53", "BRCA1"), have = "protein.query",
+              want = c("structure.pdb.ids", "go.term"), organism = "9606")
+```
+
+basilisk installs the Python engine the first time it is needed. To use a Python
+where braidworks is already installed, set `BRAIDWORKS_PYTHON` to its interpreter.
+Its vignette walks through the README example.
+
 ## Start the browser
 
 <!-- run: skip: serves until stopped; the browser app has its own tests -->

@@ -177,3 +177,9 @@ braidworks-view.html
 .test-data/
 # live E2E data (make test-live); never the user's real data
 .live-data/
+
+# The R client (r/braidworks): build and check output
+r/*.tar.gz
+r/*.Rcheck/
+r/braidworks.BiocCheck/
+r/braidworks/*.BiocCheck/

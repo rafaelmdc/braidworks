@@ -1,0 +1,103 @@
+---
+title: "Looking up biological identifiers with braidworks"
+author: "Rafael Correia"
+date: "`r Sys.Date()`"
+output: BiocStyle::html_document
+vignette: >
+  %\VignetteIndexEntry{Looking up biological identifiers with braidworks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+## Chunks run when the engine is available: a Python with braidworks, given by
+## BRAIDWORKS_PYTHON, or the basilisk environment the package installs.
+engine <- nzchar(Sys.getenv("BRAIDWORKS_PYTHON")) ||
+    identical(Sys.getenv("BRAIDWORKS_VIGNETTE_BASILISK"), "true")
+## The README example calls the live services; BRAIDWORKS_OFFLINE=true
+## (as in CI) skips it, and the offline demo below still runs.
+live <- engine && !identical(Sys.getenv("BRAIDWORKS_OFFLINE"), "true")
+knitr::opts_chunk$set(eval = engine, collapse = TRUE, comment = "#>")
+```
+
+# What it does
+
+You give braidworks the identifiers you have and the fields you want. It finds a
+route through public databases, such as UniProt, PDBe, QuickGO, Reactome and
+NCBI. It returns one row per input, with the requested fields, and each row says
+whether it resolved, was sent for review or failed. It also lists which fields
+came back empty and the sources to cite.
+
+The engine is the Braidworks Python package. The first time it is needed,
+basilisk installs it with Python into an environment of its own. To use a Python
+you already have, set `BRAIDWORKS_PYTHON` to its interpreter first.
+
+# Genes to structures, GO terms and pathways
+
+Two human gene symbols, and three kinds of field: experimental structures,
+Gene Ontology terms and Reactome pathways. This is the example from the
+Braidworks README, and it calls the live services.
+
+```{r library}
+library(braidworks)
+```
+
+```{r readme, eval = live}
+res <- bw_get(
+    c("TP53", "BRCA1"),
+    have = "protein.query",
+    want = c("structure.pdb.ids", "go.term", "pathway.reactome.names"),
+    organism = "9606"
+)
+S4Vectors::metadata(res)$summary
+```
+
+Each requested field holds a list per gene. How many values each holds:
+
+```{r sizes, eval = live}
+data.frame(
+    gene = res$input,
+    status = res$status,
+    structures = lengths(res$structure.pdb.ids),
+    go_terms = lengths(res$go.term),
+    pathways = lengths(res$pathway.reactome.names)
+)
+```
+
+and the first few:
+
+```{r first, eval = live}
+head(res$structure.pdb.ids[[1]])
+head(res$pathway.reactome.names[[1]], 3)
+```
+
+# Status, missing fields and references
+
+Every row keeps its status (`resolved`, `review`, `unresolved` or `error`) and
+the wanted fields that came back empty. The offline demo includes a deliberate
+miss. It runs on samples bundled with the sources, without the network:
+
+```{r demo}
+demo <- bw_demo("proteins")
+demo[, c("input", "status")]
+demo$missing
+```
+
+The sources to cite, one per source that answered:
+
+```{r references}
+refs <- bw_references(demo)
+vapply(refs, function(r) r$source, character(1))
+```
+
+A base `data.frame` instead of a `DataFrame`:
+
+```{r dataframe}
+class(bw_demo("proteins", as = "data.frame"))
+```
+
+# Session information
+
+```{r session, eval = TRUE}
+sessionInfo()
+```
