@@ -68,10 +68,39 @@ def _git_ok(root: Path, *args: str) -> bool:
 
 
 def _shipped(root: Path, directory: Path) -> list[str]:
-    """Paths that define what a package installs. Generated changelogs, READMEs and
-    tests change after a tag without changing the installed code."""
+    """Paths that define what a package installs, besides its pyproject.toml (see
+    _config_changed). Generated changelogs, READMEs and tests change after a tag
+    without changing the installed code."""
     rel = directory.relative_to(root)
-    return [str(rel / "pyproject.toml"), str(rel / "src")]
+    return [str(rel / "src")]
+
+
+# pyproject tables that only configure the test run and the linter: they never reach
+# an installed package, so changing them is not a release.
+_DEV_ONLY_TOOLS = ("pytest", "ruff", "coverage")
+
+
+def _install_config(text: str) -> dict:
+    config = tomllib.loads(text)
+    tools = config.get("tool", {})
+    for name in _DEV_ONLY_TOOLS:
+        tools.pop(name, None)
+    if not tools:
+        config.pop("tool", None)
+    return config
+
+
+def _config_changed(root: Path, directory: Path, tag: str) -> bool:
+    """Whether the package's pyproject.toml changed since ``tag`` in anything but
+    its test and lint settings."""
+    rel = (directory / "pyproject.toml").relative_to(root).as_posix()
+    tagged = subprocess.run(
+        ["git", "show", f"{tag}:{rel}"], cwd=root, capture_output=True, text=True, check=False
+    )
+    if tagged.returncode != 0:
+        return True
+    current = (directory / "pyproject.toml").read_text()
+    return _install_config(tagged.stdout) != _install_config(current)
 
 
 def stage_all(
@@ -89,7 +118,7 @@ def stage_all(
             tag = f"{project['name']}-v{project['version']}"
             if not _git_ok(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"):
                 problems.append(f"tag {tag} is missing")
-            elif not _git_ok(
+            elif _config_changed(root, directory, tag) or not _git_ok(
                 root, "diff", "--quiet", tag, "HEAD", "--", *_shipped(root, directory)
             ):
                 problems.append(f"{project['name']} code changed since {tag}; bump its version")
