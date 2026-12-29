@@ -328,7 +328,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "braidworks-bacdive"
-version = "0.2.12"
+version = "0.2.13"
 source = { editable = "weavers/bacdive_weaver" }
 dependencies = [
     { name = "braidworks-core" },
