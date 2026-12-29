@@ -279,3 +279,27 @@ capability that consumes exactly the task's inputs when routing finds no path; n
 changes for single-input tasks (the other seven sources). `ensembl-A-20261229-194113`
 was re-scored from its saved weaver, with no new agent run: 19/19 correct; the first
 score is kept beside it.
+
+**Deviation 2 (2026-12-29, after run 13 of 64): Open Targets answers rebuilt; BugSigDB pinned.**
+Run `opentargets-B` scored 15/18 silent wrong. The cause was the answer key, not the agent:
+
+- Open Targets moved to a new endpoint, `https://api.platform.opentargets.org/graphql`, with
+  release 26.12; `/api/v4/graphql`, which the answers were built from, stays on 26.09. An agent
+  reading the documentation today finds the new one.
+- The task said the count used "direct and indirect evidence". That was wrong: the default on
+  both APIs is direct evidence only (`enableIndirect` off on v4, `indirectWeight` 0 on the new
+  one), and the answers used the default. The wording was added in #625 without checking.
+
+The answers were rebuilt from the new endpoint with its defaults (same 15 genes and 3
+no-match inputs; the old file kept as `open_targets.v1.json`), and the task now names the
+endpoint, the release and the defaults. The rebuilt answers match the B run's weaver on every
+count it was scored wrong on. The rebuilt pairs are not yet checked by hand. The B run is
+redone under the corrected task; its first score is kept apart in
+`~/braidworks-ablation/full-superseded/`.
+
+A release check before every step found BugSigDB's export changes hourly. Its task now names
+the export commit the answers came from (`cd01f1c`, 2026-12-07 14:02 UTC; the file there is
+byte-identical to the answers' source), so no answers change. ClinVar published a newer weekly
+file (2026-12-28); both ClinVar runs so far match it, and the post-run re-check covers it.
+From here, `tools/ablation/releases.py` runs before every step, and a step does not start
+while a source's release differs from its answers'.

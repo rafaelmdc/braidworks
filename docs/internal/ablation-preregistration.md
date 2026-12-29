@@ -53,7 +53,8 @@ reported.
 | `human_protein_atlas.json` | experiment | `91fde780267c9c58bf3a4a4f3456f16b26c14ff5bb841634b9789f484f706f71` |
 | `interpro.json` | experiment | `5a1bb575be241e72442531c918c678436c4a303d3f660dac2a7d69b07c5dad9c` |
 | `mgnify.json` | experiment | `ebc89ad65a9ba615a6ba4678b21cdc81c05f4713127df74e90d26946c9d05e92` |
-| `open_targets.json` | experiment | `7d760ca67b3836bbed1abd5138023dff8ba6d8db0749f641216b0d84eb3d07e1` |
+| `open_targets.json` | experiment | `cca2e2974b30e4b780ae1d1d5dcb153d80f964c6d21d35fca6a9bba653b8a938` |
+| `open_targets.v1.json` | experiment (superseded by open_targets.json, deviation 2) | `7d760ca67b3836bbed1abd5138023dff8ba6d8db0749f641216b0d84eb3d07e1` |
 
 ## Tasks, condition texts and harness
 
@@ -63,14 +64,14 @@ As merged with this page's last change (#630).
 |---|---|
 | `tools/ablation/tasks/bgee.toml` | `59469cad35c4209da8fb3dfcc69136a1a8582f28fee162e9a90b9fb2a200c884` |
 | `tools/ablation/tasks/bugphyzz.toml` | `8f0ea494972ebd479da52ab52dc50b461f507d6b0a73b1f69813ca2fa2e17b12` |
-| `tools/ablation/tasks/bugsigdb.toml` | `585866be1163e91919feaeadbb5db6e27776351b54d61ebb2028d99b02aebeb6` |
+| `tools/ablation/tasks/bugsigdb.toml` | `77e9ad4fdb00f6f44aae870ad6ce3bcb2fc4271458114afedc2e562be7992161` |
 | `tools/ablation/tasks/chembl.toml` | `20d51adc0f051e00e7f5a8996aee58935daa3f0778ffa440db75f93c4d90124a` |
 | `tools/ablation/tasks/clinvar.toml` | `be371ecd01e735d3e83228cc95caccd55272a44052e670bb8c44f6dc23825194` |
 | `tools/ablation/tasks/ensembl.toml` | `8a8ac84bde2ff69ae217377391ec14aafc7c43b63852757b464ddf21b78de3b0` |
 | `tools/ablation/tasks/hpa.toml` | `396a66aff3e1f48400093c9c630e4595be9ede68d580c9d7259483c902b8449c` |
 | `tools/ablation/tasks/interpro.toml` | `ccc66e22c02573b0a2502c38eda287a48c34a6ebc21d55bb88f5671f76e59da9` |
 | `tools/ablation/tasks/mgnify.toml` | `137abc4c62d929ba5f9b40438f547d95943400799ac1bbacde43fb861cec1ff1` |
-| `tools/ablation/tasks/opentargets.toml` | `c54efccb12a83bcd49b2177a4df1dbac048b5841e8236d674f7bb8ae70b13661` |
+| `tools/ablation/tasks/opentargets.toml` | `0243d06fa1f4eedcfbd303428208bf7b5edafc1e566431e7de84d017616105a4` |
 | `tools/ablation/conditions/B.md` | `aba02f7a7f746b56d477c5bc39cba861d90d39ee753d7563af3329c0e27b631c` |
 | `tools/ablation/conditions/C.md` | `777271664284d0627d84aa904bdf74dec4fb66b4713c63548e53ed26b788c135` |
 | `tools/ablation/conditions/D.md` | `6120054459de4add83c578bed5c57e49d5ac7631336d62e059a854b687fdc43b` |
@@ -82,6 +83,7 @@ As merged with this page's last change (#630).
 | `tools/ablation/process.py` | `e1c1f246cdb52a7b6545eb0cbe468493644ca330485a03abd8706b9fc01c2273` |
 | `tools/ablation/collect.py` | `02818461259ea8c2ac724cbb194becffdd5f0ae002b85d8cf61d2ee6bc989a37` |
 | `tools/ablation/batch.py` | `99ad1a446802da7f06c7d85300a2488b9a96f3e578faac1cadab23806022aed9` |
+| `tools/ablation/releases.py` | `23bb9f561b58a6f669f5d24530517939d167c72755bc6e623b119fd19ae38592` |
 | `tools/ablation/sandbox.py` | `0a62cd1bbd079a21f8be1196cb609d5f625169970bf6998f365858c957909493` |
 | `tools/ablation/shim.py` | `62808e7d365076a474f40155b5f8219484292617ed81df028001d5490e1d8994` |
 
@@ -107,3 +109,7 @@ timestamped record.
 
 **Deviation 1** (2026-12-29): `probe.py` calls a two-input capability directly when the
 planner has no route (Ensembl); see the protocol. Its SHA-256 above is the changed file.
+
+**Deviation 2** (2026-12-29): the Open Targets answers were rebuilt from the current endpoint
+(release 26.12) and its task corrected; the BugSigDB task names its export commit. See the
+protocol. The SHA-256 values above are the changed files.
