@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Quiet the warnings in every test run (#623)
 - Fix the P1.18 review's findings (#605)
 
 ## 0.3.4 (2026-12-27)

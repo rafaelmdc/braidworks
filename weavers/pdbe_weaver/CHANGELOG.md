@@ -5,6 +5,7 @@ Every change merged to `main` that touched this package, newest first. Generated
 
 ## Unreleased
 
+- Quiet the warnings in every test run (#623)
 - Re-record eight watch baselines: GTDB's stale operation match, and the new calls (#611)
 
 ## 0.2.8 (2026-12-26)
