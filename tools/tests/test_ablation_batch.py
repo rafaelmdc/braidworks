@@ -61,3 +61,15 @@ class ResetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_a_moved_or_unreachable_source_is_reported(self):
+        import releases
+
+        found = dict(releases.EXPECTED, opentargets="27.03", mgnify="unreachable (URLError)")
+        self.assertEqual(
+            releases.moved(found),
+            {"opentargets": ("26.12", "27.03"), "mgnify": ("v1", "unreachable (URLError)")},
+        )
+        self.assertEqual(releases.moved(dict(releases.EXPECTED)), {})
