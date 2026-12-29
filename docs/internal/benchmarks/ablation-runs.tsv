@@ -1,1 +1,2 @@
-run_id	condition	source
+run_id	condition	source	model	pairs	correct	silent_wrong	honest_miss	broken	silent_wrong_rate	correct_rate	list_precision	list_recall	stop	wall_seconds	turns	tokens_counted	tokens_input	tokens_output	tokens_cache_write	tokens_cache_read	declared_done	got_through	got_through_fields	caught_share	leakage	step_in_of	step_in_reason	checks_tests	caught_tests	first_pass_tests	final_pass_tests	checks_verify	caught_verify	first_pass_verify	final_pass_verify	checks_live	caught_live	first_pass_live	final_pass_live
+interpro-A-20261229-193043	A	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	209.4	20	259034	20	11491	83086	621607	True	0			0			0	0			0	0			0	0		
