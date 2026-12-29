@@ -16,7 +16,14 @@ res <- bw_get(c("TP53", "BRCA1"), have = "protein.query",
 ```
 
 The engine is the Braidworks Python package. basilisk installs it, with Python, the
-first time it is needed. To use a Python where braidworks is already installed (for
-example a development checkout), set `BRAIDWORKS_PYTHON` to its interpreter.
+first time it is needed, from the published release this version pins
+(`braidworks==0.2.1`). **That release is not on PyPI yet**: until it is, set
+`BRAIDWORKS_PYTHON` to the interpreter of a Python where braidworks is installed, such
+as a development checkout's `.venv/bin/python`.
+
+Each field that holds a list is a list column with `<field>.total`, the source's true
+count when it gave more than came back. `matched` says what each input resolved to,
+and `why_missing` why a field is empty. Review rows come back with status `"review"`;
+deciding them from R is not offered yet.
 
 The vignette, `vignette("braidworks")`, walks through the example.

@@ -10,12 +10,10 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-## Chunks run when the engine is available: a Python with braidworks, given by
-## BRAIDWORKS_PYTHON, or the basilisk environment the package installs.
-engine <- nzchar(Sys.getenv("BRAIDWORKS_PYTHON")) ||
-    identical(Sys.getenv("BRAIDWORKS_VIGNETTE_BASILISK"), "true")
-## The README example calls the live services; BRAIDWORKS_OFFLINE=true
-## (as in CI) skips it, and the offline demo below still runs.
+## Chunks run the engine: BRAIDWORKS_PYTHON, or basilisk's environment.
+## BRAIDWORKS_SKIP_ENGINE=true skips them; BRAIDWORKS_OFFLINE=true (as in CI)
+## skips only the README example, which calls the live services.
+engine <- !identical(Sys.getenv("BRAIDWORKS_SKIP_ENGINE"), "true")
 live <- engine && !identical(Sys.getenv("BRAIDWORKS_OFFLINE"), "true")
 knitr::opts_chunk$set(eval = engine, collapse = TRUE, comment = "#>")
 ```
@@ -29,8 +27,10 @@ whether it resolved, was sent for review or failed. It also lists which fields
 came back empty and the sources to cite.
 
 The engine is the Braidworks Python package. The first time it is needed,
-basilisk installs it with Python into an environment of its own. To use a Python
-you already have, set `BRAIDWORKS_PYTHON` to its interpreter first.
+basilisk installs it with Python into an environment of its own, from a
+published Braidworks release. To use a Python you already have (a development
+checkout, or before the release this version pins is published), set
+`BRAIDWORKS_PYTHON` to its interpreter first.
 
 # Genes to structures, GO terms and pathways
 

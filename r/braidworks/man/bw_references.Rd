@@ -17,7 +17,5 @@ source, its citation and its licence.
 The references to cite for a result
 }
 \examples{
-if (nzchar(Sys.getenv("BRAIDWORKS_PYTHON"))) {
-    bw_references(bw_demo("proteins"))
-}
+bw_references(bw_demo("proteins"))
 }

@@ -7,9 +7,14 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths:
+    paths:  # the engine the R tests and vignette run: core, the toolkit, the sources
       - "r/**"
       - "braidworks-core/**"
+      - "weaverkit/**"
+      - "weavers/**"
+      - "braidworks-meta/**"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/r.yml"
 
 permissions:
@@ -44,13 +49,27 @@ jobs:
           working-directory: r/braidworks
           extra-packages: any::rcmdcheck, bioc::BiocCheck
           needs: check
-      - name: R CMD check (with the vignette)
-        working-directory: r/braidworks
+      - name: Build (with the vignette)
         run: |
-          Rscript -e 'rcmdcheck::rcmdcheck(args = c("--no-manual"), build_args = character(), error_on = "warning", check_dir = file.path(Sys.getenv("RUNNER_TEMP"), "rcheck"))'
-      # no-check-bioc-help: whether the maintainer's email is registered on Bioconductor's
-      # support site and mailing list is the maintainer's to do, not the code's.
+          mkdir -p "$RUNNER_TEMP/rbuild" && cd "$RUNNER_TEMP/rbuild"
+          R CMD build "$GITHUB_WORKSPACE/r/braidworks"
+          echo "R_TARBALL=$(ls "$RUNNER_TEMP"/rbuild/braidworks_*.tar.gz)" >> "$GITHUB_ENV"
+      # No errors, warnings or notes, except "Non-staged installation was used": basilisk
+      # requires StagedInstall: no, and every basilisk client carries that note.
+      - name: R CMD check (no errors, warnings or notes)
+        run: |
+          Rscript -e '
+            r <- rcmdcheck::rcmdcheck(Sys.getenv("R_TARBALL"), args = c("--no-manual"),
+              error_on = "never", check_dir = file.path(Sys.getenv("RUNNER_TEMP"), "rcheck"))
+            notes <- r$notes[!grepl("Non-staged installation was used", r$notes)]
+            if (length(r$errors) || length(r$warnings) || length(notes)) {
+              print(c(r$errors, r$warnings, notes)); quit(status = 1)
+            }'
+
+      # On the built tarball, as Bioconductor checks it. no-check-bioc-help: registering
+      # the maintainer's email on Bioconductor's support site and mailing list is the
+      # maintainer's to do. Notes are allowed: the ones left (an ORCID iD, a funder) are
+      # the maintainer's too.
       - name: BiocCheck (no errors or warnings)
-        working-directory: r/braidworks
         run: |
-          Rscript -e 'r <- BiocCheck::BiocCheck(".", `new-package` = TRUE, `no-check-bioc-help` = TRUE); n <- r$getNum(c("error", "warning")); print(n); if (any(n > 0)) quit(status = 1)'
+          Rscript -e 'r <- BiocCheck::BiocCheck(Sys.getenv("R_TARBALL"), `new-package` = TRUE, `no-check-bioc-help` = TRUE); n <- r$getNum(c("error", "warning")); print(n); if (any(n > 0)) quit(status = 1)'

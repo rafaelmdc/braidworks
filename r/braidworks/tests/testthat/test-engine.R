@@ -1,9 +1,9 @@
-## Through the Python engine: needs BRAIDWORKS_PYTHON (or basilisk's
-## environment).
+## Through the Python engine: BRAIDWORKS_PYTHON, or basilisk's own environment.
+## BRAIDWORKS_SKIP_ENGINE=true skips these (no engine on this machine).
 
 skip_without_engine <- function() {
-    skip_if(!nzchar(Sys.getenv("BRAIDWORKS_PYTHON")),
-            "set BRAIDWORKS_PYTHON to a Python with braidworks installed")
+    skip_if(identical(Sys.getenv("BRAIDWORKS_SKIP_ENGINE"), "true"),
+        "BRAIDWORKS_SKIP_ENGINE is set")
 }
 
 test_that("the offline demo comes back through JSON intact", {
