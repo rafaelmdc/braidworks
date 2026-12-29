@@ -227,3 +227,10 @@ caps work.
 
 **Run count (owner, 2026-12-29):** 2 runs per cell, 64 runs, about 13 subscription
 windows. Decided at the start of P2, as recorded above.
+
+**Harness re-check (2026-12-29):** on core 0.65.5, weaverkit 0.47.3 and `claude-opus-5-6`,
+bugphyzz × A–D, one run each: all four correct (18/18), no leakage, 2.8–5.1 minutes and
+409k–523k counted tokens per run, about 2.4× the pilot's tokens. One 5-hour window held the four
+runs alongside interactive use; at that rate the 64 runs need about 16 windows. The
+pre-registration text, with every file's SHA-256, is
+[`ablation-preregistration.md`](ablation-preregistration.md).
