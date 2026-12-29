@@ -1,11 +1,14 @@
 run_id	condition	source	model	pairs	correct	silent_wrong	honest_miss	broken	silent_wrong_rate	correct_rate	list_precision	list_recall	stop	wall_seconds	turns	tokens_counted	tokens_input	tokens_output	tokens_cache_write	tokens_cache_read	declared_done	got_through	got_through_fields	caught_share	leakage	step_in_of	step_in_reason	checks_tests	caught_tests	first_pass_tests	final_pass_tests	checks_verify	caught_verify	first_pass_verify	final_pass_verify	checks_live	caught_live	first_pass_live	final_pass_live
+bugsigdb-D-20261229-233201	D	bugsigdb	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	176.3	21	290152	28	19255	120018	1137184	True	0		1.0	0			1	0	1	True	3	1	2	True	2	1	2	True
 chembl-B-20261229-194113	B	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	176.3	21	376753	22	13184	103399	752138	True	0			0			1	0	1	True	0	0			0	0		
 chembl-B-20261229-212921	B	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	157.2	22	386581	20	13967	113403	577567	True	0			0			1	0	1	True	0	0			0	0		
+clinvar-C-20261229-233201	C	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	524.8	29	553072	30	27680	157222	1552986	True	0		1.0	0			4	1	2	True	3	1	3	True	0	0		
 clinvar-D-20261229-194113	D	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	686.1	46	620559	40	32143	174915	2428189	True	0		1.0	0			4	0	1	True	4	1	2	True	4	1	2	True
 clinvar-D-20261229-212921	D	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	497.6	41	555645	42	28755	172616	2512096	True	0		1.0	0			1	0	1	True	3	1	2	True	2	1	2	True
 ensembl-A-20261229-194113	A	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	251.1	20	334758	22	23645	101910	782118	True	0		1.0	0			2	1	2	True	0	0			0	0		
 ensembl-A-20261229-212921	A	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	189.2	21	262546	20	15841	100465	599177	True	0			0			1	0	1	True	0	0			0	0		
 ensembl-B-20261229-212921	B	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	185.5	19	291619	22	14532	95564	649727	True	0			0			1	0	1	True	0	0			0	0		
+ensembl-B-20261229-233201	B	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	293.6	28	442665	34	23371	144273	1654083	True	0		1.0	0			0	0			0	0			3	1	2	True
 hpa-A-20261229-221041	A	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	130.4	23	425790	18	14336	105349	538559	True	0			0			1	0	1	True	0	0			0	0		
 hpa-B-20261229-194113	B	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	142.3	21	342405	24	13954	110196	887983	True	0		1.0	0			3	1	2	True	0	0			0	0		
 hpa-B-20261229-212921	B	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	139.0	23	278575	28	14524	104430	960304	True	0			0			2	0	1	True	0	0			0	0		
@@ -13,3 +16,4 @@ interpro-A-20261229-193043	A	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.
 mgnify-A-20261229-212921	A	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	374.6	21	369597	18	11307	98811	584126	True	0			0			3	0	1	True	0	0			0	0		
 mgnify-B-20261229-212921	B	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	377.1	21	458681	22	15072	110567	763270	True	0			0			2	0	1	True	0	0			0	0		
 opentargets-A-20261229-221041	A	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	117.6	17	285455	14	13581	82327	296305	True	0			0			1	0	1	True	0	0			0	0		
+opentargets-B-20261229-233201	B	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	200.8	28	342127	30	17932	110028	1092451	True	0			0			2	0	1	True	0	0			0	0		
