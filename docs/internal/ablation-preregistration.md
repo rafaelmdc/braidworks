@@ -77,7 +77,7 @@ As merged with this page's last change (#630).
 | `tools/ablation/conditions/common.md` | `50e6f52ae5f821c3c049fba82f8976270301ac3cfddd22938321ba8d768329e5` |
 | `tools/ablation/make_workspace.py` | `dd2566d04acdf7d0c55e6b5dd2e9e432e587c81f8f95dedfa658ebc69cb31674` |
 | `tools/ablation/run.py` | `583af049644b49da9bf351522ef0017f064afcc70e093735522ebbabb6a2231a` |
-| `tools/ablation/probe.py` | `c99ad68e0eedcca72b57513f3137a0b1c87ff31db6ee9bada94f73f97ef1c8df` |
+| `tools/ablation/probe.py` | `d5494e92140cb62a4d8b87ba8a7587d6699e2054a261f94c6e71f81d682a0934` |
 | `tools/ablation/score.py` | `752cae63fdd2db9bdf605f86943eebcc005e2cdf67fa8bb309abbef20fc5b2a5` |
 | `tools/ablation/process.py` | `e1c1f246cdb52a7b6545eb0cbe468493644ca330485a03abd8706b9fc01c2273` |
 | `tools/ablation/collect.py` | `02818461259ea8c2ac724cbb194becffdd5f0ae002b85d8cf61d2ee6bc989a37` |
@@ -104,3 +104,6 @@ stopped by the subscription's usage limit is an environment failure: rerun, not 
 Not registered on OSF (owner, 2026-12-29): this page and the protocol are committed before
 the first full run, and each result is committed as it arrives, so the git history is the
 timestamped record.
+
+**Deviation 1** (2026-12-29): `probe.py` calls a two-input capability directly when the
+planner has no route (Ensembl); see the protocol. Its SHA-256 above is the changed file.

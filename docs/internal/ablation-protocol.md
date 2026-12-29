@@ -270,3 +270,12 @@ writes every scored run to
 `ablation/results` branch, so each result is timestamped as it arrives. The table holds
 outcomes, rates and counts only; transcripts, weavers and probe outputs contain the
 answers and stay private.
+
+**Deviation 1 (2026-12-29, after run 5 of 64): two-input tasks are probed directly.** The
+planner routes single-input capabilities only, so the Ensembl task (gene.name and
+gene.organism, as one capability, as the task asks) had no route: run `ensembl-A`
+scored as broken on all 19 pairs although its weaver was right. The probe now calls the
+capability that consumes exactly the task's inputs when routing finds no path; nothing
+changes for single-input tasks (the other seven sources). `ensembl-A-20261229-194113`
+was re-scored from its saved weaver, with no new agent run: 19/19 correct; the first
+score is kept beside it.
