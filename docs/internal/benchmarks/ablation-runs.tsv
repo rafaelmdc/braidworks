@@ -6,8 +6,10 @@ clinvar-D-20261229-212921	D	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finish
 ensembl-A-20261229-194113	A	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	251.1	20	334758	22	23645	101910	782118	True	0		1.0	0			2	1	2	True	0	0			0	0		
 ensembl-A-20261229-212921	A	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	189.2	21	262546	20	15841	100465	599177	True	0			0			1	0	1	True	0	0			0	0		
 ensembl-B-20261229-212921	B	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	185.5	19	291619	22	14532	95564	649727	True	0			0			1	0	1	True	0	0			0	0		
+hpa-A-20261229-221041	A	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	130.4	23	425790	18	14336	105349	538559	True	0			0			1	0	1	True	0	0			0	0		
 hpa-B-20261229-194113	B	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	142.3	21	342405	24	13954	110196	887983	True	0		1.0	0			3	1	2	True	0	0			0	0		
 hpa-B-20261229-212921	B	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	139.0	23	278575	28	14524	104430	960304	True	0			0			2	0	1	True	0	0			0	0		
 interpro-A-20261229-193043	A	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	209.4	20	259034	20	11491	83086	621607	True	0			0			0	0			0	0			0	0		
 mgnify-A-20261229-212921	A	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	374.6	21	369597	18	11307	98811	584126	True	0			0			3	0	1	True	0	0			0	0		
 mgnify-B-20261229-212921	B	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	377.1	21	458681	22	15072	110567	763270	True	0			0			2	0	1	True	0	0			0	0		
+opentargets-A-20261229-221041	A	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	117.6	17	285455	14	13581	82327	296305	True	0			0			1	0	1	True	0	0			0	0		
