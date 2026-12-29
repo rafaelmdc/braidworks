@@ -566,13 +566,32 @@ class Result:
 
     def to_json(self, *, curies: bool = False) -> dict[str, Any]:
         """Summary, rows, references and the full engine result, as JSON-ready data."""
+        lists = self._list_fields()
         return {
             "summary": self.summary(),
             "want": list(self.want),
             "rows": self.export_rows(curies=curies),
+            # Which wanted fields are lists (even when every row came back empty), and each
+            # row's true total for them ("2 of 5"): JSON alone cannot say either (#441).
+            "list_fields": lists,
+            "list_totals": [
+                {t: (row[t].total if isinstance(row.get(t), Listing) else None) for t in lists}
+                for row in self.rows
+            ],
             "references": [reference.to_json() for reference in self.raw.references],
             "result": self.raw.to_json(),
         }
+
+    def _list_fields(self) -> list[str]:
+        """Wanted fields that are lists: a list came back, or a source declares one."""
+        declared: set[str] = set()
+        registry = getattr(self._session, "_registry", None)
+        if registry is not None:
+            for manifest in registry.declared_manifests():
+                for capability in manifest.capabilities:
+                    declared |= capability.list_outputs
+        seen = {t for t in self.want for row in self.rows if isinstance(row.get(t), Listing)}
+        return [t for t in self.want if t in declared or t in seen]
 
     # --- display -------------------------------------------------------------------
     def __repr__(self) -> str:

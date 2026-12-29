@@ -91,8 +91,9 @@ res <- bw_get(c("TP53", "BRCA1"), have = "protein.query",
               want = c("structure.pdb.ids", "go.term"), organism = "9606")
 ```
 
-basilisk installs the Python engine the first time it is needed. To use a Python
-where braidworks is already installed, set `BRAIDWORKS_PYTHON` to its interpreter.
+basilisk installs the Python engine the first time it is needed, from the release
+the R package pins. Until that release is on PyPI, set `BRAIDWORKS_PYTHON` to the
+interpreter of a Python where braidworks is installed (a checkout's `.venv/bin/python`).
 Its vignette walks through the README example.
 
 ## Start the browser

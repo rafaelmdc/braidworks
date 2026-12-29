@@ -15,7 +15,8 @@ bw_get(
 )
 }
 \arguments{
-\item{ids}{A character vector of identifiers (or a list).}
+\item{ids}{A character vector of identifiers (or a list). \code{NA} is a blank
+input: it comes back as an unresolved row.}
 
 \item{have}{The field the identifiers are, for example \code{"protein.query"}
 for gene symbols or \code{"protein.uniprot.accession"}.}
@@ -24,24 +25,31 @@ for gene symbols or \code{"protein.uniprot.accession"}.}
 \code{c("structure.pdb.ids", "go.term")}.}
 
 \item{...}{Per-query parameters, passed by name to every step that declares
-them, for example \code{organism = "9606"}.}
+them, for example \code{organism = "9606"}. Python's other options of
+\code{braidworks.get} are passed by name too: \code{expand} (\code{"top"}, \code{"top:3"},
+\code{"all"}), \code{for_each} and \code{min_confidence}.}
 
 \item{sources}{Limit the lookup to these sources (a character vector), or
 \code{NULL} for all installed sources.}
 
-\item{review}{\code{"halt"} (default) to send ambiguous matches for review, or
-\code{"allow_continue"} to take the best candidate and keep the flag.}
+\item{review}{\code{"halt"} (default) leaves an ambiguous match unresolved with
+status \code{"review"} and its candidates in the result's JSON;
+\code{"allow_continue"} takes the best candidate and keeps the flag. Deciding
+review rows from R is not offered yet: use Python or the browser.}
 
 \item{as}{\code{"DataFrame"} (default) for an \code{S4Vectors::DataFrame}, or
 \code{"data.frame"} for a base data frame.}
 }
 \value{
-One row per input, in input order: \code{input}, \code{row}, \code{status}
-(\code{"resolved"}, \code{"review"}, \code{"unresolved"} or \code{"error"}), each wanted field
-(a list column when a field holds several values), \code{missing} (the wanted
-fields that came back empty) and \code{sources}. A \code{DataFrame}'s \code{metadata()},
-or a \code{data.frame}'s attributes, hold the \code{summary}, the \code{references} to
-cite and the full result as \code{json}.
+One row per input, in input order (one per member when \code{expand}
+follows a list, with the input in \code{parent}): \code{input}, \code{row}, \code{status}
+(\code{"resolved"}, \code{"review"}, \code{"unresolved"} or \code{"error"}), each wanted field,
+\code{matched} (what the input resolved to), \code{missing} (the wanted fields that
+came back empty), \code{why_missing} and \code{sources}. A field that holds a list is
+a list column, with \verb{<field>.total}: the source's true count when it gave
+more than came back, else \code{NA}. A \code{DataFrame}'s \code{metadata()}, or a
+\code{data.frame}'s \code{"braidworks"} attribute, hold the \code{summary}, the
+\code{references} to cite and the full result as \code{json}.
 }
 \description{
 The R form of Python's \code{braidworks.get}: give the identifiers you have
@@ -49,9 +57,7 @@ and the fields you want, and Braidworks finds a route through the installed
 sources.
 }
 \examples{
-if (nzchar(Sys.getenv("BRAIDWORKS_PYTHON"))) {
-    res <- bw_get(c("TP53", "BRCA1"), have = "protein.query",
-                  want = "protein.uniprot.accession", organism = "9606")
-    res[, c("input", "status", "protein.uniprot.accession")]
-}
+res <- bw_get(c("TP53", "BRCA1"), have = "protein.query",
+    want = "protein.uniprot.accession", organism = "9606")
+res[, c("input", "status", "protein.uniprot.accession")]
 }

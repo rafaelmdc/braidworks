@@ -31,6 +31,7 @@ biocViews: Software, Annotation, Infrastructure, DataImport, ThirdPartyClient,
     Reactome, Network
 URL: https://github.com/rafaelmdc/braidworks
 BugReports: https://github.com/rafaelmdc/braidworks/issues
+StagedInstall: no
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2

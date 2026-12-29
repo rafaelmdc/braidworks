@@ -24,7 +24,5 @@ Runs one of Braidworks' canned examples on small samples bundled with the
 sources, without the network: useful to check the installation.
 }
 \examples{
-if (nzchar(Sys.getenv("BRAIDWORKS_PYTHON"))) {
-    bw_demo("proteins")
-}
+bw_demo("proteins")
 }
