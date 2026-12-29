@@ -1,6 +1,6 @@
 [project]
 name = "braidworks-wikipedia"
-version = "0.2.5"
+version = "0.2.6"
 description = "Wikipedia pageviews (enwiki article title -> recent pageview count) — a Braidworks weaver."
 readme = "README.md"
 license = "MIT"
