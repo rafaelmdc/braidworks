@@ -11,9 +11,9 @@ documentation = "https://www.ebi.ac.uk/chembl/api/data/docs"
 [outputs]
 "chembl.id" = "The ChEMBL molecule id."
 "drug.preferred_name" = "ChEMBL's preferred name."
-"drug.max_phase" = "The highest clinical trial phase reached."
-"drug.molecule_type" = "The molecule type."
-"drug.first_approval" = "The year of first approval, when known."
+"drug.max_phase" = "The highest clinical trial phase reached (the molecule's max_phase)."
+"drug.molecule_type" = "The molecule type (the molecule's molecule_type)."
+"drug.first_approval" = "The year of first approval (the molecule's first_approval), when ChEMBL has one."
 
 # Input keys no existing weaver registers; declare them in the spec's [keys] table.
 [new_keys]

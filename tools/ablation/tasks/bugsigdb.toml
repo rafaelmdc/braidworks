@@ -9,6 +9,6 @@ documentation = "https://github.com/waldronlab/BugSigDBExports"
 "ncbi.taxon.id" = "An NCBI Taxonomy id of a microbe."
 
 [outputs]
-"microbe.signature.increased" = "Ids of every signature where the taxon is reported increased."
-"microbe.signature.decreased" = "Ids of every signature where the taxon is reported decreased."
-"microbe.signature.condition_ids" = "The condition (EFO) ids of those signatures."
+"microbe.signature.increased" = "Ids (BSDB ID) of every signature in the export full_dump.csv, whatever its curation state, where the taxon is reported increased (column Abundance in Group 1). A signature reports a taxon when the taxon's own id ends one of its lineages in column NCBI Taxonomy IDs; descendants do not count."
+"microbe.signature.decreased" = "Ids of every such signature where the taxon is reported decreased."
+"microbe.signature.condition_ids" = "The condition ids (column EFO ID) of all those signatures, increased and decreased."

@@ -9,8 +9,8 @@ documentation = "https://www.proteinatlas.org/about/download"
 "gene.ensembl.id" = "A human Ensembl gene id."
 
 [outputs]
-"gene.symbol" = "The gene name in the atlas."
-"expression.tissue.specificity" = "The RNA tissue specificity category."
-"expression.tissue.enriched" = "The tissues listed for the gene's tissue-specific RNA expression."
-"protein.subcellular.locations" = "Every subcellular location."
-"protein.subcellular.main" = "The main subcellular location(s)."
+"gene.symbol" = "The gene name in the atlas (column Gene of proteinatlas.tsv, from the download proteinatlas.tsv.zip)."
+"expression.tissue.specificity" = "The RNA tissue specificity category (column RNA tissue specificity)."
+"expression.tissue.enriched" = "The tissues listed for the gene's tissue-specific RNA expression: the tissue names in column RNA tissue specific nTPM, without their values."
+"protein.subcellular.locations" = "Every subcellular location (column Subcellular location)."
+"protein.subcellular.main" = "The main subcellular location(s) (column Subcellular main location)."

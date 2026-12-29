@@ -9,5 +9,5 @@ documentation = "https://www.ebi.ac.uk/interpro/api/"
 "protein.uniprot.accession" = "A UniProt accession."
 
 [outputs]
-"protein.interpro.id" = "Every InterPro entry id that matches the protein."
-"protein.interpro.domain_ids" = "The InterPro entry ids of type domain."
+"protein.interpro.id" = "Every InterPro entry id that matches the protein: all pages of /entry/interpro/protein/uniprot/{accession} (InterPro entries, IPR..., not member-database signatures)."
+"protein.interpro.domain_ids" = "The ids of those InterPro entries whose type is domain."
