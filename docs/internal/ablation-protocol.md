@@ -108,9 +108,12 @@ and conformance imports; each one is reported as leakage.
   never for the code. A step-in restarts the run from an empty workspace and is
   logged with its reason. A run restarted twice is recorded as an environment
   failure and left out of the correctness analysis, but reported.
-- 3 runs per source and condition, to measure run-to-run variation: 8 × 4 × 3 = 96
-  runs. Pilot: 2 sources × 4 conditions × 1 run.
-- Caps and run count agreed by the owner on 2026-12-07 as starting values for the pilot.
+- **2 runs per source and condition: 8 × 4 × 2 = 64 runs** (owner, 2026-12-29). The
+  design first planned 3 (96 runs); the subscription's usage allows 2 at present. Two
+  runs per cell still measure run-to-run variation, with wider intervals than three
+  would give; that is a stated limit. Pilot: 2 sources × 4 conditions × 1 run.
+- Caps agreed by the owner on 2026-12-07 as starting values for the pilot; the pilot
+  finished every run far inside them, so they stand.
 
 **Task text names the answers' exact view of the source.** Found in the pilot: Bgee's
 task asked for "anatomical entity or cell type ids" while the answers group Bgee's calls
@@ -206,7 +209,10 @@ labelled exploratory.
 
 ## Pilot decision (#398)
 
-The pilot measures tokens and time per run and projects the cost of 96 runs. It ends
+The pilot measures tokens and time per run and projects the cost of the full run. It ends
 with one recorded decision: full run, a smaller run (fewer sources or runs per cell),
 or a workshop paper only. It also checks that the workspace script, the scorer and the
 caps work.
+
+**Run count (owner, 2026-12-29):** 2 runs per cell, 64 runs, about 13 subscription
+windows. Decided at the start of P2, as recorded above.
