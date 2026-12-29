@@ -150,12 +150,16 @@ def probe_and_score(run_dir: Path, condition: str, source: str, answers: dict, *
              + " ".join(links + pins)],
             rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir, **(ro or {})},
         )  # fmt: skip
-        # A download source may ship the toolkit's setup command (`<package>-ensure`); run
-        # it first, in the same sandbox, so the data it builds is there for the probe.
-        setup = " && ".join(f"/probe/.venv/bin/{name}" for name in setup_scripts(weaver_dir))
+        # A download source builds its data first, in the same sandbox, so it is there for
+        # the probe: `braidworks setup --all` for what the weaver declares (a no-op for an
+        # API source), and any `<package>-ensure` script a weaver ships on its own.
+        commands = ["/probe/.venv/bin/braidworks setup --all --yes --accept-licence"]
+        commands += [f"/probe/.venv/bin/{name}" for name in setup_scripts(weaver_dir)]
+        commands.append(
+            "/probe/.venv/bin/python /probe/probe.py /probe/queries.json /probe/observed.json"
+        )
         probe = _sandboxed(
-            ["sh", "-c", (setup + " && " if setup else "")
-             + "/probe/.venv/bin/python /probe/probe.py /probe/queries.json /probe/observed.json"],
+            ["sh", "-c", "export BRAIDWORKS_DATA_DIR=/probe/data && " + " && ".join(commands)],
             rw={"/probe": probe_dir}, ro={"/weaver": weaver_dir}, timeout=1800,
         )  # fmt: skip
         (probe_dir / "probe.log").write_text(

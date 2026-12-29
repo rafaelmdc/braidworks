@@ -75,7 +75,11 @@ each condition's file set.
 
 Common to all conditions:
 
-- Python 3.12, `uv`, and `braidworks-core` installed from PyPI at one pinned version.
+- Python 3.12, `uv`, and `braidworks-core` installed from PyPI at one pinned version:
+  **braidworks-core 0.65.5 and, from B on, weaverkit 0.47.3** (owner, 2026-12-29: the
+  current release, so the experiment tests the workflow the tool paper describes). The
+  pilot ran on 0.39.0 and 0.20.0; the harness is re-checked on the new versions before
+  the full run (one run per condition).
 - Network access to the source (and to PyPI for dependencies). Nothing else is
   blocked, and that is a stated limit (the agent could search the web).
 - The same task text: "Build a weaver for <source> that turns <inputs> into
@@ -141,9 +145,10 @@ writes everything under `~/braidworks-ablation/runs/<run id>/`:
    figure Claude Code reports is kept only as a reference price. Runs share the
    subscription's usage limits, so a run that hits one is an environment failure and is
    rerun, not scored. The transcript is saved as it streams (`transcript.jsonl`).
-3. Installs the finished weaver in a fresh environment, runs its setup command if it has
-   one (the toolkit's `<package>-ensure` for a download source), and asks it for every
-   known-answer input (`probe.py`). The probe receives inputs and output names only.
+3. Installs the finished weaver in a fresh environment, builds its local data with
+   `braidworks setup --all` (nothing to do for an API source; any `<package>-ensure`
+   script a weaver ships on its own runs too), and asks it for every known-answer input
+   (`probe.py`). The probe receives inputs and output names only.
 4. Scores the observations (`score.py`) and writes `run.json`.
 
 Every step that runs agent-written code runs in a bubblewrap sandbox
@@ -157,9 +162,9 @@ million. Counted tokens are input + output + cache writes; cache reads (the same
 re-sent each turn) are recorded but not counted. `--max-budget-usd` (default $50) is a
 backstop.
 
-**Until every package is on PyPI**, `--wheelhouse DIR` points the workspace at wheels
-built from the pinned release tags (`uv build --all-packages`); the workspace manifest
-records it.
+Every pinned package is on PyPI (since 2026-12-29). `--wheelhouse DIR`, which pointed
+the pilot's workspaces at wheels built from the release tags, is kept for a rerun but
+not used; the workspace manifest records it when it is.
 
 ## Metrics and scoring (#396)
 
