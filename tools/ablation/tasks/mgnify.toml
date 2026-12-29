@@ -9,11 +9,11 @@ documentation = "https://www.ebi.ac.uk/metagenomics/api/v1/"
 "mgnify.study.id" = "An MGnify study accession (MGYS...)."
 
 [outputs]
-"mgnify.study.name" = "The study's name."
-"ena.bioproject.id" = "The study's BioProject accession (PRJ...)."
-"ena.study.id" = "The study's ENA secondary accession (ERP/SRP/DRP...)."
-"mgnify.study.samples_count" = "How many samples the study has."
-"mgnify.study.biomes" = "The study's biome lineages (root:...)."
+"mgnify.study.name" = "The study's name (attribute study-name of /studies/{accession})."
+"ena.bioproject.id" = "The study's BioProject accession, PRJ... (attribute bioproject)."
+"ena.study.id" = "The study's ENA secondary accession, ERP/SRP/DRP... (attribute secondary-accession)."
+"mgnify.study.samples_count" = "How many samples the study has (attribute samples-count)."
+"mgnify.study.biomes" = "The study's biome lineages, root:... (the study's biomes relationship)."
 
 # Input keys no existing weaver registers; declare them in the spec's [keys] table.
 [new_keys]

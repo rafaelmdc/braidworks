@@ -6,11 +6,11 @@ access = "api"
 documentation = "https://rest.ensembl.org/"
 
 [inputs]
-"gene.name" = "A gene symbol or synonym as a person writes it."
+"gene.name" = "A gene symbol or synonym as a person writes it. Ensembl REST's /xrefs/symbol/{species}/{name}?object_type=gene finds genes by symbol and synonym."
 "gene.organism" = "The species, as 'Genus species'."
 
 [outputs]
 "gene.ensembl.id" = "The Ensembl gene id."
-"gene.symbol" = "The gene's current symbol."
-"gene.biotype" = "The gene's biotype."
-"gene.chromosome" = "The chromosome or sequence region."
+"gene.symbol" = "The gene's current symbol (its display_name in /lookup/id)."
+"gene.biotype" = "The gene's biotype, as /lookup/id gives it."
+"gene.chromosome" = "The chromosome or sequence region (seq_region_name in /lookup/id)."
