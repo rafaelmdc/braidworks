@@ -6,8 +6,10 @@ Updated 2026-12-06 ([#386](https://github.com/rafaelmdc/braidworks/issues/386)).
 
 - The work is the issue tree under the
   [publication plan (#384)](https://github.com/rafaelmdc/braidworks/issues/384),
-  done in phase order: P0, P1, P2, then P3. Everything in the tree happens before
-  submission; submission is the last step. P4 is only responding to reviewers.
+  done in phase order: P0, P1, P2, P3, then P4. P3 (#619, added 2026-12-29) audits how
+  Braidworks could grow towards general bioinformatics and tie into Comeni Labs; it
+  plans, it does not build. Everything in the tree happens before submission (P4);
+  submission is the last step. P5 is only responding to reviewers.
 - Work outside the tree waits. Open issues outside it carry the `backlog` label.
 - Every task and progress report names its place in the tree
   (`Tree: P0.4.2 #393 (known answers)`), and any detour is named as one.
