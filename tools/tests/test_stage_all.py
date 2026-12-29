@@ -85,6 +85,29 @@ class StageAllTests(unittest.TestCase):
         files = stage_all(self.root, self.artifacts, self.destination, ref="refs/heads/main")
         self.assertEqual(len(files), 8)
 
+    def test_test_and_lint_settings_may_change_after_the_tag(self):
+        # [tool.pytest] and [tool.ruff] never reach an installed package.
+        config = self.root / "weavers/ncbi_weaver/pyproject.toml"
+        config.write_text(
+            config.read_text()
+            + '[tool.pytest.ini_options]\nasyncio_default_fixture_loop_scope = "function"\n'
+            + "[tool.ruff]\nline-length = 100\n"
+        )
+        git(self.root, "commit", "-qam", "test settings only")
+        files = stage_all(self.root, self.artifacts, self.destination, ref="refs/heads/main")
+        self.assertEqual(len(files), 8)
+
+    def test_a_dependency_change_since_its_tag_is_rejected(self):
+        config = self.root / "weavers/ncbi_weaver/pyproject.toml"
+        config.write_text(
+            config.read_text().replace(
+                'version="1.2.3"\n', 'version="1.2.3"\ndependencies=["httpx>=1"]\n'
+            )
+        )
+        git(self.root, "commit", "-qam", "new dependency without a version bump")
+        with self.assertRaisesRegex(ValueError, "braidworks-ncbi code changed since"):
+            stage_all(self.root, self.artifacts, self.destination, ref="refs/heads/main")
+
     def test_code_changed_since_its_tag_is_rejected(self):
         (self.root / "weavers/ncbi_weaver/src").mkdir()
         (self.root / "weavers/ncbi_weaver/src/extra.py").write_text("x = 1\n")

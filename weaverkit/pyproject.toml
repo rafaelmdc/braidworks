@@ -1,6 +1,6 @@
 [project]
 name = "weaverkit"
-version = "0.47.3"
+version = "0.47.4"
 description = "Guardrails for building Braidworks weavers: spec, scaffold, and conformance."
 readme = "README.md"
 license = "MIT"
@@ -24,7 +24,7 @@ test = [
 ]
 # Optional GUI server (`weaverkit serve`). Kept out of the base install so weavers,
 # conformance, scaffold, and CI stay stdlib-only.
-serve = ["fastapi>=0.110", "uvicorn>=0.27", "braidworks-core[excel]>=0.65.0"]
+serve = ["fastapi>=0.110.1", "uvicorn>=0.27", "braidworks-core[excel]>=0.65.0"]
 
 [project.scripts]
 weaverkit = "weaverkit.cli:main"
@@ -41,5 +41,6 @@ braidworks-core = { workspace = true }
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 testpaths = ["tests"]

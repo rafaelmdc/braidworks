@@ -74,7 +74,6 @@ async def test_handlers_run_off_the_event_loop(tmp_path):
     class Watch(Toy):
         @handles("describe_thing")
         def describe(self, batch, con):
-            seen.append(asyncio.get_event_loop_policy() is not None)
             try:
                 asyncio.get_running_loop()
                 seen.append("in loop")
@@ -83,7 +82,7 @@ async def test_handlers_run_off_the_event_loop(tmp_path):
             return [LookupRecord(q) for q in batch.queries]
 
     await _fetch(Watch(_db(tmp_path)))
-    assert "in thread" in seen
+    assert seen == ["in thread"]
 
 
 async def test_the_fingerprint_is_the_content_id(tmp_path):

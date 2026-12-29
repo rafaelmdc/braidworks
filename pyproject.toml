@@ -3,7 +3,15 @@ members = ["braidworks-core", "weaverkit", "braidworks-arq", "braidworks-meta", 
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["braidworks-core/tests"]
+# Raised inside libraries whose latest release still does it (checked 2026-12-29):
+# rdflib 7.6.0's JSON-LD parser and openpyxl 3.1.5. Matched by message and module, so
+# the same warning from our own code still shows.
+filterwarnings = [
+    "ignore:ConjunctiveGraph is deprecated:DeprecationWarning:rdflib",
+    "ignore:datetime.datetime.utcnow:DeprecationWarning:openpyxl",
+]
 
 [tool.ruff]
 line-length = 100
