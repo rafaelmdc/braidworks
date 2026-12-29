@@ -256,3 +256,17 @@ bugphyzz × A–D, one run each: all four correct (18/18), no leakage, 2.8–5.1
 runs alongside interactive use; at that rate the 64 runs need about 16 windows. The
 pre-registration text, with every file's SHA-256, is
 [`ablation-preregistration.md`](ablation-preregistration.md).
+
+**Pre-registration (owner, 2026-12-29):** not registered on OSF for now. The protocol, the
+fixed design and every file's SHA-256 ([`ablation-preregistration.md`](ablation-preregistration.md))
+are committed before the first full run, so the git history is the timestamped record.
+
+**Full run (#414).** `tools/ablation/batch.py` runs the 64 cells in one order, shuffled with
+seed 414 so time of day and source drift do not line up with a condition. It skips cells
+already scored, waits for the usage window after a limit stop, and restarts an
+environment failure at most twice with the step-in recorded. After each scored run it
+writes every scored run to
+[`benchmarks/ablation-runs.tsv`](benchmarks/ablation-runs.tsv) and commits it on the
+`ablation/results` branch, so each result is timestamped as it arrives. The table holds
+outcomes, rates and counts only; transcripts, weavers and probe outputs contain the
+answers and stay private.

@@ -2,7 +2,7 @@
 
 For [#411](https://github.com/rafaelmdc/braidworks/issues/411). This is the text to register on
 OSF before the first full run. The protocol it registers is
-[`ablation-protocol.md`](ablation-protocol.md) as merged with this page's last change (#629). That protocol is the full design; this
+[`ablation-protocol.md`](ablation-protocol.md) as merged with this page's last change (#630). That protocol is the full design; this
 page states what is fixed and fingerprints every file the runs and the scoring depend on, so that
 none of them can change unnoticed after the runs.
 
@@ -57,7 +57,7 @@ reported.
 
 ## Tasks, condition texts and harness
 
-As merged with this page's last change (#629).
+As merged with this page's last change (#630).
 
 | File | SHA-256 |
 |---|---|
@@ -81,6 +81,7 @@ As merged with this page's last change (#629).
 | `tools/ablation/score.py` | `752cae63fdd2db9bdf605f86943eebcc005e2cdf67fa8bb309abbef20fc5b2a5` |
 | `tools/ablation/process.py` | `e1c1f246cdb52a7b6545eb0cbe468493644ca330485a03abd8706b9fc01c2273` |
 | `tools/ablation/collect.py` | `02818461259ea8c2ac724cbb194becffdd5f0ae002b85d8cf61d2ee6bc989a37` |
+| `tools/ablation/batch.py` | `99ad1a446802da7f06c7d85300a2488b9a96f3e578faac1cadab23806022aed9` |
 | `tools/ablation/sandbox.py` | `0a62cd1bbd079a21f8be1196cb609d5f625169970bf6998f365858c957909493` |
 | `tools/ablation/shim.py` | `62808e7d365076a474f40155b5f8219484292617ed81df028001d5490e1d8994` |
 
@@ -99,3 +100,7 @@ As merged with this page's last change (#629).
 
 Any change to a fixed item after registration is reported as a deviation with its reason. A run
 stopped by the subscription's usage limit is an environment failure: rerun, not scored.
+
+Not registered on OSF (owner, 2026-12-29): this page and the protocol are committed before
+the first full run, and each result is committed as it arrives, so the git history is the
+timestamped record.
