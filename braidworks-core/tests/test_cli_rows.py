@@ -72,9 +72,21 @@ def test_csv_and_tsv_are_python_to_csv(fmt, sep, capsys):
     ]
 
 
+def _untimed(value):
+    """``value`` without its run clock: two runs differ there when they straddle a second."""
+    if isinstance(value, dict):
+        return {
+            k: _untimed(v) for k, v in value.items() if k not in ("started_at", "finished_at")
+        }
+    if isinstance(value, list):
+        return [_untimed(v) for v in value]
+    return value
+
+
 def test_json_is_python_to_json(capsys):
     _, captured = _cli(capsys, "--format", "json")
-    assert json.loads(captured.out) == json.loads(json.dumps(_python().to_json()))
+    python = json.loads(json.dumps(_python().to_json()))
+    assert _untimed(json.loads(captured.out)) == _untimed(python)
 
 
 def test_jsonl_is_one_python_row_per_line(capsys):
