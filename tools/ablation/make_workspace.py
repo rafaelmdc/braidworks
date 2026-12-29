@@ -23,8 +23,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CONDITIONS = ("A", "B", "C", "D")
 # Versions installed in every workspace; pinned so all runs see the same toolkit.
-CORE_VERSION = "0.39.0"
-WEAVERKIT_VERSION = "0.20.0"
+CORE_VERSION = "0.65.5"
+WEAVERKIT_VERSION = "0.47.3"
 GUIDES = ("implementing-backends.md", "PITFALLS.md")
 
 

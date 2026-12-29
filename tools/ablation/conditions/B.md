@@ -7,4 +7,5 @@ Build the weaver with `weaverkit`:
    `source_sample`. Input keys that `TASK.md` lists under "New keys" go in the spec's
    `[keys]` table with their descriptions.
 2. Scaffold the package: `weaverkit new --spec weaver.spec.toml --dest weaver`.
-3. Fill in the places marked `TODO`: each backend's `fetch` and `fingerprint`.
+3. Fill in the places the scaffold marks `TODO` in each backend, and the backend's
+   `fingerprint`.
