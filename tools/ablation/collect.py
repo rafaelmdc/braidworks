@@ -24,6 +24,10 @@ def _row(record: dict) -> dict:
     agent, score = record["agent"], record["score"]
     usage = (agent.get("result_event") or {}).get("usage") or {}
     proc = score.get("process") or {}
+    # A single command longer than the whole run: the machine slept during it, so the
+    # timestamps behind the time breakdown are not the run's time (correctness and tokens
+    # are unaffected).
+    gap = (proc.get("longest_command") or 0) > (agent.get("wall_seconds") or 0)
     row = {
         "run_id": record["run_id"],
         "condition": record["condition"],
@@ -48,6 +52,11 @@ def _row(record: dict) -> dict:
         "got_through_fields": ";".join((proc.get("got_through") or {}).get("fields", [])),
         "caught_share": proc.get("caught_share"),
         "leakage": len(score.get("leakage") or []),
+        "time_model": round(
+            ((agent.get("result_event") or {}).get("duration_api_ms") or 0) / 1000, 1
+        ),
+        **{f"time_{k}": None if gap else v for k, v in (proc.get("time_by_kind") or {}).items()},
+        "clock_gap": gap,
         "step_in_of": (record.get("step_in") or {}).get("of"),
         "step_in_reason": (record.get("step_in") or {}).get("reason"),
     }
@@ -64,8 +73,9 @@ def collect(runs: Path) -> tuple[list[dict], list[dict]]:
     for path in sorted(runs.glob("*/run.json")):
         record = json.loads(path.read_text())
         transcript = path.parent / "transcript.jsonl"
-        if "score" in record and "process" not in record["score"] and transcript.is_file():
-            # scored before the process measures existed: compute them from the transcript
+        proc = (record.get("score") or {}).get("process") or {}
+        if "score" in record and "longest_command" not in proc and transcript.is_file():
+            # scored before these measures existed: compute them from the transcript
             record["score"]["process"] = process.measure(
                 transcript.read_text(), record["score"].get("per_pair", [])
             )
