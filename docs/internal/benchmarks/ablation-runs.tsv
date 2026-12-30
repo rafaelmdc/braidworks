@@ -9,7 +9,6 @@ chembl-B-20261229-212921	B	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished
 chembl-D-20261230-140622	D	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	413.1	35	492409	34	24254	134690	1671591	True	0			0	202.1	41.1	135.2	125.4	58.0	False			1	0	1	True	3	0	1	True	4	0	1	True
 chembl-D-20261230-142209	D	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	302.8	23	318462	26	18192	105476	1052089	True	0		1.0	0	148.5	35.0	96.9	56.8	62.4	False			1	0	1	True	2	1	2	True	1	0	1	True
 clinvar-C-20261229-233201	C	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	524.8	29	553072	30	27680	157222	1552986	True	0		1.0	0	232.8	43.8	164.9	28.5	241.3	False			4	1	2	True	3	1	3	True	0	0		
-clinvar-C-20261229-235121	C	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	442.3	33	673633	36	28452	188812	1931017	True	0		1.0	0	227.4					True			4	1	2	True	4	1	2	True	0	0		
 clinvar-D-20261229-194113	D	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	686.1	46	620559	40	32143	174915	2428189	True	0		1.0	0	265.6	16.6	65.2	231.0	118.9	False			4	0	1	True	4	1	2	True	4	1	2	True
 clinvar-D-20261229-212921	D	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	497.6	41	555645	42	28755	172616	2512096	True	0		1.0	0	237.0	23.4	68.3	5.5	277.4	False			1	0	1	True	3	1	2	True	2	1	2	True
 ensembl-A-20261229-194113	A	ensembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	251.1	20	334758	22	23645	101910	782118	True	0		1.0	0	190.7	3.5	46.3	16.5	1.3	False			2	1	2	True	0	0			0	0		
