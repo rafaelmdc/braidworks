@@ -211,3 +211,64 @@ class BackfillTests(unittest.TestCase):
             )
             rows, _ = collect.collect(Path(tmp))
         self.assertEqual((rows[0]["caught_tests"], rows[0]["declared_done"]), (1, True))
+
+
+def timed(*steps):
+    """A transcript whose commands carry timestamps: (command, seconds it took)."""
+    lines, clock = [], 0
+    for i, (command, seconds) in enumerate(steps):
+        use = {"type": "tool_use", "id": f"t{i}", "name": "Bash", "input": {"command": command}}
+        lines.append({"type": "assistant", "timestamp": f"2026-12-30T10:00:{clock:02d}.000Z",
+                      "message": {"content": [use]}})  # fmt: skip
+        clock += seconds
+        result = {"type": "tool_result", "tool_use_id": f"t{i}", "content": "ok"}
+        lines.append({"type": "user", "timestamp": f"2026-12-30T10:00:{clock:02d}.000Z",
+                      "message": {"content": [result]}})  # fmt: skip
+        clock += 1
+    return "\n".join(json.dumps(line) for line in lines)
+
+
+class TimeTests(unittest.TestCase):
+    def test_command_time_is_split_by_what_the_command_does(self):
+        t = timed(
+            ("uv sync && uv pip install -e ./weaver", 9),
+            ("curl -s https://rest.ensembl.org/lookup/id/ENSG1", 3),
+            ("make test 2>&1 | tail -5", 5),
+            ("cat weaver/src/x.py", 1),
+            ("uv run weaverkit verify --spec s --strict", 4),
+        )
+        self.assertEqual(
+            process.time_by_kind(t), {"install": 9, "fetch": 3, "check": 9, "other": 1}
+        )
+
+    def test_a_command_that_checks_and_installs_counts_as_checking(self):
+        t = timed(("uv pip install ./weaver && make test", 6))
+        self.assertEqual(process.time_by_kind(t)["check"], 6)
+
+
+class ClockGapTests(unittest.TestCase):
+    def test_the_longest_command_is_reported_so_a_suspended_run_can_be_flagged(self):
+        t = timed(("make test", 5), ("curl https://x", 50))
+        self.assertEqual(process.longest_command(t), 50)
+
+    def test_collect_blanks_the_time_breakdown_of_a_run_the_machine_slept_through(self):
+        import tempfile
+
+        import collect
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "x-C-1"
+            run.mkdir()
+            record = {
+                "run_id": "x-C-1", "condition": "C", "source": "x",
+                "agent": {"stop": "finished", "wall_seconds": 30.0, "counted_tokens": 1,
+                          "result_event": {}},
+                "score": {"pairs": 1, "counts": {"correct": 1, "silent_wrong": 0,
+                          "honest_miss": 0, "broken": 0}, "silent_wrong_rate": 0.0,
+                          "correct_rate": 1.0, "leakage": [], "per_pair": []},
+            }  # fmt: skip
+            (run / "run.json").write_text(json.dumps(record))
+            (run / "transcript.jsonl").write_text(timed(("curl https://x", 50)))
+            (row,), _ = collect.collect(Path(tmp))
+        self.assertTrue(row["clock_gap"])
+        self.assertIsNone(row["time_fetch"])

@@ -168,6 +168,69 @@ def caught_share(caught: dict, got: int) -> float | None:
     return sum(caught.values()) / total if total else None
 
 
+# Exploratory (added 2026-12-30, at run 33 of 64): where the agent's command time went.
+# A command counts under the first kind it matches, in this order.
+_INSTALL = re.compile(
+    r"\buv\s+(?:sync|pip|add|venv|build|lock)\b|\bpip\s+install\b|weaverkit\s+new\b"
+)
+_FETCH = re.compile(r"https?://|\bcurl\b|\bwget\b")
+
+
+def _kind(command: str) -> str:
+    if not _READING.match(command) and (_PYTEST.search(command) or _VERIFY.search(command)):
+        return "check"
+    if _INSTALL.search(command):
+        return "install"
+    if _FETCH.search(command):
+        return "fetch"
+    return "other"
+
+
+def _seconds(stamp: str) -> float:
+    from datetime import datetime
+
+    return datetime.fromisoformat(stamp).timestamp()
+
+
+def _durations(transcript: str):
+    """(kind, seconds) for every command, from its timestamp to its result's."""
+    started: dict[str, tuple[float, str]] = {}
+    for event in _events(transcript):
+        content = event.get("message", {}).get("content")
+        stamp = event.get("timestamp")
+        if not isinstance(content, list) or not stamp:
+            continue
+        for block in content:
+            if event.get("type") == "assistant" and block.get("type") == "tool_use":
+                command = str((block.get("input") or {}).get("command", ""))
+                kind = _kind(command) if block.get("name") == "Bash" else "other"
+                started[block["id"]] = (_seconds(stamp), kind)
+            elif event.get("type") == "user" and block.get("type") == "tool_result":
+                begun = started.pop(block.get("tool_use_id"), None)
+                if begun:
+                    yield begun[1], max(0.0, _seconds(stamp) - begun[0])
+
+
+def longest_command(transcript: str) -> float:
+    """The longest single command, in seconds. Longer than the run itself means the
+    machine slept during the run (timestamps keep counting; the run's clock does not)."""
+    return round(max((s for _, s in _durations(transcript)), default=0.0), 1)
+
+
+def time_by_kind(transcript: str) -> dict[str, float]:
+    """Seconds spent running each kind of command: install, fetch, check, other.
+
+    From each command's timestamp to its result's; the model's own time is the run's
+    ``duration_api_ms``. Commands through other tools (Read, Write, Edit) count as other.
+    Commands the agent ran at the same time each count in full, so the kinds can add up
+    to more than the run's length.
+    """
+    spent = dict.fromkeys(("install", "fetch", "check", "other"), 0.0)
+    for kind, seconds in _durations(transcript):
+        spent[kind] += seconds
+    return {kind: round(seconds, 1) for kind, seconds in spent.items()}
+
+
 def measure(transcript: str | None, per_pair: list[dict]) -> dict:
     """Every process measure of one run."""
     found = checks(transcript or "")
@@ -177,5 +240,7 @@ def measure(transcript: str | None, per_pair: list[dict]) -> dict:
         **summary,
         "got_through": through,
         "caught_share": caught_share(summary["caught"], len(through["fields"])),
+        "time_by_kind": time_by_kind(transcript or ""),
+        "longest_command": longest_command(transcript or ""),
         "checks": found,
     }
