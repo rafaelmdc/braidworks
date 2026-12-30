@@ -303,3 +303,16 @@ byte-identical to the answers' source), so no answers change. ClinVar published 
 file (2026-12-28); both ClinVar runs so far match it, and the post-run re-check covers it.
 From here, `tools/ablation/releases.py` runs before every step, and a step does not start
 while a source's release differs from its answers'.
+
+**Exploratory measure added at run 33 (2026-12-30): where the time goes.** Every run already
+recorded its wall time and the model's own time (`duration_api_ms`). `process.py` now also
+splits the agent's command time by kind, from each command's timestamp to its result's:
+installing (uv sync, pip install, scaffolding), fetching (curl, URLs), checking (tests,
+`verify`, live tests) and other. Commands run at the same time each count in full. It is
+computed from the saved transcripts, for the runs before it too, and is exploratory: it was
+not in the design before the runs began.
+
+A run during which the machine slept shows one command longer than the whole run (the run's
+clock stops during sleep; transcript timestamps do not). Its time breakdown is left blank
+and the run flagged (`clock_gap`); its correctness and tokens are unaffected. One run so far:
+`clinvar-C-20261229-235121`, which finished and scored after the machine woke.
