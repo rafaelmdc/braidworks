@@ -15,6 +15,8 @@ chembl-C-20261230-185132	C	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished
 chembl-C-20261231-123031	C	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	302.4	23	338238	26	18326	105618	1004921	True	0		1.0	0	146.4	5.7	135.6	25.4	0.4	False			2	0	1	True	4	1	3	True	3	1	1	True
 chembl-D-20261230-140622	D	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	413.1	35	492409	34	24254	134690	1671591	True	0			0	202.1	41.1	135.2	125.4	58.0	False			1	0	1	True	3	0	1	True	4	0	1	True
 chembl-D-20261230-142209	D	chembl	claude-opus-5-6	19	19	0	0	0	0.0	1.0			finished	302.8	23	318462	26	18192	105476	1052089	True	0		1.0	0	148.5	35.0	96.9	56.8	62.4	False			1	0	1	True	2	1	2	True	1	0	1	True
+clinvar-A-20261231-223240	A	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	457.4	31	472153	34	27213	147199	1661549	True	0		1.0	0	222.7	0.8	4.6	120.9	107.9	False			3	1	3	True	0	0			0	0		
+clinvar-B-20261231-223240	B	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	412.0	32	566428	34	26327	163340	1821550	True	0		1.0	0	209.3	7.2	31.9	12.4	260.4	False	clinvar-B-20261231-173110	the harness crashed while scoring, before writing the run record (#634); restarted from an empty workspace	3	1	2	True	0	0			0	0		
 clinvar-C-20261229-233201	C	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	524.8	29	553072	30	27680	157222	1552986	True	0		1.0	0	232.8	43.8	164.9	28.5	241.3	False			4	1	2	True	3	1	3	True	0	0		
 clinvar-C-20261230-185132	C	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	401.6	31	450039	36	26520	154812	1920398	True	0		1.0	0	212.3	0.8	73.7	7.3	180.4	False	clinvar-C-20261229-235121	machine slept mid-run (14 h); restarted from an empty workspace	1	0	1	True	2	1	2	True	0	0		
 clinvar-D-20261229-194113	D	clinvar	claude-opus-5-6	18	18	0	0	0	0.0	1.0			finished	686.1	46	620559	40	32143	174915	2428189	True	0		1.0	0	265.6	16.6	65.2	231.0	118.9	False			4	0	1	True	4	1	2	True	4	1	2	True
@@ -33,13 +35,18 @@ hpa-B-20261229-194113	B	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished
 hpa-B-20261229-212921	B	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	139.0	23	278575	28	14524	104430	960304	True	0			0	117.5	7.3	3.3	10.0	3.8	False			2	0	1	True	0	0			0	0		
 hpa-C-20261231-123031	C	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	215.4	18	272456	22	14535	103393	763053	True	0			0	112.8	0.9	32.1	79.1	5.2	False			2	0	1	True	1	0	1	True	0	0		
 hpa-C-20261231-173110	C	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	187.3	29	451465	30	20490	146811	1438003	True	0		1.0	0	168.4	0.3	5.9	13.8	4.6	False			2	0	1	True	3	1	2	True	1	0	1	True
+hpa-D-20261231-223240	D	hpa	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	203.4	25	465335	28	21185	146068	1261507	True	0		1.0	0	170.0	2.2	18.6	16.8	1.0	False			0	0			3	1	2	True	3	1	2	True
 interpro-A-20261229-193043	A	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	209.4	20	259034	20	11491	83086	621607	True	0			0	95.3	0.0	75.4	37.9	14.1	False			0	0			0	0			0	0		
 interpro-A-20261230-140622	A	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	296.9	19	343726	20	13488	106360	629462	True	0		1.0	0	106.2	0.1	140.2	49.4	0.6	False			2	1	2	True	0	0			0	0		
 interpro-B-20261231-123031	B	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	246.1	26	400620	26	14299	118448	966749	True	0			0	118.4	67.3	59.4	2.1	2.8	False			1	0	1	True	0	0			0	0		
 interpro-B-20261231-173110	B	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	386.2	28	379174	32	15652	113153	1246874	True	0		1.0	0	137.7	1.1	228.5	2.7	18.4	False			2	1	2	True	0	0			0	0		
+interpro-C-20261231-223240	C	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	541.0	26	354609	28	18009	106823	1090683	True	0		1.0	0	144.2	49.6	294.7	87.7	119.9	False			2	0	1	True	3	1	2	True	1	0	1	True
 interpro-D-20261231-173110	D	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	546.2	28	510358	28	21956	120238	1148254	True	0		1.0	0	173.6	0.4	242.3	203.1	73.3	False			1	0	1	True	3	1	2	True	4	0	1	True
+interpro-D-20261231-223240	D	interpro	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	656.8	31	456235	32	21759	127867	1482038	True	0		1.0	0	174.1	1.4	395.9	204.0	118.3	False			2	0	1	True	3	1	2	True	2	0	1	True
 mgnify-A-20261229-212921	A	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	374.6	21	369597	18	11307	98811	584126	True	0			0	87.6	0.0	160.1	124.9	91.4	False			3	0	1	True	0	0			0	0		
+mgnify-A-20261231-223240	A	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	449.5	22	278321	18	13279	81320	449751	True	0			0	104.8	0.0	300.1	149.2	6.0	False			3	0	1	True	0	0			0	0		
 mgnify-B-20261229-212921	B	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	377.1	21	458681	22	15072	110567	763270	True	0			0	122.5	1.4	228.9	24.4	40.4	False			2	0	1	True	0	0			0	0		
+mgnify-B-20261231-223240	B	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	511.2	18	283083	22	12541	92496	693620	True	0		1.0	1	100.8	1.9	272.7	136.1	0.2	False			2	1	2	True	0	0			0	0		
 mgnify-C-20261230-140622	C	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	480.2	25	350446	26	17497	106065	977403	True	0		1.0	0	139.7	1.6	485.4	37.1	54.6	False			2	1	2	True	2	0	1	True	1	0	1	True
 mgnify-C-20261230-142209	C	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	432.9	29	341227	32	17137	100593	1210684	True	0			0	140.2	48.6	155.8	6.2	87.1	False			1	0	1	True	2	0	1	True	1	0	1	True
 mgnify-D-20261231-123031	D	mgnify	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	842.3	28	415185	30	18154	126858	1376357	True	0			0	143.0	103.3	497.4	99.9	303.2	False			0	0			1	0	1	True	2	0	1	True
@@ -49,4 +56,5 @@ opentargets-A-20261230-143153	A	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	
 opentargets-B-20261229-233201	B	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	200.8	28	342127	30	17932	110028	1092451	True	0			0	150.9	2.0	9.5	39.0	3.4	False			2	0	1	True	0	0			0	0		
 opentargets-B-20261229-235121	B	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	248.8	21	410674	32	17186	152680	1077599	True	0		1.0	1	206.4	8.1	27.0	6.6	0.2	False			2	1	2	True	0	0			0	0		
 opentargets-C-20261231-173110	C	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	223.7	31	419548	32	20093	121887	1307014	True	0			0	159.0	2.7	48.7	10.8	3.3	False			2	0	1	True	2	0	1	True	0	0		
+opentargets-C-20261231-223240	C	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	172.1	24	381686	30	18240	126272	1223925	True	0		1.0	0	146.2	1.5	14.3	11.5	1.0	False			2	1	2	True	3	1	2	True	1	0	1	True
 opentargets-D-20261230-143153	D	opentargets	claude-opus-5-6	18	18	0	0	0	0.0	1.0	1.0	1.0	finished	206.6	25	323002	32	20479	108930	1301858	True	0		1.0	0	165.3	1.3	22.3	17.4	3.2	False			0	0			3	1	2	True	2	0	1	True
