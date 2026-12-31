@@ -316,3 +316,11 @@ A run during which the machine slept shows one command longer than the whole run
 clock stops during sleep; transcript timestamps do not). Its time breakdown is left blank
 and the run flagged (`clock_gap`); its correctness and tokens are unaffected. One run so far:
 `clinvar-C-20261229-235121`, which finished and scored after the machine woke.
+
+**Harness fix (2026-12-31, after run 51 of 64).** Run `clinvar-B-20261231-173110` finished and
+was probed, but the harness crashed while scoring it, before writing its record. Claude Code
+had written a `permission_denied` notice whose `message` is plain text, and `process.py`
+read every `message` as a structured one. The run's agent measures (wall time, tokens) were
+held in memory and lost, so the run cannot be re-scored. It is treated as an environment
+interruption: set aside in `full-superseded/` and the cell run again from an empty
+workspace, with the step-in logged. `process.py` now skips such notices; no score changes.
