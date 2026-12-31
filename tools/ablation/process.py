@@ -43,9 +43,17 @@ _VERIFY_FAIL = re.compile(
 def _events(transcript: str):
     for line in transcript.splitlines():
         try:
-            yield json.loads(line)
+            event = json.loads(line)
         except ValueError:
             continue
+        if isinstance(event, dict):
+            yield event
+
+
+def _content(event: dict):
+    """A message's content blocks; some system notices carry `message` as plain text."""
+    message = event.get("message")
+    return message.get("content") if isinstance(message, dict) else None
 
 
 def _text(content) -> str:
@@ -60,7 +68,7 @@ def _commands(transcript: str):
     """(command, printed output) for every shell command, in order."""
     pending: dict[str, str] = {}
     for event in _events(transcript):
-        content = event.get("message", {}).get("content")
+        content = _content(event)
         if not isinstance(content, list):
             continue
         for block in content:
@@ -116,7 +124,7 @@ def _declared_done(transcript: str) -> bool:
     for event in _events(transcript):
         if event.get("type") != "assistant":
             continue
-        content = event.get("message", {}).get("content")
+        content = _content(event)
         text = _text(content) if isinstance(content, list) else ""
         if text.strip():
             last = text
@@ -196,7 +204,7 @@ def _durations(transcript: str):
     """(kind, seconds) for every command, from its timestamp to its result's."""
     started: dict[str, tuple[float, str]] = {}
     for event in _events(transcript):
-        content = event.get("message", {}).get("content")
+        content = _content(event)
         stamp = event.get("timestamp")
         if not isinstance(content, list) or not stamp:
             continue

@@ -272,3 +272,20 @@ class ClockGapTests(unittest.TestCase):
             (row,), _ = collect.collect(Path(tmp))
         self.assertTrue(row["clock_gap"])
         self.assertIsNone(row["time_fetch"])
+
+
+class SystemNoticeTests(unittest.TestCase):
+    """Claude Code writes some system notices with `message` as plain text."""
+
+    NOTICE = json.dumps(
+        {"type": "system", "subtype": "permission_denied", "message": "requires approval"}
+    )
+
+    def test_a_notice_with_a_text_message_is_skipped_by_every_measure(self):
+        t = transcript(("make test", PASS_TESTS)) + "\n" + self.NOTICE
+        self.assertEqual([c["kind"] for c in process.checks(t)], ["tests"])
+        self.assertTrue(process.measure(t, [])["declared_done"])
+
+    def test_a_notice_with_a_text_message_does_not_stop_the_time_breakdown(self):
+        t = self.NOTICE + "\n" + timed(("curl -s https://x", 3))
+        self.assertEqual(process.time_by_kind(t)["fetch"], 3)
