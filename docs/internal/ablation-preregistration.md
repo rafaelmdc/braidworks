@@ -2,7 +2,7 @@
 
 For [#411](https://github.com/rafaelmdc/braidworks/issues/411). This is the text to register on
 OSF before the first full run. The protocol it registers is
-[`ablation-protocol.md`](ablation-protocol.md) as merged with this page's last change (#630). That protocol is the full design; this
+[`ablation-protocol.md`](ablation-protocol.md) as merged with this page's last change (#634). That protocol is the full design; this
 page states what is fixed and fingerprints every file the runs and the scoring depend on, so that
 none of them can change unnoticed after the runs.
 
@@ -58,7 +58,7 @@ reported.
 
 ## Tasks, condition texts and harness
 
-As merged with this page's last change (#630).
+As merged with this page's last change (#634).
 
 | File | SHA-256 |
 |---|---|
