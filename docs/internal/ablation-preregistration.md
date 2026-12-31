@@ -80,7 +80,7 @@ As merged with this page's last change (#630).
 | `tools/ablation/run.py` | `583af049644b49da9bf351522ef0017f064afcc70e093735522ebbabb6a2231a` |
 | `tools/ablation/probe.py` | `d5494e92140cb62a4d8b87ba8a7587d6699e2054a261f94c6e71f81d682a0934` |
 | `tools/ablation/score.py` | `752cae63fdd2db9bdf605f86943eebcc005e2cdf67fa8bb309abbef20fc5b2a5` |
-| `tools/ablation/process.py` | `f739f9cf3fd67d33ff9ddf9ed5edd993ffb5363b736e839f0bf6af191535357a` |
+| `tools/ablation/process.py` | `15f0879d19493638f6f0995c04fd0f8e48aab5d8df04d47d93d957e1cd4af655` |
 | `tools/ablation/collect.py` | `c45cfb2448befe570c0a9229102f0371fb38741cdcfa7c34854c7ccfd03d092b` |
 | `tools/ablation/batch.py` | `99ad1a446802da7f06c7d85300a2488b9a96f3e578faac1cadab23806022aed9` |
 | `tools/ablation/releases.py` | `23bb9f561b58a6f669f5d24530517939d167c72755bc6e623b119fd19ae38592` |
@@ -117,3 +117,7 @@ protocol. The SHA-256 values above are the changed files.
 **Added 2026-12-30, exploratory:** a breakdown of each run's command time by kind
 (installing, fetching, checking, other); see the protocol. `process.py` and `collect.py`
 SHA-256 updated.
+
+**Harness fix** (2026-12-31): `process.py` skips system notices whose `message` is plain
+text; one run crashed on one before its record was written. See the protocol. Its SHA-256
+above is the changed file.
