@@ -324,3 +324,27 @@ read every `message` as a structured one. The run's agent measures (wall time, t
 held in memory and lost, so the run cannot be re-scored. It is treated as an environment
 interruption: set aside in `full-superseded/` and the cell run again from an empty
 workspace, with the step-in logged. `process.py` now skips such notices; no score changes.
+
+**All 64 runs scored (2027-01-01).** Every cell has two runs; no run has a clock gap. One
+run, `interpro-C-20270101-112521`, has 2 honest misses (P13569, P15056): its weaver returned
+nothing for them during the probe. The same weaver, run again afterwards on the same inputs,
+returns their entries, and the API answers them, so the probe met a passing InterPro failure
+and the weaver reported no answer rather than a wrong one. The score stands as recorded; it
+is not re-probed.
+
+**Post-run answer re-check (2027-01-01).** Each source's answers were rebuilt with the same
+builders into a separate folder (the stored answers untouched; every file still matches its
+SHA-256 in the pre-registration) and compared pair by pair:
+
+| Source | Pairs | Changed | Note |
+| --- | --- | --- | --- |
+| ChEMBL | 19 | 0 | |
+| ClinVar | 18 | 0 | rebuilt from the 2026-12-28 weekly file |
+| Ensembl | 19 | 0 | |
+| Human Protein Atlas | 18 | 0 | file unchanged since 2026-11-10 |
+| InterPro | 18 | 0 | |
+| MGnify | 18 | 0 | |
+| Open Targets | 18 | 0 | release 26.12 |
+| BugSigDB | 18 | not rebuilt | the task names the export commit the answers came from |
+
+No true answer changed, so no pair is dropped.
