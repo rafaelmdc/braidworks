@@ -12,7 +12,7 @@ scored in the runs folder is skipped, so the batch can be stopped and started ag
   empty workspace with the step-in recorded; after two restarts the cell is left as an
   environment failure and the batch moves on (protocol, #395).
 - After each scored run, every scored run is written to
-  docs/internal/benchmarks/ablation-runs.tsv in REPO_DIR, which is committed and pushed.
+  docs/internal/ablation/runs.tsv in REPO_DIR, which is committed and pushed.
   The table holds outcomes, rates and counts only; transcripts, weavers and probe outputs
   (which contain the answers) stay in the private runs folder.
 """
@@ -38,7 +38,7 @@ PRIVATE = Path.home() / "braidworks-ablation"
 SOURCES = ("bugsigdb", "chembl", "clinvar", "ensembl", "hpa", "interpro", "mgnify", "opentargets")
 REPEATS = 2
 SEED = 414
-TABLE = Path("docs/internal/benchmarks/ablation-runs.tsv")
+TABLE = Path("docs/internal/ablation/runs.tsv")
 MAX_RESTARTS = 2
 
 

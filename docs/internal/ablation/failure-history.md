@@ -1,7 +1,7 @@
 # From failure to rule to check: the repository's history (P2.5, #415)
 
 Qualitative evidence for the agent-workflow paper. Several rules in
-[`AGENTS.md`](../../AGENTS.md) and [`PITFALLS.md`](../../weaverkit/docs/PITFALLS.md) were
+[`AGENTS.md`](../../../AGENTS.md) and [`PITFALLS.md`](../../../weaverkit/docs/PITFALLS.md) were
 written after something went wrong while weavers were being built, most of them by an agent.
 This page traces each rule back to the failure that produced it and forward to the check that
 now enforces it.
